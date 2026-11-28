@@ -855,6 +855,13 @@ class AppFeedback(BaseModel):
     user_name: str | None = None
 
 
+class AppFeedbackAwaitingCounts(BaseModel):
+    needs_reply: int
+    needs_reply_oldest_at: AwareDatetime | None = None
+    needs_reply_over_24h: int
+    waiting_on_learner: int
+
+
 class AppFeedbackCreateRequest(BaseModel):
     app_version: str | None = None
     category: str

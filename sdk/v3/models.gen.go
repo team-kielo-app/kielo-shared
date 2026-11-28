@@ -2232,6 +2232,14 @@ type AppFeedback struct {
 	UserName                 *string                 `json:"user_name,omitempty"`
 }
 
+// AppFeedbackAwaitingCounts defines model for AppFeedbackAwaitingCounts.
+type AppFeedbackAwaitingCounts struct {
+	NeedsReply         int        `json:"needs_reply"`
+	NeedsReplyOldestAt *time.Time `json:"needs_reply_oldest_at,omitempty"`
+	NeedsReplyOver24h  int        `json:"needs_reply_over_24h"`
+	WaitingOnLearner   int        `json:"waiting_on_learner"`
+}
+
 // AppFeedbackCreateRequest defines model for AppFeedbackCreateRequest.
 type AppFeedbackCreateRequest struct {
 	AppVersion *string                 `json:"app_version,omitempty"`
