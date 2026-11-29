@@ -44,6 +44,6 @@ configureKieloApi({
 
 `client` (the hey-api client) is also exported for `client.setConfig`, interceptors and custom headers.
 
-Regenerate after the spec changes (run `make api-spec` in the monorepo first): `npm run gen:api` (reads `../docs/api/v3/openapi.json`, or set `KIELO_OPENAPI_SPEC`). The output in `ts/api/generated/` is committed. `npm run typecheck` runs `tsc` over it.
+Regenerate after the spec changes (run `make api-spec` in the monorepo first): `npm run gen:api` or `make api-client-codegen` in the monorepo (both read `docs/api/v3/openapi.json` the same way; `make check-api-clients` fails on drift). The output in `ts/api/generated/` is committed. `npm run typecheck` runs `tsc` over it.
 
 The client and types are shared; the query layer is not. Each app owns its own caching and query library (TanStack Query on web, RTK on mobile).
