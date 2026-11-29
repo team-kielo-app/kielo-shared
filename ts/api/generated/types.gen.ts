@@ -39761,6 +39761,39 @@ export type PostApiV3MeCampaignsCampaignIdEventsResponses = {
 
 export type PostApiV3MeCampaignsCampaignIdEventsResponse = PostApiV3MeCampaignsCampaignIdEventsResponses[keyof PostApiV3MeCampaignsCampaignIdEventsResponses];
 
+export type GetApiV3MeChangesStreamData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v3/me/changes/stream';
+};
+
+export type GetApiV3MeChangesStreamErrors = {
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    400: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    401: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    500: CanonicalError;
+};
+
+export type GetApiV3MeChangesStreamError = GetApiV3MeChangesStreamErrors[keyof GetApiV3MeChangesStreamErrors];
+
+export type GetApiV3MeChangesStreamResponses = {
+    /**
+     * No Content
+     */
+    204: void;
+};
+
+export type GetApiV3MeChangesStreamResponse = GetApiV3MeChangesStreamResponses[keyof GetApiV3MeChangesStreamResponses];
+
 export type PostApiV3MeClaimEmailData = {
     body?: never;
     path?: never;
