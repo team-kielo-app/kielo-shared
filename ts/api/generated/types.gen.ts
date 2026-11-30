@@ -1494,6 +1494,10 @@ export type BaseWordContentService = {
 
 export type BaseWordReviewResult = {
     base_word_id: string;
+    example_sentences?: Array<{
+        text?: string;
+        translation?: string;
+    }>;
     exercises_restored: number;
     exercises_retired: number;
     fact_en?: string;
@@ -10368,6 +10372,10 @@ export type RevenueCatUserResponse = {
 
 export type ReviewBaseWordRequest = {
     action?: string;
+    example_sentences?: Array<{
+        text?: string;
+        translation?: string;
+    }>;
     fact_en?: string;
     fact_source_url?: string;
     locked?: boolean;
