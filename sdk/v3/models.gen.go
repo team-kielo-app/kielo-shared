@@ -2810,7 +2810,11 @@ type BaseWordResponse struct {
 
 // BaseWordReviewResult defines model for BaseWordReviewResult.
 type BaseWordReviewResult struct {
-	BaseWordId        uuid.UUID  `json:"base_word_id"`
+	BaseWordId       uuid.UUID `json:"base_word_id"`
+	ExampleSentences *[]struct {
+		Text        *string `json:"text,omitempty"`
+		Translation *string `json:"translation,omitempty"`
+	} `json:"example_sentences,omitempty"`
 	ExercisesRestored int        `json:"exercises_restored"`
 	ExercisesRetired  int        `json:"exercises_retired"`
 	FactEn            *string    `json:"fact_en,omitempty"`
@@ -14805,7 +14809,11 @@ type RevenueCatUserResponse struct {
 
 // ReviewBaseWordRequest defines model for ReviewBaseWordRequest.
 type ReviewBaseWordRequest struct {
-	Action        *string `json:"action,omitempty"`
+	Action           *string `json:"action,omitempty"`
+	ExampleSentences *[]struct {
+		Text        *string `json:"text,omitempty"`
+		Translation *string `json:"translation,omitempty"`
+	} `json:"example_sentences,omitempty"`
 	FactEn        *string `json:"fact_en,omitempty"`
 	FactSourceUrl *string `json:"fact_source_url,omitempty"`
 	Locked        *bool   `json:"locked,omitempty"`
