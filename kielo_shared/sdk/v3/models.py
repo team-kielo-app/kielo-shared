@@ -1127,8 +1127,14 @@ class BaseWordExamplesResponse(BaseModel):
     updated: bool
 
 
+class ExampleSentence(BaseModel):
+    text: str | None = None
+    translation: str | None = None
+
+
 class BaseWordReviewResult(BaseModel):
     base_word_id: UUID_aliased
+    example_sentences: list[ExampleSentence] | None = None
     exercises_restored: int
     exercises_retired: int
     fact_en: str | None = None
@@ -2324,9 +2330,8 @@ class ConceptHubCommonMistake(CommonMistake):
     pass
 
 
-class ConceptHubExample(BaseModel):
-    text: str | None = None
-    translation: str | None = None
+class ConceptHubExample(ExampleSentence):
+    pass
 
 
 class JobType(StrEnum):
@@ -3576,7 +3581,7 @@ class DictionaryExample(BaseModel):
     fi: str
 
 
-class DictionaryExampleContentService(ConceptHubExample):
+class DictionaryExampleContentService(ExampleSentence):
     pass
 
 
@@ -3953,7 +3958,7 @@ class ExampleSentencePair(BaseWordExample):
     pass
 
 
-class ExampleSentencePairCms(ConceptHubExample):
+class ExampleSentencePairCms(ExampleSentence):
     pass
 
 
@@ -9332,6 +9337,7 @@ class RevenueCatUserResponse(BaseModel):
 
 class ReviewBaseWordRequest(BaseModel):
     action: str | None = None
+    example_sentences: list[ExampleSentence] | None = None
     fact_en: str | None = None
     fact_source_url: str | None = None
     locked: bool | None = None

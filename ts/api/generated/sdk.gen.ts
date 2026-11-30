@@ -4891,7 +4891,7 @@ export const getApiV3LearningLanguages = <ThrowOnError extends boolean = false>(
 /**
  * Review a lexicon base word (admin)
  *
- * One reviewer decision on a word of the workspace language. Edit meaning/notes/locked (a meaning edit sets source=human and locks the word), or an action: promote (quarantined to active, restoring its retired exercises), retire (with a reason) or restore (retired back to review). 409 when the word's state does not allow it.
+ * One reviewer decision on a word of the workspace language. Edit meaning/notes/locked/example_sentences (a meaning, notes or examples edit locks the word, and a meaning edit sets source=human; example_sentences is 1-5 items of text plus translation, 300 characters each), or an action: promote (quarantined to active, restoring its retired exercises), retire (with a reason) or restore (retired back to review). 409 when the word's state does not allow it.
  */
 export const patchApiV3LexiconBaseWordsBaseWordId = <ThrowOnError extends boolean = false>(options: Options<PatchApiV3LexiconBaseWordsBaseWordIdData, ThrowOnError>) => (options.client ?? client).patch<PatchApiV3LexiconBaseWordsBaseWordIdResponses, PatchApiV3LexiconBaseWordsBaseWordIdErrors, ThrowOnError>({
     url: '/api/v3/lexicon/base-words/{base_word_id}',
