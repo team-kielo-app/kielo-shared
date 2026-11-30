@@ -550,14 +550,14 @@ func (r *Registry) collectSchema(v any) {
 		return
 	}
 	t := reflect.TypeOf(v)
-	for t.Kind() == reflect.Ptr {
+	for t.Kind() == reflect.Pointer {
 		t = t.Elem()
 	}
 	// Walk into slice/array element types so list responses like
 	// Response: []models.Foo{} register the element schema.
 	for t.Kind() == reflect.Slice || t.Kind() == reflect.Array {
 		t = t.Elem()
-		for t.Kind() == reflect.Ptr {
+		for t.Kind() == reflect.Pointer {
 			t = t.Elem()
 		}
 	}
@@ -700,7 +700,7 @@ func structSchema(t reflect.Type, r *Registry) any {
 		// because subset queries serve concepts without timestamps)
 		// as a required string, so generated TS clients read
 		// undefined on legitimately-omitted fields.
-		isPointer := f.Type.Kind() == reflect.Ptr
+		isPointer := f.Type.Kind() == reflect.Pointer
 		if !contains(opts, "omitempty") && !contains(opts, "omitzero") && !isPointer {
 			required = append(required, name)
 		}
@@ -717,7 +717,7 @@ func structSchema(t reflect.Type, r *Registry) any {
 }
 
 func fieldSchema(t reflect.Type, r *Registry) any {
-	for t.Kind() == reflect.Ptr {
+	for t.Kind() == reflect.Pointer {
 		t = t.Elem()
 	}
 	// Special-case well-known stdlib + ecosystem types BEFORE the generic
@@ -908,7 +908,7 @@ func canonicalErrorResponses() map[string]any {
 
 func schemaRef(v any, r *Registry) string {
 	t := reflect.TypeOf(v)
-	for t.Kind() == reflect.Ptr {
+	for t.Kind() == reflect.Pointer {
 		t = t.Elem()
 	}
 	if t.Name() != "" && t.Kind() == reflect.Struct {
@@ -928,14 +928,14 @@ func schemaRef(v any, r *Registry) string {
 // AnonymousSchema $ref (legacy behavior).
 func responseSchema(v any, r *Registry) map[string]any {
 	t := reflect.TypeOf(v)
-	for t.Kind() == reflect.Ptr {
+	for t.Kind() == reflect.Pointer {
 		t = t.Elem()
 	}
 	switch t.Kind() {
 	case reflect.Slice, reflect.Array:
 		// Walk the element type so its schema is collected.
 		elem := t.Elem()
-		for elem.Kind() == reflect.Ptr {
+		for elem.Kind() == reflect.Pointer {
 			elem = elem.Elem()
 		}
 		return map[string]any{
