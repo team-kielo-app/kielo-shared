@@ -13705,6 +13705,15 @@ type PronunciationKnownWordsBody struct {
 	Terms []string `json:"terms"`
 }
 
+// PronunciationRecordingAudioBody defines model for PronunciationRecordingAudioBody.
+type PronunciationRecordingAudioBody struct {
+	AudioSha256  string   `json:"audio_sha256"`
+	DurationMs   *int     `json:"duration_ms,omitempty"`
+	LoudnessLufs *float32 `json:"loudness_lufs,omitempty"`
+	MediaUrl     string   `json:"media_url"`
+	SnrDb        *float32 `json:"snr_db,omitempty"`
+}
+
 // PronunciationSelectionRequest defines model for PronunciationSelectionRequest.
 type PronunciationSelectionRequest struct {
 	Languages *[]string `json:"languages"`
@@ -28623,6 +28632,9 @@ type PostInternalKlearnPronunciationCandidatesCandidateIdJudgementsJSONRequestBo
 
 // PostInternalKlearnPronunciationKnownWordsJSONRequestBody defines body for PostInternalKlearnPronunciationKnownWords for application/json ContentType.
 type PostInternalKlearnPronunciationKnownWordsJSONRequestBody = PronunciationKnownWordsBody
+
+// PostInternalKlearnPronunciationRecordingsCandidateIdCompleteJSONRequestBody defines body for PostInternalKlearnPronunciationRecordingsCandidateIdComplete for application/json ContentType.
+type PostInternalKlearnPronunciationRecordingsCandidateIdCompleteJSONRequestBody = PronunciationRecordingAudioBody
 
 // ClusterTopicListsInternalKlearnTopicListsClusterPostJSONRequestBody defines body for ClusterTopicListsInternalKlearnTopicListsClusterPost for application/json ContentType.
 type ClusterTopicListsInternalKlearnTopicListsClusterPostJSONRequestBody = TopicListClusteringRequest

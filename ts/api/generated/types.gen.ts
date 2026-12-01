@@ -9542,6 +9542,14 @@ export type PronunciationKnownWordsBody = {
     terms: Array<string>;
 };
 
+export type PronunciationRecordingAudioBody = {
+    audio_sha256: string;
+    duration_ms?: number;
+    loudness_lufs?: number;
+    media_url: string;
+    snr_db?: number;
+};
+
 export type PronunciationSourceInput = {
     attribution_required: boolean;
     attribution_text: string;
