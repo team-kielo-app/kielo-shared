@@ -8569,6 +8569,14 @@ class PronunciationKnownWordsBody(BaseModel):
     terms: list[str]
 
 
+class PronunciationRecordingAudioBody(BaseModel):
+    audio_sha256: str
+    duration_ms: int | None = None
+    loudness_lufs: float | None = None
+    media_url: str
+    snr_db: float | None = None
+
+
 class PronunciationSelectionRequest(BaseModel):
     languages: list[str] | None = Field(None, title="Languages")
 
