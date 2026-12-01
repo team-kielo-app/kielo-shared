@@ -9987,6 +9987,20 @@ export type RecommendationLaunchParamsV3 = {
     video_id?: string;
 };
 
+export type RecoveryOffer = {
+    email_hint?: string;
+    kind: string;
+    last_active_at?: string;
+    level?: string;
+    providers?: Array<string>;
+    streak_days?: number;
+    words?: number;
+};
+
+export type RecoveryOfferResponse = {
+    offer: RecoveryOffer;
+};
+
 export type RedeemPromoCodeRequest = {
     code: string;
     in_app?: boolean;
@@ -12406,6 +12420,10 @@ export type SingletonRecommendationCampaign = {
 
 export type SingletonRecommendationCampaignRunNowResult = {
     data: RecommendationCampaignRunNowResult;
+};
+
+export type SingletonRecoveryOfferResponse = {
+    data: RecoveryOfferResponse;
 };
 
 export type SingletonRedeemPromoCodeResponse = {
@@ -41692,6 +41710,109 @@ export type GetApiV3MeRecommendationsKielotvResponses = {
      */
     200: unknown;
 };
+
+export type GetApiV3MeRecoveryOfferData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v3/me/recovery-offer';
+};
+
+export type GetApiV3MeRecoveryOfferErrors = {
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    401: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    500: CanonicalError;
+};
+
+export type GetApiV3MeRecoveryOfferError = GetApiV3MeRecoveryOfferErrors[keyof GetApiV3MeRecoveryOfferErrors];
+
+export type GetApiV3MeRecoveryOfferResponses = {
+    /**
+     * Success
+     */
+    200: SingletonRecoveryOfferResponse;
+};
+
+export type GetApiV3MeRecoveryOfferResponse = GetApiV3MeRecoveryOfferResponses[keyof GetApiV3MeRecoveryOfferResponses];
+
+export type PostApiV3MeRecoveryOfferAcceptData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v3/me/recovery-offer/accept';
+};
+
+export type PostApiV3MeRecoveryOfferAcceptErrors = {
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    401: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    404: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    429: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    500: CanonicalError;
+};
+
+export type PostApiV3MeRecoveryOfferAcceptError = PostApiV3MeRecoveryOfferAcceptErrors[keyof PostApiV3MeRecoveryOfferAcceptErrors];
+
+export type PostApiV3MeRecoveryOfferAcceptResponses = {
+    /**
+     * Success
+     */
+    200: SingletonSignInLinkResponse;
+};
+
+export type PostApiV3MeRecoveryOfferAcceptResponse = PostApiV3MeRecoveryOfferAcceptResponses[keyof PostApiV3MeRecoveryOfferAcceptResponses];
+
+export type PostApiV3MeRecoveryOfferDismissData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v3/me/recovery-offer/dismiss';
+};
+
+export type PostApiV3MeRecoveryOfferDismissErrors = {
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    401: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    404: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    429: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    500: CanonicalError;
+};
+
+export type PostApiV3MeRecoveryOfferDismissError = PostApiV3MeRecoveryOfferDismissErrors[keyof PostApiV3MeRecoveryOfferDismissErrors];
+
+export type PostApiV3MeRecoveryOfferDismissResponses = {
+    /**
+     * No Content
+     */
+    204: void;
+};
+
+export type PostApiV3MeRecoveryOfferDismissResponse = PostApiV3MeRecoveryOfferDismissResponses[keyof PostApiV3MeRecoveryOfferDismissResponses];
 
 export type GetApiV3MeReferralData = {
     body?: never;
