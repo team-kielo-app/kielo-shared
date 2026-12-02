@@ -1342,14 +1342,16 @@ type ActivateAgentResponse struct {
 
 // ActiveCampaign defines model for ActiveCampaign.
 type ActiveCampaign struct {
-	Copy       DiscountCampaignCopy  `json:"copy"`
-	EndsAt     *time.Time            `json:"ends_at,omitempty"`
-	Id         uuid.UUID             `json:"id"`
-	Kind       string                `json:"kind"`
-	Mechanism  *string               `json:"mechanism,omitempty"`
-	OfferRef   *string               `json:"offer_ref,omitempty"`
-	Offers     []ActiveCampaignOffer `json:"offers"`
-	PercentOff *int                  `json:"percent_off,omitempty"`
+	ArtUrl     *string                `json:"art_url,omitempty"`
+	Copy       DiscountCampaignCopy   `json:"copy"`
+	EndsAt     *time.Time             `json:"ends_at,omitempty"`
+	Id         uuid.UUID              `json:"id"`
+	Kind       string                 `json:"kind"`
+	Mechanism  *string                `json:"mechanism,omitempty"`
+	OfferRef   *string                `json:"offer_ref,omitempty"`
+	Offers     []ActiveCampaignOffer  `json:"offers"`
+	PercentOff *int                   `json:"percent_off,omitempty"`
+	Theme      *DiscountCampaignTheme `json:"theme,omitempty"`
 }
 
 // ActiveCampaignList defines model for ActiveCampaignList.
@@ -1403,6 +1405,7 @@ type AddTopicListItemRequest struct {
 type AdminBroadcastRequest struct {
 	Body       string    `json:"body"`
 	DeepLink   *string   `json:"deep_link,omitempty"`
+	Event      *bool     `json:"event,omitempty"`
 	Severity   *string   `json:"severity,omitempty"`
 	TargetIds  *[]string `json:"target_ids,omitempty"`
 	TargetType string    `json:"target_type"`
@@ -2221,11 +2224,20 @@ type AppFeedback struct {
 	Platform                 *string                 `json:"platform,omitempty"`
 	Rating                   *int                    `json:"rating,omitempty"`
 	Status                   string                  `json:"status"`
+	Unanswered               bool                    `json:"unanswered"`
 	UpdatedAt                time.Time               `json:"updated_at"`
 	UserEmail                *string                 `json:"user_email,omitempty"`
 	UserId                   *uuid.UUID              `json:"user_id,omitempty"`
 	UserLearningLanguageCode *string                 `json:"user_learning_language_code,omitempty"`
 	UserName                 *string                 `json:"user_name,omitempty"`
+}
+
+// AppFeedbackAwaitingCounts defines model for AppFeedbackAwaitingCounts.
+type AppFeedbackAwaitingCounts struct {
+	NeedsReply         int        `json:"needs_reply"`
+	NeedsReplyOldestAt *time.Time `json:"needs_reply_oldest_at,omitempty"`
+	NeedsReplyOver24h  int        `json:"needs_reply_over_24h"`
+	WaitingOnLearner   int        `json:"waiting_on_learner"`
 }
 
 // AppFeedbackCreateRequest defines model for AppFeedbackCreateRequest.
@@ -2759,6 +2771,23 @@ type BaseWordContentService struct {
 	UserStatus        *string                   `json:"user_status,omitempty"`
 }
 
+// BaseWordExample defines model for BaseWordExample.
+type BaseWordExample struct {
+	Text        string  `json:"text"`
+	Translation *string `json:"translation,omitempty"`
+}
+
+// BaseWordExamplesBody defines model for BaseWordExamplesBody.
+type BaseWordExamplesBody struct {
+	Examples []BaseWordExample `json:"examples"`
+	Replace  bool              `json:"replace"`
+}
+
+// BaseWordExamplesResponse defines model for BaseWordExamplesResponse.
+type BaseWordExamplesResponse struct {
+	Updated bool `json:"updated"`
+}
+
 // BaseWordResponse defines model for BaseWordResponse.
 type BaseWordResponse struct {
 	AudioPronunciationUrl *string                        `json:"audio_pronunciation_url"`
@@ -2781,7 +2810,11 @@ type BaseWordResponse struct {
 
 // BaseWordReviewResult defines model for BaseWordReviewResult.
 type BaseWordReviewResult struct {
-	BaseWordId        uuid.UUID  `json:"base_word_id"`
+	BaseWordId       uuid.UUID `json:"base_word_id"`
+	ExampleSentences *[]struct {
+		Text        *string `json:"text,omitempty"`
+		Translation *string `json:"translation,omitempty"`
+	} `json:"example_sentences,omitempty"`
 	ExercisesRestored int        `json:"exercises_restored"`
 	ExercisesRetired  int        `json:"exercises_retired"`
 	FactEn            *string    `json:"fact_en,omitempty"`
@@ -3542,6 +3575,7 @@ type CommonMistake struct {
 type CommsAdminBroadcastRequest struct {
 	Body       string    `json:"body"`
 	DeepLink   *string   `json:"deep_link,omitempty"`
+	Event      *bool     `json:"event,omitempty"`
 	Severity   *string   `json:"severity,omitempty"`
 	TargetIds  *[]string `json:"target_ids,omitempty"`
 	TargetType string    `json:"target_type"`
@@ -6694,6 +6728,7 @@ type DictionaryWordForm struct {
 // DiscountCampaign defines model for DiscountCampaign.
 type DiscountCampaign struct {
 	AndroidOfferTag   string                  `json:"android_offer_tag"`
+	ArtUrl            string                  `json:"art_url"`
 	AudienceId        *uuid.UUID              `json:"audience_id,omitempty"`
 	ClaimOnly         bool                    `json:"claim_only"`
 	Copy              []DiscountCampaignCopy  `json:"copy"`
@@ -6714,6 +6749,7 @@ type DiscountCampaign struct {
 	StartsAt          *time.Time              `json:"starts_at,omitempty"`
 	Stats             *DiscountCampaignStats  `json:"stats,omitempty"`
 	Status            string                  `json:"status"`
+	Theme             *DiscountCampaignTheme  `json:"theme,omitempty"`
 	UpdatedAt         time.Time               `json:"updated_at"`
 }
 
@@ -6750,14 +6786,27 @@ type DiscountCampaignStats struct {
 	Shown            int               `json:"shown"`
 }
 
+// DiscountCampaignTheme defines model for DiscountCampaignTheme.
+type DiscountCampaignTheme struct {
+	Cta         string `json:"cta"`
+	Field       string `json:"field"`
+	FieldEdge   string `json:"field_edge"`
+	Figure      string `json:"figure"`
+	OnCta       string `json:"on_cta"`
+	OnField     string `json:"on_field"`
+	OnFieldSoft string `json:"on_field_soft"`
+}
+
 // DiscountCampaignWrite defines model for DiscountCampaignWrite.
 type DiscountCampaignWrite struct {
 	AndroidOfferTag   *string                  `json:"android_offer_tag,omitempty"`
+	ArtUrl            *string                  `json:"art_url,omitempty"`
 	AudienceId        *uuid.UUID               `json:"audience_id,omitempty"`
 	ClaimOnly         *bool                    `json:"claim_only,omitempty"`
 	ClearAudience     *bool                    `json:"clear_audience,omitempty"`
 	ClearEndsAt       *bool                    `json:"clear_ends_at,omitempty"`
 	ClearStartsAt     *bool                    `json:"clear_starts_at,omitempty"`
+	ClearTheme        *bool                    `json:"clear_theme,omitempty"`
 	Copy              *[]DiscountCampaignCopy  `json:"copy,omitempty"`
 	Eligibility       *string                  `json:"eligibility,omitempty"`
 	EndsAt            *time.Time               `json:"ends_at,omitempty"`
@@ -6771,6 +6820,7 @@ type DiscountCampaignWrite struct {
 	RcWebDiscountCode *string                  `json:"rc_web_discount_code,omitempty"`
 	StartsAt          *time.Time               `json:"starts_at,omitempty"`
 	Status            *string                  `json:"status,omitempty"`
+	Theme             *DiscountCampaignTheme   `json:"theme,omitempty"`
 }
 
 // DiscoveryItemsResponse defines model for DiscoveryItemsResponse.
@@ -7559,6 +7609,7 @@ type Feedback struct {
 	Platform                 *string                 `json:"platform,omitempty"`
 	Rating                   *int                    `json:"rating,omitempty"`
 	Status                   string                  `json:"status"`
+	Unanswered               bool                    `json:"unanswered"`
 	UpdatedAt                time.Time               `json:"updated_at"`
 	UserEmail                *string                 `json:"user_email,omitempty"`
 	UserId                   *uuid.UUID              `json:"user_id,omitempty"`
@@ -10925,6 +10976,32 @@ type LevelCheckV3 struct {
 	SuggestedLevel  *string `json:"suggested_level,omitempty"`
 }
 
+// LexiconCandidateInput defines model for LexiconCandidateInput.
+type LexiconCandidateInput struct {
+	SourceKey *string    `json:"source_key,omitempty"`
+	Term      string     `json:"term"`
+	UserId    *uuid.UUID `json:"user_id,omitempty"`
+}
+
+// LexiconCandidatesBody defines model for LexiconCandidatesBody.
+type LexiconCandidatesBody struct {
+	Candidates           []LexiconCandidateInput `json:"candidates"`
+	LearningLanguageCode string                  `json:"learning_language_code"`
+	Source               string                  `json:"source"`
+}
+
+// LexiconCandidatesResponse defines model for LexiconCandidatesResponse.
+type LexiconCandidatesResponse struct {
+	Accepted int `json:"accepted"`
+}
+
+// LexiconGrowthRequest defines model for LexiconGrowthRequest.
+type LexiconGrowthRequest struct {
+	Languages *[]string `json:"languages"`
+	MaxWords  *int      `json:"max_words"`
+	Write     *bool     `json:"write,omitempty"`
+}
+
 // Lift defines model for Lift.
 type Lift struct {
 	CiHigh float32 `json:"ci_high"`
@@ -12019,6 +12096,7 @@ type NotificationJob struct {
 	Data                 map[string]interface{} `json:"data"`
 	DedupKey             *string                `json:"dedup_key,omitempty"`
 	DeferredRenderRuleId *uuid.UUID             `json:"deferred_render_rule_id,omitempty"`
+	EventMessage         *bool                  `json:"event_message,omitempty"`
 	FailedCount          int                    `json:"failed_count"`
 	JobId                uuid.UUID              `json:"job_id"`
 	NotificationType     string                 `json:"notification_type"`
@@ -13627,6 +13705,15 @@ type PronunciationKnownWordsBody struct {
 	Terms []string `json:"terms"`
 }
 
+// PronunciationRecordingAudioBody defines model for PronunciationRecordingAudioBody.
+type PronunciationRecordingAudioBody struct {
+	AudioSha256  string   `json:"audio_sha256"`
+	DurationMs   *int     `json:"duration_ms,omitempty"`
+	LoudnessLufs *float32 `json:"loudness_lufs,omitempty"`
+	MediaUrl     string   `json:"media_url"`
+	SnrDb        *float32 `json:"snr_db,omitempty"`
+}
+
 // PronunciationSelectionRequest defines model for PronunciationSelectionRequest.
 type PronunciationSelectionRequest struct {
 	Languages *[]string `json:"languages"`
@@ -14731,7 +14818,11 @@ type RevenueCatUserResponse struct {
 
 // ReviewBaseWordRequest defines model for ReviewBaseWordRequest.
 type ReviewBaseWordRequest struct {
-	Action        *string `json:"action,omitempty"`
+	Action           *string `json:"action,omitempty"`
+	ExampleSentences *[]struct {
+		Text        *string `json:"text,omitempty"`
+		Translation *string `json:"translation,omitempty"`
+	} `json:"example_sentences,omitempty"`
 	FactEn        *string `json:"fact_en,omitempty"`
 	FactSourceUrl *string `json:"fact_source_url,omitempty"`
 	Locked        *bool   `json:"locked,omitempty"`
@@ -16136,6 +16227,11 @@ type SingletonBaseWordContentService struct {
 	Data BaseWordContentService `json:"data"`
 }
 
+// SingletonBaseWordExamplesResponse defines model for SingletonBaseWordExamplesResponse.
+type SingletonBaseWordExamplesResponse struct {
+	Data BaseWordExamplesResponse `json:"data"`
+}
+
 // SingletonBaseWordList defines model for SingletonBaseWordList.
 type SingletonBaseWordList struct {
 	Data []BaseWordCms `json:"data"`
@@ -17259,6 +17355,11 @@ type SingletonLegalHoldResult struct {
 // SingletonLevelCheckV3 defines model for SingletonLevelCheckV3.
 type SingletonLevelCheckV3 struct {
 	Data LevelCheckV3 `json:"data"`
+}
+
+// SingletonLexiconCandidatesResponse defines model for SingletonLexiconCandidatesResponse.
+type SingletonLexiconCandidatesResponse struct {
+	Data LexiconCandidatesResponse `json:"data"`
 }
 
 // SingletonLinkRevenueCatUserResponse defines model for SingletonLinkRevenueCatUserResponse.
@@ -18964,6 +19065,7 @@ type SocialCommentJob struct {
 	Attempt     int       `json:"attempt"`
 	ChannelId   string    `json:"channel_id"`
 	ChannelName string    `json:"channel_name"`
+	CheckOnly   bool      `json:"check_only"`
 	Comment     string    `json:"comment"`
 	ExternalUrl string    `json:"external_url"`
 	Language    string    `json:"language"`
@@ -19045,42 +19147,47 @@ type SocialImportResponse struct {
 
 // SocialPost defines model for SocialPost.
 type SocialPost struct {
-	AudioMediaId  *uuid.UUID      `json:"audio_media_id,omitempty"`
-	AudioUrl      string          `json:"audio_url"`
-	BufferPostId  string          `json:"buffer_post_id"`
-	Caption       string          `json:"caption"`
-	CarouselMode  string          `json:"carousel_mode"`
-	ChannelId     string          `json:"channel_id"`
-	CommentError  string          `json:"comment_error"`
-	CommentStatus string          `json:"comment_status"`
-	DueAt         time.Time       `json:"due_at"`
-	ExternalUrl   string          `json:"external_url"`
-	FirstComment  string          `json:"first_comment"`
-	Format        string          `json:"format"`
-	HandOffAt     *time.Time      `json:"hand_off_at,omitempty"`
-	Id            uuid.UUID       `json:"id"`
-	Images        []SocialImage   `json:"images"`
-	InBuffer      bool            `json:"in_buffer"`
-	Kind          string          `json:"kind"`
-	Label         string          `json:"label"`
-	Language      string          `json:"language"`
-	LastError     string          `json:"last_error"`
-	MediaId       *uuid.UUID      `json:"media_id,omitempty"`
-	Platform      string          `json:"platform"`
-	Problems      []SocialProblem `json:"problems"`
-	PublishedAt   *time.Time      `json:"published_at,omitempty"`
-	Rendering     bool            `json:"rendering"`
-	RetryAt       *time.Time      `json:"retry_at,omitempty"`
-	SlideSeconds  float32         `json:"slide_seconds"`
-	Source        string          `json:"source"`
-	Status        string          `json:"status"`
-	Thumbhash     *string         `json:"thumbhash,omitempty"`
-	ThumbnailUrl  string          `json:"thumbnail_url"`
-	Title         string          `json:"title"`
-	UpdatedAt     time.Time       `json:"updated_at"`
-	UpdatedBy     string          `json:"updated_by"`
-	Version       int             `json:"version"`
-	VideoUrl      string          `json:"video_url"`
+	AudioMediaId       *uuid.UUID      `json:"audio_media_id,omitempty"`
+	AudioUrl           string          `json:"audio_url"`
+	BufferPostId       string          `json:"buffer_post_id"`
+	Caption            string          `json:"caption"`
+	CarouselMode       string          `json:"carousel_mode"`
+	ChannelId          string          `json:"channel_id"`
+	CommentError       string          `json:"comment_error"`
+	CommentPostedAt    *time.Time      `json:"comment_posted_at,omitempty"`
+	CommentStatus      string          `json:"comment_status"`
+	CommentText        string          `json:"comment_text"`
+	CommentTextKnown   bool            `json:"comment_text_known"`
+	CommentUnconfirmed bool            `json:"comment_unconfirmed"`
+	CommentUrl         string          `json:"comment_url"`
+	DueAt              time.Time       `json:"due_at"`
+	ExternalUrl        string          `json:"external_url"`
+	FirstComment       string          `json:"first_comment"`
+	Format             string          `json:"format"`
+	HandOffAt          *time.Time      `json:"hand_off_at,omitempty"`
+	Id                 uuid.UUID       `json:"id"`
+	Images             []SocialImage   `json:"images"`
+	InBuffer           bool            `json:"in_buffer"`
+	Kind               string          `json:"kind"`
+	Label              string          `json:"label"`
+	Language           string          `json:"language"`
+	LastError          string          `json:"last_error"`
+	MediaId            *uuid.UUID      `json:"media_id,omitempty"`
+	Platform           string          `json:"platform"`
+	Problems           []SocialProblem `json:"problems"`
+	PublishedAt        *time.Time      `json:"published_at,omitempty"`
+	Rendering          bool            `json:"rendering"`
+	RetryAt            *time.Time      `json:"retry_at,omitempty"`
+	SlideSeconds       float32         `json:"slide_seconds"`
+	Source             string          `json:"source"`
+	Status             string          `json:"status"`
+	Thumbhash          *string         `json:"thumbhash,omitempty"`
+	ThumbnailUrl       string          `json:"thumbnail_url"`
+	Title              string          `json:"title"`
+	UpdatedAt          time.Time       `json:"updated_at"`
+	UpdatedBy          string          `json:"updated_by"`
+	Version            int             `json:"version"`
+	VideoUrl           string          `json:"video_url"`
 }
 
 // SocialPostCreateRequest defines model for SocialPostCreateRequest.
@@ -24219,6 +24326,9 @@ type GetApiV3FeedbackParams struct {
 
 	// EndDate End of created_at range, YYYY-MM-DD (inclusive)
 	EndDate *string `form:"end_date,omitempty" json:"end_date,omitempty"`
+
+	// Unanswered true: only feedback with no admin reply after the learner's latest message, whatever its status; false: only answered.
+	Unanswered *bool `form:"unanswered,omitempty" json:"unanswered,omitempty"`
 }
 
 // GetApiV3FeedbackFeaturesParams defines parameters for GetApiV3FeedbackFeatures.
@@ -26066,6 +26176,9 @@ type GetInternalApiV3FeedbackParams struct {
 	// Status Filter results by status.
 	Status *string `form:"status,omitempty" json:"status,omitempty"`
 
+	// Unanswered true: only feedback with no admin reply after the learner's latest message; false: only answered.
+	Unanswered *bool `form:"unanswered,omitempty" json:"unanswered,omitempty"`
+
 	// UserId Filter feedback by user UUID.
 	UserId *string `form:"user_id,omitempty" json:"user_id,omitempty"`
 }
@@ -26553,6 +26666,9 @@ type GetLearnerProfileInternalLearnerProfileGetParams struct {
 	// LearningLanguageCode Learning-language code (canonical)
 	LearningLanguageCode string `form:"learning_language_code" json:"learning_language_code"`
 }
+
+// GrowDictionaryInternalLexiconGrowthDailyPostJSONBody defines parameters for GrowDictionaryInternalLexiconGrowthDailyPost.
+type GrowDictionaryInternalLexiconGrowthDailyPostJSONBody = LexiconGrowthRequest
 
 // RunPronunciationSelectionInternalLexiconPronunciationSelectionDailyPostJSONBody defines parameters for RunPronunciationSelectionInternalLexiconPronunciationSelectionDailyPost.
 type RunPronunciationSelectionInternalLexiconPronunciationSelectionDailyPostJSONBody = PronunciationSelectionRequest
@@ -28493,11 +28609,17 @@ type PostInternalIngestIngestedUrlsJSONRequestBody = IngestedURLsRequest
 // PostInternalKielotvVideoIdClaimForTranscriptionJSONRequestBody defines body for PostInternalKielotvVideoIdClaimForTranscription for application/json ContentType.
 type PostInternalKielotvVideoIdClaimForTranscriptionJSONRequestBody = ClaimContentVersionForProcessingRequest
 
+// PutInternalKlearnBaseWordsBaseWordIdExamplesJSONRequestBody defines body for PutInternalKlearnBaseWordsBaseWordIdExamples for application/json ContentType.
+type PutInternalKlearnBaseWordsBaseWordIdExamplesJSONRequestBody = BaseWordExamplesBody
+
 // CreateConversationDrillsInternalKlearnConversationDrillsPostJSONRequestBody defines body for CreateConversationDrillsInternalKlearnConversationDrillsPost for application/json ContentType.
 type CreateConversationDrillsInternalKlearnConversationDrillsPostJSONRequestBody = CreateConversationDrillsRequest
 
 // CreateCustomExerciseDeckInternalKlearnExerciseDecksPostJSONRequestBody defines body for CreateCustomExerciseDeckInternalKlearnExerciseDecksPost for application/json ContentType.
 type CreateCustomExerciseDeckInternalKlearnExerciseDecksPostJSONRequestBody = CreateCustomDeckRequest
+
+// PostInternalKlearnLexiconCandidatesJSONRequestBody defines body for PostInternalKlearnLexiconCandidates for application/json ContentType.
+type PostInternalKlearnLexiconCandidatesJSONRequestBody = LexiconCandidatesBody
 
 // PostInternalKlearnPronunciationCandidatesJSONRequestBody defines body for PostInternalKlearnPronunciationCandidates for application/json ContentType.
 type PostInternalKlearnPronunciationCandidatesJSONRequestBody = PronunciationCandidateBody
@@ -28510,6 +28632,9 @@ type PostInternalKlearnPronunciationCandidatesCandidateIdJudgementsJSONRequestBo
 
 // PostInternalKlearnPronunciationKnownWordsJSONRequestBody defines body for PostInternalKlearnPronunciationKnownWords for application/json ContentType.
 type PostInternalKlearnPronunciationKnownWordsJSONRequestBody = PronunciationKnownWordsBody
+
+// PostInternalKlearnPronunciationRecordingsCandidateIdCompleteJSONRequestBody defines body for PostInternalKlearnPronunciationRecordingsCandidateIdComplete for application/json ContentType.
+type PostInternalKlearnPronunciationRecordingsCandidateIdCompleteJSONRequestBody = PronunciationRecordingAudioBody
 
 // ClusterTopicListsInternalKlearnTopicListsClusterPostJSONRequestBody defines body for ClusterTopicListsInternalKlearnTopicListsClusterPost for application/json ContentType.
 type ClusterTopicListsInternalKlearnTopicListsClusterPostJSONRequestBody = TopicListClusteringRequest
@@ -28540,6 +28665,9 @@ type BatchUpdateItemSchedulesInternalKlearnUsersUserIdSchedulesPostJSONRequestBo
 
 // GetTextPicksInternalKlearnUsersUserIdTextPicksPostJSONRequestBody defines body for GetTextPicksInternalKlearnUsersUserIdTextPicksPost for application/json ContentType.
 type GetTextPicksInternalKlearnUsersUserIdTextPicksPostJSONRequestBody = TextPicksRequest
+
+// GrowDictionaryInternalLexiconGrowthDailyPostJSONRequestBody defines body for GrowDictionaryInternalLexiconGrowthDailyPost for application/json ContentType.
+type GrowDictionaryInternalLexiconGrowthDailyPostJSONRequestBody = GrowDictionaryInternalLexiconGrowthDailyPostJSONBody
 
 // RunPronunciationSelectionInternalLexiconPronunciationSelectionDailyPostJSONRequestBody defines body for RunPronunciationSelectionInternalLexiconPronunciationSelectionDailyPost for application/json ContentType.
 type RunPronunciationSelectionInternalLexiconPronunciationSelectionDailyPostJSONRequestBody = RunPronunciationSelectionInternalLexiconPronunciationSelectionDailyPostJSONBody

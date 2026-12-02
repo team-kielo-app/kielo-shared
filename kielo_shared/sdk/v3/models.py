@@ -299,6 +299,7 @@ class AddTopicListItemRequest(BaseModel):
 class AdminBroadcastRequest(BaseModel):
     body: str
     deep_link: str | None = None
+    event: bool | None = None
     severity: str | None = None
     target_ids: list[str] | None = None
     target_type: str
@@ -846,11 +847,19 @@ class AppFeedback(BaseModel):
     platform: str | None = None
     rating: int | None = None
     status: str
+    unanswered: bool
     updated_at: AwareDatetime
     user_email: str | None = None
     user_id: UUID_aliased | None = None
     user_learning_language_code: str | None = None
     user_name: str | None = None
+
+
+class AppFeedbackAwaitingCounts(BaseModel):
+    needs_reply: int
+    needs_reply_oldest_at: AwareDatetime | None = None
+    needs_reply_over_24h: int
+    waiting_on_learner: int
 
 
 class AppFeedbackCreateRequest(BaseModel):
@@ -1104,8 +1113,28 @@ class AwardAchievementResponse(BaseModel):
     reason: str | None = None
 
 
+class BaseWordExample(BaseModel):
+    text: str
+    translation: str | None = None
+
+
+class BaseWordExamplesBody(BaseModel):
+    examples: list[BaseWordExample]
+    replace: bool
+
+
+class BaseWordExamplesResponse(BaseModel):
+    updated: bool
+
+
+class ExampleSentence(BaseModel):
+    text: str | None = None
+    translation: str | None = None
+
+
 class BaseWordReviewResult(BaseModel):
     base_word_id: UUID_aliased
+    example_sentences: list[ExampleSentence] | None = None
     exercises_restored: int
     exercises_retired: int
     fact_en: str | None = None
@@ -2301,9 +2330,8 @@ class ConceptHubCommonMistake(CommonMistake):
     pass
 
 
-class ConceptHubExample(BaseModel):
-    text: str | None = None
-    translation: str | None = None
+class ConceptHubExample(ExampleSentence):
+    pass
 
 
 class JobType(StrEnum):
@@ -3553,7 +3581,7 @@ class DictionaryExample(BaseModel):
     fi: str
 
 
-class DictionaryExampleContentService(ConceptHubExample):
+class DictionaryExampleContentService(ExampleSentence):
     pass
 
 
@@ -3641,13 +3669,25 @@ class DiscountCampaignStats(BaseModel):
     shown: int
 
 
+class DiscountCampaignTheme(BaseModel):
+    cta: str
+    field: str
+    field_edge: str
+    figure: str
+    on_cta: str
+    on_field: str
+    on_field_soft: str
+
+
 class DiscountCampaignWrite(BaseModel):
     android_offer_tag: str | None = None
+    art_url: str | None = None
     audience_id: UUID_aliased | None = None
     claim_only: bool | None = None
     clear_audience: bool | None = None
     clear_ends_at: bool | None = None
     clear_starts_at: bool | None = None
+    clear_theme: bool | None = None
     copy_: list[DiscountCampaignCopy] | None = Field(None, alias="copy")
     eligibility: str | None = None
     ends_at: AwareDatetime | None = None
@@ -3661,6 +3701,7 @@ class DiscountCampaignWrite(BaseModel):
     rc_web_discount_code: str | None = None
     starts_at: AwareDatetime | None = None
     status: str | None = None
+    theme: DiscountCampaignTheme | None = None
 
 
 class DomainCount(BaseModel):
@@ -3913,12 +3954,11 @@ class Example(BaseModel):
     translation: str
 
 
-class ExampleSentencePair(BaseModel):
-    text: str
-    translation: str | None = None
+class ExampleSentencePair(BaseWordExample):
+    pass
 
 
-class ExampleSentencePairCms(ConceptHubExample):
+class ExampleSentencePairCms(ExampleSentence):
     pass
 
 
@@ -6597,6 +6637,28 @@ class LevelCheckV3(BaseModel):
     suggested_level: str | None = None
 
 
+class LexiconCandidateInput(BaseModel):
+    source_key: str | None = None
+    term: str
+    user_id: UUID_aliased | None = None
+
+
+class LexiconCandidatesBody(BaseModel):
+    candidates: list[LexiconCandidateInput]
+    learning_language_code: str
+    source: str
+
+
+class LexiconCandidatesResponse(KieloTVPracticeAnswersAccepted):
+    pass
+
+
+class LexiconGrowthRequest(BaseModel):
+    languages: list[str] | None = Field(None, title="Languages")
+    max_words: conint(ge=1, le=200) | None = Field(None, title="Max Words")
+    write: bool | None = Field(True, title="Write")
+
+
 class Lift(BaseModel):
     ci_high: float
     ci_low: float
@@ -7373,6 +7435,7 @@ class NotificationJob(BaseModel):
     data: dict[str, Any]
     dedup_key: str | None = None
     deferred_render_rule_id: UUID_aliased | None = None
+    event_message: bool | None = None
     failed_count: int
     job_id: UUID_aliased
     notification_type: str
@@ -8506,6 +8569,14 @@ class PronunciationKnownWordsBody(BaseModel):
     terms: list[str]
 
 
+class PronunciationRecordingAudioBody(BaseModel):
+    audio_sha256: str
+    duration_ms: int | None = None
+    loudness_lufs: float | None = None
+    media_url: str
+    snr_db: float | None = None
+
+
 class PronunciationSelectionRequest(BaseModel):
     languages: list[str] | None = Field(None, title="Languages")
 
@@ -9274,6 +9345,7 @@ class RevenueCatUserResponse(BaseModel):
 
 class ReviewBaseWordRequest(BaseModel):
     action: str | None = None
+    example_sentences: list[ExampleSentence] | None = None
     fact_en: str | None = None
     fact_source_url: str | None = None
     locked: bool | None = None
@@ -10308,6 +10380,10 @@ class SingletonAwardAchievementResponse(BaseModel):
     data: AwardAchievementResponse
 
 
+class SingletonBaseWordExamplesResponse(BaseModel):
+    data: BaseWordExamplesResponse
+
+
 class SingletonBaseWordReviewResult(BaseModel):
     data: BaseWordReviewResult
 
@@ -10890,6 +10966,10 @@ class SingletonLegalHoldResult(BaseModel):
 
 class SingletonLevelCheckV3(BaseModel):
     data: LevelCheckV3
+
+
+class SingletonLexiconCandidatesResponse(BaseModel):
+    data: LexiconCandidatesResponse
 
 
 class SingletonLinkRevenueCatUserResponse(BaseModel):
@@ -11500,6 +11580,7 @@ class SocialCommentJob(BaseModel):
     attempt: int
     channel_id: str
     channel_name: str
+    check_only: bool
     comment: str
     external_url: str
     language: str
@@ -14427,6 +14508,7 @@ class AIModelFamily(BaseModel):
 
 
 class ActiveCampaign(BaseModel):
+    art_url: str | None = None
     copy_: DiscountCampaignCopy = Field(..., alias="copy")
     ends_at: AwareDatetime | None = None
     id: UUID_aliased
@@ -14435,6 +14517,7 @@ class ActiveCampaign(BaseModel):
     offer_ref: str | None = None
     offers: list[ActiveCampaignOffer]
     percent_off: int | None = None
+    theme: DiscountCampaignTheme | None = None
 
 
 class ActiveCampaignList(BaseModel):
@@ -15445,6 +15528,7 @@ class DictionaryParadigm(BaseModel):
 
 class DiscountCampaign(BaseModel):
     android_offer_tag: str
+    art_url: str
     audience_id: UUID_aliased | None = None
     claim_only: bool
     copy_: list[DiscountCampaignCopy] = Field(..., alias="copy")
@@ -15465,6 +15549,7 @@ class DiscountCampaign(BaseModel):
     starts_at: AwareDatetime | None = None
     stats: DiscountCampaignStats | None = None
     status: str
+    theme: DiscountCampaignTheme | None = None
     updated_at: AwareDatetime
 
 
@@ -17646,7 +17731,12 @@ class SocialPost(BaseModel):
     carousel_mode: str
     channel_id: str
     comment_error: str
+    comment_posted_at: AwareDatetime | None = None
     comment_status: str
+    comment_text: str
+    comment_text_known: bool
+    comment_unconfirmed: bool
+    comment_url: str
     due_at: AwareDatetime
     external_url: str
     first_comment: str

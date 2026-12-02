@@ -4,10 +4,18 @@
   "description": "Shared utilities for Kielo platform services",
   "main": "ts/index.ts",
   "types": "ts/index.ts",
-  "files": ["ts/", "gcs.json"],
+  "files": [
+    "ts/",
+    "gcs.json"
+  ],
   "exports": {
     ".": "./ts/index.ts",
     "./gcs": "./ts/gcs_utils.ts",
-    "./gcs.json": "./gcs.json"
+    "./gcs.json": "./gcs.json",
+    "./api": "./ts/api/index.ts"
+  },
+  "scripts": {
+    "gen:api": "node scripts/gen-api.mjs",
+    "typecheck": "tsc -p tsconfig.json"
   }
 }
