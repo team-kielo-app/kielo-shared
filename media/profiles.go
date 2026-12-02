@@ -45,7 +45,7 @@ type VariantSpec struct {
 	MaxShortSide int
 	MaxFps       int    // mp4 only: frame-rate cap; 0 = keep source fps
 	Quality      int    // codec quality (webp/mp3/CRF for mp4); 0 = processor default
-	Format       string // "webp" | "mp3" | "mp4"; "" = keep source
+	Format       string // "webp" | "jpeg" (images) | "mp3" | "mp4"; "" = keep source
 }
 
 // RetentionPolicy is a profile's lifecycle contract — the single source of
@@ -278,13 +278,17 @@ var profiles = map[string]MediaProfile{
 	},
 	"social-post-image": {
 		// Slides of a social carousel (Instagram carousel, TikTok photo post) and the
-		// stills of its slideshow video. Instagram takes JPEG only, so the upload's
-		// exact bytes are kept and served publicly for Buffer to fetch.
-		Key:            "social-post-image",
-		PathPrefix:     "social-posts/images",
-		AllowedMimes:   []string{"image/jpeg"},
+		// stills of its slideshow video. An admin may drop any common image; the
+		// processor renders "main" as a JPEG (GIF: first frame) because Instagram
+		// takes JPEG only, and it is served publicly for Buffer to fetch.
+		Key:        "social-post-image",
+		PathPrefix: "social-posts/images",
+		AllowedMimes: []string{
+			"image/jpeg", "image/png", "image/webp", "image/heic", "image/heif",
+			"image/heic-sequence", "image/heif-sequence", "image/gif", "image/avif", "image/tiff", "image/bmp",
+		},
 		MaxUploadBytes: 30 * mib,
-		PassThrough:    true,
+		Variants:       []VariantSpec{{Name: "main", Format: "jpeg"}},
 		Access:         AccessPublic,
 		Retention:      RetentionPolicy{},
 		GDPR:           GDPRClass{SubjectFrom: "none", DedupAcrossSubjects: true},

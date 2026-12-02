@@ -4,6 +4,7 @@ import (
 	"context"
 	"net/http"
 	"net/http/httptest"
+	"slices"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -146,15 +147,20 @@ func TestSocialPostVideoProfile(t *testing.T) {
 	}
 }
 
-// Carousel slides and their sound are public and kept as uploaded: Buffer and
-// the KTV toolbox fetch them anonymously, and Instagram takes JPEG only.
+// Carousel slides take any common image and are rendered to a public JPEG
+// (Instagram takes JPEG only); their sound is kept as uploaded.
 func TestSocialPostCarouselProfiles(t *testing.T) {
 	img, ok := ProfileFor("social-post-image")
-	if !ok || !img.PassThrough || img.Access != AccessPublic || img.Retention != (RetentionPolicy{}) {
+	if !ok || img.PassThrough || img.Access != AccessPublic || img.Retention != (RetentionPolicy{}) {
 		t.Fatalf("social-post-image = %+v %v", img, ok)
 	}
-	if len(img.AllowedMimes) != 1 || img.AllowedMimes[0] != "image/jpeg" {
-		t.Fatalf("image mimes = %v, want JPEG only", img.AllowedMimes)
+	if len(img.Variants) != 1 || img.Variants[0].Name != "main" || img.Variants[0].Format != "jpeg" {
+		t.Fatalf("image variants = %+v, want one jpeg main", img.Variants)
+	}
+	for _, m := range []string{"image/jpeg", "image/png", "image/webp", "image/heic", "image/heif", "image/gif", "image/avif"} {
+		if !slices.Contains(img.AllowedMimes, m) {
+			t.Fatalf("image mimes %v missing %s", img.AllowedMimes, m)
+		}
 	}
 	aud, ok := ProfileFor("social-post-audio")
 	if !ok || !aud.PassThrough || aud.Access != AccessPublic {
