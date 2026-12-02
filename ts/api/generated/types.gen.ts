@@ -13540,6 +13540,8 @@ export type SocialPost = {
     updated_by: string;
     version: number;
     video_url: string;
+    buffer_limited_until?: string;
+    needs_hand: boolean;
 };
 
 export type SocialPostCreateRequest = {
@@ -13716,6 +13718,10 @@ export type SocialProfileSummary = {
     runner?: ProfileRunner;
     status: string;
     updated_at?: string;
+};
+
+export type SocialPublishByHandRequest = {
+    external_url: string;
 };
 
 export type SocialPublishingRequest = {
@@ -20347,6 +20353,56 @@ export type PostAdminApiV3SocialPostsPostIdHoldResponses = {
 };
 
 export type PostAdminApiV3SocialPostsPostIdHoldResponse = PostAdminApiV3SocialPostsPostIdHoldResponses[keyof PostAdminApiV3SocialPostsPostIdHoldResponses];
+
+export type PostAdminApiV3SocialPostsPostIdPublishedByHandData = {
+    body: SocialPublishByHandRequest;
+    path: {
+        /**
+         * UUID of the post
+         */
+        post_id: string;
+    };
+    query?: never;
+    url: '/admin/api/v3/social/posts/{post_id}/published-by-hand';
+};
+
+export type PostAdminApiV3SocialPostsPostIdPublishedByHandErrors = {
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    400: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    401: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    404: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    409: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    422: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    500: CanonicalError;
+};
+
+export type PostAdminApiV3SocialPostsPostIdPublishedByHandError = PostAdminApiV3SocialPostsPostIdPublishedByHandErrors[keyof PostAdminApiV3SocialPostsPostIdPublishedByHandErrors];
+
+export type PostAdminApiV3SocialPostsPostIdPublishedByHandResponses = {
+    /**
+     * Success
+     */
+    200: SingletonSocialPost;
+};
+
+export type PostAdminApiV3SocialPostsPostIdPublishedByHandResponse = PostAdminApiV3SocialPostsPostIdPublishedByHandResponses[keyof PostAdminApiV3SocialPostsPostIdPublishedByHandResponses];
 
 export type GetAdminApiV3SocialProfileRunsRunIdData = {
     body?: never;
