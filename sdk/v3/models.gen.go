@@ -18570,6 +18570,16 @@ type SingletonSocialCommentFinishResponse struct {
 	Data SocialCommentFinishResponse `json:"data"`
 }
 
+// SingletonSocialCommentHandover defines model for SingletonSocialCommentHandover.
+type SingletonSocialCommentHandover struct {
+	Data SocialCommentHandover `json:"data"`
+}
+
+// SingletonSocialCommentPhoneTicket defines model for SingletonSocialCommentPhoneTicket.
+type SingletonSocialCommentPhoneTicket struct {
+	Data SocialCommentPhoneTicket `json:"data"`
+}
+
 // SingletonSocialCommentRun defines model for SingletonSocialCommentRun.
 type SingletonSocialCommentRun struct {
 	Data SocialCommentRun `json:"data"`
@@ -19568,11 +19578,49 @@ type SocialCommentFinishResponse struct {
 	PostId        uuid.UUID `json:"post_id"`
 }
 
+// SocialCommentHandover defines model for SocialCommentHandover.
+type SocialCommentHandover struct {
+	ChannelId     string    `json:"channel_id"`
+	ExpiresAt     time.Time `json:"expires_at"`
+	Language      string    `json:"language"`
+	NotifyId      string    `json:"notify_id"`
+	Phone         string    `json:"phone"`
+	Platform      string    `json:"platform"`
+	PostId        uuid.UUID `json:"post_id"`
+	Reason        string    `json:"reason"`
+	Resolution    string    `json:"resolution"`
+	RunId         uuid.UUID `json:"run_id"`
+	ScreenshotUrl *string   `json:"screenshot_url,omitempty"`
+	Since         time.Time `json:"since"`
+	Title         string    `json:"title"`
+}
+
+// SocialCommentHandoverReleaseRequest defines model for SocialCommentHandoverReleaseRequest.
+type SocialCommentHandoverReleaseRequest struct {
+	RunnerId string `json:"runner_id"`
+}
+
+// SocialCommentHandoverRequest defines model for SocialCommentHandoverRequest.
+type SocialCommentHandoverRequest struct {
+	NotifyId *string `json:"notify_id,omitempty"`
+	Phone    *string `json:"phone,omitempty"`
+	Reason   string  `json:"reason"`
+	RunnerId string  `json:"runner_id"`
+}
+
+// SocialCommentHandoverState defines model for SocialCommentHandoverState.
+type SocialCommentHandoverState struct {
+	PostId     uuid.UUID `json:"post_id"`
+	Resolution string    `json:"resolution"`
+	Status     string    `json:"status"`
+}
+
 // SocialCommentJob defines model for SocialCommentJob.
 type SocialCommentJob struct {
 	Attempt     int       `json:"attempt"`
 	ChannelId   string    `json:"channel_id"`
 	ChannelName string    `json:"channel_name"`
+	CheckFirst  bool      `json:"check_first"`
 	CheckOnly   bool      `json:"check_only"`
 	Comment     string    `json:"comment"`
 	ExternalUrl string    `json:"external_url"`
@@ -19581,22 +19629,29 @@ type SocialCommentJob struct {
 	PostId      uuid.UUID `json:"post_id"`
 }
 
+// SocialCommentPhoneTicket defines model for SocialCommentPhoneTicket.
+type SocialCommentPhoneTicket struct {
+	ExpiresIn int    `json:"expires_in"`
+	Url       string `json:"url"`
+}
+
 // SocialCommentRun defines model for SocialCommentRun.
 type SocialCommentRun struct {
-	CreatedAt   time.Time              `json:"created_at"`
-	Error       string                 `json:"error"`
-	Failed      int                    `json:"failed"`
-	FinishedAt  *time.Time             `json:"finished_at,omitempty"`
-	Id          uuid.UUID              `json:"id"`
-	Items       []SocialCommentRunItem `json:"items"`
-	Language    string                 `json:"language"`
-	LeaseUntil  *time.Time             `json:"lease_until,omitempty"`
-	Posted      int                    `json:"posted"`
-	RequestedBy string                 `json:"requested_by"`
-	RunnerId    string                 `json:"runner_id"`
-	Skipped     int                    `json:"skipped"`
-	StartedAt   *time.Time             `json:"started_at,omitempty"`
-	Status      string                 `json:"status"`
+	CreatedAt   time.Time                     `json:"created_at"`
+	Error       string                        `json:"error"`
+	Failed      int                           `json:"failed"`
+	FinishedAt  *time.Time                    `json:"finished_at,omitempty"`
+	Handovers   *[]SocialCommentHandoverState `json:"handovers,omitempty"`
+	Id          uuid.UUID                     `json:"id"`
+	Items       []SocialCommentRunItem        `json:"items"`
+	Language    string                        `json:"language"`
+	LeaseUntil  *time.Time                    `json:"lease_until,omitempty"`
+	Posted      int                           `json:"posted"`
+	RequestedBy string                        `json:"requested_by"`
+	RunnerId    string                        `json:"runner_id"`
+	Skipped     int                           `json:"skipped"`
+	StartedAt   *time.Time                    `json:"started_at,omitempty"`
+	Status      string                        `json:"status"`
 }
 
 // SocialCommentRunFinishRequest defines model for SocialCommentRunFinishRequest.
@@ -19608,7 +19663,8 @@ type SocialCommentRunFinishRequest struct {
 
 // SocialCommentRunHeartbeatRequest defines model for SocialCommentRunHeartbeatRequest.
 type SocialCommentRunHeartbeatRequest struct {
-	RunnerId string `json:"runner_id"`
+	Ack      *[]uuid.UUID `json:"ack,omitempty"`
+	RunnerId string       `json:"runner_id"`
 }
 
 // SocialCommentRunItem defines model for SocialCommentRunItem.
@@ -29291,6 +29347,12 @@ type PostInternalAgentSocialCommentsClaimJSONRequestBody = SocialCommentClaimReq
 
 // PostInternalAgentSocialCommentsPostIdFinishJSONRequestBody defines body for PostInternalAgentSocialCommentsPostIdFinish for application/json ContentType.
 type PostInternalAgentSocialCommentsPostIdFinishJSONRequestBody = SocialCommentFinishRequest
+
+// PostInternalAgentSocialCommentsPostIdHandoverJSONRequestBody defines body for PostInternalAgentSocialCommentsPostIdHandover for application/json ContentType.
+type PostInternalAgentSocialCommentsPostIdHandoverJSONRequestBody = SocialCommentHandoverRequest
+
+// PostInternalAgentSocialCommentsPostIdHandoverReleaseJSONRequestBody defines body for PostInternalAgentSocialCommentsPostIdHandoverRelease for application/json ContentType.
+type PostInternalAgentSocialCommentsPostIdHandoverReleaseJSONRequestBody = SocialCommentHandoverReleaseRequest
 
 // PostInternalAgentSocialProfileRunsClaimJSONRequestBody defines body for PostInternalAgentSocialProfileRunsClaim for application/json ContentType.
 type PostInternalAgentSocialProfileRunsClaimJSONRequestBody = ProfileClaimRequest

@@ -13097,6 +13097,14 @@ export type SingletonSocialCommentFinishResponse = {
     data: SocialCommentFinishResponse;
 };
 
+export type SingletonSocialCommentHandover = {
+    data: SocialCommentHandover;
+};
+
+export type SingletonSocialCommentPhoneTicket = {
+    data: SocialCommentPhoneTicket;
+};
+
 export type SingletonSocialCommentRun = {
     data: SocialCommentRun;
 };
@@ -13854,10 +13862,44 @@ export type SocialCommentFinishResponse = {
     post_id: string;
 };
 
+export type SocialCommentHandover = {
+    channel_id: string;
+    expires_at: string;
+    language: string;
+    notify_id: string;
+    phone: string;
+    platform: string;
+    post_id: string;
+    reason: string;
+    resolution: string;
+    run_id: string;
+    screenshot_url?: string;
+    since: string;
+    title: string;
+};
+
+export type SocialCommentHandoverReleaseRequest = {
+    runner_id: string;
+};
+
+export type SocialCommentHandoverRequest = {
+    notify_id?: string;
+    phone?: string;
+    reason: string;
+    runner_id: string;
+};
+
+export type SocialCommentHandoverState = {
+    post_id: string;
+    resolution: string;
+    status: string;
+};
+
 export type SocialCommentJob = {
     attempt: number;
     channel_id: string;
     channel_name: string;
+    check_first: boolean;
     check_only: boolean;
     comment: string;
     external_url: string;
@@ -13866,11 +13908,17 @@ export type SocialCommentJob = {
     post_id: string;
 };
 
+export type SocialCommentPhoneTicket = {
+    expires_in: number;
+    url: string;
+};
+
 export type SocialCommentRun = {
     created_at: string;
     error: string;
     failed: number;
     finished_at?: string;
+    handovers?: Array<SocialCommentHandoverState>;
     id: string;
     items: Array<SocialCommentRunItem>;
     language: string;
@@ -13890,6 +13938,7 @@ export type SocialCommentRunFinishRequest = {
 };
 
 export type SocialCommentRunHeartbeatRequest = {
+    ack?: Array<string>;
     runner_id: string;
 };
 
@@ -20549,6 +20598,144 @@ export type PutAdminApiV3SocialChannelsChannelIdCommentsResponses = {
 };
 
 export type PutAdminApiV3SocialChannelsChannelIdCommentsResponse = PutAdminApiV3SocialChannelsChannelIdCommentsResponses[keyof PutAdminApiV3SocialChannelsChannelIdCommentsResponses];
+
+export type PostAdminApiV3SocialCommentHandoversPostIdDoneData = {
+    body?: never;
+    path: {
+        /**
+         * UUID of the social post
+         */
+        post_id: string;
+    };
+    query?: never;
+    url: '/admin/api/v3/social/comment-handovers/{post_id}/done';
+};
+
+export type PostAdminApiV3SocialCommentHandoversPostIdDoneErrors = {
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    400: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    401: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    404: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    500: CanonicalError;
+};
+
+export type PostAdminApiV3SocialCommentHandoversPostIdDoneError = PostAdminApiV3SocialCommentHandoversPostIdDoneErrors[keyof PostAdminApiV3SocialCommentHandoversPostIdDoneErrors];
+
+export type PostAdminApiV3SocialCommentHandoversPostIdDoneResponses = {
+    /**
+     * Success
+     */
+    200: SingletonSocialCommentHandover;
+};
+
+export type PostAdminApiV3SocialCommentHandoversPostIdDoneResponse = PostAdminApiV3SocialCommentHandoversPostIdDoneResponses[keyof PostAdminApiV3SocialCommentHandoversPostIdDoneResponses];
+
+export type PostAdminApiV3SocialCommentHandoversPostIdOpenPhoneData = {
+    body?: never;
+    path: {
+        /**
+         * UUID of the social post
+         */
+        post_id: string;
+    };
+    query?: never;
+    url: '/admin/api/v3/social/comment-handovers/{post_id}/open-phone';
+};
+
+export type PostAdminApiV3SocialCommentHandoversPostIdOpenPhoneErrors = {
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    400: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    401: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    403: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    404: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    409: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    500: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    503: CanonicalError;
+};
+
+export type PostAdminApiV3SocialCommentHandoversPostIdOpenPhoneError = PostAdminApiV3SocialCommentHandoversPostIdOpenPhoneErrors[keyof PostAdminApiV3SocialCommentHandoversPostIdOpenPhoneErrors];
+
+export type PostAdminApiV3SocialCommentHandoversPostIdOpenPhoneResponses = {
+    /**
+     * Success
+     */
+    200: SingletonSocialCommentPhoneTicket;
+};
+
+export type PostAdminApiV3SocialCommentHandoversPostIdOpenPhoneResponse = PostAdminApiV3SocialCommentHandoversPostIdOpenPhoneResponses[keyof PostAdminApiV3SocialCommentHandoversPostIdOpenPhoneResponses];
+
+export type PostAdminApiV3SocialCommentHandoversPostIdSkipData = {
+    body?: never;
+    path: {
+        /**
+         * UUID of the social post
+         */
+        post_id: string;
+    };
+    query?: never;
+    url: '/admin/api/v3/social/comment-handovers/{post_id}/skip';
+};
+
+export type PostAdminApiV3SocialCommentHandoversPostIdSkipErrors = {
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    400: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    401: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    404: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    500: CanonicalError;
+};
+
+export type PostAdminApiV3SocialCommentHandoversPostIdSkipError = PostAdminApiV3SocialCommentHandoversPostIdSkipErrors[keyof PostAdminApiV3SocialCommentHandoversPostIdSkipErrors];
+
+export type PostAdminApiV3SocialCommentHandoversPostIdSkipResponses = {
+    /**
+     * Success
+     */
+    200: SingletonSocialCommentHandover;
+};
+
+export type PostAdminApiV3SocialCommentHandoversPostIdSkipResponse = PostAdminApiV3SocialCommentHandoversPostIdSkipResponses[keyof PostAdminApiV3SocialCommentHandoversPostIdSkipResponses];
 
 export type GetAdminApiV3SocialCommentRunsData = {
     body?: never;

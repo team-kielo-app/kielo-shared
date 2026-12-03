@@ -11904,16 +11904,55 @@ class SocialCommentFinishResponse(BaseModel):
     post_id: UUID_aliased
 
 
+class SocialCommentHandover(BaseModel):
+    channel_id: str
+    expires_at: AwareDatetime
+    language: str
+    notify_id: str
+    phone: str
+    platform: str
+    post_id: UUID_aliased
+    reason: str
+    resolution: str
+    run_id: UUID_aliased
+    screenshot_url: str | None = None
+    since: AwareDatetime
+    title: str
+
+
+class SocialCommentHandoverReleaseRequest(BaseModel):
+    runner_id: str
+
+
+class SocialCommentHandoverRequest(BaseModel):
+    notify_id: str | None = None
+    phone: str | None = None
+    reason: str
+    runner_id: str
+
+
+class SocialCommentHandoverState(BaseModel):
+    post_id: UUID_aliased
+    resolution: str
+    status: str
+
+
 class SocialCommentJob(BaseModel):
     attempt: int
     channel_id: str
     channel_name: str
+    check_first: bool
     check_only: bool
     comment: str
     external_url: str
     language: str
     platform: str
     post_id: UUID_aliased
+
+
+class SocialCommentPhoneTicket(BaseModel):
+    expires_in: int
+    url: str
 
 
 class SocialCommentRunFinishRequest(BaseModel):
@@ -11923,6 +11962,7 @@ class SocialCommentRunFinishRequest(BaseModel):
 
 
 class SocialCommentRunHeartbeatRequest(BaseModel):
+    ack: list[UUID_aliased] | None = None
     runner_id: str
 
 
@@ -17773,6 +17813,14 @@ class SingletonSocialCommentFinishResponse(BaseModel):
     data: SocialCommentFinishResponse
 
 
+class SingletonSocialCommentHandover(BaseModel):
+    data: SocialCommentHandover
+
+
+class SingletonSocialCommentPhoneTicket(BaseModel):
+    data: SocialCommentPhoneTicket
+
+
 class SingletonSocialHoldResponse(BaseModel):
     data: SocialHoldResponse
 
@@ -18259,6 +18307,7 @@ class SocialCommentRun(BaseModel):
     error: str
     failed: int
     finished_at: AwareDatetime | None = None
+    handovers: list[SocialCommentHandoverState] | None = None
     id: UUID_aliased
     items: list[SocialCommentRunItem]
     language: str
