@@ -48,6 +48,24 @@ export type AiConversation = {
     title: string;
 };
 
+export type AiDailyModel = {
+    calls: number;
+    model: string;
+    provider: string;
+    usd: number;
+};
+
+export type AiDailyUsage = {
+    accepted: number;
+    by_model: Array<AiDailyModel>;
+    calls: number;
+    day: string;
+    errors: number;
+    partial?: boolean;
+    rejected: number;
+    usd: number;
+};
+
 export type AiEvalRun = {
     created_at: string;
     error?: string;
@@ -103,6 +121,7 @@ export type AiModelFamily = {
     calls_today: number;
     candidate?: AiCandidate;
     cost_per_good_item_usd?: number;
+    daily?: Array<AiDailyUsage>;
     daily_budget_usd?: number;
     error_rate: number;
     family: string;
@@ -1019,11 +1038,19 @@ export type AppFeedback = {
     platform?: string;
     rating?: number;
     status: string;
+    unanswered: boolean;
     updated_at: string;
     user_email?: string;
     user_id?: string;
     user_learning_language_code?: string;
     user_name?: string;
+};
+
+export type AppFeedbackAwaitingCounts = {
+    needs_reply: number;
+    needs_reply_oldest_at?: string;
+    needs_reply_over_24h: number;
+    waiting_on_learner: number;
 };
 
 export type AppFeedbackCreateRequest = {
@@ -1325,6 +1352,7 @@ export type Attribution = {
 export type Audience = {
     archived_at?: string;
     count?: number;
+    counted_at?: string;
     created_at: string;
     created_by?: string;
     definition: unknown;
@@ -1345,6 +1373,7 @@ export type AudienceLanguageCount = {
 
 export type AudienceList = {
     audiences: Array<Audience>;
+    partial?: Array<string>;
 };
 
 export type AudiencePlatformCount = {
@@ -1492,12 +1521,23 @@ export type BaseWordContentService = {
     user_status?: string;
 };
 
+export type BaseWordExample = {
+    text: string;
+    translation?: string;
+};
+
+export type BaseWordExamplesBody = {
+    examples: Array<BaseWordExample>;
+    replace: boolean;
+};
+
+export type BaseWordExamplesResponse = {
+    updated: boolean;
+};
+
 export type BaseWordReviewResult = {
     base_word_id: string;
-    example_sentences?: Array<{
-        text?: string;
-        translation?: string;
-    }>;
+    example_sentences: Array<BaseWordExample>;
     exercises_restored: number;
     exercises_retired: number;
     fact_en?: string;
@@ -2151,16 +2191,18 @@ export type CommsCampaignValidateResult = {
 
 export type CommsCommunicationHistoryListResponse = {
     data: Array<CommsCommunicationLog>;
-    meta: CommsOffsetMeta;
+    meta: CommsHistoryMeta;
 };
 
 export type CommsCommunicationLog = {
     CreatedAt: string;
     ID: string;
+    JourneyID?: string;
     Metadata: {
         [key: string]: unknown;
     };
     Recipient: string;
+    RuleID?: string;
     Status: string;
     TemplateID: string;
     Type: string;
@@ -2315,6 +2357,12 @@ export type CommsGlobalRule = {
     };
     updated_at?: string;
     updated_by?: string;
+};
+
+export type CommsHistoryMeta = {
+    limit: number;
+    offset: number;
+    total: number;
 };
 
 export type CommsLaneRule = {
@@ -2956,7 +3004,7 @@ export type CommsUserSearchHit = {
 
 export type CommunicationHistoryListResponse = {
     data: Array<CommunicationLog>;
-    meta: OffsetMeta;
+    meta: HistoryMeta;
 };
 
 export type CommunicationLog = {
@@ -2967,6 +3015,7 @@ export type CommunicationLog = {
     DeliveryID?: string;
     EventType: string;
     ID: string;
+    JourneyID?: string;
     Metadata: {
         [key: string]: unknown;
     };
@@ -3127,6 +3176,40 @@ export type ContentEntrySummary = {
 
 export type ContentVersionStatusResponse = {
     status: string;
+};
+
+export type ContinueDevice = {
+    name?: string;
+    platform: string;
+    this_device: boolean;
+};
+
+export type ContinueEntry = {
+    device: ContinueDevice;
+    image_url?: string;
+    item_id: string;
+    kind: string;
+    position: unknown;
+    progress: number;
+    subtitle?: string;
+    title: string;
+    updated_at: string;
+};
+
+export type ContinueRequest = {
+    finished: boolean;
+    image_url?: string;
+    item_id: string;
+    kind: string;
+    position: unknown;
+    progress: number;
+    subtitle?: string;
+    title: string;
+};
+
+export type ContinueResponse = {
+    item?: ContinueEntry;
+    recent: Array<ContinueEntry>;
 };
 
 export type ConversationBriefWord = {
@@ -4174,6 +4257,12 @@ export type DailyChallengeV3 = {
     title?: string;
 };
 
+export type DailyCount = {
+    day: string;
+    entered: number;
+    exited: number;
+};
+
 export type DataQualityIssuesPage = {
     issues: Array<IssueRow>;
     limit: number;
@@ -4215,6 +4304,17 @@ export type DeleteVoiceAgentResponse = {
     message: string;
 };
 
+export type Device = {
+    app_version?: string;
+    id: string;
+    last_active_at: string;
+    name?: string;
+    platform: string;
+    push_enabled: boolean;
+    signed_in_at: string;
+    this_device: boolean;
+};
+
 export type DevicePreferences = {
     device_id: string;
     notifications: NotificationPreferences;
@@ -4234,6 +4334,10 @@ export type DevicePreferencesUserService = {
     support_language_code: string;
     support_language_source?: string;
     user_id: string;
+};
+
+export type DevicesResponse = {
+    devices: Array<Device>;
 };
 
 export type DictionaryCacheInvalidateRequest = {
@@ -5135,6 +5239,7 @@ export type Feedback = {
     message: string;
     platform?: string;
     rating?: number;
+    reply_draft?: FeedbackReplyDraft;
     status: string;
     unanswered: boolean;
     updated_at: string;
@@ -5142,6 +5247,13 @@ export type Feedback = {
     user_id?: string;
     user_learning_language_code?: string;
     user_name?: string;
+};
+
+export type FeedbackAwaitingCounts = {
+    needs_reply: number;
+    needs_reply_oldest_at?: string;
+    needs_reply_over_24h: number;
+    waiting_on_learner: number;
 };
 
 export type FeedbackCreateRequest = {
@@ -5219,6 +5331,48 @@ export type FeedbackMessageMedia = {
         [key: string]: string;
     };
     width?: number;
+};
+
+export type FeedbackReplyDraft = {
+    author: FeedbackReplyDraftAuthor;
+    body: string;
+    created_at: string;
+    decided_at?: string;
+    decided_by_name?: string;
+    feedback_id: string;
+    id: string;
+    locale?: string;
+    sent_body?: string;
+    sent_message_id?: string;
+    status: string;
+    updated_at: string;
+};
+
+export type FeedbackReplyDraftApproveRequest = {
+    body?: string;
+};
+
+export type FeedbackReplyDraftApproveResponse = {
+    already_sent: boolean;
+    draft: FeedbackReplyDraft;
+    message?: FeedbackMessageCms;
+};
+
+export type FeedbackReplyDraftAuthor = {
+    id?: string;
+    kind: string;
+    name: string;
+};
+
+export type FeedbackReplyDraftPutRequest = {
+    body: string;
+    locale?: string;
+};
+
+export type FeedbackReplyDraftView = {
+    draft?: FeedbackReplyDraft;
+    feedback_user_id?: string;
+    messages: Array<FeedbackMessageCms>;
 };
 
 export type FeedbackUpdateRequest = {
@@ -5578,6 +5732,50 @@ export type GrowthCancellations = {
     refunds: Array<GrowthRefund>;
 };
 
+export type GrowthCharge = {
+    amount: number;
+    amount_eur?: number;
+    attribution: string;
+    campaign_id?: string;
+    campaign_name?: string;
+    charged_at: string;
+    currency: string;
+    first_charge: boolean;
+    id: string;
+    kind: string;
+    learner_id: string;
+    learner_known: boolean;
+    learner_label: string;
+    partner_id?: string;
+    partner_name?: string;
+    plan: string;
+    platform: string;
+    refunded_at?: string;
+    status: string;
+    store: string;
+    will_renew?: boolean;
+};
+
+export type GrowthCharges = {
+    charges: Array<GrowthCharge>;
+    definitions: {
+        [key: string]: string;
+    };
+    from: string;
+    next_page_key?: string;
+    summary: GrowthChargesSummary;
+    to: string;
+    total_count: number;
+};
+
+export type GrowthChargesSummary = {
+    charges: number;
+    first_charges: number;
+    refunded_charges: number;
+    revenue_eur: number;
+    unconverted_charges: number;
+};
+
 export type GrowthExcluded = {
     sandbox_charges: number;
     test_learner_charges: number;
@@ -5628,6 +5826,8 @@ export type GrowthFxRateList = {
 
 export type GrowthKpis = {
     active_subscribers: number;
+    cancelling?: number;
+    charges: number;
     churned: number;
     mrr_eur: number;
     net_eur: number;
@@ -5635,6 +5835,43 @@ export type GrowthKpis = {
     refunds_eur: number;
     renewals: number;
     revenue_eur: number;
+};
+
+export type GrowthLanguageCount = {
+    language: string;
+    new: number;
+    paying: number;
+    will_not_renew: number;
+};
+
+export type GrowthLanguageUnattributed = {
+    no_app_language: number;
+    no_learning_language: number;
+};
+
+export type GrowthLearnerLanguageCell = {
+    app: string;
+    learning: string;
+    new: number;
+    paying: number;
+    will_not_renew: number;
+};
+
+export type GrowthLearnerLanguages = {
+    as_of: string;
+    by_app: Array<GrowthLanguageCount>;
+    by_learning: Array<GrowthLanguageCount>;
+    definitions: {
+        [key: string]: string;
+    };
+    from: string;
+    matrix: Array<GrowthLearnerLanguageCell>;
+    new_in_window: number;
+    platform?: string;
+    to: string;
+    total_paying: number;
+    unattributed: GrowthLanguageUnattributed;
+    will_not_renew?: number;
 };
 
 export type GrowthOverview = {
@@ -5660,6 +5897,7 @@ export type GrowthRefund = {
     amount_eur: number;
     charged_at: string;
     learner: string;
+    learner_id: string;
     plan: string;
     platform: string;
     refunded_at: string;
@@ -5680,10 +5918,26 @@ export type GrowthRetentionCohort = {
 
 export type GrowthSeriesPoint = {
     active_subscribers: number;
+    charges: number;
+    churned: number;
+    complete: boolean;
     mrr_eur: number;
+    net_eur: number;
     new_subscribers: number;
+    refunds_eur: number;
+    renewals: number;
     revenue_eur: number;
     start: string;
+};
+
+export type GuestPlusMoveResponse = {
+    plans_moved: number;
+    rc_transferred: boolean;
+};
+
+export type GuestPlusResult = {
+    plans_moved: number;
+    rc_transferred: boolean;
 };
 
 export type GuestRequest = {
@@ -5708,6 +5962,12 @@ export type HintResponse = {
         [key: string]: HintCard;
     };
     source?: string;
+};
+
+export type HistoryMeta = {
+    limit: number;
+    offset: number;
+    total: number;
 };
 
 export type ImageChecksums = {
@@ -5788,6 +6048,7 @@ export type IngestedUrlsResponse = {
 
 export type InternalMergeGuestRequest = {
     from_user_id: string;
+    plus_only?: boolean;
 };
 
 export type InvalidateCacheResponse = {
@@ -5878,6 +6139,7 @@ export type JoinSessionResponse = {
 export type Journey = {
     audience_id?: string;
     created_at: string;
+    daily?: Array<DailyCount>;
     exit: Exit;
     holdout_pct: number;
     id: string;
@@ -5920,6 +6182,7 @@ export type JourneyResultsArm = {
 
 export type JourneyResultsResponse = {
     arms: Array<JourneyResultsArm>;
+    daily: Array<DailyCount>;
     definitions: {
         [key: string]: string;
     };
@@ -7643,6 +7906,22 @@ export type LevelCheckV3 = {
     suggested_level?: string;
 };
 
+export type LexiconCandidateInput = {
+    source_key?: string;
+    term: string;
+    user_id?: string;
+};
+
+export type LexiconCandidatesBody = {
+    candidates: Array<LexiconCandidateInput>;
+    learning_language_code: string;
+    source: string;
+};
+
+export type LexiconCandidatesResponse = {
+    accepted: number;
+};
+
 export type Lift = {
     ci_high: number;
     ci_low: number;
@@ -8136,6 +8415,11 @@ export type MergeGuestRequest = {
     guest_refresh_token: string;
 };
 
+export type MergeGuestRequestAuthService = {
+    guest_refresh_token: string;
+    plus_only?: boolean;
+};
+
 export type MessageAudioRequest = {
     msg_index: number;
     speed?: number;
@@ -8198,6 +8482,11 @@ export type MorphologyContentbridge = {
     person?: string;
     tense?: string;
     voice?: string;
+};
+
+export type MoveGuestPlusRequest = {
+    account_id: string;
+    guest_id: string;
 };
 
 export type MyTopicListsResponse = {
@@ -8984,6 +9273,12 @@ export type PlacementTestItemsResponse = {
     items: Array<PlacementTestItem>;
 };
 
+export type PlanPrice = {
+    amount_minor: number;
+    campaign_amount_minor?: number;
+    currency: string;
+};
+
 export type Post = {
     body_markdown: string;
     category: string;
@@ -9588,6 +9883,37 @@ export type PurchaseHistoryUserService = {
     transaction_id: string;
 };
 
+export type PurchaseLearner = {
+    class: string;
+    created_at: string;
+    current_streak_days: number;
+    devices?: number;
+    last_active_at?: string;
+    level?: string;
+    role: string;
+    sign_in_help: boolean;
+    user_id: string;
+    words?: number;
+};
+
+export type PurchaseLookupResult = {
+    learners: Array<PurchaseLearner>;
+    matches: Array<PurchaseMatch>;
+    query: string;
+};
+
+export type PurchaseMatch = {
+    at: string;
+    kind: string;
+    product_id: string;
+    reference: string;
+    status: string;
+    store: string;
+    transferred_at?: string;
+    transferred_from_user_id?: string;
+    user_id: string;
+};
+
 export type Push = {
     campaign_id?: string;
     copy: {
@@ -9689,6 +10015,19 @@ export type PushNeverRequest = {
 
 export type PushTokensResponse = {
     tokens: Array<string>;
+};
+
+export type PutContinueRequest = {
+    device_token: string;
+    finished: boolean;
+    image_url?: string;
+    item_id: string;
+    kind: string;
+    platform: string;
+    position: unknown;
+    progress: number;
+    subtitle?: string;
+    title: string;
 };
 
 export type Question = {
@@ -9987,6 +10326,11 @@ export type RecommendationLaunchParamsV3 = {
     video_id?: string;
 };
 
+export type RecoveryClaimResponse = {
+    candidate_id: number;
+    from_user_id: string;
+};
+
 export type RecoveryOffer = {
     email_hint?: string;
     kind: string;
@@ -9998,7 +10342,29 @@ export type RecoveryOffer = {
 };
 
 export type RecoveryOfferResponse = {
-    offer: RecoveryOffer;
+    offer?: RecoveryOffer;
+};
+
+export type RecoveryOfferResponseUserService = {
+    offer?: RecoveryOfferView;
+};
+
+export type RecoveryOfferView = {
+    email_hint?: string;
+    kind: string;
+    last_active_at?: string;
+    level?: string;
+    providers?: Array<string>;
+    streak_days?: number;
+    words?: number;
+};
+
+export type RecoveryReleaseRequest = {
+    candidate_id: number;
+};
+
+export type RecoveryVerifyRequest = {
+    from_user_id: string;
 };
 
 export type RedeemPromoCodeRequest = {
@@ -10394,10 +10760,7 @@ export type RevenueCatUserResponse = {
 
 export type ReviewBaseWordRequest = {
     action?: string;
-    example_sentences?: Array<{
-        text?: string;
-        translation?: string;
-    }>;
+    example_sentences?: Array<BaseWordExample>;
     fact_en?: string;
     fact_source_url?: string;
     locked?: boolean;
@@ -11072,6 +11435,10 @@ export type SignInLinkResponseAuthService = {
     url: string;
 };
 
+export type SignInStepsResponse = {
+    text: string;
+};
+
 export type SimplifiedArticleTeaser = {
     article_id: string;
     content_version_id: string;
@@ -11198,6 +11565,10 @@ export type SingletonBaseWord = {
 
 export type SingletonBaseWordContentService = {
     data: BaseWordContentService;
+};
+
+export type SingletonBaseWordExamplesResponse = {
+    data: BaseWordExamplesResponse;
 };
 
 export type SingletonBaseWordList = {
@@ -11468,6 +11839,10 @@ export type SingletonContentVersionStatusResponse = {
     data: ContentVersionStatusResponse;
 };
 
+export type SingletonContinueResponse = {
+    data: ContinueResponse;
+};
+
 export type SingletonConversationDiscoveryResponse = {
     data: ConversationDiscoveryResponse;
 };
@@ -11596,6 +11971,10 @@ export type SingletonDevicePreferences = {
 
 export type SingletonDevicePreferencesUserService = {
     data: DevicePreferencesUserService;
+};
+
+export type SingletonDevicesResponse = {
+    data: DevicesResponse;
 };
 
 export type SingletonDictionaryCacheInvalidation = {
@@ -11758,6 +12137,10 @@ export type SingletonFeedback = {
     data: Feedback;
 };
 
+export type SingletonFeedbackAwaitingCounts = {
+    data: FeedbackAwaitingCounts;
+};
+
 export type SingletonFeedbackListResponse = {
     data: FeedbackListResponse;
 };
@@ -11772,6 +12155,18 @@ export type SingletonFeedbackMessageCms = {
 
 export type SingletonFeedbackMessageList = {
     data: FeedbackMessageList;
+};
+
+export type SingletonFeedbackReplyDraft = {
+    data: FeedbackReplyDraft;
+};
+
+export type SingletonFeedbackReplyDraftApproveResponse = {
+    data: FeedbackReplyDraftApproveResponse;
+};
+
+export type SingletonFeedbackReplyDraftView = {
+    data: FeedbackReplyDraftView;
 };
 
 export type SingletonFirstSceneVideo = {
@@ -11826,6 +12221,10 @@ export type SingletonGrowthCancellations = {
     data: GrowthCancellations;
 };
 
+export type SingletonGrowthCharges = {
+    data: GrowthCharges;
+};
+
 export type SingletonGrowthFunnel = {
     data: GrowthFunnel;
 };
@@ -11834,12 +12233,24 @@ export type SingletonGrowthFxRateList = {
     data: GrowthFxRateList;
 };
 
+export type SingletonGrowthLearnerLanguages = {
+    data: GrowthLearnerLanguages;
+};
+
 export type SingletonGrowthOverview = {
     data: GrowthOverview;
 };
 
 export type SingletonGrowthRetention = {
     data: GrowthRetention;
+};
+
+export type SingletonGuestPlusMoveResponse = {
+    data: GuestPlusMoveResponse;
+};
+
+export type SingletonGuestPlusResult = {
+    data: GuestPlusResult;
 };
 
 export type SingletonHintResponse = {
@@ -12100,6 +12511,10 @@ export type SingletonLegalHoldResult = {
 
 export type SingletonLevelCheckV3 = {
     data: LevelCheckV3;
+};
+
+export type SingletonLexiconCandidatesResponse = {
+    data: LexiconCandidatesResponse;
 };
 
 export type SingletonLinkRevenueCatUserResponse = {
@@ -12374,6 +12789,10 @@ export type SingletonPronunciationFetchSettingsResponse = {
     data: PronunciationFetchSettingsResponse;
 };
 
+export type SingletonPurchaseLookupResult = {
+    data: PurchaseLookupResult;
+};
+
 export type SingletonPushTokensResponse = {
     data: PushTokensResponse;
 };
@@ -12642,6 +13061,10 @@ export type SingletonSignInLinkResponseAuthService = {
     data: SignInLinkResponseAuthService;
 };
 
+export type SingletonSignInStepsResponse = {
+    data: SignInStepsResponse;
+};
+
 export type SingletonSiteLandingSettingsResponse = {
     data: SiteLandingSettingsResponse;
 };
@@ -12672,6 +13095,14 @@ export type SingletonSocialCommentClaimResponse = {
 
 export type SingletonSocialCommentFinishResponse = {
     data: SocialCommentFinishResponse;
+};
+
+export type SingletonSocialCommentHandover = {
+    data: SocialCommentHandover;
+};
+
+export type SingletonSocialCommentPhoneTicket = {
+    data: SocialCommentPhoneTicket;
 };
 
 export type SingletonSocialCommentRun = {
@@ -12902,6 +13333,10 @@ export type SingletonStoreSyncState = {
     data: StoreSyncState;
 };
 
+export type SingletonStrandedGuestPlusList = {
+    data: StrandedGuestPlusList;
+};
+
 export type SingletonStringItem = {
     data: StringItem;
 };
@@ -13004,6 +13439,10 @@ export type SingletonTrackedLinkList = {
 
 export type SingletonTrackedLinkStats = {
     data: TrackedLinkStats;
+};
+
+export type SingletonTrackedLinkStatsOverview = {
+    data: TrackedLinkStatsOverview;
 };
 
 export type SingletonTransactionHistoryResponse = {
@@ -13423,10 +13862,44 @@ export type SocialCommentFinishResponse = {
     post_id: string;
 };
 
+export type SocialCommentHandover = {
+    channel_id: string;
+    expires_at: string;
+    language: string;
+    notify_id: string;
+    phone: string;
+    platform: string;
+    post_id: string;
+    reason: string;
+    resolution: string;
+    run_id: string;
+    screenshot_url?: string;
+    since: string;
+    title: string;
+};
+
+export type SocialCommentHandoverReleaseRequest = {
+    runner_id: string;
+};
+
+export type SocialCommentHandoverRequest = {
+    notify_id?: string;
+    phone?: string;
+    reason: string;
+    runner_id: string;
+};
+
+export type SocialCommentHandoverState = {
+    post_id: string;
+    resolution: string;
+    status: string;
+};
+
 export type SocialCommentJob = {
     attempt: number;
     channel_id: string;
     channel_name: string;
+    check_first: boolean;
     check_only: boolean;
     comment: string;
     external_url: string;
@@ -13435,11 +13908,17 @@ export type SocialCommentJob = {
     post_id: string;
 };
 
+export type SocialCommentPhoneTicket = {
+    expires_in: number;
+    url: string;
+};
+
 export type SocialCommentRun = {
     created_at: string;
     error: string;
     failed: number;
     finished_at?: string;
+    handovers?: Array<SocialCommentHandoverState>;
     id: string;
     items: Array<SocialCommentRunItem>;
     language: string;
@@ -13456,6 +13935,11 @@ export type SocialCommentRunFinishRequest = {
     error?: string;
     runner_id: string;
     status: string;
+};
+
+export type SocialCommentRunHeartbeatRequest = {
+    ack?: Array<string>;
+    runner_id: string;
 };
 
 export type SocialCommentRunItem = {
@@ -13501,6 +13985,7 @@ export type SocialImportResponse = {
 export type SocialPost = {
     audio_media_id?: string;
     audio_url: string;
+    buffer_limited_until?: string;
     buffer_post_id: string;
     caption: string;
     carousel_mode: string;
@@ -13525,6 +14010,7 @@ export type SocialPost = {
     language: string;
     last_error: string;
     media_id?: string;
+    needs_hand: boolean;
     platform: string;
     problems: Array<SocialProblem>;
     published_at?: string;
@@ -13540,8 +14026,6 @@ export type SocialPost = {
     updated_by: string;
     version: number;
     video_url: string;
-    buffer_limited_until?: string;
-    needs_hand: boolean;
 };
 
 export type SocialPostCreateRequest = {
@@ -14180,6 +14664,11 @@ export type StorePublishRunListResponse = {
     items: Array<StorePublishRun>;
 };
 
+export type StoreRetry = {
+    manage_url?: string;
+    store: string;
+};
+
 export type StoreReview = {
     app_version: string;
     body: string;
@@ -14440,6 +14929,32 @@ export type StoreSyncState = {
     writes_enabled: boolean;
 };
 
+export type StrandedGuestPlan = {
+    expires_at?: string;
+    guest_id: string;
+    guest_last_active?: string;
+    guest_name: string;
+    last_move_into?: string;
+    last_move_status?: string;
+    learning_language: string;
+    product_id: string;
+    started_at?: string;
+    store: string;
+    subscription_id: string;
+};
+
+export type StrandedGuestPlusItem = {
+    StrandedGuestPlan: StrandedGuestPlan;
+    matched_account_email?: string;
+    matched_account_has_paid?: boolean;
+    matched_account_id?: string;
+    receipt_email?: string;
+};
+
+export type StrandedGuestPlusList = {
+    items: Array<StrandedGuestPlusItem>;
+};
+
 export type StreakInfo = {
     current_streak_days: number;
     grace_day_used: boolean;
@@ -14624,6 +15139,9 @@ export type SubscriptionManagement = {
 
 export type SubscriptionOption = {
     enabled: boolean;
+    prices?: {
+        [key: string]: PlanPrice;
+    };
     reason?: string;
     url?: string;
 };
@@ -14631,6 +15149,7 @@ export type SubscriptionOption = {
 export type SubscriptionOptions = {
     have_a_code: SubscriptionOption;
     pay_by_card: SubscriptionOption;
+    store_retry?: StoreRetry;
 };
 
 export type SuggestedConceptHub = {
@@ -14756,16 +15275,23 @@ export type TtsClip = {
     job_id: string;
     job_type: string;
     language: string;
+    lesson_id?: string;
     model?: string;
     provider: string;
+    related_entity_id?: string;
+    related_entity_type?: string;
+    source?: string;
     speed?: number;
     status: string;
+    step_id?: string;
+    step_index?: number;
     text: string;
     updated_at: string;
     voice?: string;
 };
 
 export type TtsClipsResponse = {
+    as_of?: string;
     items: Array<TtsClip>;
     next_page_key?: string;
 };
@@ -14785,13 +15311,18 @@ export type TtsFailure = {
 };
 
 export type TtsOverview = {
+    age_seconds?: number;
+    as_of?: string;
     by_bucket: Array<TtsBucket>;
     elevenlabs_balance: TtsElevenLabsBalance;
-    failed_24h: number;
-    in_flight: number;
-    pending_regeneration: number;
+    failed_24h?: number;
+    in_flight?: number;
+    partial?: Array<string>;
+    pending_regeneration?: number;
     recent_failures: Array<TtsFailure>;
+    stale?: boolean;
     throughput: Array<TtsThroughputHour>;
+    throughput_daily: Array<TtsThroughputDay>;
 };
 
 export type TtsParagraphJobStatus = {
@@ -14904,8 +15435,16 @@ export type TtsStreamSession = {
     word_timings?: Array<TtsWordTiming>;
 };
 
+export type TtsThroughputDay = {
+    day: string;
+    failed: number;
+    generated: number;
+    provider: string;
+};
+
 export type TtsThroughputHour = {
     chars: number;
+    failed?: number;
     generated: number;
     hour: string;
     p50_ms?: number;
@@ -15137,6 +15676,28 @@ export type TrackedLinkStats = {
     total_clicks: number;
     total_purchases: number;
     total_store_taps: number;
+};
+
+export type TrackedLinkStatsOverview = {
+    days: Array<TrackedLinkDay>;
+    from: string;
+    links: Array<TrackedLinkStatsRow>;
+    to: string;
+    totals: TrackedLinkTotals;
+};
+
+export type TrackedLinkStatsRow = {
+    daily?: Array<TrackedLinkDay>;
+    link: TrackedLink;
+    totals: TrackedLinkTotals;
+};
+
+export type TrackedLinkTotals = {
+    bot_clicks: number;
+    claims: number;
+    clicks: number;
+    purchases: number;
+    store_taps: number;
 };
 
 export type Transaction = {
@@ -17957,6 +18518,88 @@ export type GetAdminApiV3GrowthCancellationsResponses = {
 
 export type GetAdminApiV3GrowthCancellationsResponse = GetAdminApiV3GrowthCancellationsResponses[keyof GetAdminApiV3GrowthCancellationsResponses];
 
+export type GetAdminApiV3GrowthChargesData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * First day, YYYY-MM-DD (UTC). Default: 29 days before to.
+         */
+        from?: string;
+        /**
+         * Last day, inclusive, YYYY-MM-DD (UTC). Default: today.
+         */
+        to?: string;
+        /**
+         * ios, android or web. Default: all.
+         */
+        platform?: string;
+        /**
+         * weekly, monthly, yearly or none.
+         */
+        plan?: string;
+        /**
+         * paid, refunded or unconverted.
+         */
+        status?: string;
+        /**
+         * Only this learner's charges (UUID).
+         */
+        learner_id?: string;
+        /**
+         * Discount campaign id (UUID), or none.
+         */
+        campaign?: string;
+        /**
+         * Partner id (UUID), or none.
+         */
+        partner?: string;
+        /**
+         * Store key such as APP_STORE, PLAY_STORE or RC_BILLING, or none.
+         */
+        store?: string;
+        /**
+         * campaign, partner, referral or organic.
+         */
+        attribution?: string;
+        /**
+         * Maximum number of items per page. Handler default applies if omitted.
+         */
+        page_size?: number;
+        /**
+         * Opaque pagination cursor returned by the previous response.
+         */
+        next_page_key?: string;
+    };
+    url: '/admin/api/v3/growth/charges';
+};
+
+export type GetAdminApiV3GrowthChargesErrors = {
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    400: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    401: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    500: CanonicalError;
+};
+
+export type GetAdminApiV3GrowthChargesError = GetAdminApiV3GrowthChargesErrors[keyof GetAdminApiV3GrowthChargesErrors];
+
+export type GetAdminApiV3GrowthChargesResponses = {
+    /**
+     * Success
+     */
+    200: SingletonGrowthCharges;
+};
+
+export type GetAdminApiV3GrowthChargesResponse = GetAdminApiV3GrowthChargesResponses[keyof GetAdminApiV3GrowthChargesResponses];
+
 export type GetAdminApiV3GrowthFunnelData = {
     body?: never;
     path?: never;
@@ -18080,6 +18723,52 @@ export type PutAdminApiV3GrowthFxRatesResponses = {
 };
 
 export type PutAdminApiV3GrowthFxRatesResponse = PutAdminApiV3GrowthFxRatesResponses[keyof PutAdminApiV3GrowthFxRatesResponses];
+
+export type GetAdminApiV3GrowthLearnerLanguagesData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * First day, YYYY-MM-DD (UTC). Default: 29 days before to.
+         */
+        from?: string;
+        /**
+         * Last day, inclusive, YYYY-MM-DD (UTC). Default: today.
+         */
+        to?: string;
+        /**
+         * ios, android or web. Default: all.
+         */
+        platform?: string;
+    };
+    url: '/admin/api/v3/growth/learner-languages';
+};
+
+export type GetAdminApiV3GrowthLearnerLanguagesErrors = {
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    400: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    401: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    500: CanonicalError;
+};
+
+export type GetAdminApiV3GrowthLearnerLanguagesError = GetAdminApiV3GrowthLearnerLanguagesErrors[keyof GetAdminApiV3GrowthLearnerLanguagesErrors];
+
+export type GetAdminApiV3GrowthLearnerLanguagesResponses = {
+    /**
+     * Success
+     */
+    200: SingletonGrowthLearnerLanguages;
+};
+
+export type GetAdminApiV3GrowthLearnerLanguagesResponse = GetAdminApiV3GrowthLearnerLanguagesResponses[keyof GetAdminApiV3GrowthLearnerLanguagesResponses];
 
 export type GetAdminApiV3GrowthOverviewData = {
     body?: never;
@@ -19559,6 +20248,44 @@ export type PutAdminApiV3PronunciationFetchSettingsLanguageResponses = {
 
 export type PutAdminApiV3PronunciationFetchSettingsLanguageResponse = PutAdminApiV3PronunciationFetchSettingsLanguageResponses[keyof PutAdminApiV3PronunciationFetchSettingsLanguageResponses];
 
+export type GetAdminApiV3PurchasesLookupData = {
+    body?: never;
+    path?: never;
+    query: {
+        /**
+         * The store or RevenueCat id
+         */
+        q: string;
+    };
+    url: '/admin/api/v3/purchases/lookup';
+};
+
+export type GetAdminApiV3PurchasesLookupErrors = {
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    400: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    401: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    500: CanonicalError;
+};
+
+export type GetAdminApiV3PurchasesLookupError = GetAdminApiV3PurchasesLookupErrors[keyof GetAdminApiV3PurchasesLookupErrors];
+
+export type GetAdminApiV3PurchasesLookupResponses = {
+    /**
+     * Success
+     */
+    200: SingletonPurchaseLookupResult;
+};
+
+export type GetAdminApiV3PurchasesLookupResponse = GetAdminApiV3PurchasesLookupResponses[keyof GetAdminApiV3PurchasesLookupResponses];
+
 export type GetAdminApiV3ReferralProgramData = {
     body?: never;
     path?: never;
@@ -19871,6 +20598,144 @@ export type PutAdminApiV3SocialChannelsChannelIdCommentsResponses = {
 };
 
 export type PutAdminApiV3SocialChannelsChannelIdCommentsResponse = PutAdminApiV3SocialChannelsChannelIdCommentsResponses[keyof PutAdminApiV3SocialChannelsChannelIdCommentsResponses];
+
+export type PostAdminApiV3SocialCommentHandoversPostIdDoneData = {
+    body?: never;
+    path: {
+        /**
+         * UUID of the social post
+         */
+        post_id: string;
+    };
+    query?: never;
+    url: '/admin/api/v3/social/comment-handovers/{post_id}/done';
+};
+
+export type PostAdminApiV3SocialCommentHandoversPostIdDoneErrors = {
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    400: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    401: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    404: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    500: CanonicalError;
+};
+
+export type PostAdminApiV3SocialCommentHandoversPostIdDoneError = PostAdminApiV3SocialCommentHandoversPostIdDoneErrors[keyof PostAdminApiV3SocialCommentHandoversPostIdDoneErrors];
+
+export type PostAdminApiV3SocialCommentHandoversPostIdDoneResponses = {
+    /**
+     * Success
+     */
+    200: SingletonSocialCommentHandover;
+};
+
+export type PostAdminApiV3SocialCommentHandoversPostIdDoneResponse = PostAdminApiV3SocialCommentHandoversPostIdDoneResponses[keyof PostAdminApiV3SocialCommentHandoversPostIdDoneResponses];
+
+export type PostAdminApiV3SocialCommentHandoversPostIdOpenPhoneData = {
+    body?: never;
+    path: {
+        /**
+         * UUID of the social post
+         */
+        post_id: string;
+    };
+    query?: never;
+    url: '/admin/api/v3/social/comment-handovers/{post_id}/open-phone';
+};
+
+export type PostAdminApiV3SocialCommentHandoversPostIdOpenPhoneErrors = {
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    400: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    401: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    403: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    404: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    409: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    500: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    503: CanonicalError;
+};
+
+export type PostAdminApiV3SocialCommentHandoversPostIdOpenPhoneError = PostAdminApiV3SocialCommentHandoversPostIdOpenPhoneErrors[keyof PostAdminApiV3SocialCommentHandoversPostIdOpenPhoneErrors];
+
+export type PostAdminApiV3SocialCommentHandoversPostIdOpenPhoneResponses = {
+    /**
+     * Success
+     */
+    200: SingletonSocialCommentPhoneTicket;
+};
+
+export type PostAdminApiV3SocialCommentHandoversPostIdOpenPhoneResponse = PostAdminApiV3SocialCommentHandoversPostIdOpenPhoneResponses[keyof PostAdminApiV3SocialCommentHandoversPostIdOpenPhoneResponses];
+
+export type PostAdminApiV3SocialCommentHandoversPostIdSkipData = {
+    body?: never;
+    path: {
+        /**
+         * UUID of the social post
+         */
+        post_id: string;
+    };
+    query?: never;
+    url: '/admin/api/v3/social/comment-handovers/{post_id}/skip';
+};
+
+export type PostAdminApiV3SocialCommentHandoversPostIdSkipErrors = {
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    400: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    401: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    404: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    500: CanonicalError;
+};
+
+export type PostAdminApiV3SocialCommentHandoversPostIdSkipError = PostAdminApiV3SocialCommentHandoversPostIdSkipErrors[keyof PostAdminApiV3SocialCommentHandoversPostIdSkipErrors];
+
+export type PostAdminApiV3SocialCommentHandoversPostIdSkipResponses = {
+    /**
+     * Success
+     */
+    200: SingletonSocialCommentHandover;
+};
+
+export type PostAdminApiV3SocialCommentHandoversPostIdSkipResponse = PostAdminApiV3SocialCommentHandoversPostIdSkipResponses[keyof PostAdminApiV3SocialCommentHandoversPostIdSkipResponses];
 
 export type GetAdminApiV3SocialCommentRunsData = {
     body?: never;
@@ -21251,6 +22116,72 @@ export type PostAdminApiV3SubscriptionTransactionsTransactionIdApproveResponses 
 
 export type PostAdminApiV3SubscriptionTransactionsTransactionIdApproveResponse = PostAdminApiV3SubscriptionTransactionsTransactionIdApproveResponses[keyof PostAdminApiV3SubscriptionTransactionsTransactionIdApproveResponses];
 
+export type GetAdminApiV3SubscriptionsStrandedGuestPlusData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/admin/api/v3/subscriptions/stranded-guest-plus';
+};
+
+export type GetAdminApiV3SubscriptionsStrandedGuestPlusErrors = {
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    400: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    401: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    500: CanonicalError;
+};
+
+export type GetAdminApiV3SubscriptionsStrandedGuestPlusError = GetAdminApiV3SubscriptionsStrandedGuestPlusErrors[keyof GetAdminApiV3SubscriptionsStrandedGuestPlusErrors];
+
+export type GetAdminApiV3SubscriptionsStrandedGuestPlusResponses = {
+    /**
+     * Success
+     */
+    200: SingletonStrandedGuestPlusList;
+};
+
+export type GetAdminApiV3SubscriptionsStrandedGuestPlusResponse = GetAdminApiV3SubscriptionsStrandedGuestPlusResponses[keyof GetAdminApiV3SubscriptionsStrandedGuestPlusResponses];
+
+export type PostAdminApiV3SubscriptionsStrandedGuestPlusMoveData = {
+    body: MoveGuestPlusRequest;
+    path?: never;
+    query?: never;
+    url: '/admin/api/v3/subscriptions/stranded-guest-plus/move';
+};
+
+export type PostAdminApiV3SubscriptionsStrandedGuestPlusMoveErrors = {
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    400: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    401: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    500: CanonicalError;
+};
+
+export type PostAdminApiV3SubscriptionsStrandedGuestPlusMoveError = PostAdminApiV3SubscriptionsStrandedGuestPlusMoveErrors[keyof PostAdminApiV3SubscriptionsStrandedGuestPlusMoveErrors];
+
+export type PostAdminApiV3SubscriptionsStrandedGuestPlusMoveResponses = {
+    /**
+     * Success
+     */
+    200: SingletonGuestPlusResult;
+};
+
+export type PostAdminApiV3SubscriptionsStrandedGuestPlusMoveResponse = PostAdminApiV3SubscriptionsStrandedGuestPlusMoveResponses[keyof PostAdminApiV3SubscriptionsStrandedGuestPlusMoveResponses];
+
 export type GetAdminApiV3TrackedLinksData = {
     body?: never;
     path?: never;
@@ -21329,6 +22260,48 @@ export type PostAdminApiV3TrackedLinksResponses = {
 };
 
 export type PostAdminApiV3TrackedLinksResponse = PostAdminApiV3TrackedLinksResponses[keyof PostAdminApiV3TrackedLinksResponses];
+
+export type GetAdminApiV3TrackedLinksStatsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Window length, 1 to 366. Default 30.
+         */
+        days?: number;
+        /**
+         * daily adds each link's own daily rows.
+         */
+        include?: string;
+    };
+    url: '/admin/api/v3/tracked-links/stats';
+};
+
+export type GetAdminApiV3TrackedLinksStatsErrors = {
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    400: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    401: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    500: CanonicalError;
+};
+
+export type GetAdminApiV3TrackedLinksStatsError = GetAdminApiV3TrackedLinksStatsErrors[keyof GetAdminApiV3TrackedLinksStatsErrors];
+
+export type GetAdminApiV3TrackedLinksStatsResponses = {
+    /**
+     * Success
+     */
+    200: SingletonTrackedLinkStatsOverview;
+};
+
+export type GetAdminApiV3TrackedLinksStatsResponse = GetAdminApiV3TrackedLinksStatsResponses[keyof GetAdminApiV3TrackedLinksStatsResponses];
 
 export type PatchAdminApiV3TrackedLinksLinkIdData = {
     body: TrackedLinkInput;
@@ -21879,6 +22852,44 @@ export type DeleteAdminApiV3UsersUserIdFeatureLimitsFeatureResponses = {
 
 export type DeleteAdminApiV3UsersUserIdFeatureLimitsFeatureResponse = DeleteAdminApiV3UsersUserIdFeatureLimitsFeatureResponses[keyof DeleteAdminApiV3UsersUserIdFeatureLimitsFeatureResponses];
 
+export type PostAdminApiV3UsersUserIdSignInStepsData = {
+    body?: never;
+    path: {
+        /**
+         * UUID of the user
+         */
+        user_id: string;
+    };
+    query?: never;
+    url: '/admin/api/v3/users/{user_id}/sign-in-steps';
+};
+
+export type PostAdminApiV3UsersUserIdSignInStepsErrors = {
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    400: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    401: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    500: CanonicalError;
+};
+
+export type PostAdminApiV3UsersUserIdSignInStepsError = PostAdminApiV3UsersUserIdSignInStepsErrors[keyof PostAdminApiV3UsersUserIdSignInStepsErrors];
+
+export type PostAdminApiV3UsersUserIdSignInStepsResponses = {
+    /**
+     * Success
+     */
+    200: SingletonSignInStepsResponse;
+};
+
+export type PostAdminApiV3UsersUserIdSignInStepsResponse = PostAdminApiV3UsersUserIdSignInStepsResponses[keyof PostAdminApiV3UsersUserIdSignInStepsResponses];
+
 export type PostAdminApiV3UsersUserIdSubscriptionCancelWebData = {
     body?: never;
     path: {
@@ -22321,7 +23332,12 @@ export type PostApiV3AchievementsUsersUserIdCodeResponses = {
 export type GetApiV3AdminAiModelsData = {
     body?: never;
     path?: never;
-    query?: never;
+    query?: {
+        /**
+         * Add the per-day series for this many UTC days (7 to 30); omit for none
+         */
+        days?: number;
+    };
     url: '/api/v3/admin/ai-models';
 };
 
@@ -22929,6 +23945,30 @@ export type GetApiV3AdminLearnersSearchData = {
          * last_active with no q lists the most recently active real learners
          */
         sort?: string;
+        /**
+         * paying (a paid period covers now, incl. those who will not renew) or free
+         */
+        plan?: string;
+        /**
+         * Learning language code, e.g. fi
+         */
+        language?: string;
+        /**
+         * Created within the window: 24h, 7d, 30d (Nh or Nd up to 365d)
+         */
+        joined_since?: string;
+        /**
+         * Meaningful activity within the window, same definition as the Active tiles: 7d, 30d, ...
+         */
+        active_since?: string;
+        /**
+         * Filtered list page size, default 20, max 100
+         */
+        limit?: number;
+        /**
+         * Filtered list offset
+         */
+        offset?: number;
     };
     url: '/api/v3/admin/learners/search';
 };
@@ -23217,6 +24257,14 @@ export type GetApiV3AdminTtsClipsData = {
          * Text contains
          */
         q?: string;
+        /**
+         * updated_at from, inclusive (RFC 3339)
+         */
+        from?: string;
+        /**
+         * updated_at to, exclusive (RFC 3339)
+         */
+        to?: string;
         /**
          * Clips per page, 1-200 (default 50)
          */
@@ -25051,6 +26099,18 @@ export type GetApiV3CommunicationsHistoryData = {
          * Filter by delivery status (sent, delivered, opened, bounced, failed)
          */
         status?: string;
+        /**
+         * Only messages sent to this learner
+         */
+        user_id?: string;
+        /**
+         * Only messages sent by this notification rule
+         */
+        rule_id?: string;
+        /**
+         * Only messages sent by this journey's steps
+         */
+        journey_id?: string;
     };
     url: '/api/v3/communications/history';
 };
@@ -32004,6 +33064,92 @@ export type PostApiV3ExamPrepSituationSetsSetIdDebriefResponses = {
     200: unknown;
 };
 
+export type GetApiV3ExamPrepWritingItemIdAttemptsData = {
+    body?: never;
+    path: {
+        /**
+         * Writing item id
+         */
+        item_id: string;
+    };
+    query?: {
+        /**
+         * 1-100 (default 20)
+         */
+        limit?: number;
+        /**
+         * Two-letter ISO 639-1 code for translated UI strings (per ADR-006 §3.83).
+         */
+        support_language_code?: string;
+    };
+    url: '/api/v3/exam-prep/writing/{item_id}/attempts';
+};
+
+export type GetApiV3ExamPrepWritingItemIdAttemptsErrors = {
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    400: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    401: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    500: CanonicalError;
+};
+
+export type GetApiV3ExamPrepWritingItemIdAttemptsError = GetApiV3ExamPrepWritingItemIdAttemptsErrors[keyof GetApiV3ExamPrepWritingItemIdAttemptsErrors];
+
+export type GetApiV3ExamPrepWritingItemIdAttemptsResponses = {
+    /**
+     * Success (schema upstream-owned)
+     */
+    200: unknown;
+};
+
+export type PostApiV3ExamPrepWritingItemIdDebriefData = {
+    body?: never;
+    path: {
+        /**
+         * Writing item id
+         */
+        item_id: string;
+    };
+    query?: {
+        /**
+         * Two-letter ISO 639-1 code for translated UI strings (per ADR-006 §3.83).
+         */
+        support_language_code?: string;
+    };
+    url: '/api/v3/exam-prep/writing/{item_id}/debrief';
+};
+
+export type PostApiV3ExamPrepWritingItemIdDebriefErrors = {
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    400: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    401: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    500: CanonicalError;
+};
+
+export type PostApiV3ExamPrepWritingItemIdDebriefError = PostApiV3ExamPrepWritingItemIdDebriefErrors[keyof PostApiV3ExamPrepWritingItemIdDebriefErrors];
+
+export type PostApiV3ExamPrepWritingItemIdDebriefResponses = {
+    /**
+     * Success (schema upstream-owned)
+     */
+    200: unknown;
+};
+
 export type GetApiV3FeatureLimitsData = {
     body?: never;
     path?: never;
@@ -32509,6 +33655,14 @@ export type GetApiV3FeedbackData = {
          * true: only feedback with no admin reply after the learner's latest message, whatever its status; false: only answered.
          */
         unanswered?: boolean;
+        /**
+         * us: open (new/reviewed) threads where the learner spoke last, we owe a reply; learner: open threads where an admin replied last.
+         */
+        awaiting?: string;
+        /**
+         * true: only feedback with a reply draft waiting for approval, oldest draft first (status and category still apply; the other filters do not).
+         */
+        has_draft?: boolean;
     };
     url: '/api/v3/feedback';
 };
@@ -32571,6 +33725,39 @@ export type PostApiV3FeedbackResponses = {
 };
 
 export type PostApiV3FeedbackResponse = PostApiV3FeedbackResponses[keyof PostApiV3FeedbackResponses];
+
+export type GetApiV3FeedbackAwaitingCountsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v3/feedback/awaiting-counts';
+};
+
+export type GetApiV3FeedbackAwaitingCountsErrors = {
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    400: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    401: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    500: CanonicalError;
+};
+
+export type GetApiV3FeedbackAwaitingCountsError = GetApiV3FeedbackAwaitingCountsErrors[keyof GetApiV3FeedbackAwaitingCountsErrors];
+
+export type GetApiV3FeedbackAwaitingCountsResponses = {
+    /**
+     * Success
+     */
+    200: SingletonFeedbackAwaitingCounts;
+};
+
+export type GetApiV3FeedbackAwaitingCountsResponse = GetApiV3FeedbackAwaitingCountsResponses[keyof GetApiV3FeedbackAwaitingCountsResponses];
 
 export type GetApiV3FeedbackFeaturesData = {
     body?: never;
@@ -32925,6 +34112,158 @@ export type PatchApiV3FeedbackFeedbackIdResponses = {
 
 export type PatchApiV3FeedbackFeedbackIdResponse = PatchApiV3FeedbackFeedbackIdResponses[keyof PatchApiV3FeedbackFeedbackIdResponses];
 
+export type DeleteApiV3FeedbackFeedbackIdReplyDraftData = {
+    body?: never;
+    path: {
+        /**
+         * UUID of the feedback item
+         */
+        feedback_id: string;
+    };
+    query?: never;
+    url: '/api/v3/feedback/{feedback_id}/reply-draft';
+};
+
+export type DeleteApiV3FeedbackFeedbackIdReplyDraftErrors = {
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    400: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    401: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    500: CanonicalError;
+};
+
+export type DeleteApiV3FeedbackFeedbackIdReplyDraftError = DeleteApiV3FeedbackFeedbackIdReplyDraftErrors[keyof DeleteApiV3FeedbackFeedbackIdReplyDraftErrors];
+
+export type DeleteApiV3FeedbackFeedbackIdReplyDraftResponses = {
+    /**
+     * Success
+     */
+    200: SingletonFeedbackReplyDraft;
+};
+
+export type DeleteApiV3FeedbackFeedbackIdReplyDraftResponse = DeleteApiV3FeedbackFeedbackIdReplyDraftResponses[keyof DeleteApiV3FeedbackFeedbackIdReplyDraftResponses];
+
+export type GetApiV3FeedbackFeedbackIdReplyDraftData = {
+    body?: never;
+    path: {
+        /**
+         * UUID of the feedback item
+         */
+        feedback_id: string;
+    };
+    query?: never;
+    url: '/api/v3/feedback/{feedback_id}/reply-draft';
+};
+
+export type GetApiV3FeedbackFeedbackIdReplyDraftErrors = {
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    400: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    401: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    500: CanonicalError;
+};
+
+export type GetApiV3FeedbackFeedbackIdReplyDraftError = GetApiV3FeedbackFeedbackIdReplyDraftErrors[keyof GetApiV3FeedbackFeedbackIdReplyDraftErrors];
+
+export type GetApiV3FeedbackFeedbackIdReplyDraftResponses = {
+    /**
+     * Success
+     */
+    200: SingletonFeedbackReplyDraftView;
+};
+
+export type GetApiV3FeedbackFeedbackIdReplyDraftResponse = GetApiV3FeedbackFeedbackIdReplyDraftResponses[keyof GetApiV3FeedbackFeedbackIdReplyDraftResponses];
+
+export type PutApiV3FeedbackFeedbackIdReplyDraftData = {
+    body: FeedbackReplyDraftPutRequest;
+    path: {
+        /**
+         * UUID of the feedback item
+         */
+        feedback_id: string;
+    };
+    query?: never;
+    url: '/api/v3/feedback/{feedback_id}/reply-draft';
+};
+
+export type PutApiV3FeedbackFeedbackIdReplyDraftErrors = {
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    400: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    401: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    500: CanonicalError;
+};
+
+export type PutApiV3FeedbackFeedbackIdReplyDraftError = PutApiV3FeedbackFeedbackIdReplyDraftErrors[keyof PutApiV3FeedbackFeedbackIdReplyDraftErrors];
+
+export type PutApiV3FeedbackFeedbackIdReplyDraftResponses = {
+    /**
+     * Success
+     */
+    200: SingletonFeedbackReplyDraft;
+};
+
+export type PutApiV3FeedbackFeedbackIdReplyDraftResponse = PutApiV3FeedbackFeedbackIdReplyDraftResponses[keyof PutApiV3FeedbackFeedbackIdReplyDraftResponses];
+
+export type PostApiV3FeedbackFeedbackIdReplyDraftApproveData = {
+    body: FeedbackReplyDraftApproveRequest;
+    path: {
+        /**
+         * UUID of the feedback item
+         */
+        feedback_id: string;
+    };
+    query?: never;
+    url: '/api/v3/feedback/{feedback_id}/reply-draft/approve';
+};
+
+export type PostApiV3FeedbackFeedbackIdReplyDraftApproveErrors = {
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    400: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    401: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    500: CanonicalError;
+};
+
+export type PostApiV3FeedbackFeedbackIdReplyDraftApproveError = PostApiV3FeedbackFeedbackIdReplyDraftApproveErrors[keyof PostApiV3FeedbackFeedbackIdReplyDraftApproveErrors];
+
+export type PostApiV3FeedbackFeedbackIdReplyDraftApproveResponses = {
+    /**
+     * Success
+     */
+    200: SingletonFeedbackReplyDraftApproveResponse;
+};
+
+export type PostApiV3FeedbackFeedbackIdReplyDraftApproveResponse = PostApiV3FeedbackFeedbackIdReplyDraftApproveResponses[keyof PostApiV3FeedbackFeedbackIdReplyDraftApproveResponses];
+
 export type GetApiV3HistoryData = {
     body?: never;
     path?: never;
@@ -32945,6 +34284,18 @@ export type GetApiV3HistoryData = {
          * Filter by delivery status (sent, delivered, opened, bounced, failed)
          */
         status?: string;
+        /**
+         * Only messages sent to this learner
+         */
+        user_id?: string;
+        /**
+         * Only messages sent by this notification rule
+         */
+        rule_id?: string;
+        /**
+         * Only messages sent by this journey's steps
+         */
+        journey_id?: string;
     };
     url: '/api/v3/history';
 };
@@ -39950,6 +41301,114 @@ export type PostApiV3MeClaimSocialResponses = {
 
 export type PostApiV3MeClaimSocialResponse = PostApiV3MeClaimSocialResponses[keyof PostApiV3MeClaimSocialResponses];
 
+export type GetApiV3MeContinueData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v3/me/continue';
+};
+
+export type GetApiV3MeContinueErrors = {
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    400: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    401: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    500: CanonicalError;
+};
+
+export type GetApiV3MeContinueError = GetApiV3MeContinueErrors[keyof GetApiV3MeContinueErrors];
+
+export type GetApiV3MeContinueResponses = {
+    /**
+     * Success
+     */
+    200: ContinueResponse;
+};
+
+export type GetApiV3MeContinueResponse = GetApiV3MeContinueResponses[keyof GetApiV3MeContinueResponses];
+
+export type PutApiV3MeContinueData = {
+    body: ContinueRequest;
+    path?: never;
+    query?: never;
+    url: '/api/v3/me/continue';
+};
+
+export type PutApiV3MeContinueErrors = {
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    400: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    401: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    500: CanonicalError;
+};
+
+export type PutApiV3MeContinueError = PutApiV3MeContinueErrors[keyof PutApiV3MeContinueErrors];
+
+export type PutApiV3MeContinueResponses = {
+    /**
+     * No Content
+     */
+    204: void;
+};
+
+export type PutApiV3MeContinueResponse = PutApiV3MeContinueResponses[keyof PutApiV3MeContinueResponses];
+
+export type DeleteApiV3MeContinueKindItemIdData = {
+    body?: never;
+    path: {
+        /**
+         * lesson, article, reader or video
+         */
+        kind: string;
+        /**
+         * Item id within the kind
+         */
+        item_id: string;
+    };
+    query?: never;
+    url: '/api/v3/me/continue/{kind}/{item_id}';
+};
+
+export type DeleteApiV3MeContinueKindItemIdErrors = {
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    400: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    401: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    500: CanonicalError;
+};
+
+export type DeleteApiV3MeContinueKindItemIdError = DeleteApiV3MeContinueKindItemIdErrors[keyof DeleteApiV3MeContinueKindItemIdErrors];
+
+export type DeleteApiV3MeContinueKindItemIdResponses = {
+    /**
+     * No Content
+     */
+    204: void;
+};
+
+export type DeleteApiV3MeContinueKindItemIdResponse = DeleteApiV3MeContinueKindItemIdResponses[keyof DeleteApiV3MeContinueKindItemIdResponses];
+
 export type GetApiV3MeDailyChallengeData = {
     body?: never;
     path?: never;
@@ -40110,6 +41569,77 @@ export type PatchApiV3MeDevicePreferencesResponses = {
 };
 
 export type PatchApiV3MeDevicePreferencesResponse = PatchApiV3MeDevicePreferencesResponses[keyof PatchApiV3MeDevicePreferencesResponses];
+
+export type GetApiV3MeDevicesData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v3/me/devices';
+};
+
+export type GetApiV3MeDevicesErrors = {
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    400: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    401: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    500: CanonicalError;
+};
+
+export type GetApiV3MeDevicesError = GetApiV3MeDevicesErrors[keyof GetApiV3MeDevicesErrors];
+
+export type GetApiV3MeDevicesResponses = {
+    /**
+     * Success
+     */
+    200: SingletonDevicesResponse;
+};
+
+export type GetApiV3MeDevicesResponse = GetApiV3MeDevicesResponses[keyof GetApiV3MeDevicesResponses];
+
+export type DeleteApiV3MeDevicesIdData = {
+    body?: never;
+    path: {
+        /**
+         * The device id from GET /me/devices
+         */
+        id: string;
+    };
+    query?: never;
+    url: '/api/v3/me/devices/{id}';
+};
+
+export type DeleteApiV3MeDevicesIdErrors = {
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    400: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    401: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    500: CanonicalError;
+};
+
+export type DeleteApiV3MeDevicesIdError = DeleteApiV3MeDevicesIdErrors[keyof DeleteApiV3MeDevicesIdErrors];
+
+export type DeleteApiV3MeDevicesIdResponses = {
+    /**
+     * No Content
+     */
+    204: void;
+};
+
+export type DeleteApiV3MeDevicesIdResponse = DeleteApiV3MeDevicesIdResponses[keyof DeleteApiV3MeDevicesIdResponses];
 
 export type GetApiV3MeEmailChangeData = {
     body?: never;
@@ -40772,7 +42302,7 @@ export type PostApiV3MeLogoutResponses = {
 export type PostApiV3MeLogoutResponse = PostApiV3MeLogoutResponses[keyof PostApiV3MeLogoutResponses];
 
 export type PostApiV3MeMergeGuestData = {
-    body: MergeGuestRequest;
+    body: MergeGuestRequestAuthService;
     path?: never;
     query?: never;
     url: '/api/v3/me/merge-guest';
@@ -40797,9 +42327,9 @@ export type PostApiV3MeMergeGuestError = PostApiV3MeMergeGuestErrors[keyof PostA
 
 export type PostApiV3MeMergeGuestResponses = {
     /**
-     * No Content
+     * Success
      */
-    204: void;
+    200: SingletonGuestPlusMoveResponse;
 };
 
 export type PostApiV3MeMergeGuestResponse = PostApiV3MeMergeGuestResponses[keyof PostApiV3MeMergeGuestResponses];
@@ -41778,6 +43308,10 @@ export type GetApiV3MeRecoveryOfferErrors = {
     /**
      * Canonical error envelope per ADR-004 §5
      */
+    400: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
     401: CanonicalError;
     /**
      * Canonical error envelope per ADR-004 §5
@@ -41807,15 +43341,11 @@ export type PostApiV3MeRecoveryOfferAcceptErrors = {
     /**
      * Canonical error envelope per ADR-004 §5
      */
+    400: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
     401: CanonicalError;
-    /**
-     * Canonical error envelope per ADR-004 §5
-     */
-    404: CanonicalError;
-    /**
-     * Canonical error envelope per ADR-004 §5
-     */
-    429: CanonicalError;
     /**
      * Canonical error envelope per ADR-004 §5
      */
@@ -41844,15 +43374,11 @@ export type PostApiV3MeRecoveryOfferDismissErrors = {
     /**
      * Canonical error envelope per ADR-004 §5
      */
+    400: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
     401: CanonicalError;
-    /**
-     * Canonical error envelope per ADR-004 §5
-     */
-    404: CanonicalError;
-    /**
-     * Canonical error envelope per ADR-004 §5
-     */
-    429: CanonicalError;
     /**
      * Canonical error envelope per ADR-004 §5
      */
@@ -42349,6 +43875,44 @@ export type PostApiV3MeSessionsSessionIdExercisesExerciseIdTtsResponses = {
 };
 
 export type PostApiV3MeSessionsSessionIdExercisesExerciseIdTtsResponse = PostApiV3MeSessionsSessionIdExercisesExerciseIdTtsResponses[keyof PostApiV3MeSessionsSessionIdExercisesExerciseIdTtsResponses];
+
+export type PostApiV3MeSessionsSessionIdFinishData = {
+    body?: never;
+    path: {
+        /**
+         * UUID of the session
+         */
+        session_id: string;
+    };
+    query?: never;
+    url: '/api/v3/me/sessions/{session_id}/finish';
+};
+
+export type PostApiV3MeSessionsSessionIdFinishErrors = {
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    400: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    401: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    500: CanonicalError;
+};
+
+export type PostApiV3MeSessionsSessionIdFinishError = PostApiV3MeSessionsSessionIdFinishErrors[keyof PostApiV3MeSessionsSessionIdFinishErrors];
+
+export type PostApiV3MeSessionsSessionIdFinishResponses = {
+    /**
+     * Success
+     */
+    200: SingletonLearningSessionV3;
+};
+
+export type PostApiV3MeSessionsSessionIdFinishResponse = PostApiV3MeSessionsSessionIdFinishResponses[keyof PostApiV3MeSessionsSessionIdFinishResponses];
 
 export type PostApiV3MeSessionsSessionIdReconcileData = {
     body: SessionReconcileRequest;
@@ -42903,6 +44467,99 @@ export type PostApiV3MeTransferCodeResponses = {
 };
 
 export type PostApiV3MeTransferCodeResponse = PostApiV3MeTransferCodeResponses[keyof PostApiV3MeTransferCodeResponses];
+
+export type PostApiV3MeWritingCheckData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v3/me/writing/check';
+};
+
+export type PostApiV3MeWritingCheckErrors = {
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    400: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    401: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    500: CanonicalError;
+};
+
+export type PostApiV3MeWritingCheckError = PostApiV3MeWritingCheckErrors[keyof PostApiV3MeWritingCheckErrors];
+
+export type PostApiV3MeWritingCheckResponses = {
+    /**
+     * Success (schema upstream-owned)
+     */
+    200: unknown;
+};
+
+export type PostApiV3MeWritingTaskData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v3/me/writing/task';
+};
+
+export type PostApiV3MeWritingTaskErrors = {
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    400: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    401: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    500: CanonicalError;
+};
+
+export type PostApiV3MeWritingTaskError = PostApiV3MeWritingTaskErrors[keyof PostApiV3MeWritingTaskErrors];
+
+export type PostApiV3MeWritingTaskResponses = {
+    /**
+     * Success (schema upstream-owned)
+     */
+    200: unknown;
+};
+
+export type GetApiV3MeWritingTodayData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v3/me/writing/today';
+};
+
+export type GetApiV3MeWritingTodayErrors = {
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    400: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    401: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    500: CanonicalError;
+};
+
+export type GetApiV3MeWritingTodayError = GetApiV3MeWritingTodayErrors[keyof GetApiV3MeWritingTodayErrors];
+
+export type GetApiV3MeWritingTodayResponses = {
+    /**
+     * Success (schema upstream-owned)
+     */
+    200: unknown;
+};
 
 export type PostApiV3MediaUploadUrlData = {
     body: GenerateUploadUrlRequest;
