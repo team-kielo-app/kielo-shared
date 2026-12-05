@@ -1729,7 +1729,7 @@ export const getApiV3AdminTtsPrewarmRuns = <ThrowOnError extends boolean = false
 /**
  * Mark clips for regeneration with the current voice settings
  *
- * Supersedes at most 2000 published clips per call; repeat until matched is 0. dry_run only counts. Superseded word clips also lose their base-word audio URL. Recorded in the audit log.
+ * Supersedes at most 2000 published clips per call; repeat until matched is 0. dry_run only counts. Superseded word clips also lose their base-word audio URL. With synthesize_now (job_type tts_paragraph, entity_ids, at most five) each named paragraph clip is also made in the request, through the listening check and retake, and listed in synthesized. Recorded in the audit log.
  */
 export const postApiV3AdminTtsRegenerate = <ThrowOnError extends boolean = false>(options: Options<PostApiV3AdminTtsRegenerateData, ThrowOnError>) => (options.client ?? client).post<PostApiV3AdminTtsRegenerateResponses, PostApiV3AdminTtsRegenerateErrors, ThrowOnError>({
     url: '/api/v3/admin/tts/regenerate',
