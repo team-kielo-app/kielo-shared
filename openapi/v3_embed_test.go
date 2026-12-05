@@ -2,6 +2,7 @@ package openapi
 
 import (
 	"encoding/json"
+	"fmt"
 	"reflect"
 	"sort"
 	"testing"
@@ -91,6 +92,31 @@ type embMiddleSame struct {
 	EID string `json:"other"`
 }
 
+type embDupX struct {
+	Q string `json:"q"`
+}
+
+type embDupA struct{ embDupX }
+
+type embDupB struct{ embDupX }
+
+type embDupDepth struct {
+	embDupA
+	embDupB
+}
+
+type embStr string
+
+type embNamedString struct {
+	embStr
+	N int `json:"n"`
+}
+
+type embIface struct {
+	fmt.Stringer
+	N int `json:"n"`
+}
+
 func schemaKeys(t *testing.T, v any) (props []string, required []string) {
 	t.Helper()
 	r := NewRegistry("t", "T", "v1")
@@ -126,19 +152,21 @@ func wireKeys(t *testing.T, v any) []string {
 
 func TestEmbeddedFieldsMatchEncodingJSON(t *testing.T) {
 	cases := []struct {
-		name   string
-		v      any
-		filled any
+		name string
+		v    any
 	}{
-		{"flatten value and pointer embeds", embFlat{embBase{"a", "n"}, &embPtrBase{1}, "o"}, nil},
-		{"tagged embed is a named field", embTagged{embBase{"a", "n"}, "o"}, nil},
-		{"tag with only options still flattens", embTagOpts{embBase{"a", "n"}}, nil},
-		{"nested embeds flatten", embMid{embInner{"d"}, "m"}, nil},
-		{"shallower depth wins", embShallow{embMid{embInner{"d"}, "m"}, "top"}, nil},
-		{"same depth conflict drops both", embConflict{}, nil},
-		{"shallower tag beats deeper", embDeepDup{embMid{embInner{"d"}, "m"}, "x"}, nil},
-		{"exactly one tagged wins", embTaggedWins{embA{"1", "2"}, embTaggedX{"3"}}, nil},
-		{"exported embed flattens", embExportedHolder{EmbExported{"e"}, embMiddleSame{"o"}}, nil},
+		{"flatten value and pointer embeds", embFlat{embBase{"a", "n"}, &embPtrBase{1}, "o"}},
+		{"tagged embed is a named field", embTagged{embBase{"a", "n"}, "o"}},
+		{"tag with only options still flattens", embTagOpts{embBase{"a", "n"}}},
+		{"nested embeds flatten", embMid{embInner{"d"}, "m"}},
+		{"shallower depth wins", embShallow{embMid{embInner{"d"}, "m"}, "top"}},
+		{"same depth conflict drops both", embConflict{}},
+		{"shallower tag beats deeper", embDeepDup{embMid{embInner{"d"}, "m"}, "x"}},
+		{"exactly one tagged wins", embTaggedWins{embA{"1", "2"}, embTaggedX{"3"}}},
+		{"same type via two parents at one depth drops fields", embDupDepth{}},
+		{"embedded named string", embNamedString{embStr("s"), 1}},
+		{"embedded interface", embIface{fmt.Stringer(nil), 1}},
+		{"exported embed flattens", embExportedHolder{EmbExported{"e"}, embMiddleSame{"o"}}},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {

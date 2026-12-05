@@ -19,7 +19,11 @@ type jsonField struct {
 // too, whose promoted fields become optional), a json-tagged embed is an
 // ordinary named field, and name conflicts resolve as in encoding/json
 // (shallowest depth wins; a same-depth tie is won by the single tagged
-// field, otherwise every contender is dropped).
+// field, otherwise every contender is dropped). The same struct type
+// embedded more than once at one depth counts as a conflict, so its fields
+// are dropped. An embed whose type has a promoted MarshalJSON method (for
+// example time.Time) makes encoding/json emit one opaque value for the whole
+// outer struct; that is out of scope here and its fields are still flattened.
 func jsonFields(t reflect.Type) []jsonField {
 	type queued struct {
 		typ        reflect.Type
@@ -29,11 +33,13 @@ func jsonFields(t reflect.Type) []jsonField {
 	current := []queued{}
 	next := []queued{{typ: t}}
 	visited := map[reflect.Type]bool{}
+	nextCount := map[reflect.Type]int{t: 1}
 	var all []jsonField
 
 	for len(next) > 0 {
 		current, next = next, nil
-		nextVisited := map[reflect.Type]bool{}
+		count := nextCount
+		nextCount = map[reflect.Type]int{}
 		for _, q := range current {
 			if visited[q.typ] {
 				continue
@@ -67,16 +73,20 @@ func jsonFields(t reflect.Type) []jsonField {
 					if name == "" {
 						name = sf.Name
 					}
-					all = append(all, jsonField{
+					jf := jsonField{
 						field: sf, name: name, opts: opts, tagged: tagged,
 						viaPointer: q.viaPointer, index: index,
-					})
+					}
+					all = append(all, jf)
+					if count[q.typ] > 1 {
+						all = append(all, jf)
+					}
 					continue
 				}
-				if nextVisited[ft] {
+				nextCount[ft]++
+				if nextCount[ft] > 1 {
 					continue
 				}
-				nextVisited[ft] = true
 				next = append(next, queued{typ: ft, index: index, viaPointer: q.viaPointer || isPtr})
 			}
 		}
