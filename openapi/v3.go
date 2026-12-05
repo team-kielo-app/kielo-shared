@@ -677,19 +677,8 @@ func structSchema(t reflect.Type, r *Registry) any {
 	props := map[string]any{}
 	var required []string
 
-	for i := 0; i < t.NumField(); i++ {
-		f := t.Field(i)
-		if !f.IsExported() {
-			continue
-		}
-		tag := f.Tag.Get("json")
-		name, opts := splitJSONTag(tag)
-		if name == "-" {
-			continue
-		}
-		if name == "" {
-			name = f.Name
-		}
+	for _, jf := range jsonFields(t) {
+		f, name, opts := jf.field, jf.name, jf.opts
 		schema := fieldSchema(f.Type, r)
 		applyEnumTag(schema, f.Type, f.Tag.Get("enum"))
 		kt := f.Tag.Get("kielo")
@@ -721,7 +710,7 @@ func structSchema(t reflect.Type, r *Registry) any {
 		// admits null and, without omitempty/omitzero, the key is required.
 		// omitempty and omitzero (Go 1.24) fields can be absent on the wire,
 		// so they are never required.
-		isPointer := f.Type.Kind() == reflect.Pointer
+		isPointer := f.Type.Kind() == reflect.Pointer || jf.viaPointer
 		if !contains(opts, "omitempty") && !contains(opts, "omitzero") && (!isPointer || nullable) {
 			required = append(required, name)
 		}
