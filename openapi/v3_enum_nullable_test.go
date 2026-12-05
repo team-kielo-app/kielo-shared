@@ -239,3 +239,84 @@ func TestErrorResponsesRejectNonErrorCodes(t *testing.T) {
 	}()
 	NewRegistry("svc", "Svc", "test").Record(http.MethodGet, "/x", Route{ErrorResponses: map[int]any{200: conflictBody{}}})
 }
+
+type resolutionDoc struct {
+	Resolution string      `json:"resolution" enum:",done,skip"`
+	Trailing   string      `json:"trailing" enum:"a,b,"`
+	Spaced     string      `json:"spaced" enum:" , x "`
+	Old        *enumInner  `json:"old" kielo:"deprecated,nullable"`
+	Opt        *enumInner  `json:"opt,omitempty"`
+	Nullable   *testLevel  `json:"nullable" kielo:"nullable"`
+	List       []testLevel `json:"list" kielo:"nullable"`
+}
+
+func TestEnumTagKeepsEmptyMembers(t *testing.T) {
+	s := schemaOf(t, resolutionDoc{})
+	want := map[string]string{
+		"resolution": `["","done","skip"]`,
+		"trailing":   `["a","b",""]`,
+		"spaced":     `["","x"]`,
+	}
+	for name, enum := range want {
+		if got := asJSON(prop(t, s, name)["enum"]); got != enum {
+			t.Errorf("%s enum = %s, want %s", name, got, enum)
+		}
+	}
+}
+
+func TestDeprecatedNullableRefMergesSiblingAndMarshals(t *testing.T) {
+	r := NewRegistry("svc", "Svc", "test")
+	r.Record(http.MethodGet, "/api/v3/res", Route{Response: resolutionDoc{}})
+	raw, err := r.MarshalJSON()
+	if err != nil {
+		t.Fatal(err)
+	}
+	var spec map[string]any
+	if err := json.Unmarshal(raw, &spec); err != nil {
+		t.Fatal(err)
+	}
+	doc := spec["components"].(map[string]any)["schemas"].(map[string]any)["resolutionDoc"].(map[string]any)
+	props := doc["properties"].(map[string]any)
+	old := props["old"].(map[string]any)
+	if old["deprecated"] != true {
+		t.Errorf("old lost deprecated: %s", asJSON(old))
+	}
+	if got := asJSON(old["anyOf"]); got != `[{"$ref":"#/components/schemas/enumInner"},{"type":"null"}]` {
+		t.Errorf("old anyOf = %s", got)
+	}
+	if got := asJSON(props["resolution"].(map[string]any)["enum"]); got != `["","done","skip"]` {
+		t.Errorf("marshalled resolution enum = %s", got)
+	}
+	required := map[string]bool{}
+	for _, n := range doc["required"].([]any) {
+		required[n.(string)] = true
+	}
+	if !required["old"] || !required["nullable"] || !required["resolution"] || required["opt"] {
+		t.Errorf("required = %v", required)
+	}
+}
+
+type dupLevel string
+
+func TestRegisterEnumDuplicateRegistration(t *testing.T) {
+	RegisterEnum(dupLevel("a"), dupLevel("b"))
+	RegisterEnum(dupLevel("a"), dupLevel("b"))
+	defer func() {
+		if recover() == nil {
+			t.Fatal("conflicting re-registration must panic")
+		}
+	}()
+	RegisterEnum(dupLevel("a"))
+}
+
+type uintLevel uint8
+
+func TestRegisterEnumAcceptsUnsigned(t *testing.T) {
+	RegisterEnum(uintLevel(1), uintLevel(2))
+	s := schemaOf(t, struct {
+		L uintLevel `json:"l"`
+	}{})
+	if got := asJSON(prop(t, s, "l")["enum"]); got != `[1,2]` {
+		t.Errorf("uint enum = %s", got)
+	}
+}

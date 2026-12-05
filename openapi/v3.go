@@ -996,8 +996,10 @@ var (
 // RegisterEnum declares the closed value set of a named string or integer
 // type, so every field of that type renders with `enum`. Call it from an init
 // or main of the package that owns the type. A field's `enum:"a,b"` tag
-// overrides the registered set for that field.
-func RegisterEnum[T ~string | ~int | ~int8 | ~int16 | ~int32 | ~int64](values ...T) {
+// overrides the registered set for that field. The enum renders inline on each
+// field (not hoisted to components), so generators emit one enum type per
+// field. Registering the same type twice with a different set panics.
+func RegisterEnum[T ~string | ~int | ~int8 | ~int16 | ~int32 | ~int64 | ~uint | ~uint8 | ~uint16 | ~uint32 | ~uint64](values ...T) {
 	t := reflect.TypeOf(*new(T))
 	if t.PkgPath() == "" {
 		panic("openapi: RegisterEnum needs a named type, not " + t.String())
@@ -1007,8 +1009,11 @@ func RegisterEnum[T ~string | ~int | ~int8 | ~int16 | ~int32 | ~int64](values ..
 		out[i] = v
 	}
 	enumMu.Lock()
+	defer enumMu.Unlock()
+	if prev, ok := enumRegistry[t]; ok && !reflect.DeepEqual(prev, out) {
+		panic("openapi: RegisterEnum called twice for " + t.String() + " with different values")
+	}
 	enumRegistry[t] = out
-	enumMu.Unlock()
 }
 
 func registeredEnum(t reflect.Type) ([]any, bool) {
@@ -1031,7 +1036,13 @@ func enumJSONType(t reflect.Type) string {
 // applyEnumTag reads an `enum:"a,b,c"` struct tag into the field schema's
 // `enum` (on `items` for slice fields). String fields keep the values as
 // written; integer fields parse them and skip the tag if any value is not an
-// integer. Other kinds ignore the tag.
+// integer. Other kinds ignore the tag. Empty members are kept: a leading or
+// trailing comma (`enum:",done,skip"`) declares the empty string as a value,
+// which servers do send for "no value yet" fields.
+//
+// An enum is closed: generated Python clients (pydantic Enum) reject a value
+// the spec does not list, so a server that adds a value must ship the spec
+// change before any producer sends it. The same holds for RegisterEnum.
 func applyEnumTag(schema any, ft reflect.Type, tag string) {
 	m, ok := schema.(map[string]any)
 	if !ok || tag == "" {
@@ -1051,9 +1062,6 @@ func applyEnumTag(schema any, ft reflect.Type, tag string) {
 	var values []any
 	for _, raw := range strings.Split(tag, ",") {
 		raw = strings.TrimSpace(raw)
-		if raw == "" {
-			continue
-		}
 		switch {
 		case ft.Kind() == reflect.String:
 			values = append(values, raw)
@@ -1094,7 +1102,9 @@ func hasKieloDirective(tag, directive string) bool {
 // (this generator emits 3.1; the 3.0 `nullable` keyword does not exist there):
 // a primitive gets `type: [t, "null"]` (and null joins its enum, which would
 // otherwise reject it), a $ref becomes `anyOf: [{$ref}, {type: null}]`, and a
-// free-form schema already admits null.
+// free-form schema already admits null. Note: datamodel-codegen (Python)
+// renders the null enum member as a `NoneType_None` class member on the
+// generated Enum; the field is still typed `Enum | None`.
 func makeNullable(schema map[string]any) map[string]any {
 	null := map[string]any{"type": "null"}
 	if ref, ok := schema["$ref"]; ok {
