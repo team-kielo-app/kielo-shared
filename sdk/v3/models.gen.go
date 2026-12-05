@@ -21380,6 +21380,9 @@ type TTSAdminRegenerateRequest struct {
 	JobType        *string      `json:"job_type"`
 	Language       *string      `json:"language"`
 	OnlyMismatched *bool        `json:"only_mismatched,omitempty"`
+
+	// SynthesizeNow tts_paragraph only, with entity_ids (at most TTS_PARAGRAPH_SYNTHESIZE_NOW_MAX): after superseding, make each clip in this request through the listening check and retake instead of waiting for the next play. The named clips are remade whether or not their voice differs (only_mismatched is ignored).
+	SynthesizeNow *bool `json:"synthesize_now,omitempty"`
 }
 
 // TTSAdminRegenerateResponse defines model for TTSAdminRegenerateResponse.
@@ -21389,6 +21392,9 @@ type TTSAdminRegenerateResponse struct {
 
 	// SupersededBaseWords Word clips superseded by this call; the caller clears cms_<language>.base_words.audio_pronunciation_url where it points at media_id.
 	SupersededBaseWords *[]TTSAdminSupersededBaseWord `json:"superseded_base_words,omitempty"`
+
+	// Synthesized Paragraph clips made now (synthesize_now), one per entity_id.
+	Synthesized *[]TTSAdminSynthesizedClip `json:"synthesized,omitempty"`
 }
 
 // TTSAdminSupersededBaseWord defines model for TTSAdminSupersededBaseWord.
@@ -21396,6 +21402,22 @@ type TTSAdminSupersededBaseWord struct {
 	EntityId uuid.UUID `json:"entity_id"`
 	Language string    `json:"language"`
 	MediaId  uuid.UUID `json:"media_id"`
+}
+
+// TTSAdminSynthesizedClip defines model for TTSAdminSynthesizedClip.
+type TTSAdminSynthesizedClip struct {
+	Detail   *string    `json:"detail"`
+	EntityId uuid.UUID  `json:"entity_id"`
+	Errors   *int       `json:"errors"`
+	Heard    *string    `json:"heard"`
+	JobId    *uuid.UUID `json:"job_id"`
+	Model    *string    `json:"model"`
+
+	// Outcome published, flagged (published and sent to the review screen), failed or skipped.
+	Outcome string `json:"outcome"`
+
+	// Status Listening check: passed, retried_passed, flagged or unchecked.
+	Status *string `json:"status"`
 }
 
 // TTSAdminThroughputDay defines model for TTSAdminThroughputDay.
@@ -21651,13 +21673,15 @@ type TTSRegenerateRequest struct {
 	JobType        *string   `json:"job_type,omitempty"`
 	Language       *string   `json:"language,omitempty"`
 	OnlyMismatched *bool     `json:"only_mismatched,omitempty"`
+	SynthesizeNow  *bool     `json:"synthesize_now,omitempty"`
 }
 
 // TTSRegenerateResponse defines model for TTSRegenerateResponse.
 type TTSRegenerateResponse struct {
-	BaseWordUrlsCleared int `json:"base_word_urls_cleared"`
-	Matched             int `json:"matched"`
-	Superseded          int `json:"superseded"`
+	BaseWordUrlsCleared int                  `json:"base_word_urls_cleared"`
+	Matched             int                  `json:"matched"`
+	Superseded          int                  `json:"superseded"`
+	Synthesized         []TTSSynthesizedClip `json:"synthesized"`
 }
 
 // TTSRejudgeItem defines model for TTSRejudgeItem.
@@ -21777,6 +21801,18 @@ type TTSStreamSession struct {
 	SessionId   string           `json:"session_id"`
 	Token       string           `json:"token"`
 	WordTimings *[]TTSWordTiming `json:"word_timings,omitempty"`
+}
+
+// TTSSynthesizedClip defines model for TTSSynthesizedClip.
+type TTSSynthesizedClip struct {
+	Detail   *string `json:"detail,omitempty"`
+	EntityId string  `json:"entity_id"`
+	Errors   *int    `json:"errors,omitempty"`
+	Heard    *string `json:"heard,omitempty"`
+	JobId    *string `json:"job_id,omitempty"`
+	Model    *string `json:"model,omitempty"`
+	Outcome  string  `json:"outcome"`
+	Status   *string `json:"status,omitempty"`
 }
 
 // TTSThroughputDay defines model for TTSThroughputDay.
@@ -29800,6 +29836,9 @@ type HandleMediaReadyInternalWorkerHandleMediaReadyPostJSONRequestBody = PubSubM
 
 // HandleNotificationScanInternalWorkerHandleNotificationScanPostJSONRequestBody defines body for HandleNotificationScanInternalWorkerHandleNotificationScanPost for application/json ContentType.
 type HandleNotificationScanInternalWorkerHandleNotificationScanPostJSONRequestBody = PubSubMessage
+
+// HandleParagraphListenCheckInternalWorkerHandleParagraphListenCheckPostJSONRequestBody defines body for HandleParagraphListenCheckInternalWorkerHandleParagraphListenCheckPost for application/json ContentType.
+type HandleParagraphListenCheckInternalWorkerHandleParagraphListenCheckPostJSONRequestBody = PubSubMessage
 
 // HandlePracticePrepareInternalWorkerHandlePracticePreparePostJSONRequestBody defines body for HandlePracticePrepareInternalWorkerHandlePracticePreparePost for application/json ContentType.
 type HandlePracticePrepareInternalWorkerHandlePracticePreparePostJSONRequestBody = PubSubMessage

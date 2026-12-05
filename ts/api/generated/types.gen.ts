@@ -15372,12 +15372,14 @@ export type TtsRegenerateRequest = {
     job_type?: string;
     language?: string;
     only_mismatched?: boolean;
+    synthesize_now?: boolean;
 };
 
 export type TtsRegenerateResponse = {
     base_word_urls_cleared: number;
     matched: number;
     superseded: number;
+    synthesized: Array<TtsSynthesizedClip>;
 };
 
 export type TtsRoute = {
@@ -15433,6 +15435,17 @@ export type TtsStreamSession = {
     session_id: string;
     token: string;
     word_timings?: Array<TtsWordTiming>;
+};
+
+export type TtsSynthesizedClip = {
+    detail?: string;
+    entity_id: string;
+    errors?: number;
+    heard?: string;
+    job_id?: string;
+    model?: string;
+    outcome: string;
+    status?: string;
 };
 
 export type TtsThroughputDay = {

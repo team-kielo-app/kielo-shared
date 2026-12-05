@@ -13211,12 +13211,36 @@ class TTSAdminRegenerateRequest(BaseModel):
     job_type: str | None = Field(None, title="Job Type")
     language: str | None = Field(None, title="Language")
     only_mismatched: bool | None = Field(True, title="Only Mismatched")
+    synthesize_now: bool | None = Field(
+        False,
+        description="tts_paragraph only, with entity_ids (at most TTS_PARAGRAPH_SYNTHESIZE_NOW_MAX): after superseding, make each clip in this request through the listening check and retake instead of waiting for the next play. The named clips are remade whether or not their voice differs (only_mismatched is ignored).",
+        title="Synthesize Now",
+    )
 
 
 class TTSAdminSupersededBaseWord(BaseModel):
     entity_id: UUID_aliased = Field(..., title="Entity Id")
     language: str = Field(..., title="Language")
     media_id: UUID_aliased = Field(..., title="Media Id")
+
+
+class TTSAdminSynthesizedClip(BaseModel):
+    detail: str | None = Field(None, title="Detail")
+    entity_id: UUID_aliased = Field(..., title="Entity Id")
+    errors: int | None = Field(None, title="Errors")
+    heard: str | None = Field(None, title="Heard")
+    job_id: UUID_aliased | None = Field(None, title="Job Id")
+    model: str | None = Field(None, title="Model")
+    outcome: str = Field(
+        ...,
+        description="published, flagged (published and sent to the review screen), failed or skipped.",
+        title="Outcome",
+    )
+    status: str | None = Field(
+        None,
+        description="Listening check: passed, retried_passed, flagged or unchecked.",
+        title="Status",
+    )
 
 
 class TTSAdminThroughputDay(BaseModel):
@@ -13393,12 +13417,7 @@ class TTSRegenerateRequest(BaseModel):
     job_type: str | None = None
     language: str | None = None
     only_mismatched: bool | None = None
-
-
-class TTSRegenerateResponse(BaseModel):
-    base_word_urls_cleared: int
-    matched: int
-    superseded: int
+    synthesize_now: bool | None = None
 
 
 class TTSRejudgeItem(BaseModel):
@@ -13502,6 +13521,17 @@ class TTSRouteRequestLocalization(BaseModel):
 
 class TTSRoutesResponse(TTSRouteListResponse):
     pass
+
+
+class TTSSynthesizedClip(BaseModel):
+    detail: str | None = None
+    entity_id: str
+    errors: int | None = None
+    heard: str | None = None
+    job_id: str | None = None
+    model: str | None = None
+    outcome: str
+    status: str | None = None
 
 
 class TTSThroughputDay(BaseModel):
@@ -18640,6 +18670,11 @@ class TTSAdminRegenerateResponse(BaseModel):
         description="Word clips superseded by this call; the caller clears cms_<language>.base_words.audio_pronunciation_url where it points at media_id.",
         title="Superseded Base Words",
     )
+    synthesized: list[TTSAdminSynthesizedClip] | None = Field(
+        None,
+        description="Paragraph clips made now (synthesize_now), one per entity_id.",
+        title="Synthesized",
+    )
 
 
 class TTSOverview(BaseModel):
@@ -18690,6 +18725,13 @@ class TTSParagraphStreamSessionResponse(BaseModel):
     word_timings: list[TTSWordTimingKielolearnEngine] | None = Field(
         None, title="Word Timings"
     )
+
+
+class TTSRegenerateResponse(BaseModel):
+    base_word_urls_cleared: int
+    matched: int
+    superseded: int
+    synthesized: list[TTSSynthesizedClip]
 
 
 class TTSStreamSession(BaseModel):
