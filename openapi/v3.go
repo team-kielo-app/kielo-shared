@@ -42,6 +42,7 @@ import (
 	"reflect"
 	"regexp"
 	"sort"
+	"strconv"
 	"strings"
 	"sync"
 	"unicode"
@@ -83,6 +84,7 @@ type routeEntry struct {
 	binaryResponse  bool  // true if route streams binary (application/octet-stream)
 	successStatus   int   // explicit 2xx status; zero keeps the body-derived default
 	errorCodes      []int // additional non-2xx HTTP codes documented
+	errorBodies     map[int]any
 }
 
 type paramSpec struct {
@@ -188,6 +190,14 @@ type Route struct {
 	// method) that the handler can return. The canonical error envelope
 	// is auto-documented for each.
 	ErrorCodes []int
+
+	// ErrorResponses documents non-2xx responses that carry a typed body
+	// (e.g. a 409 whose body names the conflicting resource). The value is a
+	// zero-value struct, like Response. A code listed here replaces the
+	// canonical-envelope entry the same code would otherwise get from
+	// ErrorCodes or the 400/401/500 defaults. Codes outside 400-599 panic at
+	// registration, like the other programmer errors in this wrapper.
+	ErrorResponses map[int]any
 }
 
 type ParamSpec struct {
@@ -247,23 +257,7 @@ func (w *Wrapper) register(method, path string, h echo.HandlerFunc, route Route,
 
 	w.reg.mu.Lock()
 	defer w.reg.mu.Unlock()
-	w.reg.routes = append(w.reg.routes, routeEntry{
-		method:          method,
-		path:            w.prefix + path,
-		summary:         route.Summary,
-		description:     route.Description,
-		tag:             route.Tag,
-		pathParams:      toParamSpecs(route.PathParams),
-		queryParams:     toParamSpecs(route.QueryParams),
-		headerParams:    toParamSpecs(route.HeaderParams),
-		requestBody:     route.RequestBody,
-		responseBody:    route.Response,
-		acceptedBody:    route.AcceptedResponse,
-		untypedResponse: route.UntypedResponse,
-		binaryResponse:  route.BinaryResponse,
-		successStatus:   route.SuccessStatus,
-		errorCodes:      route.ErrorCodes,
-	})
+	w.reg.routes = append(w.reg.routes, newRouteEntry(method, w.prefix+path, route))
 	return er
 }
 
@@ -283,7 +277,16 @@ func (w *Wrapper) register(method, path string, h echo.HandlerFunc, route Route,
 func (r *Registry) Record(method, path string, route Route) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
-	r.routes = append(r.routes, routeEntry{
+	r.routes = append(r.routes, newRouteEntry(method, path, route))
+}
+
+func newRouteEntry(method, path string, route Route) routeEntry {
+	for code := range route.ErrorResponses {
+		if code < 400 || code > 599 {
+			panic(fmt.Sprintf("openapi: %s %s: ErrorResponses code %d is not a 4xx/5xx status", method, path, code))
+		}
+	}
+	return routeEntry{
 		method:          method,
 		path:            path,
 		summary:         route.Summary,
@@ -299,7 +302,8 @@ func (r *Registry) Record(method, path string, route Route) {
 		binaryResponse:  route.BinaryResponse,
 		successStatus:   route.SuccessStatus,
 		errorCodes:      route.ErrorCodes,
-	})
+		errorBodies:     route.ErrorResponses,
+	}
 }
 
 // echoPathFromOAS converts an OAS-style path with `{name}` placeholders
@@ -365,6 +369,9 @@ func (r *Registry) MarshalJSON() ([]byte, error) {
 		}
 		if rt.acceptedBody != nil {
 			r.collectSchema(rt.acceptedBody)
+		}
+		for _, body := range rt.errorBodies {
+			r.collectSchema(body)
 		}
 	}
 
@@ -525,6 +532,16 @@ func (r *Registry) responsesDoc(rt routeEntry) map[string]any {
 			"$ref": "#/components/responses/CanonicalError",
 		}
 	}
+	for code, body := range rt.errorBodies {
+		resp[fmt.Sprintf("%d", code)] = map[string]any{
+			"description": "Error",
+			"content": map[string]any{
+				"application/json": map[string]any{
+					"schema": responseSchema(body, r),
+				},
+			},
+		}
+	}
 	return resp
 }
 
@@ -674,34 +691,38 @@ func structSchema(t reflect.Type, r *Registry) any {
 			name = f.Name
 		}
 		schema := fieldSchema(f.Type, r)
+		applyEnumTag(schema, f.Type, f.Tag.Get("enum"))
+		kt := f.Tag.Get("kielo")
 		// `kielo:"deprecated"` struct tag flows through to the OpenAPI
 		// spec's per-field `deprecated: true` (OpenAPI 3.0+ supports
 		// this on schema objects). Optionally include a sunset date /
 		// successor field name via `kielo:"deprecated,since=2026-09-01,use=next_page_key"`
 		// — those land in `x-kielo-deprecation` so codegen can hint
 		// callers without bloating the spec's standard fields.
-		if kt := f.Tag.Get("kielo"); kt != "" {
+		if kt != "" {
 			if schemaMap, ok := schema.(map[string]any); ok {
 				applyKieloTag(schemaMap, kt)
 				schema = schemaMap
 			}
 		}
+		nullable := hasKieloDirective(kt, "nullable")
+		if nullable {
+			if schemaMap, ok := schema.(map[string]any); ok {
+				schema = makeNullable(schemaMap)
+			}
+		}
 		props[name] = schema
-		// Pointer fields are nullable AND not required: a nil pointer
-		// marshals as JSON `null`, and callers don't have to send the
-		// field at all (the Go side decodes a missing field as nil).
-		// Without this, `*string` fields without `omitempty` were
-		// emitted as required string, which forced TS consumers to
-		// invent placeholder values for fields the server treats as
-		// optional (e.g. ConvoCreateVoiceAgentRequest.gender).
-		// omitzero (Go 1.24 encoding/json) fields can be absent on
-		// the wire exactly like omitempty ones — without this the
-		// generator emitted e.g. GrammarConcept.created_at (omitzero
-		// because subset queries serve concepts without timestamps)
-		// as a required string, so generated TS clients read
-		// undefined on legitimately-omitted fields.
+		// A pointer field is optional unless tagged `kielo:"nullable"`: the Go
+		// side decodes a missing request field as nil, and tagging every
+		// pointer required would force TS consumers to invent placeholder
+		// values (e.g. ConvoCreateVoiceAgentRequest.gender).
+		// `kielo:"nullable"` is for fields the server always writes, null
+		// when unset (a FastAPI engine without exclude_none): the schema
+		// admits null and, without omitempty/omitzero, the key is required.
+		// omitempty and omitzero (Go 1.24) fields can be absent on the wire,
+		// so they are never required.
 		isPointer := f.Type.Kind() == reflect.Pointer
-		if !contains(opts, "omitempty") && !contains(opts, "omitzero") && !isPointer {
+		if !contains(opts, "omitempty") && !contains(opts, "omitzero") && (!isPointer || nullable) {
 			required = append(required, name)
 		}
 	}
@@ -729,6 +750,9 @@ func fieldSchema(t reflect.Type, r *Registry) any {
 	// TS consumer to defensively cast around the broken contract.
 	if s := wireSchemaForNamedType(t); s != nil {
 		return s
+	}
+	if values, ok := registeredEnum(t); ok {
+		return map[string]any{"type": enumJSONType(t), "enum": values}
 	}
 	switch t.Kind() {
 	case reflect.String:
@@ -962,4 +986,138 @@ func (r *Registry) WriteSpecToFile(path string) error {
 		return err
 	}
 	return os.WriteFile(path, data, 0o600)
+}
+
+var (
+	enumMu       sync.RWMutex
+	enumRegistry = map[reflect.Type][]any{}
+)
+
+// RegisterEnum declares the closed value set of a named string or integer
+// type, so every field of that type renders with `enum`. Call it from an init
+// or main of the package that owns the type. A field's `enum:"a,b"` tag
+// overrides the registered set for that field.
+func RegisterEnum[T ~string | ~int | ~int8 | ~int16 | ~int32 | ~int64](values ...T) {
+	t := reflect.TypeOf(*new(T))
+	if t.PkgPath() == "" {
+		panic("openapi: RegisterEnum needs a named type, not " + t.String())
+	}
+	out := make([]any, len(values))
+	for i, v := range values {
+		out[i] = v
+	}
+	enumMu.Lock()
+	enumRegistry[t] = out
+	enumMu.Unlock()
+}
+
+func registeredEnum(t reflect.Type) ([]any, bool) {
+	enumMu.RLock()
+	defer enumMu.RUnlock()
+	values, ok := enumRegistry[t]
+	if !ok {
+		return nil, false
+	}
+	return append([]any(nil), values...), true
+}
+
+func enumJSONType(t reflect.Type) string {
+	if t.Kind() == reflect.String {
+		return "string"
+	}
+	return "integer"
+}
+
+// applyEnumTag reads an `enum:"a,b,c"` struct tag into the field schema's
+// `enum` (on `items` for slice fields). String fields keep the values as
+// written; integer fields parse them and skip the tag if any value is not an
+// integer. Other kinds ignore the tag.
+func applyEnumTag(schema any, ft reflect.Type, tag string) {
+	m, ok := schema.(map[string]any)
+	if !ok || tag == "" {
+		return
+	}
+	for ft.Kind() == reflect.Pointer {
+		ft = ft.Elem()
+	}
+	if ft.Kind() == reflect.Slice || ft.Kind() == reflect.Array {
+		items, ok := m["items"].(map[string]any)
+		if !ok {
+			return
+		}
+		applyEnumTag(items, ft.Elem(), tag)
+		return
+	}
+	var values []any
+	for _, raw := range strings.Split(tag, ",") {
+		raw = strings.TrimSpace(raw)
+		if raw == "" {
+			continue
+		}
+		switch {
+		case ft.Kind() == reflect.String:
+			values = append(values, raw)
+		case isIntKind(ft.Kind()):
+			n, err := strconv.ParseInt(raw, 10, 64)
+			if err != nil {
+				return
+			}
+			values = append(values, n)
+		default:
+			return
+		}
+	}
+	if len(values) > 0 {
+		m["enum"] = values
+	}
+}
+
+func isIntKind(k reflect.Kind) bool {
+	switch k {
+	case reflect.Int, reflect.Int8, reflect.Int16, reflect.Int32, reflect.Int64,
+		reflect.Uint, reflect.Uint8, reflect.Uint16, reflect.Uint32, reflect.Uint64:
+		return true
+	}
+	return false
+}
+
+func hasKieloDirective(tag, directive string) bool {
+	for _, p := range strings.Split(tag, ",") {
+		if strings.TrimSpace(p) == directive {
+			return true
+		}
+	}
+	return false
+}
+
+// makeNullable widens a field schema to admit null the OpenAPI 3.1 way
+// (this generator emits 3.1; the 3.0 `nullable` keyword does not exist there):
+// a primitive gets `type: [t, "null"]` (and null joins its enum, which would
+// otherwise reject it), a $ref becomes `anyOf: [{$ref}, {type: null}]`, and a
+// free-form schema already admits null.
+func makeNullable(schema map[string]any) map[string]any {
+	null := map[string]any{"type": "null"}
+	if ref, ok := schema["$ref"]; ok {
+		out := map[string]any{"anyOf": []any{map[string]any{"$ref": ref}, null}}
+		for k, v := range schema {
+			if k != "$ref" {
+				out[k] = v
+			}
+		}
+		return out
+	}
+	if branches, ok := schema["anyOf"].([]any); ok {
+		schema["anyOf"] = append(branches, null)
+		return schema
+	}
+	switch typ := schema["type"].(type) {
+	case string:
+		schema["type"] = []any{typ, "null"}
+	case nil:
+		return schema
+	}
+	if enum, ok := schema["enum"].([]any); ok {
+		schema["enum"] = append(enum, nil)
+	}
+	return schema
 }
