@@ -48,6 +48,6 @@ import "github.com/labstack/echo/v4"
 //	    Redis: redisClient,
 //	}))
 func MountV3Defaults(g *echo.Group) {
-	g.Use(SingletonEnvelopeWrapper())
+	UseSingletonEnvelope(g)
 	g.Use(PrivateNoStore())
 }

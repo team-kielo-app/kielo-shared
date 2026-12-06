@@ -7,6 +7,8 @@ import (
 	"testing"
 
 	"github.com/labstack/echo/v4"
+
+	"github.com/team-kielo-app/kielo-shared/envelope"
 )
 
 func TestMountV3Defaults_AppliesEnvelopeAndCacheControl(t *testing.T) {
@@ -57,5 +59,22 @@ func TestMountV3Defaults_CacheOverrideRespected(t *testing.T) {
 
 	if got := rec.Header().Get("Cache-Control"); got != "public, max-age=60" {
 		t.Errorf("handler override should win; got %q", got)
+	}
+}
+
+func TestEnvelopeWrapperMountsRecordTheGroup(t *testing.T) {
+	e := echo.New()
+	v3 := e.Group("/api/v3")
+	MountV3Defaults(v3)
+	direct := e.Group("/direct")
+	UseSingletonEnvelope(direct)
+	bare := e.Group("/bare")
+	for name, g := range map[string]*echo.Group{"MountV3Defaults": v3, "UseSingletonEnvelope": direct} {
+		if !envelope.IsMarked(g) {
+			t.Errorf("%s did not mark the group", name)
+		}
+	}
+	if envelope.IsMarked(bare) {
+		t.Error("group without the wrapper is marked")
 	}
 }
