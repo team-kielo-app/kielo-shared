@@ -77,6 +77,11 @@ type envOptAndRequired struct {
 	Data  string   `json:"data"`
 }
 
+type envStructOmitEmpty struct {
+	Data envInner `json:"data,omitempty"`
+	Name string   `json:"name"`
+}
+
 type envTwoOptional struct {
 	Items []string `json:"items,omitempty"`
 	Error string   `json:"error,omitempty"`
@@ -111,6 +116,7 @@ func envCases() []envCase {
 		{name: "two optional keys", value: envTwoOptional{}, sample: envTwoOptional{Items: []string{"a"}}, omitted: envTwoOptional{}, wantMixed: true, wantRef: "Singleton[" + pkg + "envTwoOptional]"},
 		{name: "explicit Singleton of a type with optional canonical keys", value: pagination.Singleton[envOptItems]{}, sample: pagination.Singleton[envOptItems]{Data: envOptItems{Total: 1}}},
 		{name: "pointer data without omitempty sends null", value: envNullableData{}, sample: envNullableData{Name: "n"}},
+		{name: "omitempty on a struct never omits it", value: envStructOmitEmpty{}, sample: envStructOmitEmpty{Name: "n"}},
 		{name: "required key beside optional key", value: envOptAndRequired{}, sample: envOptAndRequired{Data: "d"}},
 		{name: "tagged embed hides data", value: envTaggedEmbed{}, sample: envTaggedEmbed{envInner{"d"}}, wantWrap: true, wantRef: "Singleton[" + pkg + "envTaggedEmbed]", wantInner: "#/components/schemas/envTaggedEmbed"},
 		{name: "untagged Data is not data", value: envUntaggedUpper{}, sample: envUntaggedUpper{"d"}, wantWrap: true, wantRef: "Singleton[" + pkg + "envUntaggedUpper]", wantInner: "#/components/schemas/envUntaggedUpper"},

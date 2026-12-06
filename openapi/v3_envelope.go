@@ -60,7 +60,20 @@ func structWrapPolicy(t reflect.Type) wrapPolicy {
 }
 
 func fieldMayBeOmitted(jf jsonField) bool {
-	return jf.viaPointer || contains(jf.opts, "omitempty") || contains(jf.opts, "omitzero")
+	if jf.viaPointer || contains(jf.opts, "omitzero") {
+		return true
+	}
+	if !contains(jf.opts, "omitempty") {
+		return false
+	}
+	switch ft := jf.field.Type; ft.Kind() {
+	case reflect.Struct:
+		return false
+	case reflect.Array:
+		return ft.Len() == 0
+	default:
+		return true
+	}
 }
 
 // envelopedResponseSchema is responseSchema for a route behind the singleton
