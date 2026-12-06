@@ -96,7 +96,7 @@ func (b Baseline) Diff(findings []Finding) (fresh []Finding, stale, missingReaso
 	return fresh, stale, missingReason
 }
 
-func updating() bool { return *updateFlag || os.Getenv("SPECTEST_UPDATE") == "1" }
+func updating() bool { return *updateFlag || os.Getenv("SPECTEST_UPDATE") == "1" } // env-undocumented-exempt: developer test flag read only by spectest runs
 
 // AssertBaseline fails t on a finding missing from the baseline file, on a
 // baseline entry with no matching finding, and on a missing required reason.
@@ -109,7 +109,7 @@ func AssertBaseline(t testing.TB, path string, findings []Finding) {
 		t.Fatal(err)
 	}
 	if updating() {
-		if os.Getenv("CI") != "" {
+		if os.Getenv("CI") != "" { // env-undocumented-exempt: injected by CI systems, never set by operators
 			t.Errorf("spectest: baseline update requested with CI set; rewrite %s locally and commit the diff", path)
 			return
 		}
