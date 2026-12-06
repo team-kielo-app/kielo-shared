@@ -51,14 +51,12 @@ type embDeepDup struct {
 	ID2 string `json:"mid"`
 }
 
-//nolint:govet // intentional json conflicts
 type embConflict struct {
 	A struct{} `json:"-"`
 	embA
-	embB
+	embB //nolint:govet // intentional json tag conflict under test
 }
 
-//nolint:govet // intentional json conflicts
 type embA struct {
 	X string `json:"x"`
 	Y string `json:"y"`
@@ -69,10 +67,9 @@ type embB struct {
 	Y string `json:"y,omitempty"`
 }
 
-//nolint:govet // intentional json conflicts
 type embTaggedWins struct {
 	embA
-	embTaggedX
+	embTaggedX //nolint:govet // intentional json tag conflict under test
 }
 
 type embTaggedX struct {
@@ -117,7 +114,7 @@ type embIface struct {
 	N int `json:"n"`
 }
 
-func schemaKeys(t *testing.T, v any) (props []string, required []string) {
+func schemaKeys(t *testing.T, v any) (props, required []string) {
 	t.Helper()
 	r := NewRegistry("t", "T", "v1")
 	m := structSchema(reflect.TypeOf(v), r).(map[string]any)

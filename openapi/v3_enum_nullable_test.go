@@ -11,9 +11,12 @@ type testLevel string
 
 type testRank int
 
-func init() {
+var _ = registerTestEnums()
+
+func registerTestEnums() bool {
 	RegisterEnum(testLevel("easy"), testLevel("hard"))
 	RegisterEnum(testRank(1), testRank(2))
+	return true
 }
 
 type enumHolder struct {
