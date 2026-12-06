@@ -6144,7 +6144,7 @@ export const postApiV3MePushToken = <ThrowOnError extends boolean = false>(optio
 /**
  * List my finished graded readers
  *
- * Finished reader texts with scores for the active learning language, newest first. Bare {items}: the top-level items key keeps it out of the data envelope.
+ * Finished reader texts with scores for the active learning language, newest first. user-service wraps the list itself (NewSingleton), so the body is {data:{items}}.
  */
 export const getApiV3MeReadersProgress = <ThrowOnError extends boolean = false>(options?: Options<GetApiV3MeReadersProgressData, ThrowOnError>) => (options?.client ?? client).get<GetApiV3MeReadersProgressResponses, GetApiV3MeReadersProgressErrors, ThrowOnError>({ url: '/api/v3/me/readers/progress', ...options });
 
