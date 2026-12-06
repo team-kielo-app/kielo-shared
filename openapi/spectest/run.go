@@ -18,7 +18,7 @@ type Options struct {
 	SpecPathPrefix string
 }
 
-// Findings runs all four checks and returns the combined, sorted result.
+// Findings runs all five checks and returns the combined, sorted result.
 func Findings(e *echo.Echo, reg *openapi.Registry, o Options) ([]Finding, error) {
 	raw, err := reg.MarshalJSON()
 	if err != nil {
@@ -34,6 +34,7 @@ func Findings(e *echo.Echo, reg *openapi.Registry, o Options) ([]Finding, error)
 	all = append(all, CheckTypedResponses(s)...)
 	all = append(all, CheckEnvelope(s, reg.IsEnveloped)...)
 	all = append(all, CheckErrorResponses(s)...)
+	all = append(all, CheckNulls(reg)...)
 	return sortFindings(all), nil
 }
 
