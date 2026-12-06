@@ -52,10 +52,47 @@ type envUntaggedUpper struct {
 	Data string
 }
 
+type envOptItems struct {
+	Items []string `json:"items,omitempty"`
+	Total int      `json:"total"`
+}
+
+type envOptData struct {
+	Data *string `json:"data,omitempty"`
+	Name string  `json:"name"`
+}
+
+type envNullableData struct {
+	Data *string `json:"data"`
+	Name string  `json:"name"`
+}
+
+type envOmitZeroError struct {
+	Error string `json:"error,omitzero"`
+	State string `json:"state"`
+}
+
+type envOptAndRequired struct {
+	Items []string `json:"items,omitempty"`
+	Data  string   `json:"data"`
+}
+
+type envStructOmitEmpty struct {
+	Data envInner `json:"data,omitempty"`
+	Name string   `json:"name"`
+}
+
+type envTwoOptional struct {
+	Items []string `json:"items,omitempty"`
+	Error string   `json:"error,omitempty"`
+}
+
 type envCase struct {
 	name      string
 	value     any
 	sample    any
+	omitted   any
+	wantMixed bool
 	wantWrap  bool
 	wantRef   string
 	wantInner string
@@ -72,7 +109,15 @@ func envCases() []envCase {
 		{name: "top-level items", value: envWithItems{}, sample: envWithItems{Items: []string{"a"}, Total: 1}},
 		{name: "top-level error", value: envWithError{}, sample: envWithError{Error: "x"}},
 		{name: "embedded struct with data", value: envEmbedded{}, sample: envEmbedded{envInner{"d"}, "e"}},
-		{name: "embedded pointer with data", value: envEmbeddedPtr{}, sample: envEmbeddedPtr{&envInner{"d"}, "e"}},
+		{name: "embedded pointer with data", value: envEmbeddedPtr{}, sample: envEmbeddedPtr{&envInner{"d"}, "e"}, omitted: envEmbeddedPtr{nil, "e"}, wantMixed: true, wantRef: "Singleton[" + pkg + "envEmbeddedPtr]"},
+		{name: "omitempty items", value: envOptItems{}, sample: envOptItems{Items: []string{"a"}, Total: 1}, omitted: envOptItems{Total: 0}, wantMixed: true, wantRef: "Singleton[" + pkg + "envOptItems]"},
+		{name: "pointer data with omitempty", value: envOptData{}, sample: envOptData{Data: new(string), Name: "n"}, omitted: envOptData{Name: "n"}, wantMixed: true, wantRef: "Singleton[" + pkg + "envOptData]"},
+		{name: "omitzero error", value: envOmitZeroError{}, sample: envOmitZeroError{Error: "boom", State: "failed"}, omitted: envOmitZeroError{State: "ok"}, wantMixed: true, wantRef: "Singleton[" + pkg + "envOmitZeroError]"},
+		{name: "two optional keys", value: envTwoOptional{}, sample: envTwoOptional{Items: []string{"a"}}, omitted: envTwoOptional{}, wantMixed: true, wantRef: "Singleton[" + pkg + "envTwoOptional]"},
+		{name: "explicit Singleton of a type with optional canonical keys", value: pagination.Singleton[envOptItems]{}, sample: pagination.Singleton[envOptItems]{Data: envOptItems{Total: 1}}},
+		{name: "pointer data without omitempty sends null", value: envNullableData{}, sample: envNullableData{Name: "n"}},
+		{name: "omitempty on a struct never omits it", value: envStructOmitEmpty{}, sample: envStructOmitEmpty{Name: "n"}},
+		{name: "required key beside optional key", value: envOptAndRequired{}, sample: envOptAndRequired{Data: "d"}},
 		{name: "tagged embed hides data", value: envTaggedEmbed{}, sample: envTaggedEmbed{envInner{"d"}}, wantWrap: true, wantRef: "Singleton[" + pkg + "envTaggedEmbed]", wantInner: "#/components/schemas/envTaggedEmbed"},
 		{name: "untagged Data is not data", value: envUntaggedUpper{}, sample: envUntaggedUpper{"d"}, wantWrap: true, wantRef: "Singleton[" + pkg + "envUntaggedUpper]", wantInner: "#/components/schemas/envUntaggedUpper"},
 		{name: "slice of structs", value: []envBare{}, sample: []envBare{{Item: "a"}}, wantWrap: true, wantRef: "Singleton[[]" + pkg + "envBare]"},
@@ -121,6 +166,22 @@ func TestEnvelopedGroupSpecMirrorsWrapper(t *testing.T) {
 			plainSchema := okSchema(t, plainDoc)
 			gotSchema := okSchema(t, envDoc)
 
+			if tc.wantMixed {
+				branches, ok := gotSchema["anyOf"].([]any)
+				if !ok || len(branches) != 2 {
+					t.Fatalf("schema = %v, want anyOf[Singleton, bare]", gotSchema)
+				}
+				if want := "#/components/schemas/" + tc.wantRef; !reflect.DeepEqual(branches[0], map[string]any{"$ref": want}) {
+					t.Fatalf("first branch = %v, want Singleton ref %s", branches[0], want)
+				}
+				if !reflect.DeepEqual(branches[1], plainSchema) {
+					t.Fatalf("second branch = %v, want bare %v", branches[1], plainSchema)
+				}
+				if _, ok := envDoc["components"].(map[string]any)["schemas"].(map[string]any)[tc.wantRef]; !ok {
+					t.Fatalf("component %s missing", tc.wantRef)
+				}
+				return
+			}
 			if !tc.wantWrap {
 				if !reflect.DeepEqual(gotSchema, plainSchema) {
 					t.Fatalf("schema changed: got %v, want %v", gotSchema, plainSchema)
@@ -244,32 +305,56 @@ func TestSingletonNameMatchesGenericName(t *testing.T) {
 
 // TestSpecDecisionMatchesWire runs the real wrapper over each case and checks
 // the generator wraps exactly what the wrapper wraps.
+func wireWrapped(t *testing.T, sample any) bool {
+	t.Helper()
+	e := echo.New()
+	e.GET("/x", func(c echo.Context) error { return c.JSON(http.StatusOK, sample) }, middleware.SingletonEnvelopeWrapper())
+	rec := httptest.NewRecorder()
+	e.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/x", nil))
+	if rec.Code != http.StatusOK {
+		t.Fatalf("status %d", rec.Code)
+	}
+	original, _ := json.Marshal(sample)
+	wrapped := compact(t, rec.Body.Bytes()) != compact(t, original)
+	if wrapped {
+		want := compact(t, []byte(`{"data":`+string(original)+`}`))
+		if got := compact(t, rec.Body.Bytes()); got != want {
+			t.Fatalf("wire = %s, want %s", got, want)
+		}
+	}
+	return wrapped
+}
+
+// TestSpecDecisionMatchesWire runs the real wrapper over each case and checks
+// the generator wraps exactly what the wrapper wraps. A mixed case is bare on
+// the wire while its optional key is emitted (sample) and wrapped when the key
+// is omitted (omitted), and the spec offers both.
 func TestSpecDecisionMatchesWire(t *testing.T) {
 	for _, tc := range envCases() {
 		t.Run(tc.name, func(t *testing.T) {
-			e := echo.New()
-			e.GET("/x", func(c echo.Context) error { return c.JSON(http.StatusOK, tc.sample) }, middleware.SingletonEnvelopeWrapper())
-			rec := httptest.NewRecorder()
-			e.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/x", nil))
-			if rec.Code != http.StatusOK {
-				t.Fatalf("status %d", rec.Code)
-			}
-			original, _ := json.Marshal(tc.sample)
-			wireWrapped := compact(t, rec.Body.Bytes()) != compact(t, original)
-			if wireWrapped {
-				want := compact(t, []byte(`{"data":`+string(original)+`}`))
-				if got := compact(t, rec.Body.Bytes()); got != want {
-					t.Fatalf("wire = %s, want %s", got, want)
-				}
-			}
-
 			enveloped, plain := newGroups()
-			specWrapped := !reflect.DeepEqual(okSchema(t, specFor(t, enveloped, tc.value)), okSchema(t, specFor(t, plain, tc.value)))
-			if specWrapped != wireWrapped {
-				t.Fatalf("spec wraps=%v, wire wraps=%v (body %s)", specWrapped, wireWrapped, rec.Body.String())
+			envSchema := okSchema(t, specFor(t, enveloped, tc.value))
+			plainSchema := okSchema(t, specFor(t, plain, tc.value))
+
+			if tc.wantMixed {
+				if wireWrapped(t, tc.sample) {
+					t.Fatalf("sample with the key present was wrapped")
+				}
+				if !wireWrapped(t, tc.omitted) {
+					t.Fatalf("sample with the key omitted was not wrapped")
+				}
+				if _, ok := envSchema["anyOf"]; !ok {
+					t.Fatalf("mixed case documented as %v, want anyOf", envSchema)
+				}
+				return
 			}
-			if wireWrapped != tc.wantWrap {
-				t.Fatalf("case table says wrap=%v, wire says %v", tc.wantWrap, wireWrapped)
+			wrapped := wireWrapped(t, tc.sample)
+			specWrapped := !reflect.DeepEqual(envSchema, plainSchema)
+			if specWrapped != wrapped {
+				t.Fatalf("spec wraps=%v, wire wraps=%v", specWrapped, wrapped)
+			}
+			if wrapped != tc.wantWrap {
+				t.Fatalf("case table says wrap=%v, wire says %v", tc.wantWrap, wrapped)
 			}
 		})
 	}
