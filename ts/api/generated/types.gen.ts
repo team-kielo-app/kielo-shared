@@ -1799,9 +1799,9 @@ export type Beat = {
 };
 
 export type BeatTarget = {
-    lesson_id: string | null;
-    scenario_id: string | null;
-    video_id: string | null;
+    lesson_id?: string;
+    scenario_id?: string;
+    video_id?: string;
     word_ids: Array<string>;
 };
 
@@ -2138,7 +2138,7 @@ export type ChapterTestOutOfferV3 = {
     available: boolean;
     pass_percent: number;
     question_count: number;
-    reason: string | null;
+    reason?: string;
 };
 
 export type ChapterTestOutResultV3 = {
@@ -3544,14 +3544,14 @@ export type ConceptHubGenerationJobResponse = {
 };
 
 export type ConceptHubGenerationJobV3 = {
-    concept_hub_id: string | null;
+    concept_hub_id?: string;
     concept_id: string;
     error?: string;
-    error_message: string | null;
+    error_message?: string;
     job_id: string;
     job_type: 'concept_hub' | 'concept_hub_enrichment';
-    preview: ConceptHubPreviewV3 | null;
-    stage: string | null;
+    preview?: ConceptHubPreviewV3;
+    stage?: string;
     status: 'queued' | 'running' | 'preview_ready' | 'publishing' | 'published' | 'failed';
 };
 
@@ -3761,10 +3761,10 @@ export type ContentVersionStatusResponse = {
 
 export type ContextualLearningOpportunity = {
     article_id: string;
-    context_snippet: string | null;
+    context_snippet?: string;
     opportunity_id: string;
     reason: string;
-    suggested_exercise_types: Array<string> | null;
+    suggested_exercise_types?: Array<string>;
     target_item_display_text: string;
     target_item_id: string;
     target_item_type: 'BaseWord' | 'GrammarConcept';
@@ -4610,19 +4610,19 @@ export type CurriculumTrackUpsertRequest = {
 };
 
 export type CurriculumTrackV3 = {
-    audience: string | null;
+    audience?: string;
     cefr_levels: Array<string>;
     chapter_count: number;
-    color_hex: string | null;
-    description: string | null;
-    icon_emoji: string | null;
+    color_hex?: string;
+    description?: string;
+    icon_emoji?: string;
     id: string;
     is_recommended: boolean;
-    label: string | null;
+    label?: string;
     level_count: number;
     slug: string;
-    thumbnail_media_id: string | null;
-    thumbnail_url: string | null;
+    thumbnail_media_id?: string;
+    thumbnail_url?: string;
     title: string;
     total_lessons: number;
 };
@@ -4933,15 +4933,15 @@ export type DataQualityRepairResponse = {
 
 export type DataQualityRepairResult = {
     action: string;
-    detail: string | null;
-    error: string | null;
+    detail?: string;
+    error?: string;
     repaired: boolean;
 };
 
 export type DataQualityRepairedIssue = {
     code: string;
     domain: string;
-    language_code: string | null;
+    language_code?: string;
     resource_id: string;
     severity: 'blocker' | 'warning' | 'info';
     suggested_action: string;
@@ -4960,7 +4960,7 @@ export type DataQualitySummary = {
 };
 
 export type DataQualitySweepChain = {
-    language_code: string | null;
+    language_code?: string;
     message_id: string;
     run_id: string;
 };
@@ -5615,7 +5615,7 @@ export type ExamPrepAttempt = {
     id: string;
     meets_target: boolean;
     score: number;
-    seconds: number | null;
+    seconds?: number;
     set_id: string;
     task_kind: string;
     topic: string;
@@ -5701,24 +5701,24 @@ export type ExamPrepExamReadiness = {
 };
 
 export type ExamPrepItem = {
-    audio_url: string | null;
-    duration_seconds: number | null;
+    audio_url?: string;
+    duration_seconds?: number;
     exam_key: string;
     format: string;
     id: string;
     instruction: string;
     kind: string;
     level: string;
-    play_count: number | null;
+    play_count?: number;
     questions: Array<ExamPrepQuestion>;
     source: ExamPrepItemSource;
-    speakers: Array<ExamPrepSpeaker> | null;
-    text: string | null;
+    speakers?: Array<ExamPrepSpeaker>;
+    text?: string;
     title: string;
     title_en: string;
     topic: string;
     word_count: number;
-    writing: ExamPrepWritingTask | null;
+    writing?: ExamPrepWritingTask;
 };
 
 export type ExamPrepItemDone = {
@@ -5732,20 +5732,20 @@ export type ExamPrepItemSource = {
 };
 
 export type ExamPrepItemSummary = {
-    done: ExamPrepItemDone | null;
-    duration_seconds: number | null;
+    done?: ExamPrepItemDone;
+    duration_seconds?: number;
     exam_key: string;
     format: string;
     id: string;
     kind: string;
     level: string;
-    minutes: number | null;
-    play_count: number | null;
+    minutes?: number;
+    play_count?: number;
     question_count: number;
     title: string;
     topic: string;
     word_count: number;
-    words: Array<number> | null;
+    words?: Array<number>;
 };
 
 export type ExamPrepItemsResponse = {
@@ -5767,7 +5767,7 @@ export type ExamPrepLongDebriefResponse = {
     kind: string;
     meets_target: boolean;
     min_words: number;
-    option_id: string | null;
+    option_id?: string;
     points: Array<ExamPrepPointResult>;
     prompt_id: string;
     score: number;
@@ -5809,10 +5809,10 @@ export type ExamPrepLongSpeechResponse = {
 };
 
 export type ExamPrepMockCurrentResponse = {
-    mock: ExamPrepMockTest | null;
+    mock?: ExamPrepMockTest;
     mock_limit_exempt: boolean;
     mocks_started: number;
-    plan: ExamPrepMockPlan | null;
+    plan?: ExamPrepMockPlan;
 };
 
 export type ExamPrepMockPart = {
@@ -5835,17 +5835,17 @@ export type ExamPrepMockPartPlan = {
 
 export type ExamPrepMockPartResult = {
     budget_seconds: number;
-    correct: number | null;
-    level: number | null;
-    meets_target: boolean | null;
-    not_enough: 'not_done' | 'too_few' | 'not_graded' | null;
+    correct?: number;
+    level?: number;
+    meets_target?: boolean;
+    not_enough?: 'not_done' | 'too_few' | 'not_graded';
     part: string;
     status: 'todo' | 'running' | 'paused' | 'done' | 'time_up';
     tasks_done: number;
     tasks_total: number;
-    total: number | null;
+    total?: number;
     used_seconds: number;
-    weakest_criterion: string | null;
+    weakest_criterion?: string;
 };
 
 export type ExamPrepMockPlan = {
@@ -5871,11 +5871,11 @@ export type ExamPrepMockResult = {
 export type ExamPrepMockTask = {
     kind: string;
     ref: string;
-    title: string | null;
+    title?: string;
 };
 
 export type ExamPrepMockTest = {
-    current_part: string | null;
+    current_part?: string;
     exam_key: string;
     id: string;
     left_out: Array<{
@@ -5891,21 +5891,21 @@ export type ExamPrepNextTask = {
     kind: string;
     reason: 'not_done' | 'weakest_topic';
     ref: string;
-    title: string | null;
-    topic: string | null;
+    title?: string;
+    topic?: string;
 };
 
 export type ExamPrepPartReadiness = {
     by_kind: Array<ExamPrepKindCount>;
     estimated: boolean;
-    grade_estimate: number | null;
+    grade_estimate?: number;
     graded: boolean;
     levels: Array<ExamPrepRecentAttempt>;
     max_level: number;
-    mean_score: number | null;
+    mean_score?: number;
     meets_target: boolean;
     more_needed: number;
-    next_task: ExamPrepNextTask | null;
+    next_task?: ExamPrepNextTask;
     part: string;
     recent: Array<ExamPrepRecentAttempt>;
     target_grade: number;
@@ -5931,7 +5931,7 @@ export type ExamPrepPracticeNext = {
 
 export type ExamPrepQuestion = {
     id: string;
-    options: Array<ExamPrepQuestionOption> | null;
+    options?: Array<ExamPrepQuestionOption>;
     prompt: string;
     prompt_en: string;
     type: string;
@@ -5992,19 +5992,19 @@ export type ExamPrepSubmitResponse = {
     correct: number;
     item_id: string;
     results: Array<ExamPrepQuestionResult>;
-    text: string | null;
+    text?: string;
     total: number;
-    transcript: Array<ExamPrepTranscriptTurn> | null;
+    transcript?: Array<ExamPrepTranscriptTurn>;
 };
 
 export type ExamPrepTask = {
-    answer_seconds: number | null;
+    answer_seconds?: number;
     kind: string;
-    prep_seconds: number | null;
+    prep_seconds?: number;
     ref: string;
-    title: string | null;
-    topic: string | null;
-    why: string | null;
+    title?: string;
+    topic?: string;
+    why?: string;
 };
 
 export type ExamPrepTranscriptTurn = {
@@ -11836,13 +11836,13 @@ export type RecoveryVerifyRequest = {
 };
 
 export type RecurringConfusionV3 = {
-    chosen_cue: string | null;
+    chosen_cue?: string;
     chosen_form: string;
-    chosen_term: string | null;
-    contrast_tag: string | null;
-    correct_cue: string | null;
+    chosen_term?: string;
+    contrast_tag?: string;
+    correct_cue?: string;
     correct_form: string;
-    correct_term: string | null;
+    correct_term?: string;
     times: number;
 };
 
@@ -12335,8 +12335,8 @@ export type RoadmapBriefTarget = {
 
 export type RoadmapCompleteLessonV3 = {
     lesson_id: string;
-    practice_recommendation: NextStepRecommendationV3 | null;
-    practice_session_id: string | null;
+    practice_recommendation?: NextStepRecommendationV3;
+    practice_session_id?: string;
     practice_status: 'unavailable' | 'available' | 'started' | 'completed';
     practice_target_source: 'explicit' | 'fallback' | 'unavailable';
     progress: RoadmapLessonProgressV3;
@@ -12344,9 +12344,9 @@ export type RoadmapCompleteLessonV3 = {
 
 export type RoadmapLessonDetailV3 = {
     category: string;
-    cefr_level: string | null;
-    chapter_title: string | null;
-    description: string | null;
+    cefr_level?: string;
+    chapter_title?: string;
+    description?: string;
     difficulty_level: string;
     estimated_duration_minutes: number;
     is_last_in_chapter: boolean;
@@ -12354,18 +12354,18 @@ export type RoadmapLessonDetailV3 = {
         [key: string]: unknown;
     };
     lesson_id: string;
-    next_lesson_in_chapter_id: string | null;
-    next_lesson_in_chapter_title: string | null;
+    next_lesson_in_chapter_id?: string;
+    next_lesson_in_chapter_title?: string;
     order_index: number;
     picks?: Array<RoadmapLessonPickV3>;
-    practice_recommendation: NextStepRecommendationV3 | null;
+    practice_recommendation?: NextStepRecommendationV3;
     practice_status: 'unavailable' | 'available' | 'started' | 'completed';
     practice_target_source: 'explicit' | 'fallback' | 'unavailable';
     progress: RoadmapLessonProgressV3;
     state: 'active' | 'completed';
     targets: Array<RoadmapLessonTargetV3>;
-    thumbnail_media_id: string | null;
-    thumbnail_url: string | null;
+    thumbnail_media_id?: string;
+    thumbnail_url?: string;
     title: string;
 };
 
@@ -12433,9 +12433,9 @@ export type RoadmapLessonHistoryResponse = {
 
 export type RoadmapLessonLearnerPreviewResponse = {
     category: string;
-    cefr_level: string | null;
-    chapter_title: string | null;
-    description: string | null;
+    cefr_level?: string;
+    chapter_title?: string;
+    description?: string;
     estimated_duration_minutes: number;
     is_published: boolean;
     learning_language_code: string;
@@ -12456,31 +12456,31 @@ export type RoadmapLessonOverviewResponse = {
 
 export type RoadmapLessonOverviewRow = {
     attention: number;
-    cefr_level: string | null;
-    chapter_id: string | null;
-    chapter_title: string | null;
+    cefr_level?: string;
+    chapter_id?: string;
+    chapter_title?: string;
     completed: number;
-    completion_rate: number | null;
+    completion_rate?: number;
     is_published: boolean;
     is_video: boolean;
     lesson_id: string;
-    level_id: string | null;
-    level_title: string | null;
+    level_id?: string;
+    level_title?: string;
     lost: number;
     open_reports: number;
     order_index: number;
     reports: number;
-    shape: string | null;
+    shape?: string;
     starts: number;
     step_count: number;
     stop_count: number;
-    stop_step: number | null;
-    stop_step_title: string | null;
-    stop_step_type: string | null;
+    stop_step?: number;
+    stop_step_title?: string;
+    stop_step_type?: string;
     title: string;
-    track_id: string | null;
-    track_title: string | null;
-    updated_at: string | null;
+    track_id?: string;
+    track_title?: string;
+    updated_at?: string;
 };
 
 export type RoadmapLessonPickV3 = {
@@ -12510,12 +12510,12 @@ export type RoadmapLessonProgressV3 = {
 };
 
 export type RoadmapLessonReport = {
-    category: string | null;
+    category?: string;
     created_at: string;
     feedback_id: string;
     message: string;
     status: string;
-    step_index: number | null;
+    step_index?: number;
 };
 
 export type RoadmapLessonRevision = {
@@ -12558,30 +12558,30 @@ export type RoadmapLessonStepStop = {
 
 export type RoadmapLessonSummaryV3 = {
     category: string;
-    cefr_level: string | null;
-    chapter_title: string | null;
-    description: string | null;
+    cefr_level?: string;
+    chapter_title?: string;
+    description?: string;
     difficulty_level: string;
     estimated_duration_minutes: number;
-    kind: string | null;
+    kind?: string;
     lesson_id: string;
     order_index: number;
     progress: RoadmapLessonProgressV3;
     state: 'active' | 'completed';
-    thumbnail_media_id: string | null;
-    thumbnail_url: string | null;
+    thumbnail_media_id?: string;
+    thumbnail_url?: string;
     title: string;
 };
 
 export type RoadmapLessonTarget = {
-    gloss: string | null;
+    gloss?: string;
     item_id: string;
     kind: string;
     term: string;
 };
 
 export type RoadmapLessonTargetV3 = {
-    gloss: string | null;
+    gloss?: string;
     item_id: string;
     kind: 'word' | 'grammar';
     term: string;
@@ -12612,7 +12612,7 @@ export type RoadmapLessonsV3 = {
 };
 
 export type RoadmapProgressV3 = {
-    active_lesson_id: string | null;
+    active_lesson_id?: string;
     completed_lessons: number;
     progress_percent: number;
     total_lessons: number;
@@ -12666,7 +12666,7 @@ export type RoadmapSpeechEvaluationV3 = {
 
 export type RoadmapSpeechSegmentV3 = {
     end_time: number;
-    language_code: string | null;
+    language_code?: string;
     segment_index: number;
     start_time: number;
     text: string;
@@ -12690,7 +12690,7 @@ export type RoadmapStepTtsRequest = {
 export type RoadmapStepTtsStreamSessionV3 = {
     cache_hit: boolean;
     expires_at: string;
-    job_id: string | null;
+    job_id?: string;
     session_id: string;
     text: string;
     token: string;
@@ -16715,10 +16715,10 @@ export type Situation = {
     chapter_id: string;
     done: boolean;
     free: boolean;
-    level: string | null;
+    level?: string;
     life_area: string;
     life_area_title: string;
-    next_beat: string | null;
+    next_beat?: string;
     title: string;
 };
 
@@ -16738,7 +16738,7 @@ export type SituationMapGroup = {
 
 export type SituationMapLevel = {
     done: number;
-    level: string | null;
+    level?: string;
     situations: Array<SituationSummary>;
     total: number;
 };
@@ -16751,7 +16751,7 @@ export type SituationSummary = {
     current: boolean;
     done: boolean;
     free: boolean;
-    level: string | null;
+    level?: string;
     title: string;
 };
 
@@ -18329,7 +18329,7 @@ export type SyncResult = {
 export type TtsBaseWordStreamSession = {
     cache_hit: boolean;
     expires_at: string;
-    job_id: string | null;
+    job_id?: string;
     session_id: string;
     token: string;
 };
@@ -18404,13 +18404,13 @@ export type TtsGenerateResponse = {
 };
 
 export type TtsJobStatus = {
-    audio_url: string | null;
+    audio_url?: string;
     base_word_id: string;
-    error_message: string | null;
+    error_message?: string;
     job_id: string;
-    media_id: string | null;
-    stage: string | null;
-    status: 'queued' | 'running' | 'preview_ready' | 'publishing' | 'published' | 'failed' | null;
+    media_id?: string;
+    stage?: string;
+    status?: 'queued' | 'running' | 'preview_ready' | 'publishing' | 'published' | 'failed';
 };
 
 export type TtsJobStatusResponse = {
@@ -18461,14 +18461,14 @@ export type TtsParagraphGenerateResponseContentService = {
 };
 
 export type TtsParagraphJobStatus = {
-    audio_url: string | null;
-    error_message: string | null;
+    audio_url?: string;
+    error_message?: string;
     job_id: string;
-    media_id: string | null;
+    media_id?: string;
     paragraph_id: string;
-    stage: string | null;
-    status: 'queued' | 'running' | 'preview_ready' | 'publishing' | 'published' | 'failed' | null;
-    word_timings: Array<TtsWordTiming> | null;
+    stage?: string;
+    status?: 'queued' | 'running' | 'preview_ready' | 'publishing' | 'published' | 'failed';
+    word_timings?: Array<TtsWordTiming>;
 };
 
 export type TtsParagraphJobStatusResponse = {
@@ -18586,10 +18586,10 @@ export type TtsRoutesResponse = {
 export type TtsStreamSession = {
     cache_hit: boolean;
     expires_at: string;
-    job_id: string | null;
+    job_id?: string;
     session_id: string;
     token: string;
-    word_timings: Array<TtsWordTiming> | null;
+    word_timings?: Array<TtsWordTiming>;
 };
 
 export type TtsSynthesizedClip = {
@@ -18889,19 +18889,19 @@ export type TopicListsForWordV3 = {
 
 export type TrackRoadmapChapterV3 = {
     completed_lesson_count: number;
-    description: string | null;
-    icon_emoji: string | null;
+    description?: string;
+    icon_emoji?: string;
     id: string;
     lesson_count: number;
     lessons: Array<TrackRoadmapEntryV3>;
     status: 'completed' | 'active' | 'locked';
     test_out: ChapterTestOutOfferV3;
     tested_out_lesson_count: number;
-    thumbnail_media_id: string | null;
-    thumbnail_url: string | null;
+    thumbnail_media_id?: string;
+    thumbnail_url?: string;
     title: string;
-    title_meaning: string | null;
-    title_original: string | null;
+    title_meaning?: string;
+    title_original?: string;
 };
 
 export type TrackRoadmapEntryV3 = {
@@ -18915,8 +18915,8 @@ export type TrackRoadmapEntryV3 = {
     ref?: string;
     state?: 'completed' | 'active' | 'locked';
     status?: 'done' | 'in_progress' | 'available';
-    thumbnail_media_id: string | null;
-    thumbnail_url: string | null;
+    thumbnail_media_id?: string;
+    thumbnail_url?: string;
     title: string;
     title_meaning?: string;
     title_original?: string;
@@ -18924,38 +18924,38 @@ export type TrackRoadmapEntryV3 = {
 };
 
 export type TrackRoadmapLevelV3 = {
-    cefr_level: string | null;
+    cefr_level?: string;
     chapter_count: number;
     chapters: Array<TrackRoadmapChapterV3>;
     completed_chapter_count: number;
-    description: string | null;
-    icon_emoji: string | null;
+    description?: string;
+    icon_emoji?: string;
     id: string;
     placed_past: boolean;
     progress_percent: number;
     status: 'completed' | 'active' | 'locked';
-    thumbnail_media_id: string | null;
-    thumbnail_url: string | null;
+    thumbnail_media_id?: string;
+    thumbnail_url?: string;
     title: string;
 };
 
 export type TrackRoadmapV3 = {
     completed_lessons: number;
     levels: Array<TrackRoadmapLevelV3>;
-    next_chapter_title: string | null;
-    next_lesson_id: string | null;
-    next_lesson_title: string | null;
+    next_chapter_title?: string;
+    next_lesson_id?: string;
+    next_lesson_title?: string;
     progress_percent: number;
     total_lessons: number;
-    track_color_hex: string | null;
-    track_description: string | null;
-    track_icon_emoji: string | null;
+    track_color_hex?: string;
+    track_description?: string;
+    track_icon_emoji?: string;
     track_id: string;
-    track_thumbnail_media_id: string | null;
-    track_thumbnail_url: string | null;
+    track_thumbnail_media_id?: string;
+    track_thumbnail_url?: string;
     track_title: string;
-    track_title_meaning: string | null;
-    track_title_original: string | null;
+    track_title_meaning?: string;
+    track_title_original?: string;
 };
 
 export type TrackedLink = {
@@ -19626,10 +19626,10 @@ export type UserActionEnvelope = {
 export type UserActiveTrackV3 = {
     progress_percent: number;
     roadmap?: TrackRoadmapV3;
-    track_color_hex: string | null;
-    track_icon_emoji: string | null;
-    track_id: string | null;
-    track_title: string | null;
+    track_color_hex?: string;
+    track_icon_emoji?: string;
+    track_id?: string;
+    track_title?: string;
 };
 
 export type UserBasicInfo = {
@@ -19830,7 +19830,7 @@ export type VariantResyncResponse = {
     dry_run: boolean;
     exercises_scanned: number;
     exhausted: boolean;
-    next_cursor: string | null;
+    next_cursor?: string;
     other_card: number;
     other_card_variant_ids?: Array<string>;
     synced_variant_ids?: Array<string>;
@@ -20138,7 +20138,7 @@ export type WritingCheckRequest = {
 export type WritingCheckResponse = {
     checks_left_today: number;
     good: string;
-    model_answer: WritingModelAnswer | null;
+    model_answer?: WritingModelAnswer;
     sentences: Array<WritingCheckedSentence>;
     used_item_ids: Array<string>;
 };
@@ -20153,9 +20153,9 @@ export type WritingCheckedSentence = {
 
 export type WritingFix = {
     from: string;
-    item_id: string | null;
+    item_id?: string;
     note: string;
-    term: string | null;
+    term?: string;
     to: string;
 };
 
@@ -20176,7 +20176,7 @@ export type WritingTaskRequest = {
 };
 
 export type WritingTaskResponse = {
-    task: WritingTask | null;
+    task?: WritingTask;
 };
 
 export type WritingTodayResponse = {
@@ -20186,7 +20186,7 @@ export type WritingTodayResponse = {
 export type WritingTodayWord = {
     item_id: string;
     meaning: string;
-    sentence: string | null;
+    sentence?: string;
     term: string;
 };
 

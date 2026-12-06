@@ -1338,9 +1338,9 @@ class BatchTranslationItem(BaseModel):
 
 
 class BeatTarget(BaseModel):
-    lesson_id: str | None
-    scenario_id: str | None
-    video_id: str | None
+    lesson_id: str | None = None
+    scenario_id: str | None = None
+    video_id: str | None = None
     word_ids: list[str]
 
 
@@ -1666,7 +1666,7 @@ class ChapterTestOutOfferV3(BaseModel):
     available: bool
     pass_percent: int
     question_count: int
-    reason: str | None
+    reason: str | None = None
 
 
 class ChapterTestOutResult(BaseModel):
@@ -2902,10 +2902,10 @@ class SourceType(StrEnum):
 
 class ContextualLearningOpportunity(BaseModel):
     article_id: UUID_aliased
-    context_snippet: str | None
+    context_snippet: str | None = None
     opportunity_id: UUID_aliased
     reason: str
-    suggested_exercise_types: list[str] | None
+    suggested_exercise_types: list[str] | None = None
     target_item_display_text: str
     target_item_id: UUID_aliased
     target_item_type: Type
@@ -3885,19 +3885,19 @@ class CurriculumTrackUpsertRequestKielolearnEngine(BaseModel):
 
 
 class CurriculumTrackV3(BaseModel):
-    audience: str | None
+    audience: str | None = None
     cefr_levels: list[str]
     chapter_count: int
-    color_hex: str | None
-    description: str | None
-    icon_emoji: str | None
+    color_hex: str | None = None
+    description: str | None = None
+    icon_emoji: str | None = None
     id: str
     is_recommended: bool
-    label: str | None
+    label: str | None = None
     level_count: int
     slug: str
-    thumbnail_media_id: str | None
-    thumbnail_url: str | None
+    thumbnail_media_id: str | None = None
+    thumbnail_url: str | None = None
     title: str
     total_lessons: int
 
@@ -4013,8 +4013,8 @@ class DataQualityProxyError(Error):
 
 class DataQualityRepairResult(BaseModel):
     action: str
-    detail: str | None
-    error: str | None
+    detail: str | None = None
+    error: str | None = None
     repaired: bool
 
 
@@ -4027,14 +4027,14 @@ class Severity(StrEnum):
 class DataQualityRepairedIssue(BaseModel):
     code: str
     domain: str
-    language_code: str | None
+    language_code: str | None = None
     resource_id: str
     severity: Severity
     suggested_action: str
 
 
 class DataQualitySweepChain(BaseModel):
-    language_code: str | None
+    language_code: str | None = None
     message_id: str
     run_id: str
 
@@ -4532,7 +4532,7 @@ class ExamPrepAttempt(BaseModel):
     id: str
     meets_target: bool
     score: float
-    seconds: float | None
+    seconds: float | None = None
     set_id: str
     task_kind: str
     topic: str
@@ -4603,20 +4603,20 @@ class ExamPrepItemSource(BaseModel):
 
 
 class ExamPrepItemSummary(BaseModel):
-    done: ExamPrepItemDone | None
-    duration_seconds: float | None
+    done: ExamPrepItemDone | None = None
+    duration_seconds: float | None = None
     exam_key: str
     format: str
     id: str
     kind: str
     level: str
-    minutes: int | None
-    play_count: int | None
+    minutes: int | None = None
+    play_count: int | None = None
     question_count: int
     title: str
     topic: str
     word_count: int
-    words: list[int] | None
+    words: list[int] | None = None
 
 
 class ExamPrepItemsResponse(BaseModel):
@@ -4672,32 +4672,31 @@ class TimeBasis(StrEnum):
     kielo = "kielo"
 
 
-class NotEnough(Enum):
+class NotEnough(StrEnum):
     not_done = "not_done"
     too_few = "too_few"
     not_graded = "not_graded"
-    NoneType_None = None
 
 
 class ExamPrepMockPartResult(BaseModel):
     budget_seconds: int
-    correct: int | None
-    level: int | None
-    meets_target: bool | None
-    not_enough: NotEnough | None
+    correct: int | None = None
+    level: int | None = None
+    meets_target: bool | None = None
+    not_enough: NotEnough | None = None
     part: str
     status: Status11
     tasks_done: int
     tasks_total: int
-    total: int | None
+    total: int | None = None
     used_seconds: int
-    weakest_criterion: str | None
+    weakest_criterion: str | None = None
 
 
 class ExamPrepMockTask(BaseModel):
     kind: str
     ref: str
-    title: str | None
+    title: str | None = None
 
 
 class Status13(StrEnum):
@@ -4715,8 +4714,8 @@ class ExamPrepNextTask(BaseModel):
     kind: str
     reason: Reason
     ref: str
-    title: str | None
-    topic: str | None
+    title: str | None = None
+    topic: str | None = None
 
 
 class Trend(StrEnum):
@@ -4794,13 +4793,13 @@ class ExamPrepSpeaker(BaseModel):
 
 
 class ExamPrepTask(BaseModel):
-    answer_seconds: int | None
+    answer_seconds: int | None = None
     kind: str
-    prep_seconds: int | None
+    prep_seconds: int | None = None
     ref: str
-    title: str | None
-    topic: str | None
-    why: str | None
+    title: str | None = None
+    topic: str | None = None
+    why: str | None = None
 
 
 class ExamPrepTranscriptTurn(BaseModel):
@@ -8989,18 +8988,12 @@ class PartCoverage(CommsEmailPartCoverage):
     pass
 
 
-class NotEnough1(StrEnum):
-    not_done = "not_done"
-    too_few = "too_few"
-    not_graded = "not_graded"
-
-
 class PartResult(BaseModel):
     budget_seconds: int = Field(..., title="Budget Seconds")
     correct: int | None = Field(None, title="Correct")
     level: int | None = Field(None, title="Level")
     meets_target: bool | None = Field(None, title="Meets Target")
-    not_enough: NotEnough1 | None = Field(None, title="Not Enough")
+    not_enough: NotEnough | None = Field(None, title="Not Enough")
     part: str = Field(..., title="Part")
     status: Status11 = Field(..., title="Status")
     tasks_done: int = Field(..., title="Tasks Done")
@@ -10282,13 +10275,13 @@ class RecurringConfusion(BaseModel):
 
 
 class RecurringConfusionV3(BaseModel):
-    chosen_cue: str | None
+    chosen_cue: str | None = None
     chosen_form: str
-    chosen_term: str | None
-    contrast_tag: str | None
-    correct_cue: str | None
+    chosen_term: str | None = None
+    contrast_tag: str | None = None
+    correct_cue: str | None = None
     correct_form: str
-    correct_term: str | None
+    correct_term: str | None = None
     times: int
 
 
@@ -10867,31 +10860,31 @@ class RoadmapLessonGenerationSettingsKielolearnEngine(BaseModel):
 
 class RoadmapLessonOverviewRow(BaseModel):
     attention: float
-    cefr_level: str | None
-    chapter_id: UUID_aliased | None
-    chapter_title: str | None
+    cefr_level: str | None = None
+    chapter_id: UUID_aliased | None = None
+    chapter_title: str | None = None
     completed: int
-    completion_rate: float | None
+    completion_rate: float | None = None
     is_published: bool
     is_video: bool
     lesson_id: UUID_aliased
-    level_id: UUID_aliased | None
-    level_title: str | None
+    level_id: UUID_aliased | None = None
+    level_title: str | None = None
     lost: int
     open_reports: int
     order_index: int
     reports: int
-    shape: str | None
+    shape: str | None = None
     starts: int
     step_count: int
     stop_count: int
-    stop_step: int | None
-    stop_step_title: str | None
-    stop_step_type: str | None
+    stop_step: int | None = None
+    stop_step_title: str | None = None
+    stop_step_type: str | None = None
     title: str
-    track_id: UUID_aliased | None
-    track_title: str | None
-    updated_at: AwareDatetime | None
+    track_id: UUID_aliased | None = None
+    track_title: str | None = None
+    updated_at: AwareDatetime | None = None
 
 
 class ItemType10(StrEnum):
@@ -10947,12 +10940,12 @@ class RoadmapLessonProgressV3(BaseModel):
 
 
 class RoadmapLessonReport(BaseModel):
-    category: str | None
+    category: str | None = None
     created_at: AwareDatetime
     feedback_id: UUID_aliased
     message: str
     status: str
-    step_index: int | None
+    step_index: int | None = None
 
 
 class RoadmapLessonRevision(BaseModel):
@@ -10986,23 +10979,23 @@ class RoadmapLessonStepStop(BaseModel):
 
 class RoadmapLessonSummaryV3(BaseModel):
     category: str
-    cefr_level: str | None
-    chapter_title: str | None
-    description: str | None
+    cefr_level: str | None = None
+    chapter_title: str | None = None
+    description: str | None = None
     difficulty_level: str
     estimated_duration_minutes: int
-    kind: str | None
+    kind: str | None = None
     lesson_id: str
     order_index: int
     progress: RoadmapLessonProgressV3
     state: State1
-    thumbnail_media_id: str | None
-    thumbnail_url: str | None
+    thumbnail_media_id: str | None = None
+    thumbnail_url: str | None = None
     title: str
 
 
 class RoadmapLessonTarget(BaseModel):
-    gloss: str | None
+    gloss: str | None = None
     item_id: UUID_aliased
     kind: str
     term: str
@@ -11016,7 +11009,7 @@ class RoadmapLessonTargetItem(BaseModel):
 
 
 class RoadmapLessonTargetV3(BaseModel):
-    gloss: str | None
+    gloss: str | None = None
     item_id: str
     kind: ItemType10
     term: str
@@ -11089,7 +11082,7 @@ class RoadmapPracticeTargetBackfillResponse(BaseModel):
 
 
 class RoadmapProgressV3(BaseModel):
-    active_lesson_id: str | None
+    active_lesson_id: str | None = None
     completed_lessons: int
     progress_percent: float
     total_lessons: int
@@ -11114,7 +11107,7 @@ class RoadmapSpeechSegment(BaseModel):
 
 class RoadmapSpeechSegmentV3(BaseModel):
     end_time: float
-    language_code: str | None
+    language_code: str | None = None
     segment_index: int
     start_time: float
     text: str
@@ -11166,7 +11159,7 @@ class RoadmapStepTTSStreamSessionResponse(BaseModel):
 class RoadmapStepTTSStreamSessionV3(BaseModel):
     cache_hit: bool
     expires_at: AwareDatetime
-    job_id: str | None
+    job_id: str | None = None
     session_id: str
     text: str
     token: str
@@ -13790,7 +13783,7 @@ class SituationSummary(BaseModel):
     current: bool
     done: bool
     free: bool
-    level: str | None
+    level: str | None = None
     title: str
 
 
@@ -15479,7 +15472,7 @@ class TTSAdminThroughputHour(BaseModel):
 class TTSBaseWordStreamSession(BaseModel):
     cache_hit: bool
     expires_at: str
-    job_id: str | None
+    job_id: str | None = None
     session_id: str
     token: str
 
@@ -15585,13 +15578,13 @@ class TTSGenerateResponseKielolearnEngine(BaseModel):
 
 
 class TTSJobStatus(BaseModel):
-    audio_url: str | None
+    audio_url: str | None = None
     base_word_id: UUID_aliased
-    error_message: str | None
+    error_message: str | None = None
     job_id: UUID_aliased
-    media_id: UUID_aliased | None
-    stage: str | None
-    status: EnrichmentJobStatus | None
+    media_id: UUID_aliased | None = None
+    stage: str | None = None
+    status: Status7 | None = None
 
 
 class TTSJobStatusResponse(BaseModel):
@@ -16199,8 +16192,8 @@ class TrackRoadmapEntryV3(BaseModel):
     ref: str | None = None
     state: Status61 | None = None
     status: Status63 | None = None
-    thumbnail_media_id: str | None
-    thumbnail_url: str | None
+    thumbnail_media_id: str | None = None
+    thumbnail_url: str | None = None
     title: str
     title_meaning: str | None = None
     title_original: str | None = None
@@ -17002,7 +16995,7 @@ class VariantResyncResponse(BaseModel):
     dry_run: bool
     exercises_scanned: int
     exhausted: bool
-    next_cursor: str | None
+    next_cursor: str | None = None
     other_card: int
     other_card_variant_ids: list[str] | None = None
     synced_variant_ids: list[str] | None = None
@@ -17311,9 +17304,9 @@ class WritingDebriefRequest(BaseModel):
 
 class WritingFix(BaseModel):
     from_: str = Field(..., alias="from")
-    item_id: str | None
+    item_id: str | None = None
     note: str
-    term: str | None
+    term: str | None = None
     to: str
 
 
@@ -17360,13 +17353,13 @@ class WritingTaskRequestKielolearnEngine(BaseModel):
 
 
 class WritingTaskResponse(BaseModel):
-    task: WritingTask | None
+    task: WritingTask | None = None
 
 
 class WritingTodayWord(BaseModel):
     item_id: str
     meaning: str
-    sentence: str | None
+    sentence: str | None = None
     term: str
 
 
@@ -18748,7 +18741,7 @@ class ExamPrepLongDebriefResponse(BaseModel):
     kind: str
     meets_target: bool
     min_words: int
-    option_id: str | None
+    option_id: str | None = None
     points: list[ExamPrepPointResult]
     prompt_id: str
     score: float
@@ -18793,7 +18786,7 @@ class ExamPrepMockResult(BaseModel):
 
 
 class ExamPrepMockTest(BaseModel):
-    current_part: str | None
+    current_part: str | None = None
     exam_key: str
     id: str
     left_out: list[dict[str, str]]
@@ -18806,14 +18799,14 @@ class ExamPrepMockTest(BaseModel):
 class ExamPrepPartReadiness(BaseModel):
     by_kind: list[ExamPrepKindCount]
     estimated: bool
-    grade_estimate: int | None
+    grade_estimate: int | None = None
     graded: bool
     levels: list[ExamPrepRecentAttempt]
     max_level: int
-    mean_score: float | None
+    mean_score: float | None = None
     meets_target: bool
     more_needed: int
-    next_task: ExamPrepNextTask | None
+    next_task: ExamPrepNextTask | None = None
     part: str
     recent: list[ExamPrepRecentAttempt]
     target_grade: int
@@ -18825,7 +18818,7 @@ class ExamPrepPartReadiness(BaseModel):
 
 class ExamPrepQuestion(BaseModel):
     id: str
-    options: list[ExamPrepQuestionOption] | None
+    options: list[ExamPrepQuestionOption] | None = None
     prompt: str
     prompt_en: str
     type: str
@@ -18839,9 +18832,9 @@ class ExamPrepSubmitResponse(BaseModel):
     correct: int
     item_id: str
     results: list[ExamPrepQuestionResult]
-    text: str | None
+    text: str | None = None
     total: int
-    transcript: list[ExamPrepTranscriptTurn] | None
+    transcript: list[ExamPrepTranscriptTurn] | None = None
 
 
 class ExperimentArmConfig(BaseModel):
@@ -20126,8 +20119,8 @@ class RoadmapCompleteLessonResponse(BaseModel):
 
 class RoadmapCompleteLessonV3(BaseModel):
     lesson_id: str
-    practice_recommendation: NextStepRecommendationV3 | None
-    practice_session_id: str | None
+    practice_recommendation: NextStepRecommendationV3 | None = None
+    practice_session_id: str | None = None
     practice_status: PracticeStatus
     practice_target_source: PracticeTargetSource
     progress: RoadmapLessonProgressV3
@@ -20168,26 +20161,26 @@ class RoadmapLessonDetailResponse(BaseModel):
 
 class RoadmapLessonDetailV3(BaseModel):
     category: str
-    cefr_level: str | None
-    chapter_title: str | None
-    description: str | None
+    cefr_level: str | None = None
+    chapter_title: str | None = None
+    description: str | None = None
     difficulty_level: str
     estimated_duration_minutes: int
     is_last_in_chapter: bool
     lesson_content: dict[str, Any]
     lesson_id: str
-    next_lesson_in_chapter_id: str | None
-    next_lesson_in_chapter_title: str | None
+    next_lesson_in_chapter_id: str | None = None
+    next_lesson_in_chapter_title: str | None = None
     order_index: int
     picks: list[RoadmapLessonPickV3] | None = None
-    practice_recommendation: NextStepRecommendationV3 | None
+    practice_recommendation: NextStepRecommendationV3 | None = None
     practice_status: PracticeStatus
     practice_target_source: PracticeTargetSource
     progress: RoadmapLessonProgressV3
     state: State1
     targets: list[RoadmapLessonTargetV3]
-    thumbnail_media_id: str | None
-    thumbnail_url: str | None
+    thumbnail_media_id: str | None = None
+    thumbnail_url: str | None = None
     title: str
 
 
@@ -20197,9 +20190,9 @@ class RoadmapLessonHistoryResponse(BaseModel):
 
 class RoadmapLessonLearnerPreviewResponse(BaseModel):
     category: str
-    cefr_level: str | None
-    chapter_title: str | None
-    description: str | None
+    cefr_level: str | None = None
+    chapter_title: str | None = None
+    description: str | None = None
     estimated_duration_minutes: int
     is_published: bool
     learning_language_code: str
@@ -21703,10 +21696,10 @@ class Situation(BaseModel):
     chapter_id: str
     done: bool
     free: bool
-    level: str | None
+    level: str | None = None
     life_area: str
     life_area_title: str
-    next_beat: str | None
+    next_beat: str | None = None
     title: str
 
 
@@ -21721,7 +21714,7 @@ class SituationBeatResponse(BaseModel):
 
 class SituationMapLevel(BaseModel):
     done: int
-    level: str | None
+    level: str | None = None
     situations: list[SituationSummary]
     total: int
 
@@ -22145,14 +22138,14 @@ class TTSOverview(BaseModel):
 
 
 class TTSParagraphJobStatus(BaseModel):
-    audio_url: str | None
-    error_message: str | None
+    audio_url: str | None = None
+    error_message: str | None = None
     job_id: str
-    media_id: str | None
+    media_id: str | None = None
     paragraph_id: str
-    stage: str | None
-    status: EnrichmentJobStatus | None
-    word_timings: list[TTSWordTiming] | None
+    stage: str | None = None
+    status: Status7 | None = None
+    word_timings: list[TTSWordTiming] | None = None
 
 
 class TTSParagraphJobStatusResponse(BaseModel):
@@ -22209,10 +22202,10 @@ class TTSRegenerateResponse(BaseModel):
 class TTSStreamSession(BaseModel):
     cache_hit: bool
     expires_at: str
-    job_id: str | None
+    job_id: str | None = None
     session_id: str
     token: str
-    word_timings: list[TTSWordTiming] | None
+    word_timings: list[TTSWordTiming] | None = None
 
 
 class Text(BaseModel):
@@ -22322,19 +22315,19 @@ class TrackRoadmapChapter(BaseModel):
 
 class TrackRoadmapChapterV3(BaseModel):
     completed_lesson_count: int
-    description: str | None
-    icon_emoji: str | None
+    description: str | None = None
+    icon_emoji: str | None = None
     id: str
     lesson_count: int
     lessons: list[TrackRoadmapEntryV3]
     status: Status61
     test_out: ChapterTestOutOfferV3
     tested_out_lesson_count: int
-    thumbnail_media_id: str | None
-    thumbnail_url: str | None
+    thumbnail_media_id: str | None = None
+    thumbnail_url: str | None = None
     title: str
-    title_meaning: str | None
-    title_original: str | None
+    title_meaning: str | None = None
+    title_original: str | None = None
 
 
 class TrackRoadmapLevel(BaseModel):
@@ -22354,18 +22347,18 @@ class TrackRoadmapLevel(BaseModel):
 
 
 class TrackRoadmapLevelV3(BaseModel):
-    cefr_level: str | None
+    cefr_level: str | None = None
     chapter_count: int
     chapters: list[TrackRoadmapChapterV3]
     completed_chapter_count: int
-    description: str | None
-    icon_emoji: str | None
+    description: str | None = None
+    icon_emoji: str | None = None
     id: str
     placed_past: bool
     progress_percent: float
     status: Status61
-    thumbnail_media_id: str | None
-    thumbnail_url: str | None
+    thumbnail_media_id: str | None = None
+    thumbnail_url: str | None = None
     title: str
 
 
@@ -22393,20 +22386,20 @@ class TrackRoadmapResponse(BaseModel):
 class TrackRoadmapV3(BaseModel):
     completed_lessons: int
     levels: list[TrackRoadmapLevelV3]
-    next_chapter_title: str | None
-    next_lesson_id: str | None
-    next_lesson_title: str | None
+    next_chapter_title: str | None = None
+    next_lesson_id: str | None = None
+    next_lesson_title: str | None = None
     progress_percent: float
     total_lessons: int
-    track_color_hex: str | None
-    track_description: str | None
-    track_icon_emoji: str | None
+    track_color_hex: str | None = None
+    track_description: str | None = None
+    track_icon_emoji: str | None = None
     track_id: str
-    track_thumbnail_media_id: str | None
-    track_thumbnail_url: str | None
+    track_thumbnail_media_id: str | None = None
+    track_thumbnail_url: str | None = None
     track_title: str
-    track_title_meaning: str | None
-    track_title_original: str | None
+    track_title_meaning: str | None = None
+    track_title_original: str | None = None
 
 
 class TrackedLinkStatsRow(BaseModel):
@@ -22508,10 +22501,10 @@ class UserAchievementsResult(BaseModel):
 class UserActiveTrackV3(BaseModel):
     progress_percent: float
     roadmap: TrackRoadmapV3 | None = None
-    track_color_hex: str | None
-    track_icon_emoji: str | None
-    track_id: str | None
-    track_title: str | None
+    track_color_hex: str | None = None
+    track_icon_emoji: str | None = None
+    track_id: str | None = None
+    track_title: str | None = None
 
 
 class UserActiveTrackWithRoadmapResponse(BaseModel):
@@ -22928,14 +22921,14 @@ class ConceptHub(BaseModel):
 
 
 class ConceptHubGenerationJobV3(BaseModel):
-    concept_hub_id: str | None
+    concept_hub_id: str | None = None
     concept_id: str
     error: str | None = None
-    error_message: str | None
+    error_message: str | None = None
     job_id: str
     job_type: JobType
-    preview: ConceptHubPreviewV3 | None
-    stage: str | None
+    preview: ConceptHubPreviewV3 | None = None
+    stage: str | None = None
     status: Status7
 
 
@@ -23192,31 +23185,31 @@ class ExamPrepExamReadiness(BaseModel):
 
 
 class ExamPrepItem(BaseModel):
-    audio_url: str | None
-    duration_seconds: float | None
+    audio_url: str | None = None
+    duration_seconds: float | None = None
     exam_key: str
     format: str
     id: str
     instruction: str
     kind: str
     level: str
-    play_count: int | None
+    play_count: int | None = None
     questions: list[ExamPrepQuestion]
     source: ExamPrepItemSource
-    speakers: list[ExamPrepSpeaker] | None
-    text: str | None
+    speakers: list[ExamPrepSpeaker] | None = None
+    text: str | None = None
     title: str
     title_en: str
     topic: str
     word_count: int
-    writing: ExamPrepWritingTask | None
+    writing: ExamPrepWritingTask | None = None
 
 
 class ExamPrepMockCurrentResponse(BaseModel):
-    mock: ExamPrepMockTest | None
+    mock: ExamPrepMockTest | None = None
     mock_limit_exempt: bool
     mocks_started: int
-    plan: ExamPrepMockPlan | None
+    plan: ExamPrepMockPlan | None = None
 
 
 class ExamPrepReadinessResponse(BaseModel):
@@ -24100,7 +24093,7 @@ class TrackedLinkStatsOverview(BaseModel):
 class WritingCheckResponse(BaseModel):
     checks_left_today: int
     good: str
-    model_answer: WritingModelAnswer | None
+    model_answer: WritingModelAnswer | None = None
     sentences: list[WritingCheckedSentence]
     used_item_ids: list[str]
 

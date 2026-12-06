@@ -445,10 +445,9 @@ const (
 
 // Defines values for ExamPrepMockPartResultNotEnough.
 const (
-	ExamPrepMockPartResultNotEnoughLessThannil ExamPrepMockPartResultNotEnough = "<nil>"
-	ExamPrepMockPartResultNotEnoughNotDone     ExamPrepMockPartResultNotEnough = "not_done"
-	ExamPrepMockPartResultNotEnoughNotGraded   ExamPrepMockPartResultNotEnough = "not_graded"
-	ExamPrepMockPartResultNotEnoughTooFew      ExamPrepMockPartResultNotEnough = "too_few"
+	ExamPrepMockPartResultNotEnoughNotDone   ExamPrepMockPartResultNotEnough = "not_done"
+	ExamPrepMockPartResultNotEnoughNotGraded ExamPrepMockPartResultNotEnough = "not_graded"
+	ExamPrepMockPartResultNotEnoughTooFew    ExamPrepMockPartResultNotEnough = "too_few"
 )
 
 // Defines values for ExamPrepMockPartResultStatus.
@@ -2159,7 +2158,6 @@ const (
 // Defines values for TTSJobStatusStatus.
 const (
 	TTSJobStatusStatusFailed       TTSJobStatusStatus = "failed"
-	TTSJobStatusStatusLessThannil  TTSJobStatusStatus = "<nil>"
 	TTSJobStatusStatusPreviewReady TTSJobStatusStatus = "preview_ready"
 	TTSJobStatusStatusPublished    TTSJobStatusStatus = "published"
 	TTSJobStatusStatusPublishing   TTSJobStatusStatus = "publishing"
@@ -2215,7 +2213,6 @@ const (
 // Defines values for TTSParagraphJobStatusStatus.
 const (
 	TTSParagraphJobStatusStatusFailed       TTSParagraphJobStatusStatus = "failed"
-	TTSParagraphJobStatusStatusLessThannil  TTSParagraphJobStatusStatus = "<nil>"
 	TTSParagraphJobStatusStatusPreviewReady TTSParagraphJobStatusStatus = "preview_ready"
 	TTSParagraphJobStatusStatusPublished    TTSParagraphJobStatusStatus = "published"
 	TTSParagraphJobStatusStatusPublishing   TTSParagraphJobStatusStatus = "publishing"
@@ -4600,9 +4597,9 @@ type Beat struct {
 
 // BeatTarget defines model for BeatTarget.
 type BeatTarget struct {
-	LessonId   *string  `json:"lesson_id"`
-	ScenarioId *string  `json:"scenario_id"`
-	VideoId    *string  `json:"video_id"`
+	LessonId   *string  `json:"lesson_id,omitempty"`
+	ScenarioId *string  `json:"scenario_id,omitempty"`
+	VideoId    *string  `json:"video_id,omitempty"`
 	WordIds    []string `json:"word_ids"`
 }
 
@@ -5086,7 +5083,7 @@ type ChapterTestOutOfferV3 struct {
 	Available     bool    `json:"available"`
 	PassPercent   int     `json:"pass_percent"`
 	QuestionCount int     `json:"question_count"`
-	Reason        *string `json:"reason"`
+	Reason        *string `json:"reason,omitempty"`
 }
 
 // ChapterTestOutResult defines model for ChapterTestOutResult.
@@ -6660,14 +6657,14 @@ type ConceptHubGenerationJobResponseKielolearnEngineStatus string
 
 // ConceptHubGenerationJobV3 defines model for ConceptHubGenerationJobV3.
 type ConceptHubGenerationJobV3 struct {
-	ConceptHubId *string                          `json:"concept_hub_id"`
+	ConceptHubId *string                          `json:"concept_hub_id,omitempty"`
 	ConceptId    string                           `json:"concept_id"`
 	Error        *string                          `json:"error,omitempty"`
-	ErrorMessage *string                          `json:"error_message"`
+	ErrorMessage *string                          `json:"error_message,omitempty"`
 	JobId        string                           `json:"job_id"`
 	JobType      ConceptHubGenerationJobV3JobType `json:"job_type"`
-	Preview      *ConceptHubPreviewV3             `json:"preview"`
-	Stage        *string                          `json:"stage"`
+	Preview      *ConceptHubPreviewV3             `json:"preview,omitempty"`
+	Stage        *string                          `json:"stage,omitempty"`
 	Status       ConceptHubGenerationJobV3Status  `json:"status"`
 }
 
@@ -7044,10 +7041,10 @@ type ContextMatchingExerciseSourceType string
 // ContextualLearningOpportunity defines model for ContextualLearningOpportunity.
 type ContextualLearningOpportunity struct {
 	ArticleId              uuid.UUID                                   `json:"article_id"`
-	ContextSnippet         *string                                     `json:"context_snippet"`
+	ContextSnippet         *string                                     `json:"context_snippet,omitempty"`
 	OpportunityId          uuid.UUID                                   `json:"opportunity_id"`
 	Reason                 string                                      `json:"reason"`
-	SuggestedExerciseTypes *[]string                                   `json:"suggested_exercise_types"`
+	SuggestedExerciseTypes *[]string                                   `json:"suggested_exercise_types,omitempty"`
 	TargetItemDisplayText  string                                      `json:"target_item_display_text"`
 	TargetItemId           uuid.UUID                                   `json:"target_item_id"`
 	TargetItemType         ContextualLearningOpportunityTargetItemType `json:"target_item_type"`
@@ -8235,19 +8232,19 @@ type CurriculumTrackUpsertRequestKielolearnEngine struct {
 
 // CurriculumTrackV3 defines model for CurriculumTrackV3.
 type CurriculumTrackV3 struct {
-	Audience         *string  `json:"audience"`
+	Audience         *string  `json:"audience,omitempty"`
 	CefrLevels       []string `json:"cefr_levels"`
 	ChapterCount     int      `json:"chapter_count"`
-	ColorHex         *string  `json:"color_hex"`
-	Description      *string  `json:"description"`
-	IconEmoji        *string  `json:"icon_emoji"`
+	ColorHex         *string  `json:"color_hex,omitempty"`
+	Description      *string  `json:"description,omitempty"`
+	IconEmoji        *string  `json:"icon_emoji,omitempty"`
 	Id               string   `json:"id"`
 	IsRecommended    bool     `json:"is_recommended"`
-	Label            *string  `json:"label"`
+	Label            *string  `json:"label,omitempty"`
 	LevelCount       int      `json:"level_count"`
 	Slug             string   `json:"slug"`
-	ThumbnailMediaId *string  `json:"thumbnail_media_id"`
-	ThumbnailUrl     *string  `json:"thumbnail_url"`
+	ThumbnailMediaId *string  `json:"thumbnail_media_id,omitempty"`
+	ThumbnailUrl     *string  `json:"thumbnail_url,omitempty"`
 	Title            string   `json:"title"`
 	TotalLessons     int      `json:"total_lessons"`
 }
@@ -8695,8 +8692,8 @@ type DataQualityRepairResponse struct {
 // DataQualityRepairResult defines model for DataQualityRepairResult.
 type DataQualityRepairResult struct {
 	Action   string  `json:"action"`
-	Detail   *string `json:"detail"`
-	Error    *string `json:"error"`
+	Detail   *string `json:"detail,omitempty"`
+	Error    *string `json:"error,omitempty"`
 	Repaired bool    `json:"repaired"`
 }
 
@@ -8704,7 +8701,7 @@ type DataQualityRepairResult struct {
 type DataQualityRepairedIssue struct {
 	Code            string                           `json:"code"`
 	Domain          string                           `json:"domain"`
-	LanguageCode    *string                          `json:"language_code"`
+	LanguageCode    *string                          `json:"language_code,omitempty"`
 	ResourceId      string                           `json:"resource_id"`
 	Severity        DataQualityRepairedIssueSeverity `json:"severity"`
 	SuggestedAction string                           `json:"suggested_action"`
@@ -8727,7 +8724,7 @@ type DataQualitySummary struct {
 
 // DataQualitySweepChain defines model for DataQualitySweepChain.
 type DataQualitySweepChain struct {
-	LanguageCode *string `json:"language_code"`
+	LanguageCode *string `json:"language_code,omitempty"`
 	MessageId    string  `json:"message_id"`
 	RunId        string  `json:"run_id"`
 }
@@ -9548,7 +9545,7 @@ type ExamPrepAttempt struct {
 	Id              string                   `json:"id"`
 	MeetsTarget     bool                     `json:"meets_target"`
 	Score           float32                  `json:"score"`
-	Seconds         *float32                 `json:"seconds"`
+	Seconds         *float32                 `json:"seconds,omitempty"`
 	SetId           string                   `json:"set_id"`
 	TaskKind        string                   `json:"task_kind"`
 	Topic           string                   `json:"topic"`
@@ -9661,24 +9658,24 @@ type ExamPrepExamReadiness struct {
 
 // ExamPrepItem defines model for ExamPrepItem.
 type ExamPrepItem struct {
-	AudioUrl        *string              `json:"audio_url"`
-	DurationSeconds *float32             `json:"duration_seconds"`
+	AudioUrl        *string              `json:"audio_url,omitempty"`
+	DurationSeconds *float32             `json:"duration_seconds,omitempty"`
 	ExamKey         string               `json:"exam_key"`
 	Format          string               `json:"format"`
 	Id              string               `json:"id"`
 	Instruction     string               `json:"instruction"`
 	Kind            string               `json:"kind"`
 	Level           string               `json:"level"`
-	PlayCount       *int                 `json:"play_count"`
+	PlayCount       *int                 `json:"play_count,omitempty"`
 	Questions       []ExamPrepQuestion   `json:"questions"`
 	Source          ExamPrepItemSource   `json:"source"`
-	Speakers        *[]ExamPrepSpeaker   `json:"speakers"`
-	Text            *string              `json:"text"`
+	Speakers        *[]ExamPrepSpeaker   `json:"speakers,omitempty"`
+	Text            *string              `json:"text,omitempty"`
 	Title           string               `json:"title"`
 	TitleEn         string               `json:"title_en"`
 	Topic           string               `json:"topic"`
 	WordCount       int                  `json:"word_count"`
-	Writing         *ExamPrepWritingTask `json:"writing"`
+	Writing         *ExamPrepWritingTask `json:"writing,omitempty"`
 }
 
 // ExamPrepItemDone defines model for ExamPrepItemDone.
@@ -9695,20 +9692,20 @@ type ExamPrepItemSource struct {
 
 // ExamPrepItemSummary defines model for ExamPrepItemSummary.
 type ExamPrepItemSummary struct {
-	Done            *ExamPrepItemDone `json:"done"`
-	DurationSeconds *float32          `json:"duration_seconds"`
+	Done            *ExamPrepItemDone `json:"done,omitempty"`
+	DurationSeconds *float32          `json:"duration_seconds,omitempty"`
 	ExamKey         string            `json:"exam_key"`
 	Format          string            `json:"format"`
 	Id              string            `json:"id"`
 	Kind            string            `json:"kind"`
 	Level           string            `json:"level"`
-	Minutes         *int              `json:"minutes"`
-	PlayCount       *int              `json:"play_count"`
+	Minutes         *int              `json:"minutes,omitempty"`
+	PlayCount       *int              `json:"play_count,omitempty"`
 	QuestionCount   int               `json:"question_count"`
 	Title           string            `json:"title"`
 	Topic           string            `json:"topic"`
 	WordCount       int               `json:"word_count"`
-	Words           *[]int            `json:"words"`
+	Words           *[]int            `json:"words,omitempty"`
 }
 
 // ExamPrepItemsResponse defines model for ExamPrepItemsResponse.
@@ -9733,7 +9730,7 @@ type ExamPrepLongDebriefResponse struct {
 	Kind         string                `json:"kind"`
 	MeetsTarget  bool                  `json:"meets_target"`
 	MinWords     int                   `json:"min_words"`
-	OptionId     *string               `json:"option_id"`
+	OptionId     *string               `json:"option_id,omitempty"`
 	Points       []ExamPrepPointResult `json:"points"`
 	PromptId     string                `json:"prompt_id"`
 	Score        float32               `json:"score"`
@@ -9780,10 +9777,10 @@ type ExamPrepLongSpeechResponse struct {
 
 // ExamPrepMockCurrentResponse defines model for ExamPrepMockCurrentResponse.
 type ExamPrepMockCurrentResponse struct {
-	Mock            *ExamPrepMockTest `json:"mock"`
+	Mock            *ExamPrepMockTest `json:"mock,omitempty"`
 	MockLimitExempt bool              `json:"mock_limit_exempt"`
 	MocksStarted    int               `json:"mocks_started"`
-	Plan            *ExamPrepMockPlan `json:"plan"`
+	Plan            *ExamPrepMockPlan `json:"plan,omitempty"`
 }
 
 // ExamPrepMockPart defines model for ExamPrepMockPart.
@@ -9815,17 +9812,17 @@ type ExamPrepMockPartPlanTimeBasis string
 // ExamPrepMockPartResult defines model for ExamPrepMockPartResult.
 type ExamPrepMockPartResult struct {
 	BudgetSeconds    int                              `json:"budget_seconds"`
-	Correct          *int                             `json:"correct"`
-	Level            *int                             `json:"level"`
-	MeetsTarget      *bool                            `json:"meets_target"`
-	NotEnough        *ExamPrepMockPartResultNotEnough `json:"not_enough"`
+	Correct          *int                             `json:"correct,omitempty"`
+	Level            *int                             `json:"level,omitempty"`
+	MeetsTarget      *bool                            `json:"meets_target,omitempty"`
+	NotEnough        *ExamPrepMockPartResultNotEnough `json:"not_enough,omitempty"`
 	Part             string                           `json:"part"`
 	Status           ExamPrepMockPartResultStatus     `json:"status"`
 	TasksDone        int                              `json:"tasks_done"`
 	TasksTotal       int                              `json:"tasks_total"`
-	Total            *int                             `json:"total"`
+	Total            *int                             `json:"total,omitempty"`
 	UsedSeconds      int                              `json:"used_seconds"`
-	WeakestCriterion *string                          `json:"weakest_criterion"`
+	WeakestCriterion *string                          `json:"weakest_criterion,omitempty"`
 }
 
 // ExamPrepMockPartResultNotEnough defines model for ExamPrepMockPartResult.NotEnough.
@@ -9856,12 +9853,12 @@ type ExamPrepMockResult struct {
 type ExamPrepMockTask struct {
 	Kind  string  `json:"kind"`
 	Ref   string  `json:"ref"`
-	Title *string `json:"title"`
+	Title *string `json:"title,omitempty"`
 }
 
 // ExamPrepMockTest defines model for ExamPrepMockTest.
 type ExamPrepMockTest struct {
-	CurrentPart *string                `json:"current_part"`
+	CurrentPart *string                `json:"current_part,omitempty"`
 	ExamKey     string                 `json:"exam_key"`
 	Id          string                 `json:"id"`
 	LeftOut     []map[string]string    `json:"left_out"`
@@ -9879,8 +9876,8 @@ type ExamPrepNextTask struct {
 	Kind   string                 `json:"kind"`
 	Reason ExamPrepNextTaskReason `json:"reason"`
 	Ref    string                 `json:"ref"`
-	Title  *string                `json:"title"`
-	Topic  *string                `json:"topic"`
+	Title  *string                `json:"title,omitempty"`
+	Topic  *string                `json:"topic,omitempty"`
 }
 
 // ExamPrepNextTaskReason defines model for ExamPrepNextTask.Reason.
@@ -9890,14 +9887,14 @@ type ExamPrepNextTaskReason string
 type ExamPrepPartReadiness struct {
 	ByKind        []ExamPrepKindCount        `json:"by_kind"`
 	Estimated     bool                       `json:"estimated"`
-	GradeEstimate *int                       `json:"grade_estimate"`
+	GradeEstimate *int                       `json:"grade_estimate,omitempty"`
 	Graded        bool                       `json:"graded"`
 	Levels        []ExamPrepRecentAttempt    `json:"levels"`
 	MaxLevel      int                        `json:"max_level"`
-	MeanScore     *float32                   `json:"mean_score"`
+	MeanScore     *float32                   `json:"mean_score,omitempty"`
 	MeetsTarget   bool                       `json:"meets_target"`
 	MoreNeeded    int                        `json:"more_needed"`
-	NextTask      *ExamPrepNextTask          `json:"next_task"`
+	NextTask      *ExamPrepNextTask          `json:"next_task,omitempty"`
 	Part          string                     `json:"part"`
 	Recent        []ExamPrepRecentAttempt    `json:"recent"`
 	TargetGrade   int                        `json:"target_grade"`
@@ -9935,7 +9932,7 @@ type ExamPrepPracticeNextReason string
 // ExamPrepQuestion defines model for ExamPrepQuestion.
 type ExamPrepQuestion struct {
 	Id       string                    `json:"id"`
-	Options  *[]ExamPrepQuestionOption `json:"options"`
+	Options  *[]ExamPrepQuestionOption `json:"options,omitempty"`
 	Prompt   string                    `json:"prompt"`
 	PromptEn string                    `json:"prompt_en"`
 	Type     string                    `json:"type"`
@@ -10009,20 +10006,20 @@ type ExamPrepSubmitResponse struct {
 	Correct    int                       `json:"correct"`
 	ItemId     string                    `json:"item_id"`
 	Results    []ExamPrepQuestionResult  `json:"results"`
-	Text       *string                   `json:"text"`
+	Text       *string                   `json:"text,omitempty"`
 	Total      int                       `json:"total"`
-	Transcript *[]ExamPrepTranscriptTurn `json:"transcript"`
+	Transcript *[]ExamPrepTranscriptTurn `json:"transcript,omitempty"`
 }
 
 // ExamPrepTask defines model for ExamPrepTask.
 type ExamPrepTask struct {
-	AnswerSeconds *int    `json:"answer_seconds"`
+	AnswerSeconds *int    `json:"answer_seconds,omitempty"`
 	Kind          string  `json:"kind"`
-	PrepSeconds   *int    `json:"prep_seconds"`
+	PrepSeconds   *int    `json:"prep_seconds,omitempty"`
 	Ref           string  `json:"ref"`
-	Title         *string `json:"title"`
-	Topic         *string `json:"topic"`
-	Why           *string `json:"why"`
+	Title         *string `json:"title,omitempty"`
+	Topic         *string `json:"topic,omitempty"`
+	Why           *string `json:"why,omitempty"`
 }
 
 // ExamPrepTranscriptTurn defines model for ExamPrepTranscriptTurn.
@@ -18074,13 +18071,13 @@ type RecurringConfusion struct {
 
 // RecurringConfusionV3 defines model for RecurringConfusionV3.
 type RecurringConfusionV3 struct {
-	ChosenCue   *string `json:"chosen_cue"`
+	ChosenCue   *string `json:"chosen_cue,omitempty"`
 	ChosenForm  string  `json:"chosen_form"`
-	ChosenTerm  *string `json:"chosen_term"`
-	ContrastTag *string `json:"contrast_tag"`
-	CorrectCue  *string `json:"correct_cue"`
+	ChosenTerm  *string `json:"chosen_term,omitempty"`
+	ContrastTag *string `json:"contrast_tag,omitempty"`
+	CorrectCue  *string `json:"correct_cue,omitempty"`
 	CorrectForm string  `json:"correct_form"`
-	CorrectTerm *string `json:"correct_term"`
+	CorrectTerm *string `json:"correct_term,omitempty"`
 	Times       int     `json:"times"`
 }
 
@@ -18750,8 +18747,8 @@ type RoadmapCompleteLessonResponsePracticeTargetSource string
 // RoadmapCompleteLessonV3 defines model for RoadmapCompleteLessonV3.
 type RoadmapCompleteLessonV3 struct {
 	LessonId               string                                      `json:"lesson_id"`
-	PracticeRecommendation *NextStepRecommendationV3                   `json:"practice_recommendation"`
-	PracticeSessionId      *string                                     `json:"practice_session_id"`
+	PracticeRecommendation *NextStepRecommendationV3                   `json:"practice_recommendation,omitempty"`
+	PracticeSessionId      *string                                     `json:"practice_session_id,omitempty"`
 	PracticeStatus         RoadmapCompleteLessonV3PracticeStatus       `json:"practice_status"`
 	PracticeTargetSource   RoadmapCompleteLessonV3PracticeTargetSource `json:"practice_target_source"`
 	Progress               RoadmapLessonProgressV3                     `json:"progress"`
@@ -18801,26 +18798,26 @@ type RoadmapLessonDetailResponseState string
 // RoadmapLessonDetailV3 defines model for RoadmapLessonDetailV3.
 type RoadmapLessonDetailV3 struct {
 	Category                 string                                    `json:"category"`
-	CefrLevel                *string                                   `json:"cefr_level"`
-	ChapterTitle             *string                                   `json:"chapter_title"`
-	Description              *string                                   `json:"description"`
+	CefrLevel                *string                                   `json:"cefr_level,omitempty"`
+	ChapterTitle             *string                                   `json:"chapter_title,omitempty"`
+	Description              *string                                   `json:"description,omitempty"`
 	DifficultyLevel          string                                    `json:"difficulty_level"`
 	EstimatedDurationMinutes int                                       `json:"estimated_duration_minutes"`
 	IsLastInChapter          bool                                      `json:"is_last_in_chapter"`
 	LessonContent            map[string]interface{}                    `json:"lesson_content"`
 	LessonId                 string                                    `json:"lesson_id"`
-	NextLessonInChapterId    *string                                   `json:"next_lesson_in_chapter_id"`
-	NextLessonInChapterTitle *string                                   `json:"next_lesson_in_chapter_title"`
+	NextLessonInChapterId    *string                                   `json:"next_lesson_in_chapter_id,omitempty"`
+	NextLessonInChapterTitle *string                                   `json:"next_lesson_in_chapter_title,omitempty"`
 	OrderIndex               int                                       `json:"order_index"`
 	Picks                    *[]RoadmapLessonPickV3                    `json:"picks,omitempty"`
-	PracticeRecommendation   *NextStepRecommendationV3                 `json:"practice_recommendation"`
+	PracticeRecommendation   *NextStepRecommendationV3                 `json:"practice_recommendation,omitempty"`
 	PracticeStatus           RoadmapLessonDetailV3PracticeStatus       `json:"practice_status"`
 	PracticeTargetSource     RoadmapLessonDetailV3PracticeTargetSource `json:"practice_target_source"`
 	Progress                 RoadmapLessonProgressV3                   `json:"progress"`
 	State                    RoadmapLessonDetailV3State                `json:"state"`
 	Targets                  []RoadmapLessonTargetV3                   `json:"targets"`
-	ThumbnailMediaId         *string                                   `json:"thumbnail_media_id"`
-	ThumbnailUrl             *string                                   `json:"thumbnail_url"`
+	ThumbnailMediaId         *string                                   `json:"thumbnail_media_id,omitempty"`
+	ThumbnailUrl             *string                                   `json:"thumbnail_url,omitempty"`
 	Title                    string                                    `json:"title"`
 }
 
@@ -18928,9 +18925,9 @@ type RoadmapLessonHistoryResponse struct {
 // RoadmapLessonLearnerPreviewResponse defines model for RoadmapLessonLearnerPreviewResponse.
 type RoadmapLessonLearnerPreviewResponse struct {
 	Category                 string                          `json:"category"`
-	CefrLevel                *string                         `json:"cefr_level"`
-	ChapterTitle             *string                         `json:"chapter_title"`
-	Description              *string                         `json:"description"`
+	CefrLevel                *string                         `json:"cefr_level,omitempty"`
+	ChapterTitle             *string                         `json:"chapter_title,omitempty"`
+	Description              *string                         `json:"description,omitempty"`
 	EstimatedDurationMinutes int                             `json:"estimated_duration_minutes"`
 	IsPublished              bool                            `json:"is_published"`
 	LearningLanguageCode     string                          `json:"learning_language_code"`
@@ -18972,31 +18969,31 @@ type RoadmapLessonOverviewResponse struct {
 // RoadmapLessonOverviewRow defines model for RoadmapLessonOverviewRow.
 type RoadmapLessonOverviewRow struct {
 	Attention      float32    `json:"attention"`
-	CefrLevel      *string    `json:"cefr_level"`
-	ChapterId      *uuid.UUID `json:"chapter_id"`
-	ChapterTitle   *string    `json:"chapter_title"`
+	CefrLevel      *string    `json:"cefr_level,omitempty"`
+	ChapterId      *uuid.UUID `json:"chapter_id,omitempty"`
+	ChapterTitle   *string    `json:"chapter_title,omitempty"`
 	Completed      int        `json:"completed"`
-	CompletionRate *float32   `json:"completion_rate"`
+	CompletionRate *float32   `json:"completion_rate,omitempty"`
 	IsPublished    bool       `json:"is_published"`
 	IsVideo        bool       `json:"is_video"`
 	LessonId       uuid.UUID  `json:"lesson_id"`
-	LevelId        *uuid.UUID `json:"level_id"`
-	LevelTitle     *string    `json:"level_title"`
+	LevelId        *uuid.UUID `json:"level_id,omitempty"`
+	LevelTitle     *string    `json:"level_title,omitempty"`
 	Lost           int        `json:"lost"`
 	OpenReports    int        `json:"open_reports"`
 	OrderIndex     int        `json:"order_index"`
 	Reports        int        `json:"reports"`
-	Shape          *string    `json:"shape"`
+	Shape          *string    `json:"shape,omitempty"`
 	Starts         int        `json:"starts"`
 	StepCount      int        `json:"step_count"`
 	StopCount      int        `json:"stop_count"`
-	StopStep       *int       `json:"stop_step"`
-	StopStepTitle  *string    `json:"stop_step_title"`
-	StopStepType   *string    `json:"stop_step_type"`
+	StopStep       *int       `json:"stop_step,omitempty"`
+	StopStepTitle  *string    `json:"stop_step_title,omitempty"`
+	StopStepType   *string    `json:"stop_step_type,omitempty"`
 	Title          string     `json:"title"`
-	TrackId        *uuid.UUID `json:"track_id"`
-	TrackTitle     *string    `json:"track_title"`
-	UpdatedAt      *time.Time `json:"updated_at"`
+	TrackId        *uuid.UUID `json:"track_id,omitempty"`
+	TrackTitle     *string    `json:"track_title,omitempty"`
+	UpdatedAt      *time.Time `json:"updated_at,omitempty"`
 }
 
 // RoadmapLessonPick A lesson target this learner is best placed to learn, and why.
@@ -19058,12 +19055,12 @@ type RoadmapLessonProgressV3 struct {
 
 // RoadmapLessonReport defines model for RoadmapLessonReport.
 type RoadmapLessonReport struct {
-	Category   *string   `json:"category"`
+	Category   *string   `json:"category,omitempty"`
 	CreatedAt  time.Time `json:"created_at"`
 	FeedbackId uuid.UUID `json:"feedback_id"`
 	Message    string    `json:"message"`
 	Status     string    `json:"status"`
-	StepIndex  *int      `json:"step_index"`
+	StepIndex  *int      `json:"step_index,omitempty"`
 }
 
 // RoadmapLessonRevision defines model for RoadmapLessonRevision.
@@ -19111,18 +19108,18 @@ type RoadmapLessonStepStop struct {
 // RoadmapLessonSummaryV3 defines model for RoadmapLessonSummaryV3.
 type RoadmapLessonSummaryV3 struct {
 	Category                 string                      `json:"category"`
-	CefrLevel                *string                     `json:"cefr_level"`
-	ChapterTitle             *string                     `json:"chapter_title"`
-	Description              *string                     `json:"description"`
+	CefrLevel                *string                     `json:"cefr_level,omitempty"`
+	ChapterTitle             *string                     `json:"chapter_title,omitempty"`
+	Description              *string                     `json:"description,omitempty"`
 	DifficultyLevel          string                      `json:"difficulty_level"`
 	EstimatedDurationMinutes int                         `json:"estimated_duration_minutes"`
-	Kind                     *string                     `json:"kind"`
+	Kind                     *string                     `json:"kind,omitempty"`
 	LessonId                 string                      `json:"lesson_id"`
 	OrderIndex               int                         `json:"order_index"`
 	Progress                 RoadmapLessonProgressV3     `json:"progress"`
 	State                    RoadmapLessonSummaryV3State `json:"state"`
-	ThumbnailMediaId         *string                     `json:"thumbnail_media_id"`
-	ThumbnailUrl             *string                     `json:"thumbnail_url"`
+	ThumbnailMediaId         *string                     `json:"thumbnail_media_id,omitempty"`
+	ThumbnailUrl             *string                     `json:"thumbnail_url,omitempty"`
 	Title                    string                      `json:"title"`
 }
 
@@ -19131,7 +19128,7 @@ type RoadmapLessonSummaryV3State string
 
 // RoadmapLessonTarget defines model for RoadmapLessonTarget.
 type RoadmapLessonTarget struct {
-	Gloss  *string   `json:"gloss"`
+	Gloss  *string   `json:"gloss,omitempty"`
 	ItemId uuid.UUID `json:"item_id"`
 	Kind   string    `json:"kind"`
 	Term   string    `json:"term"`
@@ -19150,7 +19147,7 @@ type RoadmapLessonTargetItemKind string
 
 // RoadmapLessonTargetV3 defines model for RoadmapLessonTargetV3.
 type RoadmapLessonTargetV3 struct {
-	Gloss  *string                   `json:"gloss"`
+	Gloss  *string                   `json:"gloss,omitempty"`
 	ItemId string                    `json:"item_id"`
 	Kind   RoadmapLessonTargetV3Kind `json:"kind"`
 	Term   string                    `json:"term"`
@@ -19233,7 +19230,7 @@ type RoadmapPracticeTargetBackfillResponse struct {
 
 // RoadmapProgressV3 defines model for RoadmapProgressV3.
 type RoadmapProgressV3 struct {
-	ActiveLessonId   *string `json:"active_lesson_id"`
+	ActiveLessonId   *string `json:"active_lesson_id,omitempty"`
 	CompletedLessons int     `json:"completed_lessons"`
 	ProgressPercent  float32 `json:"progress_percent"`
 	TotalLessons     int     `json:"total_lessons"`
@@ -19308,7 +19305,7 @@ type RoadmapSpeechSegment struct {
 // RoadmapSpeechSegmentV3 defines model for RoadmapSpeechSegmentV3.
 type RoadmapSpeechSegmentV3 struct {
 	EndTime      float32 `json:"end_time"`
-	LanguageCode *string `json:"language_code"`
+	LanguageCode *string `json:"language_code,omitempty"`
 	SegmentIndex int     `json:"segment_index"`
 	StartTime    float32 `json:"start_time"`
 	Text         string  `json:"text"`
@@ -19375,7 +19372,7 @@ type RoadmapStepTTSStreamSessionResponse struct {
 type RoadmapStepTTSStreamSessionV3 struct {
 	CacheHit  bool      `json:"cache_hit"`
 	ExpiresAt time.Time `json:"expires_at"`
-	JobId     *string   `json:"job_id"`
+	JobId     *string   `json:"job_id,omitempty"`
 	SessionId string    `json:"session_id"`
 	Text      string    `json:"text"`
 	Token     string    `json:"token"`
@@ -24952,10 +24949,10 @@ type Situation struct {
 	ChapterId     string  `json:"chapter_id"`
 	Done          bool    `json:"done"`
 	Free          bool    `json:"free"`
-	Level         *string `json:"level"`
+	Level         *string `json:"level,omitempty"`
 	LifeArea      string  `json:"life_area"`
 	LifeAreaTitle string  `json:"life_area_title"`
-	NextBeat      *string `json:"next_beat"`
+	NextBeat      *string `json:"next_beat,omitempty"`
 	Title         string  `json:"title"`
 }
 
@@ -25005,7 +25002,7 @@ type SituationMapGroupResponse struct {
 // SituationMapLevel defines model for SituationMapLevel.
 type SituationMapLevel struct {
 	Done       int                `json:"done"`
-	Level      *string            `json:"level"`
+	Level      *string            `json:"level,omitempty"`
 	Situations []SituationSummary `json:"situations"`
 	Total      int                `json:"total"`
 }
@@ -25066,7 +25063,7 @@ type SituationSummary struct {
 	Current   bool            `json:"current"`
 	Done      bool            `json:"done"`
 	Free      bool            `json:"free"`
-	Level     *string         `json:"level"`
+	Level     *string         `json:"level,omitempty"`
 	Title     string          `json:"title"`
 }
 
@@ -27272,7 +27269,7 @@ type TTSAdminThroughputHour struct {
 type TTSBaseWordStreamSession struct {
 	CacheHit  bool    `json:"cache_hit"`
 	ExpiresAt string  `json:"expires_at"`
-	JobId     *string `json:"job_id"`
+	JobId     *string `json:"job_id,omitempty"`
 	SessionId string  `json:"session_id"`
 	Token     string  `json:"token"`
 }
@@ -27395,13 +27392,13 @@ type TTSGenerateResponseKielolearnEngineStatus string
 
 // TTSJobStatus defines model for TTSJobStatus.
 type TTSJobStatus struct {
-	AudioUrl     *string             `json:"audio_url"`
+	AudioUrl     *string             `json:"audio_url,omitempty"`
 	BaseWordId   uuid.UUID           `json:"base_word_id"`
-	ErrorMessage *string             `json:"error_message"`
+	ErrorMessage *string             `json:"error_message,omitempty"`
 	JobId        uuid.UUID           `json:"job_id"`
-	MediaId      *uuid.UUID          `json:"media_id"`
-	Stage        *string             `json:"stage"`
-	Status       *TTSJobStatusStatus `json:"status"`
+	MediaId      *uuid.UUID          `json:"media_id,omitempty"`
+	Stage        *string             `json:"stage,omitempty"`
+	Status       *TTSJobStatusStatus `json:"status,omitempty"`
 }
 
 // TTSJobStatusStatus defines model for TTSJobStatus.Status.
@@ -27506,14 +27503,14 @@ type TTSParagraphGenerateResponseKielolearnEngineStatus string
 
 // TTSParagraphJobStatus defines model for TTSParagraphJobStatus.
 type TTSParagraphJobStatus struct {
-	AudioUrl     *string                      `json:"audio_url"`
-	ErrorMessage *string                      `json:"error_message"`
+	AudioUrl     *string                      `json:"audio_url,omitempty"`
+	ErrorMessage *string                      `json:"error_message,omitempty"`
 	JobId        string                       `json:"job_id"`
-	MediaId      *string                      `json:"media_id"`
+	MediaId      *string                      `json:"media_id,omitempty"`
 	ParagraphId  string                       `json:"paragraph_id"`
-	Stage        *string                      `json:"stage"`
-	Status       *TTSParagraphJobStatusStatus `json:"status"`
-	WordTimings  *[]TTSWordTiming             `json:"word_timings"`
+	Stage        *string                      `json:"stage,omitempty"`
+	Status       *TTSParagraphJobStatusStatus `json:"status,omitempty"`
+	WordTimings  *[]TTSWordTiming             `json:"word_timings,omitempty"`
 }
 
 // TTSParagraphJobStatusStatus defines model for TTSParagraphJobStatus.Status.
@@ -27730,10 +27727,10 @@ type TTSRoutesResponse struct {
 type TTSStreamSession struct {
 	CacheHit    bool             `json:"cache_hit"`
 	ExpiresAt   string           `json:"expires_at"`
-	JobId       *string          `json:"job_id"`
+	JobId       *string          `json:"job_id,omitempty"`
 	SessionId   string           `json:"session_id"`
 	Token       string           `json:"token"`
-	WordTimings *[]TTSWordTiming `json:"word_timings"`
+	WordTimings *[]TTSWordTiming `json:"word_timings,omitempty"`
 }
 
 // TTSSynthesizedClip defines model for TTSSynthesizedClip.
@@ -28316,19 +28313,19 @@ type TrackRoadmapChapterStatus string
 // TrackRoadmapChapterV3 defines model for TrackRoadmapChapterV3.
 type TrackRoadmapChapterV3 struct {
 	CompletedLessonCount int                         `json:"completed_lesson_count"`
-	Description          *string                     `json:"description"`
-	IconEmoji            *string                     `json:"icon_emoji"`
+	Description          *string                     `json:"description,omitempty"`
+	IconEmoji            *string                     `json:"icon_emoji,omitempty"`
 	Id                   string                      `json:"id"`
 	LessonCount          int                         `json:"lesson_count"`
 	Lessons              []TrackRoadmapEntryV3       `json:"lessons"`
 	Status               TrackRoadmapChapterV3Status `json:"status"`
 	TestOut              ChapterTestOutOfferV3       `json:"test_out"`
 	TestedOutLessonCount int                         `json:"tested_out_lesson_count"`
-	ThumbnailMediaId     *string                     `json:"thumbnail_media_id"`
-	ThumbnailUrl         *string                     `json:"thumbnail_url"`
+	ThumbnailMediaId     *string                     `json:"thumbnail_media_id,omitempty"`
+	ThumbnailUrl         *string                     `json:"thumbnail_url,omitempty"`
 	Title                string                      `json:"title"`
-	TitleMeaning         *string                     `json:"title_meaning"`
-	TitleOriginal        *string                     `json:"title_original"`
+	TitleMeaning         *string                     `json:"title_meaning,omitempty"`
+	TitleOriginal        *string                     `json:"title_original,omitempty"`
 }
 
 // TrackRoadmapChapterV3Status defines model for TrackRoadmapChapterV3.Status.
@@ -28346,8 +28343,8 @@ type TrackRoadmapEntryV3 struct {
 	Ref              *string                    `json:"ref,omitempty"`
 	State            *TrackRoadmapEntryV3State  `json:"state,omitempty"`
 	Status           *TrackRoadmapEntryV3Status `json:"status,omitempty"`
-	ThumbnailMediaId *string                    `json:"thumbnail_media_id"`
-	ThumbnailUrl     *string                    `json:"thumbnail_url"`
+	ThumbnailMediaId *string                    `json:"thumbnail_media_id,omitempty"`
+	ThumbnailUrl     *string                    `json:"thumbnail_url,omitempty"`
 	Title            string                     `json:"title"`
 	TitleMeaning     *string                    `json:"title_meaning,omitempty"`
 	TitleOriginal    *string                    `json:"title_original,omitempty"`
@@ -28423,18 +28420,18 @@ type TrackRoadmapLevelStatus string
 
 // TrackRoadmapLevelV3 defines model for TrackRoadmapLevelV3.
 type TrackRoadmapLevelV3 struct {
-	CefrLevel             *string                   `json:"cefr_level"`
+	CefrLevel             *string                   `json:"cefr_level,omitempty"`
 	ChapterCount          int                       `json:"chapter_count"`
 	Chapters              []TrackRoadmapChapterV3   `json:"chapters"`
 	CompletedChapterCount int                       `json:"completed_chapter_count"`
-	Description           *string                   `json:"description"`
-	IconEmoji             *string                   `json:"icon_emoji"`
+	Description           *string                   `json:"description,omitempty"`
+	IconEmoji             *string                   `json:"icon_emoji,omitempty"`
 	Id                    string                    `json:"id"`
 	PlacedPast            bool                      `json:"placed_past"`
 	ProgressPercent       float32                   `json:"progress_percent"`
 	Status                TrackRoadmapLevelV3Status `json:"status"`
-	ThumbnailMediaId      *string                   `json:"thumbnail_media_id"`
-	ThumbnailUrl          *string                   `json:"thumbnail_url"`
+	ThumbnailMediaId      *string                   `json:"thumbnail_media_id,omitempty"`
+	ThumbnailUrl          *string                   `json:"thumbnail_url,omitempty"`
 	Title                 string                    `json:"title"`
 }
 
@@ -28465,20 +28462,20 @@ type TrackRoadmapResponse struct {
 type TrackRoadmapV3 struct {
 	CompletedLessons      int                   `json:"completed_lessons"`
 	Levels                []TrackRoadmapLevelV3 `json:"levels"`
-	NextChapterTitle      *string               `json:"next_chapter_title"`
-	NextLessonId          *string               `json:"next_lesson_id"`
-	NextLessonTitle       *string               `json:"next_lesson_title"`
+	NextChapterTitle      *string               `json:"next_chapter_title,omitempty"`
+	NextLessonId          *string               `json:"next_lesson_id,omitempty"`
+	NextLessonTitle       *string               `json:"next_lesson_title,omitempty"`
 	ProgressPercent       float32               `json:"progress_percent"`
 	TotalLessons          int                   `json:"total_lessons"`
-	TrackColorHex         *string               `json:"track_color_hex"`
-	TrackDescription      *string               `json:"track_description"`
-	TrackIconEmoji        *string               `json:"track_icon_emoji"`
+	TrackColorHex         *string               `json:"track_color_hex,omitempty"`
+	TrackDescription      *string               `json:"track_description,omitempty"`
+	TrackIconEmoji        *string               `json:"track_icon_emoji,omitempty"`
 	TrackId               string                `json:"track_id"`
-	TrackThumbnailMediaId *string               `json:"track_thumbnail_media_id"`
-	TrackThumbnailUrl     *string               `json:"track_thumbnail_url"`
+	TrackThumbnailMediaId *string               `json:"track_thumbnail_media_id,omitempty"`
+	TrackThumbnailUrl     *string               `json:"track_thumbnail_url,omitempty"`
 	TrackTitle            string                `json:"track_title"`
-	TrackTitleMeaning     *string               `json:"track_title_meaning"`
-	TrackTitleOriginal    *string               `json:"track_title_original"`
+	TrackTitleMeaning     *string               `json:"track_title_meaning,omitempty"`
+	TrackTitleOriginal    *string               `json:"track_title_original,omitempty"`
 }
 
 // TrackedLink defines model for TrackedLink.
@@ -29243,10 +29240,10 @@ type UserActiveTrackResponse struct {
 type UserActiveTrackV3 struct {
 	ProgressPercent float32         `json:"progress_percent"`
 	Roadmap         *TrackRoadmapV3 `json:"roadmap,omitempty"`
-	TrackColorHex   *string         `json:"track_color_hex"`
-	TrackIconEmoji  *string         `json:"track_icon_emoji"`
-	TrackId         *string         `json:"track_id"`
-	TrackTitle      *string         `json:"track_title"`
+	TrackColorHex   *string         `json:"track_color_hex,omitempty"`
+	TrackIconEmoji  *string         `json:"track_icon_emoji,omitempty"`
+	TrackId         *string         `json:"track_id,omitempty"`
+	TrackTitle      *string         `json:"track_title,omitempty"`
 }
 
 // UserActiveTrackWithRoadmapResponse defines model for UserActiveTrackWithRoadmapResponse.
@@ -29516,7 +29513,7 @@ type VariantResyncResponse struct {
 	DryRun              bool           `json:"dry_run"`
 	ExercisesScanned    int            `json:"exercises_scanned"`
 	Exhausted           bool           `json:"exhausted"`
-	NextCursor          *string        `json:"next_cursor"`
+	NextCursor          *string        `json:"next_cursor,omitempty"`
 	OtherCard           int            `json:"other_card"`
 	OtherCardVariantIds *[]string      `json:"other_card_variant_ids,omitempty"`
 	SyncedVariantIds    *[]string      `json:"synced_variant_ids,omitempty"`
@@ -29941,7 +29938,7 @@ type WritingCheckRequestKielolearnEngine struct {
 type WritingCheckResponse struct {
 	ChecksLeftToday int                      `json:"checks_left_today"`
 	Good            string                   `json:"good"`
-	ModelAnswer     *WritingModelAnswer      `json:"model_answer"`
+	ModelAnswer     *WritingModelAnswer      `json:"model_answer,omitempty"`
 	Sentences       []WritingCheckedSentence `json:"sentences"`
 	UsedItemIds     []string                 `json:"used_item_ids"`
 }
@@ -29997,9 +29994,9 @@ type WritingDebriefResponse struct {
 // WritingFix defines model for WritingFix.
 type WritingFix struct {
 	From   string  `json:"from"`
-	ItemId *string `json:"item_id"`
+	ItemId *string `json:"item_id,omitempty"`
 	Note   string  `json:"note"`
-	Term   *string `json:"term"`
+	Term   *string `json:"term,omitempty"`
 	To     string  `json:"to"`
 }
 
@@ -30066,7 +30063,7 @@ type WritingTaskRequestKielolearnEngine struct {
 
 // WritingTaskResponse defines model for WritingTaskResponse.
 type WritingTaskResponse struct {
-	Task *WritingTask `json:"task"`
+	Task *WritingTask `json:"task,omitempty"`
 }
 
 // WritingTodayResponse defines model for WritingTodayResponse.
@@ -30078,7 +30075,7 @@ type WritingTodayResponse struct {
 type WritingTodayWord struct {
 	ItemId   string  `json:"item_id"`
 	Meaning  string  `json:"meaning"`
-	Sentence *string `json:"sentence"`
+	Sentence *string `json:"sentence,omitempty"`
 	Term     string  `json:"term"`
 }
 
