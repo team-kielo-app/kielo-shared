@@ -3714,7 +3714,7 @@ export const getApiV3ExamPrep = <ThrowOnError extends boolean = false>(options?:
 /**
  * List exam-prep reading and listening items
  *
- * Approved items, each with question_count and my last result (done: null or {correct, total, at}). Singleton[{items:[...]}]. 404 while the feature is off.
+ * Approved items, each with question_count and my last result (done: null or {correct, total, at}). Bare {items:[...]}: the items key keeps it out of the data envelope. 404 while the feature is off.
  */
 export const getApiV3ExamPrepItems = <ThrowOnError extends boolean = false>(options?: Options<GetApiV3ExamPrepItemsData, ThrowOnError>) => (options?.client ?? client).get<GetApiV3ExamPrepItemsResponses, GetApiV3ExamPrepItemsErrors, ThrowOnError>({ url: '/api/v3/exam-prep/items', ...options });
 
@@ -3826,7 +3826,7 @@ export const getApiV3ExamPrepSituationSetsSetIdAttempts = <ThrowOnError extends 
 /**
  * Debrief an exam-prep situation set
  *
- * JSON body {answers:[{situation_id, transcript, seconds}]}. Runs an LLM debrief. Singleton[DebriefResponse]. 404 while the feature is off.
+ * JSON body {answers:[{situation_id, transcript, seconds}]}. Runs an LLM debrief. Bare DebriefResponse: its top-level items key keeps it out of the data envelope. 404 while the feature is off.
  */
 export const postApiV3ExamPrepSituationSetsSetIdDebrief = <ThrowOnError extends boolean = false>(options: Options<PostApiV3ExamPrepSituationSetsSetIdDebriefData, ThrowOnError>) => (options.client ?? client).post<PostApiV3ExamPrepSituationSetsSetIdDebriefResponses, PostApiV3ExamPrepSituationSetsSetIdDebriefErrors, ThrowOnError>({ url: '/api/v3/exam-prep/situation-sets/{set_id}/debrief', ...options });
 
@@ -7062,7 +7062,7 @@ export const getApiV3RecommendationCampaignsCampaignIdRuns = <ThrowOnError exten
 /**
  * Validate a campaign config
  *
- * Dry-run validation of the campaign config without persisting changes.
+ * Dry-run validation of the campaign config without persisting changes. An invalid config answers a bare {valid:false, error}; a valid one answers {data:{valid:true, preview}}.
  */
 export const postApiV3RecommendationCampaignsCampaignIdValidate = <ThrowOnError extends boolean = false>(options: Options<PostApiV3RecommendationCampaignsCampaignIdValidateData, ThrowOnError>) => (options.client ?? client).post<PostApiV3RecommendationCampaignsCampaignIdValidateResponses, PostApiV3RecommendationCampaignsCampaignIdValidateErrors, ThrowOnError>({ url: '/api/v3/recommendation-campaigns/{campaign_id}/validate', ...options });
 
@@ -7959,7 +7959,7 @@ export const postApiV3TopicListsGenerate = <ThrowOnError extends boolean = false
 /**
  * Get topic-list generation job status
  *
- * Returns the async generation job status. The body is bare (not wrapped in data): the engine always sends a top-level `error` key, which the envelope wrapper treats as already canonical.
+ * Returns the async generation job status. The engine sends the top-level `error` key only while the job has an error: the body is bare then and {data: job} otherwise.
  */
 export const getApiV3TopicListsJobsJobId = <ThrowOnError extends boolean = false>(options: Options<GetApiV3TopicListsJobsJobIdData, ThrowOnError>) => (options.client ?? client).get<GetApiV3TopicListsJobsJobIdResponses, GetApiV3TopicListsJobsJobIdErrors, ThrowOnError>({ url: '/api/v3/topic-lists/jobs/{job_id}', ...options });
 

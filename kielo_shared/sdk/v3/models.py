@@ -12213,10 +12213,6 @@ class SingletonAdminContentItem(BaseModel):
     data: AdminContentItem
 
 
-class SingletonAdminContentListResponse(BaseModel):
-    data: AdminContentListResponse
-
-
 class SingletonAdminContentSyncResponse(BaseModel):
     data: AdminContentSyncResponse
 
@@ -12303,10 +12299,6 @@ class SingletonAudienceList(BaseModel):
 
 class SingletonAudiencePreview(BaseModel):
     data: AudiencePreview
-
-
-class SingletonAuditLogsListResponse(BaseModel):
-    data: AuditLogsListResponse
 
 
 class SingletonAuditRowList(BaseModel):
@@ -12537,10 +12529,6 @@ class SingletonConversationForOrigin(BaseModel):
     data: ConversationForOrigin
 
 
-class SingletonConversationHistoryResponse(BaseModel):
-    data: ConversationHistoryResponse
-
-
 class SingletonConversationInterestResponse(BaseModel):
     data: ConversationInterestResponse
 
@@ -12727,14 +12715,6 @@ class SingletonExamItem(BaseModel):
 
 class SingletonExamPrepAttemptsResponse(BaseModel):
     data: ExamPrepAttemptsResponse
-
-
-class SingletonExamPrepDebriefResponse(BaseModel):
-    data: ExamPrepDebriefResponse
-
-
-class SingletonExamPrepItemsResponse(BaseModel):
-    data: ExamPrepItemsResponse
 
 
 class SingletonExamPrepLongPrompt(BaseModel):
@@ -12989,20 +12969,12 @@ class SingletonKTVWorkflow(BaseModel):
     data: KTVWorkflow
 
 
-class SingletonKTVWorkflowListResponse(BaseModel):
-    data: KTVWorkflowListResponse
-
-
 class SingletonKTVWorkflowPromptGenerateResponse(BaseModel):
     data: KTVWorkflowPromptGenerateResponse
 
 
 class SingletonKTVWorkflowSeedResponse(BaseModel):
     data: KTVWorkflowSeedResponse
-
-
-class SingletonKTVWorkflowSourceImportResponse(BaseModel):
-    data: KTVWorkflowSourceImportResponse
 
 
 class SingletonKTVWorkflowSubmitResponse(BaseModel):
@@ -13039,6 +13011,10 @@ class SingletonKieloTVToolboxJobState(BaseModel):
 
 class SingletonKieloTVVideo(BaseModel):
     data: KieloTVVideo
+
+
+class SingletonLLMEvalRun(BaseModel):
+    data: LLMEvalRun
 
 
 class SingletonLLMModel(BaseModel):
@@ -13087,10 +13063,6 @@ class SingletonLearnerClassChange(BaseModel):
 
 class SingletonLearnerProgressSummary(BaseModel):
     data: LearnerProgressSummary
-
-
-class SingletonLearnerSearchResult(BaseModel):
-    data: LearnerSearchResult
 
 
 class SingletonLearningItemsCountsResponse(BaseModel):
@@ -13251,10 +13223,6 @@ class SingletonNamespaceList(BaseModel):
 
 class SingletonNotificationDedupeClaimResponse(BaseModel):
     data: NotificationDedupeClaimResponse
-
-
-class SingletonNotificationJob(BaseModel):
-    data: NotificationJob
 
 
 class SingletonNotificationRule(BaseModel):
@@ -20642,10 +20610,6 @@ class SingletonCommsMarketingCampaign(BaseModel):
     data: CommsMarketingCampaign
 
 
-class SingletonCommsMarketingCampaignList(BaseModel):
-    data: CommsMarketingCampaignList
-
-
 class SingletonCommsMarketingPreview(BaseModel):
     data: CommsMarketingPreview
 
@@ -20840,10 +20804,6 @@ class SingletonKTVCaptionGenerateResponse(BaseModel):
 
 class SingletonKTVGenerationJobClaimResponse(BaseModel):
     data: KTVGenerationJobClaimResponse
-
-
-class SingletonKTVGenerationJobsQueueListResponse(BaseModel):
-    data: KTVGenerationJobsQueueListResponse
 
 
 class SingletonKTVSocialSheetConfigOptionsResponse(BaseModel):
@@ -21298,10 +21258,6 @@ class SingletonStoreSyncState(BaseModel):
     data: StoreSyncState
 
 
-class SingletonStrandedGuestPlusList(BaseModel):
-    data: StrandedGuestPlusList
-
-
 class SingletonStringItem(BaseModel):
     data: StringItem
 
@@ -21324,18 +21280,6 @@ class SingletonSubscriptionInfoCms(BaseModel):
 
 class SingletonSubscriptionOptions(BaseModel):
     data: SubscriptionOptions
-
-
-class SingletonSurfaceItemsResponse(BaseModel):
-    data: SurfaceItemsResponse
-
-
-class SingletonSurfacesResponse(BaseModel):
-    data: SurfacesResponse
-
-
-class SingletonSurfacesResponseContentService(BaseModel):
-    data: SurfacesResponseContentService
 
 
 class SingletonSyncResult(BaseModel):
@@ -23692,10 +23636,6 @@ class SingletonAudienceFields(BaseModel):
     data: AudienceFields
 
 
-class SingletonCollection(BaseModel):
-    data: Collection
-
-
 class SingletonCollectionsResponse(BaseModel):
     data: CollectionsResponse
 
@@ -23792,10 +23732,6 @@ class SingletonFeedback(BaseModel):
     data: Feedback
 
 
-class SingletonFeedbackListResponse(BaseModel):
-    data: FeedbackListResponse
-
-
 class SingletonHubStatusResponse(BaseModel):
     data: HubStatusResponse
 
@@ -23826,10 +23762,6 @@ class SingletonLearningSessionKielolearnEngine(BaseModel):
 
 class SingletonLiveKitPoolResponse(BaseModel):
     data: LiveKitPoolResponse
-
-
-class SingletonMarketingCampaignListResponse(BaseModel):
-    data: MarketingCampaignListResponse
 
 
 class SingletonMockCurrentResponse(BaseModel):
@@ -24025,7 +23957,15 @@ class SingletonTokenRefitResponse(BaseModel):
 
 
 class SingletonTopicListGenerationJobResponse(BaseModel):
+    data: TopicListGenerationJobResponse
+
+
+class SingletonTopicListGenerationJobResponseKielolearnEngine(BaseModel):
     data: TopicListGenerationJobResponseKielolearnEngine
+
+
+class SingletonTopicListGenerationJobV3(BaseModel):
+    data: TopicListGenerationJobV3
 
 
 class SingletonTopicListStatusResponse(BaseModel):
@@ -24058,10 +23998,6 @@ class SingletonTranslationKeyList(BaseModel):
 
 class SingletonTranslationKeyLocalization(BaseModel):
     data: TranslationKeyLocalization
-
-
-class SingletonTranslationKeysListResponse(BaseModel):
-    data: TranslationKeysListResponse
 
 
 class SingletonUserAchievementsResult(BaseModel):
@@ -24407,6 +24343,10 @@ class SingletonArticleVersionContentService(BaseModel):
 
 
 class SingletonConceptHubGenerationJobResponse(BaseModel):
+    data: ConceptHubGenerationJobResponse
+
+
+class SingletonConceptHubGenerationJobResponseKielolearnEngine(BaseModel):
     data: ConceptHubGenerationJobResponseKielolearnEngine
 
 
