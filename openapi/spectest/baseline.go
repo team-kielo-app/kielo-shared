@@ -96,7 +96,9 @@ func (b Baseline) Diff(findings []Finding) (fresh []Finding, stale, missingReaso
 	return fresh, stale, missingReason
 }
 
-func updating() bool { return *updateFlag || os.Getenv("SPECTEST_UPDATE") == "1" } // env-undocumented-exempt: developer test flag read only by spectest runs
+func updating() bool {
+	return *updateFlag || os.Getenv("SPECTEST_UPDATE") == "1" // env-undocumented-exempt: developer test flag
+}
 
 // AssertBaseline fails t on a finding missing from the baseline file, on a
 // baseline entry with no matching finding, and on a missing required reason.
