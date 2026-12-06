@@ -6,7 +6,9 @@ package envelope
 
 import (
 	"iter"
+	"reflect"
 	"sync"
+	"sync/atomic"
 
 	"github.com/labstack/echo/v4"
 )
@@ -50,13 +52,44 @@ func Mark(g *echo.Group) {
 	}
 }
 
-// IsMarked reports whether g was marked with Mark (directly or via Inherit).
+// IsMarked reports whether routes registered on g now run behind the wrapper:
+// g was marked with Mark or Inherit, or its middleware chain (which Echo copies
+// into sub-groups) already holds the wrapper registered through RegisterWrapper,
+// however it was mounted (g.Use(SingletonEnvelopeWrapper()) included).
 func IsMarked(g *echo.Group) bool {
 	if g == nil {
 		return false
 	}
-	_, ok := enveloped.Load(g)
-	return ok
+	if _, ok := enveloped.Load(g); ok {
+		return true
+	}
+	return chainHasWrapper(g)
+}
+
+var wrapperPC atomic.Uintptr
+
+// RegisterWrapper tells the package which middleware function is the
+// singleton envelope wrapper so IsMarked can recognise it in a group's chain.
+// middleware calls it from init; every wrapper closure shares one code pointer.
+func RegisterWrapper(mw echo.MiddlewareFunc) {
+	wrapperPC.Store(reflect.ValueOf(mw).Pointer())
+}
+
+func chainHasWrapper(g *echo.Group) bool {
+	pc := wrapperPC.Load()
+	if pc == 0 {
+		return false
+	}
+	f := reflect.ValueOf(g).Elem().FieldByName("middleware")
+	if !f.IsValid() || f.Kind() != reflect.Slice {
+		return false
+	}
+	for i := 0; i < f.Len(); i++ {
+		if e := f.Index(i); e.Kind() == reflect.Func && !e.IsNil() && e.Pointer() == pc {
+			return true
+		}
+	}
+	return false
 }
 
 // Inherit marks child when parent is marked and returns child. Echo copies a

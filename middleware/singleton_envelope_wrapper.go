@@ -54,6 +54,8 @@ import (
 	"github.com/team-kielo-app/kielo-shared/envelope"
 )
 
+func init() { envelope.RegisterWrapper(SingletonEnvelopeWrapper()) }
+
 // UseSingletonEnvelope mounts SingletonEnvelopeWrapper on g and records the
 // group so openapi.Wrapper documents its routes' bare responses as the
 // Singleton envelope they become on the wire. Prefer it to
@@ -68,6 +70,11 @@ func UseSingletonEnvelope(g *echo.Group) {
 // bodies in `{"data": ...}` when not already in canonical envelope shape.
 //
 // See package doc for the rationale and contract.
+//
+// noinline keeps the returned closure a single code symbol, which is how
+// envelope.IsMarked recognises it in a group's middleware chain.
+//
+//go:noinline
 func SingletonEnvelopeWrapper() echo.MiddlewareFunc {
 	return func(next echo.HandlerFunc) echo.HandlerFunc {
 		return func(c echo.Context) error {

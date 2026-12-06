@@ -78,3 +78,24 @@ func TestEnvelopeWrapperMountsRecordTheGroup(t *testing.T) {
 		t.Error("group without the wrapper is marked")
 	}
 }
+
+func TestSingletonEnvelopeDetectedFromChain(t *testing.T) {
+	e := echo.New()
+	direct := e.Group("/direct")
+	direct.Use(SingletonEnvelopeWrapper())
+	if !envelope.IsMarked(direct) {
+		t.Fatal("g.Use(SingletonEnvelopeWrapper()) group not detected")
+	}
+	if !envelope.IsMarked(direct.Group("/sub")) {
+		t.Fatal("sub-group of an enveloped group not detected")
+	}
+	if envelope.IsMarked(e.Group("/plain")) || envelope.IsMarked(e.Group("/p", PrivateNoStore())) {
+		t.Fatal("plain group detected as enveloped")
+	}
+	before := e.Group("/before")
+	sub := before.Group("/s")
+	before.Use(SingletonEnvelopeWrapper())
+	if envelope.IsMarked(sub) {
+		t.Fatal("sub-group created before Use must not inherit")
+	}
+}
