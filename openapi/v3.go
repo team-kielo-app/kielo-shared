@@ -68,6 +68,9 @@ type Registry struct {
 	// types get a package-qualified name unless structurally identical.
 	typeNames  map[reflect.Type]string
 	nameOwners map[string]reflect.Type
+	// onWire holds the struct types some response can encode (see
+	// responseReachable); computed at the start of MarshalJSON.
+	onWire map[reflect.Type]bool
 }
 
 type routeEntry struct {
@@ -366,6 +369,8 @@ func toParamSpecs(in []ParamSpec) []paramSpec {
 func (r *Registry) MarshalJSON() ([]byte, error) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
+
+	r.onWire = r.responseReachable()
 
 	// Collect schemas by walking every request/response struct.
 	for _, rt := range r.routes {
@@ -700,7 +705,7 @@ func structSchema(t reflect.Type, r *Registry) any {
 	var required []string
 
 	for _, jf := range jsonFields(t) {
-		f, name, opts := jf.field, jf.name, jf.opts
+		f, name := jf.field, jf.name
 		schema := fieldSchema(f.Type, r)
 		applyEnumTag(schema, f.Type, f.Tag.Get("enum"))
 		kt := f.Tag.Get("kielo")
@@ -716,24 +721,9 @@ func structSchema(t reflect.Type, r *Registry) any {
 				schema = schemaMap
 			}
 		}
-		nullable := hasKieloDirective(kt, "nullable")
-		if nullable {
-			if schemaMap, ok := schema.(map[string]any); ok {
-				schema = makeNullable(schemaMap)
-			}
-		}
+		schema, req := applyNullability(schema, jf, r.onWire[t])
 		props[name] = schema
-		// A pointer field is optional unless tagged `kielo:"nullable"`: the Go
-		// side decodes a missing request field as nil, and tagging every
-		// pointer required would force TS consumers to invent placeholder
-		// values (e.g. ConvoCreateVoiceAgentRequest.gender).
-		// `kielo:"nullable"` is for fields the server always writes, null
-		// when unset (a FastAPI engine without exclude_none): the schema
-		// admits null and, without omitempty/omitzero, the key is required.
-		// omitempty and omitzero (Go 1.24) fields can be absent on the wire,
-		// so they are never required.
-		isPointer := f.Type.Kind() == reflect.Pointer || jf.viaPointer
-		if !contains(opts, "omitempty") && !contains(opts, "omitzero") && (!isPointer || nullable) {
+		if req {
 			required = append(required, name)
 		}
 	}
@@ -1154,4 +1144,35 @@ func makeNullable(schema map[string]any) map[string]any {
 		schema["enum"] = append(enum, nil)
 	}
 	return schema
+}
+
+// applyNullability widens a field schema to admit null and decides whether the
+// key is required. A pointer field with no omitempty/omitzero is encoded as
+// null when nil, so its schema admits null whatever the tag says. Without
+// omitempty/omitzero the key is on the wire, but a pointer field is
+// nevertheless optional in a schema no response encodes (onWire false): the Go
+// side decodes a missing request field as nil, and tagging every pointer
+// required would force TS consumers to invent placeholder values (e.g.
+// ConvoCreateVoiceAgentRequest.gender). In a schema a response can encode, the
+// encoder always writes it, null when nil, so it is required.
+// `kielo:"nullable"` is for fields the server always writes, null when unset (a
+// FastAPI engine without exclude_none): it is required in any schema. A field
+// promoted through an embedded pointer vanishes with that pointer, so it is
+// never required through one unless tagged.
+func applyNullability(schema any, jf jsonField, onWire bool) (any, bool) {
+	ownPointer := jf.field.Type.Kind() == reflect.Pointer
+	alwaysEncoded := !contains(jf.opts, "omitempty") && !contains(jf.opts, "omitzero")
+	tagged := hasKieloDirective(jf.field.Tag.Get("kielo"), "nullable")
+	if tagged || (ownPointer && alwaysEncoded) {
+		if schemaMap, ok := schema.(map[string]any); ok {
+			schema = makeNullable(schemaMap)
+		}
+	}
+	if !alwaysEncoded {
+		return schema, false
+	}
+	if !ownPointer && !jf.viaPointer {
+		return schema, true
+	}
+	return schema, tagged || (ownPointer && !jf.viaPointer && onWire)
 }

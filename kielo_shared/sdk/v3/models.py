@@ -65,23 +65,23 @@ class AIDailyUsage(BaseModel):
 
 class AIEvalRun(BaseModel):
     created_at: AwareDatetime
-    error: str | None = None
+    error: str | None
     family: str
-    finished_at: AwareDatetime | None = None
+    finished_at: AwareDatetime | None
     id: str
-    items: int | None = None
-    judge_or_prompt_version: str | None = None
-    latency_p50: int | None = None
-    latency_p95: int | None = None
+    items: int | None
+    judge_or_prompt_version: str | None
+    latency_p50: int | None
+    latency_p95: int | None
     max_usd: float
     model: str
     report: Any | None = None
-    sensitivity: float | None = None
-    specificity: float | None = None
+    sensitivity: float | None
+    specificity: float | None
     spent_usd: float
     status: str
     thinking_budget: int
-    usd_per_item: float | None = None
+    usd_per_item: float | None
 
 
 class AIEvalRunRequest(BaseModel):
@@ -129,19 +129,19 @@ class AIModelRouteRequest(BaseModel):
 
 
 class AIModelStat(BaseModel):
-    accept_rate: float | None = None
+    accept_rate: float | None
     accepted: int
     calls: int
     errors: int
     fallbacks: int
     model: str
-    p50_ms: int | None = None
-    p95_ms: int | None = None
+    p50_ms: int | None
+    p95_ms: int | None
     provider: str
     rejected: int
-    thinking_share: float | None = None
+    thinking_share: float | None
     usd: float
-    usd_per_accepted: float | None = None
+    usd_per_accepted: float | None
 
 
 class AIModelUpdateRequest(BaseModel):
@@ -160,9 +160,9 @@ class AIModelsListResponse(BaseModel):
 
 class AIQuality(BaseModel):
     evals: list[AIEvalRun]
-    held_rate: float | None = None
-    latest_eval: AIEvalRun | None = None
-    rejected_rate: float | None = None
+    held_rate: float | None
+    latest_eval: AIEvalRun | None
+    rejected_rate: float | None
 
 
 class AIReasonRequest(BaseModel):
@@ -181,10 +181,10 @@ class AIRouteChange(BaseModel):
     after: Any
     before: Any
     changed_at: AwareDatetime
-    evidence: str | None = None
-    family: str | None = None
+    evidence: str | None
+    family: str | None
     id: int
-    model: str | None = None
+    model: str | None
     reason: str
 
 
@@ -216,8 +216,8 @@ class APIKeyCreateResult(BaseModel):
 class AccountClassChange(BaseModel):
     account_class: str
     account_class_reason: str
-    override: str | None = None
-    previous_override: str | None = None
+    override: str | None
+    previous_override: str | None
 
 
 class AchievementCatalogItemV3(BaseModel):
@@ -262,7 +262,7 @@ class AchievementDetails(BaseModel):
 
 class AchievementProgressV3(BaseModel):
     achievement_id: str
-    current: int | None = None
+    current: int | None
     metric: str
     target: int
 
@@ -351,7 +351,7 @@ class AdminBroadcastRequest(BaseModel):
 class AdminContentItem(BaseModel):
     content_source: str
     content_type: str
-    created_at: str | None = None
+    created_at: str | None
     created_by: str | None = None
     description: str | None = None
     external_id: str
@@ -363,7 +363,7 @@ class AdminContentItem(BaseModel):
     status: str
     thumbnail_url: str | None = None
     title: str
-    updated_at: str | None = None
+    updated_at: str | None
     updated_by: str | None = None
     version_count: int
     view_count: int
@@ -564,7 +564,7 @@ class AgentExercise(BaseModel):
     item_id: UUID_aliased
     item_term: str
     item_type: str
-    judge_quality: float | None = None
+    judge_quality: float | None
     learners_exposed_30d: int
     level: str | None = None
     origin_type: str | None = None
@@ -574,7 +574,7 @@ class AgentExercise(BaseModel):
     retired_reason: str | None = None
     status: str
     times_served: int
-    updated_at: AwareDatetime | None = None
+    updated_at: AwareDatetime | None
 
 
 class AgentFocusArea(BaseModel):
@@ -590,7 +590,7 @@ class AgentFocusClaim(BaseModel):
 
 class AgentFocusItem(BaseModel):
     area: str
-    claim: AgentFocusClaim | None = None
+    claim: AgentFocusClaim | None
     flag_note: str
     flagged: bool
     item_id: str
@@ -664,7 +664,7 @@ class AgentMarkRow(BaseModel):
     id: int
     item_id: str
     link: str | None = None
-    note: str | None = None
+    note: str | None
     title: str | None = None
     verdict: str
 
@@ -749,7 +749,7 @@ class AgentReviewsRequest(BaseModel):
 
 
 class AgentRoadmapChapter(BaseModel):
-    description: str | None = None
+    description: str | None
     id: UUID_aliased
     learning_objectives: Any
     lesson_count: int
@@ -793,8 +793,8 @@ class AgentRoadmapEdit(BaseModel):
 
 class AgentRoadmapLesson(BaseModel):
     category: str
-    cefr_level: str | None = None
-    chapter_id: UUID_aliased | None = None
+    cefr_level: str | None
+    chapter_id: UUID_aliased | None
     difficulty_level: str
     estimated_duration_minutes: int
     id: UUID_aliased
@@ -808,9 +808,9 @@ class AgentRoadmapLesson(BaseModel):
 
 
 class AgentRoadmapLevel(BaseModel):
-    cefr_level: str | None = None
+    cefr_level: str | None
     chapter_count: int
-    description: str | None = None
+    description: str | None
     id: UUID_aliased
     position: int
     status: str
@@ -828,7 +828,7 @@ class AgentRoadmapOutlineLesson(BaseModel):
 
 
 class AgentRoadmapTrack(BaseModel):
-    description: str | None = None
+    description: str | None
     id: UUID_aliased
     level_count: int
     position: int
@@ -1055,18 +1055,18 @@ class ArticleVersionIngestionWire(BaseModel):
     brand_id: UUID_aliased
     content_data: Any
     content_hash: str
-    difficulty_score: float | None = None
-    fetched_at: AwareDatetime | None = None
+    difficulty_score: float | None
+    fetched_at: AwareDatetime | None
     is_latest: bool
     is_premium: bool
     learning_language_code: str
     locale: str
     original_content_text: str
     processing_status: str
-    publication_date: AwareDatetime | None = None
+    publication_date: AwareDatetime | None
     source_url: str
     support_language_code: str
-    thumbnail_media_id: UUID_aliased | None = None
+    thumbnail_media_id: UUID_aliased | None
     title: str
     translation: Any
     translation_fallback: bool
@@ -1125,11 +1125,11 @@ class Attribution(BaseModel):
 
 
 class Audience(BaseModel):
-    archived_at: AwareDatetime | None = None
+    archived_at: AwareDatetime | None
     count: int | None = None
     counted_at: AwareDatetime | None = None
     created_at: AwareDatetime
-    created_by: UUID_aliased | None = None
+    created_by: UUID_aliased | None
     definition: Any
     description: str
     id: UUID_aliased
@@ -1195,15 +1195,15 @@ class AuditLogsListResponse(BaseModel):
 
 
 class AuditRow(BaseModel):
-    actor: str | None = None
-    completed_at: AwareDatetime | None = None
+    actor: str | None
+    completed_at: AwareDatetime | None
     gcs_purged: bool
     id: str
     media_id: str
-    profile: str | None = None
+    profile: str | None
     reason: str
     requested_at: AwareDatetime
-    subject_user_id: str | None = None
+    subject_user_id: str | None
 
 
 class AvailableLocales(BaseModel):
@@ -1277,15 +1277,15 @@ class BaseWordReviewResult(BaseModel):
     example_sentences: list[BaseWordExample]
     exercises_restored: int
     exercises_retired: int
-    fact_en: str | None = None
-    fact_source_url: str | None = None
-    meaning: str | None = None
-    meaning_locked_at: AwareDatetime | None = None
+    fact_en: str | None
+    fact_source_url: str | None
+    meaning: str | None
+    meaning_locked_at: AwareDatetime | None
     meaning_source: MeaningSource1 | None
-    notes: str | None = None
-    part_of_speech: str | None = None
-    retire_reason: str | None = None
-    retired_at: AwareDatetime | None = None
+    notes: str | None
+    part_of_speech: str | None
+    retire_reason: str | None
+    retired_at: AwareDatetime | None
     status: Status1
     term: str
 
@@ -1553,9 +1553,9 @@ class CampaignValidateResult(BaseModel):
 
 class CampaignWindow(BaseModel):
     effective_status: str
-    ends_at: AwareDatetime | None = None
+    ends_at: AwareDatetime | None
     id: UUID_aliased
-    starts_at: AwareDatetime | None = None
+    starts_at: AwareDatetime | None
     status: str
 
 
@@ -1830,14 +1830,14 @@ class CommsCampaignValidateResult(BaseModel):
 class CommsCommunicationLog(BaseModel):
     CreatedAt: str
     ID: str
-    JourneyID: str | None = None
+    JourneyID: str | None
     Metadata: dict[str, Any]
     Recipient: str
-    RuleID: str | None = None
+    RuleID: str | None
     Status: str
     TemplateID: str
     Type: str
-    UserID: str | None = None
+    UserID: str | None
 
 
 class CommsCreateJobRequest(BaseModel):
@@ -2291,8 +2291,8 @@ class CommsNotificationLaneBackoff(BaseModel):
     held: bool
     label: str
     lane: str
-    last_push_at: AwareDatetime | None = None
-    next_probe_at: AwareDatetime | None = None
+    last_push_at: AwareDatetime | None
+    next_probe_at: AwareDatetime | None
     probe_due: bool
     status: Status6
     status_text: str
@@ -2302,8 +2302,8 @@ class CommsNotificationLaneBackoff(BaseModel):
 
 class CommsNotificationLaneRecurrence(BaseModel):
     breaches: list[str]
-    budget_duplicate_pct: float | None = None
-    budget_week_recurrence_users: int | None = None
+    budget_duplicate_pct: float | None
+    budget_week_recurrence_users: int | None
     duplicate_pct: float
     open_pct: float
     over_budget: bool
@@ -2399,7 +2399,7 @@ class CommsNotificationTimelineEntry(BaseModel):
     lane_label: str
     notification_type: str
     opened: bool
-    opened_at: AwareDatetime | None = None
+    opened_at: AwareDatetime | None
     outcome: Outcome1
     outcome_label: str
     reason_code: str
@@ -2643,21 +2643,21 @@ class CommunicationLog(BaseModel):
     ContentID: str
     ContentType: str
     CreatedAt: AwareDatetime
-    DeliveryID: UUID_aliased | None = None
+    DeliveryID: UUID_aliased | None
     EventType: str
     ID: UUID_aliased
-    JourneyID: UUID_aliased | None = None
+    JourneyID: UUID_aliased | None
     Metadata: dict[str, Any]
     Outcome: str
     OutcomeReason: str
     Recipient: str
-    RuleID: UUID_aliased | None = None
+    RuleID: UUID_aliased | None
     Source: str
     Status: str
     SuppressRepeatedCopy: bool
     TemplateID: str
     Type: str
-    UserID: UUID_aliased | None = None
+    UserID: UUID_aliased | None
 
 
 class CompleteRoadmapStepRequest(BaseModel):
@@ -2927,19 +2927,19 @@ class ContextualLearningOpportunityKielolearnEngine(BaseModel):
 
 
 class ContinueDevice(BaseModel):
-    name: str | None = None
+    name: str | None
     platform: str
     this_device: bool
 
 
 class ContinueEntry(BaseModel):
     device: ContinueDevice
-    image_url: str | None = None
+    image_url: str | None
     item_id: str
     kind: str
     position: Any
     progress: float
-    subtitle: str | None = None
+    subtitle: str | None
     title: str
     updated_at: AwareDatetime
 
@@ -2963,7 +2963,7 @@ class ContinueRequest(BaseModel):
 
 
 class ContinueResponse(BaseModel):
-    item: ContinueEntry | None = None
+    item: ContinueEntry | None
     recent: list[ContinueEntry]
 
 
@@ -4013,8 +4013,8 @@ class DataQualityProxyError(Error):
 
 class DataQualityRepairResult(BaseModel):
     action: str
-    detail: str | None
-    error: str | None
+    detail: str | None = None
+    error: str | None = None
     repaired: bool
 
 
@@ -4027,14 +4027,14 @@ class Severity(StrEnum):
 class DataQualityRepairedIssue(BaseModel):
     code: str
     domain: str
-    language_code: str | None
+    language_code: str | None = None
     resource_id: str
     severity: Severity
     suggested_action: str
 
 
 class DataQualitySweepChain(BaseModel):
-    language_code: str | None
+    language_code: str | None = None
     message_id: str
     run_id: str
 
@@ -4119,10 +4119,10 @@ class DeleteVoiceAgentResponse(BaseModel):
 
 
 class Device(BaseModel):
-    app_version: str | None = None
+    app_version: str | None
     id: str
     last_active_at: str
-    name: str | None = None
+    name: str | None
     platform: str
     push_enabled: bool
     signed_in_at: str
@@ -4474,14 +4474,14 @@ class Event(BaseModel):
     created_at: AwareDatetime
     detail: str
     id: int
-    profile_id: str | None = None
+    profile_id: str | None
 
 
 class ExamItem(BaseModel):
     audio: Any
     content: Any
     created_at: AwareDatetime
-    duration_seconds: float | None = None
+    duration_seconds: float | None
     enabled: bool
     exam_key: str
     format: str
@@ -4489,13 +4489,13 @@ class ExamItem(BaseModel):
     judge: Any
     kind: str
     level: str
-    play_count: int | None = None
+    play_count: int | None
     position: int
     questions: Any
     review_note: str
     review_status: str
-    reviewed_at: AwareDatetime | None = None
-    reviewed_by: str | None = None
+    reviewed_at: AwareDatetime | None
+    reviewed_by: str | None
     source: Any
     title: str
     title_en: str
@@ -4873,7 +4873,7 @@ class ExerciseDeckHeader(BaseModel):
     deck_id: UUID_aliased
     difficulty: int
     exercise_count: int
-    theme_thumbnail: str | None = None
+    theme_thumbnail: str | None
     title: str
 
 
@@ -4968,7 +4968,7 @@ class ExperimentSummary(BaseModel):
 
 
 class ExperimentVerdict(BaseModel):
-    arm: str | None = None
+    arm: str | None
     status: str
     text: str
 
@@ -5737,7 +5737,7 @@ class GrowthCancellationReason(BaseModel):
 
 class GrowthCharge(BaseModel):
     amount: float
-    amount_eur: float | None = None
+    amount_eur: float | None
     attribution: str
     campaign_id: str | None = None
     campaign_name: str | None = None
@@ -5756,7 +5756,7 @@ class GrowthCharge(BaseModel):
     refunded_at: AwareDatetime | None = None
     status: str
     store: str
-    will_renew: bool | None = None
+    will_renew: bool | None
 
 
 class GrowthChargesSummary(BaseModel):
@@ -5808,7 +5808,7 @@ class GrowthFxRateList(BaseModel):
 
 class GrowthKPIs(BaseModel):
     active_subscribers: int
-    cancelling: int | None = None
+    cancelling: int | None
     charges: int
     churned: int
     mrr_eur: float
@@ -5847,15 +5847,15 @@ class GrowthLearnerLanguages(BaseModel):
     from_: str = Field(..., alias="from")
     matrix: list[GrowthLearnerLanguageCell]
     new_in_window: int
-    platform: str | None = None
+    platform: str | None
     to: str
     total_paying: int
     unattributed: GrowthLanguageUnattributed
-    will_not_renew: int | None = None
+    will_not_renew: int | None
 
 
 class GrowthOverviewDataSince(BaseModel):
-    refunds: str | None = None
+    refunds: str | None
 
 
 class GrowthRefund(BaseModel):
@@ -6246,8 +6246,8 @@ class JourneyResultsArm(BaseModel):
     eligible_48h: int
     eligible_7d: int
     entered: int
-    return_rate_48h: float | None = None
-    return_rate_7d: float | None = None
+    return_rate_48h: float | None
+    return_rate_7d: float | None
     returned_48h: int
     returned_7d: int
 
@@ -6345,7 +6345,7 @@ class KTVEditClip(BaseModel):
     media_asset_id: str
     out: float
     speed: float
-    video_id: str | None = None
+    video_id: str | None
     volume: float
 
 
@@ -6428,7 +6428,7 @@ class KTVGenerationJobFinalizeRequest(BaseModel):
 
 
 class KTVGenerationJobFinalizeResponse(BaseModel):
-    job: KTVGenerationJob | None = None
+    job: KTVGenerationJob | None
     variants: list[KTVGeneratedVariant] | None = None
 
 
@@ -6558,7 +6558,7 @@ class KTVVariantProcessResponse(BaseModel):
     profile: str | None = None
     progress: int | None = None
     target: str | None = None
-    variant: KTVGeneratedVariant | None = None
+    variant: KTVGeneratedVariant | None
     workflow_id: UUID_aliased
 
 
@@ -6610,7 +6610,7 @@ class KTVWorkflowPromptGenerateRequest(BaseModel):
 
 class KTVWorkflowPromptGenerateResponse(BaseModel):
     prompt: str
-    workflow: KTVWorkflow | None = None
+    workflow: KTVWorkflow | None
 
 
 class KTVWorkflowPromptUpdateRequest(BaseModel):
@@ -6692,7 +6692,7 @@ class KTVWorkflowSubmitResponse(BaseModel):
     queued_media_processing: bool
     variant_id: UUID_aliased
     warnings: list[str] | None = None
-    workflow: KTVWorkflow | None = None
+    workflow: KTVWorkflow | None
 
 
 class KieloTVAvailableLocales(AvailableLocales):
@@ -7099,10 +7099,10 @@ class LLMRevertRequest(BaseModel):
 
 
 class LLMRoute(BaseModel):
-    candidate_model: str | None = None
+    candidate_model: str | None
     candidate_share: int
     candidate_thinking_budget: int
-    daily_budget_usd: float | None = None
+    daily_budget_usd: float | None
     family: str
     label: str
     model: str
@@ -7145,8 +7145,8 @@ class LLMUsageRow(BaseModel):
     family: str
     hour: AwareDatetime
     input_tokens: int
-    latency_ms_p50: int | None = None
-    latency_ms_p95: int | None = None
+    latency_ms_p50: int | None
+    latency_ms_p95: int | None
     model: str
     output_tokens: int
     rejected: int
@@ -7295,13 +7295,13 @@ class LearnerClassChange(AccountClassChange):
 
 class LearnerConversation(BaseModel):
     created_at: AwareDatetime
-    duration_seconds: int | None = None
-    ended_at: AwareDatetime | None = None
-    focus: str | None = None
+    duration_seconds: int | None
+    ended_at: AwareDatetime | None
+    focus: str | None
     id: UUID_aliased
-    scenario_id: UUID_aliased | None = None
-    score: float | None = None
-    started_at: AwareDatetime | None = None
+    scenario_id: UUID_aliased | None
+    score: float | None
+    started_at: AwareDatetime | None
     status: str
 
 
@@ -7332,18 +7332,18 @@ class LearnerFeatureUsage(BaseModel):
     feature: str
     limit: int
     period: str
-    reset_date: AwareDatetime | None = None
+    reset_date: AwareDatetime | None
     used: int
 
 
 class LearnerLearning(BaseModel):
-    activity: LearnerActivity | None = None
+    activity: LearnerActivity | None
     current_streak_days: int
     engine_unavailable: str | None = None
-    exercises_total: int | None = None
+    exercises_total: int | None
     longest_streak_days: int
-    study_minutes: int | None = None
-    words_learned: int | None = None
+    study_minutes: int | None
+    words_learned: int | None
 
 
 class LearnerLevel(BaseModel):
@@ -7363,7 +7363,7 @@ class LearnerNotification(BaseModel):
     created_at: AwareDatetime
     id: UUID_aliased
     is_read: bool
-    read_at: AwareDatetime | None = None
+    read_at: AwareDatetime | None
     title: str
     type: str
 
@@ -7375,13 +7375,13 @@ class LearnerNotifications(BaseModel):
 
 class LearnerPlan(BaseModel):
     auto_renew: bool
-    canceled_at: AwareDatetime | None = None
+    canceled_at: AwareDatetime | None
     current_period_status: str
-    expires_at: AwareDatetime | None = None
+    expires_at: AwareDatetime | None
     grant_source: str
     is_staff_comp: bool
     product_id: str
-    started_at: AwareDatetime | None = None
+    started_at: AwareDatetime | None
     status: str
     store: str
     subscription_type: str
@@ -7396,29 +7396,29 @@ class LearnerProfile(BaseModel):
     current_streak_days: int
     email: str
     entitled: bool
-    entitlement_expires_at: AwareDatetime | None = None
+    entitlement_expires_at: AwareDatetime | None
     entitlement_source: str
     entitlement_tier: str
     id: UUID_aliased
-    last_active_date: AwareDatetime | None = None
-    last_meaningful_activity_at: AwareDatetime | None = None
+    last_active_date: AwareDatetime | None
+    last_meaningful_activity_at: AwareDatetime | None
     learning_language: str
     learning_minutes_goal: int
     levels: list[LearnerLevel]
     longest_streak_days: int
     name: str
-    onboarding_completed_at: AwareDatetime | None = None
+    onboarding_completed_at: AwareDatetime | None
     role: str
     skill_level: str
     support_language: str
-    timezone_offset_minutes: int | None = None
+    timezone_offset_minutes: int | None
 
 
 class LearnerProgressSummary(BaseModel):
     current_streak_days: int
-    days_since_active: int | None = None
+    days_since_active: int | None
     grace_day_used: bool
-    last_active_date: str | None = None
+    last_active_date: str | None
     longest_streak_days: int
     study_minutes: int
 
@@ -7426,10 +7426,10 @@ class LearnerProgressSummary(BaseModel):
 class LearnerRedemption(BaseModel):
     code: str
     grant_days: int
-    grant_expires_at: AwareDatetime | None = None
+    grant_expires_at: AwareDatetime | None
     platform: str
     redeemed_at: AwareDatetime
-    revoked_at: AwareDatetime | None = None
+    revoked_at: AwareDatetime | None
     via: str
 
 
@@ -7496,12 +7496,12 @@ class LearnerSectionLearnerProfile(BaseModel):
 
 
 class LearnerTransaction(BaseModel):
-    amount: float | None = None
+    amount: float | None
     created_at: AwareDatetime
     currency: str
     event_type: str
     product_id: str
-    purchased_at: AwareDatetime | None = None
+    purchased_at: AwareDatetime | None
     status: str
     store: str
     transaction_id: str
@@ -8405,22 +8405,6 @@ class MeteringSettings(BaseModel):
     window_hours: int
 
 
-class Mindmap(BaseModel):
-    content_entry_id: UUID_aliased | None = None
-    content_version_id: UUID_aliased | None = None
-    created_at: AwareDatetime
-    graph: Any
-    id: UUID_aliased
-    is_fallback: bool
-    learning_language_code: str | None = None
-    locale: str
-    source_locale: str
-    translation_source: str | None = None
-    translation_status: Any
-    updated_at: AwareDatetime
-    video_id: UUID_aliased
-
-
 class MockTask(BaseModel):
     kind: str = Field(..., title="Kind")
     ref: str = Field(..., title="Ref")
@@ -8635,9 +8619,9 @@ class NotificationInboxPreferences(BaseModel):
 
 class NotificationJob(BaseModel):
     body: str
-    completed_at: AwareDatetime | None = None
+    completed_at: AwareDatetime | None
     created_at: AwareDatetime
-    created_by: UUID_aliased | None = None
+    created_by: UUID_aliased | None
     data: dict[str, Any]
     dedup_key: str | None = None
     deferred_render_rule_id: UUID_aliased | None = None
@@ -8648,8 +8632,8 @@ class NotificationJob(BaseModel):
     processed_count: int
     render_language_code: str | None = None
     resolved_user_ids: list[str] | None = None
-    scheduled_at: AwareDatetime | None = None
-    started_at: AwareDatetime | None = None
+    scheduled_at: AwareDatetime | None
+    started_at: AwareDatetime | None
     status: str
     success_count: int
     target_ids: list[str]
@@ -8741,14 +8725,14 @@ class NullUUID(BaseModel):
 
 
 class OfferCohort(BaseModel):
-    audience_id: UUID_aliased | None = None
+    audience_id: UUID_aliased | None
     cooldown_days: int
     created_at: AwareDatetime
-    created_by: UUID_aliased | None = None
+    created_by: UUID_aliased | None
     holdout_pct: int
     id: UUID_aliased
     name: str
-    next_round_at: AwareDatetime | None = None
+    next_round_at: AwareDatetime | None
     offer_hours: int
     percent_off: int
     plan: str
@@ -8777,7 +8761,7 @@ class OfferCohortChange(BaseModel):
     before: Any
     cohort_id: UUID_aliased
     id: int
-    operator_id: UUID_aliased | None = None
+    operator_id: UUID_aliased | None
     reason: str
 
 
@@ -8806,7 +8790,7 @@ class OfferCohortOfferArm(BaseModel):
 
 class OfferCohortPooled(BaseModel):
     holdout: OfferCohortArm
-    lift: OfferCohortLift | None = None
+    lift: OfferCohortLift | None
     offer: OfferCohortOfferArm
     open_rounds: int
     percent_off: int
@@ -8824,7 +8808,7 @@ class OfferCohortRoundResult(BaseModel):
     holdout_count: int
     holdout_pct: int
     id: UUID_aliased
-    lift: OfferCohortLift | None = None
+    lift: OfferCohortLift | None
     offer: OfferCohortOfferArm
     offer_count: int
     offer_hours: int
@@ -9142,14 +9126,14 @@ class PaywallHeadline(BaseModel):
 
 
 class PendingDeletionRow(BaseModel):
-    deleted_at: AwareDatetime | None = None
+    deleted_at: AwareDatetime | None
     legal_hold: bool
     media_id: str
     processing_status: str
-    profile: str | None = None
-    storage_bucket: str | None = None
-    storage_path_prefix: str | None = None
-    subject_user_id: str | None = None
+    profile: str | None
+    storage_bucket: str | None
+    storage_path_prefix: str | None
+    subject_user_id: str | None
 
 
 class PendingTransactionEntry(BaseModel):
@@ -9245,9 +9229,9 @@ class PlacementItemsV3(BaseModel):
 
 class PlacementTestItem(BaseModel):
     base_word_id: UUID_aliased
-    cefr_level: str | None = None
+    cefr_level: str | None
     meaning: str | None = None
-    part_of_speech: str | None = None
+    part_of_speech: str | None
     term: str | None = None
 
 
@@ -9451,16 +9435,16 @@ class ProcessedParagraphToken(BaseModel):
 
 
 class Profile(BaseModel):
-    api_key: str | None = None
+    api_key: str | None
     created_at: AwareDatetime
     enabled: bool
-    exhausted_until: AwareDatetime | None = None
+    exhausted_until: AwareDatetime | None
     id: UUID_aliased
     monthly_participant_minute_limit: int
     name: str
-    notes: str | None = None
+    notes: str | None
     priority: int
-    secret_ref: str | None = None
+    secret_ref: str | None
     serving: bool
     status: str
     updated_at: AwareDatetime
@@ -10161,7 +10145,7 @@ class RecommendationCampaign(BaseModel):
     content_types: list[str]
     cooldown_hours: int
     created_at: AwareDatetime
-    created_by: UUID_aliased | None = None
+    created_by: UUID_aliased | None
     data_template: dict[str, Any]
     delivery_config: dict[str, Any]
     enabled: bool
@@ -10188,7 +10172,7 @@ class RecommendationCampaignRun(BaseModel):
     campaign_id: UUID_aliased
     created_at: AwareDatetime
     id: UUID_aliased
-    notification_job_id: UUID_aliased | None = None
+    notification_job_id: UUID_aliased | None
     run_date: AwareDatetime
     scheduled_for: AwareDatetime
     status: str
@@ -10258,7 +10242,7 @@ class RecoveryOffer(BaseModel):
 
 
 class RecoveryOfferResponse(BaseModel):
-    offer: RecoveryOffer | None = None
+    offer: RecoveryOffer | None
 
 
 class RecoveryOfferView(BaseModel):
@@ -10507,8 +10491,8 @@ class RelatedVersionsResponse(BaseModel):
 
 class RelatedWord(BaseModel):
     base_word_id: str
-    cefr_level: str | None = None
-    part_of_speech: str | None = None
+    cefr_level: str | None
+    part_of_speech: str | None
     similarity_score: float
     term: str | None = None
     translation: str | None = None
@@ -13209,10 +13193,6 @@ class SingletonMeteringSettings(BaseModel):
     data: MeteringSettings
 
 
-class SingletonMindmap(BaseModel):
-    data: Mindmap
-
-
 class SingletonNamespace(BaseModel):
     data: Namespace
 
@@ -13891,7 +13871,7 @@ class SocialCommentHandover(BaseModel):
     reason: Reason7
     resolution: Resolution
     run_id: UUID_aliased
-    screenshot_url: str | None = None
+    screenshot_url: str | None
     since: AwareDatetime
     title: str
 
@@ -14155,7 +14135,7 @@ class SocialProfileAdoptRequest(BaseModel):
 
 
 class SocialProfileClaimResponse(BaseModel):
-    job: ProfileRunJob | None = None
+    job: ProfileRunJob | None
 
 
 class SocialProfileHeartbeatRequest(BaseModel):
@@ -14425,7 +14405,7 @@ class StaleRow(BaseModel):
     has_owner: bool
     media_id: str
     processing_status: str
-    profile: str | None = None
+    profile: str | None
 
 
 class StartRequest(BaseModel):
@@ -15012,7 +14992,7 @@ class StoreSyncOffer(BaseModel):
 class StoreSyncPlatform(BaseModel):
     label: str
     last_error: str
-    last_synced_at: AwareDatetime | None = None
+    last_synced_at: AwareDatetime | None
     offers: list[StoreSyncOffer]
     platform: str
     reason: str
@@ -15034,9 +15014,9 @@ class StoreSyncState(BaseModel):
 
 
 class StrandedGuestPlusItem(BaseModel):
-    expires_at: AwareDatetime | None = None
+    expires_at: AwareDatetime | None
     guest_id: UUID_aliased
-    guest_last_active: AwareDatetime | None = None
+    guest_last_active: AwareDatetime | None
     guest_name: str
     last_move_into: UUID_aliased | None = None
     last_move_status: str | None = None
@@ -15046,7 +15026,7 @@ class StrandedGuestPlusItem(BaseModel):
     matched_account_id: UUID_aliased | None = None
     product_id: str
     receipt_email: str | None = None
-    started_at: AwareDatetime | None = None
+    started_at: AwareDatetime | None
     store: str
     subscription_id: UUID_aliased
 
@@ -15523,41 +15503,41 @@ class TTSBucket(BaseModel):
 
 
 class TTSClip(BaseModel):
-    audio_url: str | None = None
+    audio_url: str | None
     entity_id: str
     job_id: str
     job_type: str
     language: str
-    lesson_id: str | None = None
-    model: str | None = None
+    lesson_id: str | None
+    model: str | None
     provider: str
-    related_entity_id: str | None = None
-    related_entity_type: str | None = None
-    source: str | None = None
-    speed: float | None = None
+    related_entity_id: str | None
+    related_entity_type: str | None
+    source: str | None
+    speed: float | None
     status: str
-    step_id: str | None = None
-    step_index: int | None = None
+    step_id: str | None
+    step_index: int | None
     text: str
     updated_at: AwareDatetime
-    voice: str | None = None
+    voice: str | None
 
 
 class TTSClipsResponse(BaseModel):
     as_of: AwareDatetime | None = None
     items: list[TTSClip]
-    next_page_key: str | None = None
+    next_page_key: str | None
 
 
 class TTSElevenLabsBalance(BaseModel):
-    error: str | None = None
-    remaining: int | None = None
-    total: int | None = None
+    error: str | None
+    remaining: int | None
+    total: int | None
 
 
 class TTSFailure(BaseModel):
     at: AwareDatetime
-    error: str | None = None
+    error: str | None
     job_id: str
     job_type: str
     language: str
@@ -15683,7 +15663,7 @@ class TTSPrewarmRun(BaseModel):
     budget_exhausted: bool
     cached: int
     duration_ms: int
-    error: str | None = None
+    error: str | None
     failed: int
     finished_at: AwareDatetime
     generated: int
@@ -15769,9 +15749,9 @@ class TTSRoute(BaseModel):
     model: str
     note: str
     provider: str
-    similarity_boost: float | None = None
+    similarity_boost: float | None
     speed: float
-    stability: float | None = None
+    stability: float | None
     surface: str
     updated_at: AwareDatetime
     updated_by: str
@@ -15829,11 +15809,11 @@ class TTSThroughputDay(BaseModel):
 
 class TTSThroughputHour(BaseModel):
     chars: int
-    failed: int | None = None
+    failed: int | None
     generated: int
     hour: AwareDatetime
-    p50_ms: int | None = None
-    p95_ms: int | None = None
+    p50_ms: int | None
+    p95_ms: int | None
     provider: str
 
 
@@ -15995,7 +15975,7 @@ class TopicListItemResponse(BaseModel):
     base_word_id: UUID_aliased
     meaning: str | None = None
     position: int
-    similarity_to_centroid: float | None = None
+    similarity_to_centroid: float | None
     term: str | None = None
 
 
@@ -16509,6 +16489,11 @@ class TranslationStateResponse(AppFeedbackUpdateStatusRequest):
     pass
 
 
+class TranslationStatus(BaseModel):
+    state: str | None = None
+    translator_source: str | None = None
+
+
 class Trigger(BaseModel):
     event_type: str | None = None
     props: dict[str, Any] | None = None
@@ -16540,7 +16525,7 @@ class UnreadNotificationCountResponseV3(UnreadNotificationCountResponse):
 class UpcomingExpiryRow(BaseModel):
     expires_at: AwareDatetime
     media_id: str
-    profile: str | None = None
+    profile: str | None
 
 
 class UpdateAuthUserFirebaseUIDRequest(BaseModel):
@@ -16573,8 +16558,8 @@ class UpdateFeatureCategoryRequest(BaseModel):
     category: str | None = None
 
 
-class UpdateFeatureCategoryResponse(UpdateFeatureCategoryRequest):
-    pass
+class UpdateFeatureCategoryResponse(BaseModel):
+    category: str | None
 
 
 class UpdateFeaturePrivacyRequest(BaseModel):
@@ -16750,7 +16735,7 @@ class UpsertDynamicTranslationRequest(BaseModel):
 
 class UpsertDynamicTranslationResponse(BaseModel):
     inserted: bool
-    row: DynamicTranslationLocalization | None = None
+    row: DynamicTranslationLocalization | None
 
 
 class UpsertTierLimitRequest(CreateTierLimitRequest):
@@ -16862,7 +16847,7 @@ class UserFeatureLimitsResponse(BaseModel):
 
 class UserFeatureOverridesResult(BaseModel):
     overrides: list[FeatureLimitCms]
-    user: UserBasicInfo | None = None
+    user: UserBasicInfo | None
 
 
 class UserNotification(BaseModel):
@@ -17146,7 +17131,7 @@ class WebIngestTarget(BaseModel):
     hide_content_when_inactive: bool
     in_rotation: bool
     is_active: bool
-    last_article_at: AwareDatetime | None = None
+    last_article_at: AwareDatetime | None
     learning_language_code: str
     max_articles_per_run: int | None = None
     notes: str | None = None
@@ -17453,10 +17438,8 @@ class SrcKielolearnengineServicesExamPrepLongOptionOut(BaseModel):
     text_en: str | None = Field("", title="Text En")
 
 
-class UnpauseResponse(BaseModel):
-    daily_remaining_sec: int | None = None
-    state: str
-    unlimited: bool
+class UnpauseResponse(UnpauseSessionResponse):
+    pass
 
 
 class AICapabilitiesRequest(BaseModel):
@@ -17481,21 +17464,21 @@ class AIModelFamily(BaseModel):
     by_model: list[AIModelStat]
     by_model_24h: list[AIModelStat]
     calls_today: int
-    candidate: AICandidate | None = None
-    cost_per_good_item_usd: float | None = None
+    candidate: AICandidate | None
+    cost_per_good_item_usd: float | None
     daily: list[AIDailyUsage] | None = None
-    daily_budget_usd: float | None = None
+    daily_budget_usd: float | None
     error_rate: float
     family: str
     has_eval_set: bool
-    kill_switch_key: str | None = None
+    kill_switch_key: str | None
     label: str
     latency_p50_ms: int
     latency_p95_ms: int
     model: str
     models: list[AIModelPrice]
     paused: bool
-    paused_message: str | None = None
+    paused_message: str | None
     quality: AIQuality
     recent_changes: list[AIRouteChange]
     retry_rate: float
@@ -17607,10 +17590,10 @@ class AgentClaimsResponse(BaseModel):
 
 class AgentRoadmapLessonDetail(BaseModel):
     category: str
-    cefr_level: str | None = None
-    chapter_id: UUID_aliased | None = None
-    chapter_title: str | None = None
-    description: str | None = None
+    cefr_level: str | None
+    chapter_id: UUID_aliased | None
+    chapter_title: str | None
+    description: str | None
     difficulty_level: str
     estimated_duration_minutes: int
     id: UUID_aliased
@@ -17618,14 +17601,14 @@ class AgentRoadmapLessonDetail(BaseModel):
     item_ref: str | None = None
     kind: str
     lesson_content: Any
-    level_id: UUID_aliased | None = None
-    level_title: str | None = None
+    level_id: UUID_aliased | None
+    level_title: str | None
     position: int
     status: str
     step_count: int
     title: str
-    track_id: UUID_aliased | None = None
-    track_title: str | None = None
+    track_id: UUID_aliased | None
+    track_title: str | None
     videos: list[AgentRoadmapVideo]
 
 
@@ -17638,7 +17621,7 @@ class AgentRoadmapOutlineChapter(BaseModel):
 
 
 class AgentRoadmapOutlineLevel(BaseModel):
-    cefr_level: str | None = None
+    cefr_level: str | None
     chapters: list[AgentRoadmapOutlineChapter]
     id: UUID_aliased
     position: int
@@ -17884,7 +17867,7 @@ class Captions(BaseModel):
     prepared: PreparedInfo | None = None
     source_locale: str
     translation_source: str | None = None
-    translation_status: Any
+    translation_status: TranslationStatus | None = None
     updated_at: AwareDatetime
     video_id: UUID_aliased
 
@@ -18049,12 +18032,12 @@ class CommsNotificationBackoffState(BaseModel):
     cross_lane: CommsNotificationLaneBackoff
     held_lanes: int
     lanes: list[CommsNotificationLaneBackoff]
-    last_active_at: AwareDatetime | None = None
-    last_reset: CommsNotificationBackoffReset | None = None
+    last_active_at: AwareDatetime | None
+    last_reset: CommsNotificationBackoffReset | None
     preferences: CommsNotificationPreferencesView
     proactive_held: bool
     recently_active: bool
-    timezone_offset_minutes: int | None = None
+    timezone_offset_minutes: int | None
     user_id: str
 
 
@@ -18069,7 +18052,7 @@ class CommsNotificationLanePeriod(BaseModel):
     failed: int
     inbox_only: int
     learners: int
-    open_rate: float | None = None
+    open_rate: float | None
     opened: int
     suppressed: int
     suppressed_by_reason: list[CommsNotificationReasonCount]
@@ -18080,7 +18063,7 @@ class CommsNotificationLaneStats(BaseModel):
     lane: str
     last_30_days: CommsNotificationLanePeriod
     last_7_days: CommsNotificationLanePeriod
-    recurrence: CommsNotificationLaneRecurrence | None = None
+    recurrence: CommsNotificationLaneRecurrence | None
 
 
 class CommsNotificationLaneStatsResponse(BaseModel):
@@ -18091,7 +18074,7 @@ class CommsNotificationLaneStatsResponse(BaseModel):
 class CommsNotificationTimeline(BaseModel):
     entries: list[CommsNotificationTimelineEntry]
     limit: int
-    timezone_offset_minutes: int | None = None
+    timezone_offset_minutes: int | None
     user_id: str
 
 
@@ -18131,7 +18114,7 @@ class ConceptHubCore(BaseModel):
     common_mistakes: list[CommonMistake]
     examples: list[ExampleSentencePairCms]
     explanation_html: str
-    image_url: str | None = None
+    image_url: str | None
     in_the_wild: list[ConceptHubSentenceExample]
 
 
@@ -18675,27 +18658,27 @@ class DictionaryParadigm(BaseModel):
 class DiscountCampaign(BaseModel):
     android_offer_tag: str
     art_url: str
-    audience_id: UUID_aliased | None = None
+    audience_id: UUID_aliased | None
     claim_only: bool
     copy_: list[DiscountCampaignCopy] = Field(..., alias="copy")
     created_at: AwareDatetime
-    created_by: UUID_aliased | None = None
+    created_by: UUID_aliased | None
     effective_status: str
     eligibility: str
-    ends_at: AwareDatetime | None = None
+    ends_at: AwareDatetime | None
     id: UUID_aliased
     ios_mechanism: str
     ios_offer_ref: str
     kind: str
     name: str
     offers: list[DiscountCampaignOffer]
-    percent_off: int | None = None
+    percent_off: int | None
     platforms: list[str]
     rc_web_discount_code: str
-    starts_at: AwareDatetime | None = None
+    starts_at: AwareDatetime | None
     stats: DiscountCampaignStats | None = None
     status: str
-    theme: DiscountCampaignTheme | None = None
+    theme: DiscountCampaignTheme | None
     updated_at: AwareDatetime
 
 
@@ -18716,7 +18699,7 @@ class EffectiveUserLimitsResponse(BaseModel):
 
 
 class Email(BaseModel):
-    campaign_id: UUID_aliased | None = None
+    campaign_id: UUID_aliased | None
     copy_: dict[str, EmailCopy] = Field(..., alias="copy")
     link: str
 
@@ -18873,15 +18856,15 @@ class ExperimentArmResult(BaseModel):
     refund_rate: float
     revenue_eur: float
     revenue_per_exposed_eur: float
-    vs_control: ExperimentVsControl | None = None
+    vs_control: ExperimentVsControl | None
 
 
 class ExperimentResults(BaseModel):
     arms: list[ExperimentArmResult]
     definitions: dict[str, str]
     experiment_id: UUID_aliased
-    needed_per_arm: int | None = None
-    since: AwareDatetime | None = None
+    needed_per_arm: int | None
+    since: AwareDatetime | None
     verdict: ExperimentVerdict
 
 
@@ -18890,8 +18873,8 @@ class FeedbackMessage(BaseModel):
     created_at: str
     feedback_id: str
     id: str
-    media: FeedbackMessageMedia | None = None
-    read_at: str | None = None
+    media: FeedbackMessageMedia | None
+    read_at: str | None
     sender_type: SenderType
 
 
@@ -18900,13 +18883,13 @@ class FeedbackMessageCms(BaseModel):
     created_at: AwareDatetime
     feedback_id: UUID_aliased
     id: UUID_aliased
-    media: MediaRef | None = None
-    read_at: AwareDatetime | None = None
+    media: MediaRef | None
+    read_at: AwareDatetime | None
     sender_type: SenderType
 
 
 class FeedbackMessageList(BaseModel):
-    feedback_user_id: UUID_aliased | None = None
+    feedback_user_id: UUID_aliased | None
     items: list[FeedbackMessageCms]
 
 
@@ -18916,7 +18899,7 @@ class FeedbackMessageUserService(BaseModel):
     feedback_id: UUID_aliased
     id: UUID_aliased
     media: MediaRef | None = None
-    read_at: AwareDatetime | None = None
+    read_at: AwareDatetime | None
     sender_type: str
 
 
@@ -18942,8 +18925,8 @@ class FeedbackReplyDraftApproveResponse(BaseModel):
 
 
 class FeedbackReplyDraftView(BaseModel):
-    draft: FeedbackReplyDraft | None = None
-    feedback_user_id: UUID_aliased | None = None
+    draft: FeedbackReplyDraft | None
+    feedback_user_id: UUID_aliased | None
     messages: list[FeedbackMessageCms]
 
 
@@ -19030,7 +19013,7 @@ class GrowthBreakdown(BaseModel):
 
 class GrowthCancellations(BaseModel):
     billing_issues: int
-    data_since: str | None = None
+    data_since: str | None
     definitions: dict[str, str]
     reasons: list[GrowthCancellationReason]
     refunds: list[GrowthRefund]
@@ -19060,7 +19043,7 @@ class GrowthOverview(BaseModel):
     excluded: GrowthExcluded
     from_: str = Field(..., alias="from")
     kpis: GrowthKPIs
-    platform: str | None = None
+    platform: str | None
     previous: GrowthKPIs
     series: list[GrowthSeriesPoint]
     to: str
@@ -19091,7 +19074,7 @@ class HandPost(BaseModel):
 
 
 class Inbox(BaseModel):
-    campaign_id: UUID_aliased | None = None
+    campaign_id: UUID_aliased | None
     copy_: dict[str, PushCopy] = Field(..., alias="copy")
     link: str
 
@@ -19122,8 +19105,8 @@ class JourneyResultsSend(BaseModel):
 
 
 class JourneyReturnLift(BaseModel):
-    within_48h: Lift | None = None
-    within_7d: Lift | None = None
+    within_48h: Lift | None
+    within_7d: Lift | None
 
 
 class JourneyTriggerEventsResponse(BaseModel):
@@ -19182,16 +19165,16 @@ class KLearnPersonalizedArticleResponseContentService(BaseModel):
 class KTVCaptionGenerateResponse(BaseModel):
     description: str
     title: str
-    workflow: KTVWorkflow | None = None
+    workflow: KTVWorkflow | None
 
 
 class KTVEditDocument(BaseModel):
     canvas: KTVEditCanvas
-    captions: KTVEditCaptions | None = None
+    captions: KTVEditCaptions | None
     clips: list[KTVEditClip]
     export: KTVEditExport
-    music: KTVEditMusic | None = None
-    outro: KTVEditOutro | None = None
+    music: KTVEditMusic | None
+    outro: KTVEditOutro | None
     version: int
 
 
@@ -19218,7 +19201,7 @@ class KTVSocialSheetConfigOptionsResponse(BaseModel):
 
 class KTVSocialSheetConfigResponse(BaseModel):
     spreadsheet_id: str
-    workflow: KTVWorkflow | None = None
+    workflow: KTVWorkflow | None
     worksheet: str
 
 
@@ -19229,7 +19212,7 @@ class KTVSocialSheetExportResponse(BaseModel):
     updated_range: str | None = None
     updated_rows: int | None = None
     variant_id: UUID_aliased
-    workflow: KTVWorkflow | None = None
+    workflow: KTVWorkflow | None
     worksheet: str
 
 
@@ -19237,7 +19220,7 @@ class KTVSpeechFixResponse(BaseModel):
     changed: bool
     notes: str | None = None
     speech_script: str
-    workflow: KTVWorkflow | None = None
+    workflow: KTVWorkflow | None
 
 
 class KTVUseClipResponse(BaseModel):
@@ -19273,12 +19256,12 @@ class KieloTVCaptions(BaseModel):
 class KieloTVEditSource(BaseModel):
     duration: float
     original_url: str
-    peaks: KieloTVEditPeaks | None = None
+    peaks: KieloTVEditPeaks | None
     proxy_url: str
-    sprite: KieloTVEditSprite | None = None
+    sprite: KieloTVEditSprite | None
     sprite_url: str
     title: str
-    video_id: str | None = None
+    video_id: str | None
 
 
 class KieloTVEditStateResponse(BaseModel):
@@ -19287,7 +19270,7 @@ class KieloTVEditStateResponse(BaseModel):
     doc_hash: str
     document: KTVEditDocument
     proxies: dict[str, KieloTVEditProxy]
-    published: KieloTVEditPublished | None = None
+    published: KieloTVEditPublished | None
     renders: KieloTVEditRenders
     social_export: KieloTVEditSocialExport | None = None
     sources: dict[str, KieloTVEditSource]
@@ -19447,8 +19430,8 @@ class ListScenariosResponse(BaseModel):
 
 
 class LiveKitPoolDesiredResponse(BaseModel):
-    desired: Profile | None = None
-    serving: Profile | None = None
+    desired: Profile | None
+    serving: Profile | None
 
 
 class LongDebriefResponse(BaseModel):
@@ -19535,6 +19518,22 @@ class MediaMetadata(BaseModel):
     temporary_url: str | None = None
     updated_at: str
     variants: dict[str, MediaVariantInfo] | None = None
+
+
+class Mindmap(BaseModel):
+    content_entry_id: UUID_aliased | None = None
+    content_version_id: UUID_aliased | None = None
+    created_at: AwareDatetime
+    graph: Any
+    id: UUID_aliased
+    is_fallback: bool
+    learning_language_code: str | None = None
+    locale: str
+    source_locale: str
+    translation_source: str | None = None
+    translation_status: TranslationStatus | None = None
+    updated_at: AwareDatetime
+    video_id: UUID_aliased
 
 
 class MockPartOut(BaseModel):
@@ -19646,12 +19645,12 @@ class NotificationBackoffState(BaseModel):
     cross_lane: NotificationLaneBackoff
     held_lanes: int
     lanes: list[NotificationLaneBackoff]
-    last_active_at: AwareDatetime | None = None
-    last_reset: NotificationBackoffReset | None = None
+    last_active_at: AwareDatetime | None
+    last_reset: NotificationBackoffReset | None
     preferences: NotificationPreferencesView
     proactive_held: bool
     recently_active: bool
-    timezone_offset_minutes: int | None = None
+    timezone_offset_minutes: int | None
     user_id: str
 
 
@@ -19666,7 +19665,7 @@ class NotificationLanePeriod(BaseModel):
     failed: int
     inbox_only: int
     learners: int
-    open_rate: float | None = None
+    open_rate: float | None
     opened: int
     suppressed: int
     suppressed_by_reason: list[NotificationReasonCount]
@@ -19677,7 +19676,7 @@ class NotificationLaneStats(BaseModel):
     lane: str
     last_30_days: NotificationLanePeriod
     last_7_days: NotificationLanePeriod
-    recurrence: NotificationLaneRecurrence | None = None
+    recurrence: NotificationLaneRecurrence | None
 
 
 class NotificationLaneStatsResponse(BaseModel):
@@ -19693,7 +19692,7 @@ class NotificationPreferences(BaseModel):
 class NotificationTimeline(BaseModel):
     entries: list[NotificationTimelineEntry]
     limit: int
-    timezone_offset_minutes: int | None = None
+    timezone_offset_minutes: int | None
     user_id: str
 
 
@@ -19791,16 +19790,16 @@ class PartReadiness(BaseModel):
 
 class PaywallConfig(BaseModel):
     default_plan: DefaultPlan
-    experiment_id: str | None = None
-    headline: PaywallHeadline | None = None
+    experiment_id: str | None
+    headline: PaywallHeadline | None
     plan_order: list[str]
     variant: str
 
 
 class PaywallConfigUserService(BaseModel):
     default_plan: str
-    experiment_id: str | None = None
-    headline: PaywallHeadline | None = None
+    experiment_id: str | None
+    headline: PaywallHeadline | None
     plan_order: list[str]
     variant: str
 
@@ -19863,17 +19862,17 @@ class ProfileRun(BaseModel):
 
 
 class ProfileUsage(BaseModel):
-    api_key: str | None = None
+    api_key: str | None
     created_at: AwareDatetime
     enabled: bool
-    exhausted_until: AwareDatetime | None = None
+    exhausted_until: AwareDatetime | None
     id: UUID_aliased
-    last_probe: ProbeState | None = None
+    last_probe: ProbeState | None
     monthly_participant_minute_limit: int
     name: str
-    notes: str | None = None
+    notes: str | None
     priority: int
-    secret_ref: str | None = None
+    secret_ref: str | None
     serving: bool
     status: str
     updated_at: AwareDatetime
@@ -20072,7 +20071,7 @@ class RecapWeekV3(BaseModel):
 
 
 class RecoveryOfferResponseUserService(BaseModel):
-    offer: RecoveryOfferView | None = None
+    offer: RecoveryOfferView | None
 
 
 class RelatedVersionsResponseContentService(BaseModel):
@@ -20888,6 +20887,10 @@ class SingletonMediaFieldsOverview(BaseModel):
 
 class SingletonMediaMetadata(BaseModel):
     data: MediaMetadata
+
+
+class SingletonMindmap(BaseModel):
+    data: Mindmap
 
 
 class SingletonMockResult(BaseModel):
@@ -22120,16 +22123,16 @@ class TTSAdminRegenerateResponse(BaseModel):
 
 
 class TTSOverview(BaseModel):
-    age_seconds: int | None = None
+    age_seconds: int | None
     as_of: AwareDatetime | None = None
     by_bucket: list[TTSBucket]
     elevenlabs_balance: TTSElevenLabsBalance
-    failed_24h: int | None = None
-    in_flight: int | None = None
+    failed_24h: int | None
+    in_flight: int | None
     partial: list[str] | None = None
-    pending_regeneration: int | None = None
+    pending_regeneration: int | None
     recent_failures: list[TTSFailure]
-    stale: bool | None = None
+    stale: bool | None
     throughput: list[TTSThroughputHour]
     throughput_daily: list[TTSThroughputDay]
 
@@ -22492,7 +22495,7 @@ class UpdateProfileRequest(BaseModel):
 
 class UserAchievementsResult(BaseModel):
     achievements: list[UserAchievementWithDetails]
-    user: UserBasicInfo | None = None
+    user: UserBasicInfo | None
 
 
 class UserActiveTrackV3(BaseModel):
@@ -22531,8 +22534,8 @@ class UserProfile(BaseModel):
     longest_streak_days: int
     name: str | None = None
     newsletter_consent: bool | None = None
-    onboarding_completed_at: AwareDatetime | None = Field(
-        None,
+    onboarding_completed_at: AwareDatetime = Field(
+        ...,
         description="When setup finished. Sent as null when the account still owes setup, and always present on servers that know the field, so an absent key means an older server. (Plain string, not a [string, null] type array: the Go SDK generator cannot resolve type arrays.)",
     )
     onboarding_first_experience: str | None = None
@@ -22657,7 +22660,7 @@ class AgentVideo(BaseModel):
 class AgentVideoDetail(BaseModel):
     caption_locales: list[str]
     caption_review: Any | None = None
-    captions: AgentVideoCaptions | None = None
+    captions: AgentVideoCaptions | None
     created_at: AwareDatetime
     created_by_agent_key: UUID_aliased | None = None
     description: str
@@ -22949,7 +22952,7 @@ class ConceptHubResponse(BaseModel):
     category: str | None = None
     cefr_level: str | None = None
     core_content: ConceptHubCore | None = None
-    description: str | None = None
+    description: str | None
     enrichment_completed_at: AwareDatetime | None = None
     enrichment_error_message: str | None = None
     enrichment_started_at: AwareDatetime | None = None
@@ -23061,7 +23064,7 @@ class CursorPageFeedbackMessage(BaseModel):
 
 
 class DevicePreferences(BaseModel):
-    device_id: str
+    device_id: str | None = None
     notifications: NotificationPreferences
     sound_enabled: bool
     support_language_code: str
@@ -23266,7 +23269,7 @@ class FeedbackListResponse(BaseModel):
 
 
 class FeedbackMessageListResponse(BaseModel):
-    feedback_user_id: UUID_aliased | None = None
+    feedback_user_id: UUID_aliased | None
     items: list[FeedbackMessageUserService]
 
 
@@ -23314,7 +23317,7 @@ class ItemOut(BaseModel):
 
 
 class Journey(BaseModel):
-    audience_id: UUID_aliased | None = None
+    audience_id: UUID_aliased | None
     created_at: AwareDatetime
     daily: list[DailyCount] | None = None
     exit: Exit
@@ -23347,7 +23350,7 @@ class JourneyResultsResponse(BaseModel):
     arms: list[JourneyResultsArm]
     daily: list[DailyCount]
     definitions: dict[str, str]
-    lift: Lift | None = None
+    lift: Lift | None
     lift_needs_entered: int
     return_lift: JourneyReturnLift
     sends: list[JourneyResultsSend]
@@ -23463,11 +23466,11 @@ class LearningSessionKielolearnEngine(BaseModel):
 
 
 class LiveKitPoolResponse(BaseModel):
-    active_profile_id: UUID_aliased | None = None
+    active_profile_id: UUID_aliased | None
     month_start: AwareDatetime
     profiles: list[ProfileUsage]
     recent_events: list[Event]
-    serving_profile_id: UUID_aliased | None = None
+    serving_profile_id: UUID_aliased | None
     totals: LiveKitPoolTotals
 
 
@@ -24220,18 +24223,18 @@ class EmailCoverageResponse(BaseModel):
 
 class Experiment(BaseModel):
     arms: list[ExperimentArm]
-    audience_id: UUID_aliased | None = None
+    audience_id: UUID_aliased | None
     created_at: AwareDatetime
-    decision: str | None = None
+    decision: str | None
     hypothesis: str
     id: UUID_aliased
     key: str
-    min_app_version: str | None = None
+    min_app_version: str | None
     name: str
     platforms: list[str]
-    started_at: AwareDatetime | None = None
+    started_at: AwareDatetime | None
     status: str
-    stopped_at: AwareDatetime | None = None
+    stopped_at: AwareDatetime | None
     summary: ExperimentSummary
     surface: str
     traffic_pct: int

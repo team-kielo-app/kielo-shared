@@ -2555,23 +2555,23 @@ type AIDailyUsage struct {
 // AIEvalRun defines model for AIEvalRun.
 type AIEvalRun struct {
 	CreatedAt            time.Time    `json:"created_at"`
-	Error                *string      `json:"error,omitempty"`
+	Error                *string      `json:"error"`
 	Family               string       `json:"family"`
-	FinishedAt           *time.Time   `json:"finished_at,omitempty"`
+	FinishedAt           *time.Time   `json:"finished_at"`
 	Id                   string       `json:"id"`
-	Items                *int         `json:"items,omitempty"`
-	JudgeOrPromptVersion *string      `json:"judge_or_prompt_version,omitempty"`
-	LatencyP50           *int         `json:"latency_p50,omitempty"`
-	LatencyP95           *int         `json:"latency_p95,omitempty"`
+	Items                *int         `json:"items"`
+	JudgeOrPromptVersion *string      `json:"judge_or_prompt_version"`
+	LatencyP50           *int         `json:"latency_p50"`
+	LatencyP95           *int         `json:"latency_p95"`
 	MaxUsd               float32      `json:"max_usd"`
 	Model                string       `json:"model"`
 	Report               *interface{} `json:"report,omitempty"`
-	Sensitivity          *float32     `json:"sensitivity,omitempty"`
-	Specificity          *float32     `json:"specificity,omitempty"`
+	Sensitivity          *float32     `json:"sensitivity"`
+	Specificity          *float32     `json:"specificity"`
 	SpentUsd             float32      `json:"spent_usd"`
 	Status               string       `json:"status"`
 	ThinkingBudget       int          `json:"thinking_budget"`
-	UsdPerItem           *float32     `json:"usd_per_item,omitempty"`
+	UsdPerItem           *float32     `json:"usd_per_item"`
 }
 
 // AIEvalRunRequest defines model for AIEvalRunRequest.
@@ -2596,10 +2596,10 @@ type AILLMModel struct {
 // AIModelAddRequest defines model for AIModelAddRequest.
 type AIModelAddRequest struct {
 	Active           bool     `json:"active"`
-	InputUsdPerMtok  *float32 `json:"input_usd_per_mtok,omitempty"`
+	InputUsdPerMtok  *float32 `json:"input_usd_per_mtok"`
 	Model            string   `json:"model"`
 	Note             *string  `json:"note,omitempty"`
-	OutputUsdPerMtok *float32 `json:"output_usd_per_mtok,omitempty"`
+	OutputUsdPerMtok *float32 `json:"output_usd_per_mtok"`
 	PriceVerified    bool     `json:"price_verified"`
 	Provider         string   `json:"provider"`
 	Reason           string   `json:"reason"`
@@ -2610,21 +2610,21 @@ type AIModelFamily struct {
 	ByModel            []AIModelStat   `json:"by_model"`
 	ByModel24h         []AIModelStat   `json:"by_model_24h"`
 	CallsToday         int             `json:"calls_today"`
-	Candidate          *AICandidate    `json:"candidate,omitempty"`
-	CostPerGoodItemUsd *float32        `json:"cost_per_good_item_usd,omitempty"`
+	Candidate          *AICandidate    `json:"candidate"`
+	CostPerGoodItemUsd *float32        `json:"cost_per_good_item_usd"`
 	Daily              *[]AIDailyUsage `json:"daily,omitempty"`
-	DailyBudgetUsd     *float32        `json:"daily_budget_usd,omitempty"`
+	DailyBudgetUsd     *float32        `json:"daily_budget_usd"`
 	ErrorRate          float32         `json:"error_rate"`
 	Family             string          `json:"family"`
 	HasEvalSet         bool            `json:"has_eval_set"`
-	KillSwitchKey      *string         `json:"kill_switch_key,omitempty"`
+	KillSwitchKey      *string         `json:"kill_switch_key"`
 	Label              string          `json:"label"`
 	LatencyP50Ms       int             `json:"latency_p50_ms"`
 	LatencyP95Ms       int             `json:"latency_p95_ms"`
 	Model              string          `json:"model"`
 	Models             []AIModelPrice  `json:"models"`
 	Paused             bool            `json:"paused"`
-	PausedMessage      *string         `json:"paused_message,omitempty"`
+	PausedMessage      *string         `json:"paused_message"`
 	Quality            AIQuality       `json:"quality"`
 	RecentChanges      []AIRouteChange `json:"recent_changes"`
 	RetryRate          float32         `json:"retry_rate"`
@@ -2655,19 +2655,19 @@ type AIModelRouteRequest struct {
 
 // AIModelStat defines model for AIModelStat.
 type AIModelStat struct {
-	AcceptRate     *float32 `json:"accept_rate,omitempty"`
+	AcceptRate     *float32 `json:"accept_rate"`
 	Accepted       int      `json:"accepted"`
 	Calls          int      `json:"calls"`
 	Errors         int      `json:"errors"`
 	Fallbacks      int      `json:"fallbacks"`
 	Model          string   `json:"model"`
-	P50Ms          *int     `json:"p50_ms,omitempty"`
-	P95Ms          *int     `json:"p95_ms,omitempty"`
+	P50Ms          *int     `json:"p50_ms"`
+	P95Ms          *int     `json:"p95_ms"`
 	Provider       string   `json:"provider"`
 	Rejected       int      `json:"rejected"`
-	ThinkingShare  *float32 `json:"thinking_share,omitempty"`
+	ThinkingShare  *float32 `json:"thinking_share"`
 	Usd            float32  `json:"usd"`
-	UsdPerAccepted *float32 `json:"usd_per_accepted,omitempty"`
+	UsdPerAccepted *float32 `json:"usd_per_accepted"`
 }
 
 // AIModelUpdateRequest defines model for AIModelUpdateRequest.
@@ -2689,9 +2689,9 @@ type AIModelsListResponse struct {
 // AIQuality defines model for AIQuality.
 type AIQuality struct {
 	Evals        []AIEvalRun `json:"evals"`
-	HeldRate     *float32    `json:"held_rate,omitempty"`
-	LatestEval   *AIEvalRun  `json:"latest_eval,omitempty"`
-	RejectedRate *float32    `json:"rejected_rate,omitempty"`
+	HeldRate     *float32    `json:"held_rate"`
+	LatestEval   *AIEvalRun  `json:"latest_eval"`
+	RejectedRate *float32    `json:"rejected_rate"`
 }
 
 // AIReasonRequest defines model for AIReasonRequest.
@@ -2713,10 +2713,10 @@ type AIRouteChange struct {
 	After     interface{} `json:"after"`
 	Before    interface{} `json:"before"`
 	ChangedAt time.Time   `json:"changed_at"`
-	Evidence  *string     `json:"evidence,omitempty"`
-	Family    *string     `json:"family,omitempty"`
+	Evidence  *string     `json:"evidence"`
+	Family    *string     `json:"family"`
 	Id        int         `json:"id"`
-	Model     *string     `json:"model,omitempty"`
+	Model     *string     `json:"model"`
 	Reason    string      `json:"reason"`
 }
 
@@ -2753,8 +2753,8 @@ type APIKeyCreateResult struct {
 type AccountClassChange struct {
 	AccountClass       string  `json:"account_class"`
 	AccountClassReason string  `json:"account_class_reason"`
-	Override           *string `json:"override,omitempty"`
-	PreviousOverride   *string `json:"previous_override,omitempty"`
+	Override           *string `json:"override"`
+	PreviousOverride   *string `json:"previous_override"`
 }
 
 // AchievementCatalogItemV3 defines model for AchievementCatalogItemV3.
@@ -2805,7 +2805,7 @@ type AchievementDetails struct {
 // AchievementProgressV3 defines model for AchievementProgressV3.
 type AchievementProgressV3 struct {
 	AchievementId string `json:"achievement_id"`
-	Current       *int   `json:"current,omitempty"`
+	Current       *int   `json:"current"`
 	Metric        string `json:"metric"`
 	Target        int    `json:"target"`
 }
@@ -2937,7 +2937,7 @@ type AdminBroadcastRequest struct {
 type AdminContentItem struct {
 	ContentSource        string                  `json:"content_source"`
 	ContentType          string                  `json:"content_type"`
-	CreatedAt            *string                 `json:"created_at,omitempty"`
+	CreatedAt            *string                 `json:"created_at"`
 	CreatedBy            *string                 `json:"created_by,omitempty"`
 	Description          *string                 `json:"description,omitempty"`
 	ExternalId           string                  `json:"external_id"`
@@ -2949,7 +2949,7 @@ type AdminContentItem struct {
 	Status               string                  `json:"status"`
 	ThumbnailUrl         *string                 `json:"thumbnail_url,omitempty"`
 	Title                string                  `json:"title"`
-	UpdatedAt            *string                 `json:"updated_at,omitempty"`
+	UpdatedAt            *string                 `json:"updated_at"`
 	UpdatedBy            *string                 `json:"updated_by,omitempty"`
 	VersionCount         int                     `json:"version_count"`
 	ViewCount            int                     `json:"view_count"`
@@ -3030,7 +3030,7 @@ type AdminDigestSettings struct {
 // AdminDigestSettingsRequest defines model for AdminDigestSettingsRequest.
 type AdminDigestSettingsRequest struct {
 	SendAllClear  bool    `json:"send_all_clear"`
-	SendHourLocal *int    `json:"send_hour_local,omitempty"`
+	SendHourLocal *int    `json:"send_hour_local"`
 	Subscribed    bool    `json:"subscribed"`
 	Timezone      *string `json:"timezone,omitempty"`
 }
@@ -3246,7 +3246,7 @@ type AgentExercise struct {
 	ItemId             uuid.UUID   `json:"item_id"`
 	ItemTerm           string      `json:"item_term"`
 	ItemType           string      `json:"item_type"`
-	JudgeQuality       *float32    `json:"judge_quality,omitempty"`
+	JudgeQuality       *float32    `json:"judge_quality"`
 	LearnersExposed30d int         `json:"learners_exposed_30d"`
 	Level              *string     `json:"level,omitempty"`
 	OriginType         *string     `json:"origin_type,omitempty"`
@@ -3256,7 +3256,7 @@ type AgentExercise struct {
 	RetiredReason      *string     `json:"retired_reason,omitempty"`
 	Status             string      `json:"status"`
 	TimesServed        int         `json:"times_served"`
-	UpdatedAt          *time.Time  `json:"updated_at,omitempty"`
+	UpdatedAt          *time.Time  `json:"updated_at"`
 }
 
 // AgentFocusArea defines model for AgentFocusArea.
@@ -3275,7 +3275,7 @@ type AgentFocusClaim struct {
 // AgentFocusItem defines model for AgentFocusItem.
 type AgentFocusItem struct {
 	Area     string           `json:"area"`
-	Claim    *AgentFocusClaim `json:"claim,omitempty"`
+	Claim    *AgentFocusClaim `json:"claim"`
 	FlagNote string           `json:"flag_note"`
 	Flagged  bool             `json:"flagged"`
 	ItemId   string           `json:"item_id"`
@@ -3356,7 +3356,7 @@ type AgentMarkRow struct {
 	Id         int       `json:"id"`
 	ItemId     string    `json:"item_id"`
 	Link       *string   `json:"link,omitempty"`
-	Note       *string   `json:"note,omitempty"`
+	Note       *string   `json:"note"`
 	Title      *string   `json:"title,omitempty"`
 	Verdict    string    `json:"verdict"`
 }
@@ -3453,7 +3453,7 @@ type AgentReviewsRequest struct {
 
 // AgentRoadmapChapter defines model for AgentRoadmapChapter.
 type AgentRoadmapChapter struct {
-	Description        *string     `json:"description,omitempty"`
+	Description        *string     `json:"description"`
 	Id                 uuid.UUID   `json:"id"`
 	LearningObjectives interface{} `json:"learning_objectives"`
 	LessonCount        int         `json:"lesson_count"`
@@ -3499,8 +3499,8 @@ type AgentRoadmapEdit struct {
 // AgentRoadmapLesson defines model for AgentRoadmapLesson.
 type AgentRoadmapLesson struct {
 	Category                 string     `json:"category"`
-	CefrLevel                *string    `json:"cefr_level,omitempty"`
-	ChapterId                *uuid.UUID `json:"chapter_id,omitempty"`
+	CefrLevel                *string    `json:"cefr_level"`
+	ChapterId                *uuid.UUID `json:"chapter_id"`
 	DifficultyLevel          string     `json:"difficulty_level"`
 	EstimatedDurationMinutes int        `json:"estimated_duration_minutes"`
 	Id                       uuid.UUID  `json:"id"`
@@ -3516,10 +3516,10 @@ type AgentRoadmapLesson struct {
 // AgentRoadmapLessonDetail defines model for AgentRoadmapLessonDetail.
 type AgentRoadmapLessonDetail struct {
 	Category                 string              `json:"category"`
-	CefrLevel                *string             `json:"cefr_level,omitempty"`
-	ChapterId                *uuid.UUID          `json:"chapter_id,omitempty"`
-	ChapterTitle             *string             `json:"chapter_title,omitempty"`
-	Description              *string             `json:"description,omitempty"`
+	CefrLevel                *string             `json:"cefr_level"`
+	ChapterId                *uuid.UUID          `json:"chapter_id"`
+	ChapterTitle             *string             `json:"chapter_title"`
+	Description              *string             `json:"description"`
 	DifficultyLevel          string              `json:"difficulty_level"`
 	EstimatedDurationMinutes int                 `json:"estimated_duration_minutes"`
 	Id                       uuid.UUID           `json:"id"`
@@ -3527,22 +3527,22 @@ type AgentRoadmapLessonDetail struct {
 	ItemRef                  *string             `json:"item_ref,omitempty"`
 	Kind                     string              `json:"kind"`
 	LessonContent            interface{}         `json:"lesson_content"`
-	LevelId                  *uuid.UUID          `json:"level_id,omitempty"`
-	LevelTitle               *string             `json:"level_title,omitempty"`
+	LevelId                  *uuid.UUID          `json:"level_id"`
+	LevelTitle               *string             `json:"level_title"`
 	Position                 int                 `json:"position"`
 	Status                   string              `json:"status"`
 	StepCount                int                 `json:"step_count"`
 	Title                    string              `json:"title"`
-	TrackId                  *uuid.UUID          `json:"track_id,omitempty"`
-	TrackTitle               *string             `json:"track_title,omitempty"`
+	TrackId                  *uuid.UUID          `json:"track_id"`
+	TrackTitle               *string             `json:"track_title"`
 	Videos                   []AgentRoadmapVideo `json:"videos"`
 }
 
 // AgentRoadmapLevel defines model for AgentRoadmapLevel.
 type AgentRoadmapLevel struct {
-	CefrLevel    *string   `json:"cefr_level,omitempty"`
+	CefrLevel    *string   `json:"cefr_level"`
 	ChapterCount int       `json:"chapter_count"`
-	Description  *string   `json:"description,omitempty"`
+	Description  *string   `json:"description"`
 	Id           uuid.UUID `json:"id"`
 	Position     int       `json:"position"`
 	Status       string    `json:"status"`
@@ -3578,7 +3578,7 @@ type AgentRoadmapOutlineLesson struct {
 
 // AgentRoadmapOutlineLevel defines model for AgentRoadmapOutlineLevel.
 type AgentRoadmapOutlineLevel struct {
-	CefrLevel *string                      `json:"cefr_level,omitempty"`
+	CefrLevel *string                      `json:"cefr_level"`
 	Chapters  []AgentRoadmapOutlineChapter `json:"chapters"`
 	Id        uuid.UUID                    `json:"id"`
 	Position  int                          `json:"position"`
@@ -3588,7 +3588,7 @@ type AgentRoadmapOutlineLevel struct {
 
 // AgentRoadmapTrack defines model for AgentRoadmapTrack.
 type AgentRoadmapTrack struct {
-	Description *string   `json:"description,omitempty"`
+	Description *string   `json:"description"`
 	Id          uuid.UUID `json:"id"`
 	LevelCount  int       `json:"level_count"`
 	Position    int       `json:"position"`
@@ -3655,7 +3655,7 @@ type AgentVideoCreateRequest struct {
 type AgentVideoDetail struct {
 	CaptionLocales      []string            `json:"caption_locales"`
 	CaptionReview       *interface{}        `json:"caption_review,omitempty"`
-	Captions            *AgentVideoCaptions `json:"captions,omitempty"`
+	Captions            *AgentVideoCaptions `json:"captions"`
 	CreatedAt           time.Time           `json:"created_at"`
 	CreatedByAgentKey   *uuid.UUID          `json:"created_by_agent_key,omitempty"`
 	Description         string              `json:"description"`
@@ -4048,18 +4048,18 @@ type ArticleVersionIngestionWire struct {
 	BrandId              uuid.UUID   `json:"brand_id"`
 	ContentData          interface{} `json:"content_data"`
 	ContentHash          string      `json:"content_hash"`
-	DifficultyScore      *float32    `json:"difficulty_score,omitempty"`
-	FetchedAt            *time.Time  `json:"fetched_at,omitempty"`
+	DifficultyScore      *float32    `json:"difficulty_score"`
+	FetchedAt            *time.Time  `json:"fetched_at"`
 	IsLatest             bool        `json:"is_latest"`
 	IsPremium            bool        `json:"is_premium"`
 	LearningLanguageCode string      `json:"learning_language_code"`
 	Locale               string      `json:"locale"`
 	OriginalContentText  string      `json:"original_content_text"`
 	ProcessingStatus     string      `json:"processing_status"`
-	PublicationDate      *time.Time  `json:"publication_date,omitempty"`
+	PublicationDate      *time.Time  `json:"publication_date"`
 	SourceUrl            string      `json:"source_url"`
 	SupportLanguageCode  string      `json:"support_language_code"`
-	ThumbnailMediaId     *uuid.UUID  `json:"thumbnail_media_id,omitempty"`
+	ThumbnailMediaId     *uuid.UUID  `json:"thumbnail_media_id"`
 	Title                string      `json:"title"`
 	Translation          interface{} `json:"translation"`
 	TranslationFallback  bool        `json:"translation_fallback"`
@@ -4108,7 +4108,7 @@ type ArticleVersionOccurrenceContentService struct {
 	KptRuleApplied          *string                       `json:"kpt_rule_applied,omitempty"`
 	OccurrenceId            uuid.UUID                     `json:"occurrence_id"`
 	OccurrenceType          string                        `json:"occurrence_type"`
-	OriginalTokenPhrase     *string                       `json:"original_token_phrase,omitempty"`
+	OriginalTokenPhrase     *string                       `json:"original_token_phrase"`
 	ParagraphId             uuid.UUID                     `json:"paragraph_id"`
 	PickReason              *string                       `json:"pick_reason,omitempty"`
 	SentenceText            *string                       `json:"sentence_text,omitempty"`
@@ -4218,11 +4218,11 @@ type Attribution struct {
 
 // Audience defines model for Audience.
 type Audience struct {
-	ArchivedAt  *time.Time  `json:"archived_at,omitempty"`
+	ArchivedAt  *time.Time  `json:"archived_at"`
 	Count       *int        `json:"count,omitempty"`
 	CountedAt   *time.Time  `json:"counted_at,omitempty"`
 	CreatedAt   time.Time   `json:"created_at"`
-	CreatedBy   *uuid.UUID  `json:"created_by,omitempty"`
+	CreatedBy   *uuid.UUID  `json:"created_by"`
 	Definition  interface{} `json:"definition"`
 	Description string      `json:"description"`
 	Id          uuid.UUID   `json:"id"`
@@ -4268,8 +4268,8 @@ type AudiencePreviewRequest struct {
 // AudienceWrite defines model for AudienceWrite.
 type AudienceWrite struct {
 	Definition  interface{} `json:"definition"`
-	Description *string     `json:"description,omitempty"`
-	Name        *string     `json:"name,omitempty"`
+	Description *string     `json:"description"`
+	Name        *string     `json:"name"`
 }
 
 // AudioCredit defines model for AudioCredit.
@@ -4303,15 +4303,15 @@ type AuditLogsListResponse struct {
 
 // AuditRow defines model for AuditRow.
 type AuditRow struct {
-	Actor         *string    `json:"actor,omitempty"`
-	CompletedAt   *time.Time `json:"completed_at,omitempty"`
+	Actor         *string    `json:"actor"`
+	CompletedAt   *time.Time `json:"completed_at"`
 	GcsPurged     bool       `json:"gcs_purged"`
 	Id            string     `json:"id"`
 	MediaId       string     `json:"media_id"`
-	Profile       *string    `json:"profile,omitempty"`
+	Profile       *string    `json:"profile"`
 	Reason        string     `json:"reason"`
 	RequestedAt   time.Time  `json:"requested_at"`
-	SubjectUserId *string    `json:"subject_user_id,omitempty"`
+	SubjectUserId *string    `json:"subject_user_id"`
 }
 
 // AvailableLocales defines model for AvailableLocales.
@@ -4487,15 +4487,15 @@ type BaseWordReviewResult struct {
 	ExampleSentences  []BaseWordExample                  `json:"example_sentences"`
 	ExercisesRestored int                                `json:"exercises_restored"`
 	ExercisesRetired  int                                `json:"exercises_retired"`
-	FactEn            *string                            `json:"fact_en,omitempty"`
-	FactSourceUrl     *string                            `json:"fact_source_url,omitempty"`
-	Meaning           *string                            `json:"meaning,omitempty"`
-	MeaningLockedAt   *time.Time                         `json:"meaning_locked_at,omitempty"`
+	FactEn            *string                            `json:"fact_en"`
+	FactSourceUrl     *string                            `json:"fact_source_url"`
+	Meaning           *string                            `json:"meaning"`
+	MeaningLockedAt   *time.Time                         `json:"meaning_locked_at"`
 	MeaningSource     *BaseWordReviewResultMeaningSource `json:"meaning_source"`
-	Notes             *string                            `json:"notes,omitempty"`
-	PartOfSpeech      *string                            `json:"part_of_speech,omitempty"`
-	RetireReason      *string                            `json:"retire_reason,omitempty"`
-	RetiredAt         *time.Time                         `json:"retired_at,omitempty"`
+	Notes             *string                            `json:"notes"`
+	PartOfSpeech      *string                            `json:"part_of_speech"`
+	RetireReason      *string                            `json:"retire_reason"`
+	RetiredAt         *time.Time                         `json:"retired_at"`
 	Status            BaseWordReviewResultStatus         `json:"status"`
 	Term              string                             `json:"term"`
 }
@@ -4919,9 +4919,9 @@ type CampaignValidateResult struct {
 // CampaignWindow defines model for CampaignWindow.
 type CampaignWindow struct {
 	EffectiveStatus string     `json:"effective_status"`
-	EndsAt          *time.Time `json:"ends_at,omitempty"`
+	EndsAt          *time.Time `json:"ends_at"`
 	Id              uuid.UUID  `json:"id"`
-	StartsAt        *time.Time `json:"starts_at,omitempty"`
+	StartsAt        *time.Time `json:"starts_at"`
 	Status          string     `json:"status"`
 }
 
@@ -4966,20 +4966,20 @@ type CaptionPicks struct {
 
 // Captions defines model for Captions.
 type Captions struct {
-	ContentVersionId     *uuid.UUID    `json:"content_version_id,omitempty"`
-	CreatedAt            time.Time     `json:"created_at"`
-	Cues                 interface{}   `json:"cues"`
-	Id                   uuid.UUID     `json:"id"`
-	IsFallback           bool          `json:"is_fallback"`
-	LearningLanguageCode *string       `json:"learning_language_code,omitempty"`
-	Locale               string        `json:"locale"`
-	Picks                *CaptionPicks `json:"picks,omitempty"`
-	Prepared             *PreparedInfo `json:"prepared,omitempty"`
-	SourceLocale         string        `json:"source_locale"`
-	TranslationSource    *string       `json:"translation_source,omitempty"`
-	TranslationStatus    interface{}   `json:"translation_status"`
-	UpdatedAt            time.Time     `json:"updated_at"`
-	VideoId              uuid.UUID     `json:"video_id"`
+	ContentVersionId     *uuid.UUID         `json:"content_version_id,omitempty"`
+	CreatedAt            time.Time          `json:"created_at"`
+	Cues                 interface{}        `json:"cues"`
+	Id                   uuid.UUID          `json:"id"`
+	IsFallback           bool               `json:"is_fallback"`
+	LearningLanguageCode *string            `json:"learning_language_code,omitempty"`
+	Locale               string             `json:"locale"`
+	Picks                *CaptionPicks      `json:"picks,omitempty"`
+	Prepared             *PreparedInfo      `json:"prepared,omitempty"`
+	SourceLocale         string             `json:"source_locale"`
+	TranslationSource    *string            `json:"translation_source,omitempty"`
+	TranslationStatus    *TranslationStatus `json:"translation_status,omitempty"`
+	UpdatedAt            time.Time          `json:"updated_at"`
+	VideoId              uuid.UUID          `json:"video_id"`
 }
 
 // CardCheckoutPlan defines model for CardCheckoutPlan.
@@ -5365,14 +5365,14 @@ type CommsCommunicationHistoryListResponse struct {
 type CommsCommunicationLog struct {
 	CreatedAt  string                 `json:"CreatedAt"`
 	ID         string                 `json:"ID"`
-	JourneyID  *string                `json:"JourneyID,omitempty"`
+	JourneyID  *string                `json:"JourneyID"`
 	Metadata   map[string]interface{} `json:"Metadata"`
 	Recipient  string                 `json:"Recipient"`
-	RuleID     *string                `json:"RuleID,omitempty"`
+	RuleID     *string                `json:"RuleID"`
 	Status     string                 `json:"Status"`
 	TemplateID string                 `json:"TemplateID"`
 	Type       string                 `json:"Type"`
-	UserID     *string                `json:"UserID,omitempty"`
+	UserID     *string                `json:"UserID"`
 }
 
 // CommsCreateJobRequest defines model for CommsCreateJobRequest.
@@ -6021,12 +6021,12 @@ type CommsNotificationBackoffState struct {
 	CrossLane             CommsNotificationLaneBackoff     `json:"cross_lane"`
 	HeldLanes             int                              `json:"held_lanes"`
 	Lanes                 []CommsNotificationLaneBackoff   `json:"lanes"`
-	LastActiveAt          *time.Time                       `json:"last_active_at,omitempty"`
-	LastReset             *CommsNotificationBackoffReset   `json:"last_reset,omitempty"`
+	LastActiveAt          *time.Time                       `json:"last_active_at"`
+	LastReset             *CommsNotificationBackoffReset   `json:"last_reset"`
 	Preferences           CommsNotificationPreferencesView `json:"preferences"`
 	ProactiveHeld         bool                             `json:"proactive_held"`
 	RecentlyActive        bool                             `json:"recently_active"`
-	TimezoneOffsetMinutes *int                             `json:"timezone_offset_minutes,omitempty"`
+	TimezoneOffsetMinutes *int                             `json:"timezone_offset_minutes"`
 	UserId                string                           `json:"user_id"`
 }
 
@@ -6075,8 +6075,8 @@ type CommsNotificationLaneBackoff struct {
 	Held           bool                               `json:"held"`
 	Label          string                             `json:"label"`
 	Lane           string                             `json:"lane"`
-	LastPushAt     *time.Time                         `json:"last_push_at,omitempty"`
-	NextProbeAt    *time.Time                         `json:"next_probe_at,omitempty"`
+	LastPushAt     *time.Time                         `json:"last_push_at"`
+	NextProbeAt    *time.Time                         `json:"next_probe_at"`
 	ProbeDue       bool                               `json:"probe_due"`
 	Status         CommsNotificationLaneBackoffStatus `json:"status"`
 	StatusText     string                             `json:"status_text"`
@@ -6094,7 +6094,7 @@ type CommsNotificationLanePeriod struct {
 	Failed             int                            `json:"failed"`
 	InboxOnly          int                            `json:"inbox_only"`
 	Learners           int                            `json:"learners"`
-	OpenRate           *float32                       `json:"open_rate,omitempty"`
+	OpenRate           *float32                       `json:"open_rate"`
 	Opened             int                            `json:"opened"`
 	Suppressed         int                            `json:"suppressed"`
 	SuppressedByReason []CommsNotificationReasonCount `json:"suppressed_by_reason"`
@@ -6103,8 +6103,8 @@ type CommsNotificationLanePeriod struct {
 // CommsNotificationLaneRecurrence defines model for CommsNotificationLaneRecurrence.
 type CommsNotificationLaneRecurrence struct {
 	Breaches                  []string  `json:"breaches"`
-	BudgetDuplicatePct        *float32  `json:"budget_duplicate_pct,omitempty"`
-	BudgetWeekRecurrenceUsers *int      `json:"budget_week_recurrence_users,omitempty"`
+	BudgetDuplicatePct        *float32  `json:"budget_duplicate_pct"`
+	BudgetWeekRecurrenceUsers *int      `json:"budget_week_recurrence_users"`
 	DuplicatePct              float32   `json:"duplicate_pct"`
 	OpenPct                   float32   `json:"open_pct"`
 	OverBudget                bool      `json:"over_budget"`
@@ -6121,7 +6121,7 @@ type CommsNotificationLaneStats struct {
 	Lane       string                           `json:"lane"`
 	Last30Days CommsNotificationLanePeriod      `json:"last_30_days"`
 	Last7Days  CommsNotificationLanePeriod      `json:"last_7_days"`
-	Recurrence *CommsNotificationLaneRecurrence `json:"recurrence,omitempty"`
+	Recurrence *CommsNotificationLaneRecurrence `json:"recurrence"`
 }
 
 // CommsNotificationLaneStatsResponse defines model for CommsNotificationLaneStatsResponse.
@@ -6207,7 +6207,7 @@ type CommsNotificationSegmentList struct {
 type CommsNotificationTimeline struct {
 	Entries               []CommsNotificationTimelineEntry `json:"entries"`
 	Limit                 int                              `json:"limit"`
-	TimezoneOffsetMinutes *int                             `json:"timezone_offset_minutes,omitempty"`
+	TimezoneOffsetMinutes *int                             `json:"timezone_offset_minutes"`
 	UserId                string                           `json:"user_id"`
 }
 
@@ -6220,7 +6220,7 @@ type CommsNotificationTimelineEntry struct {
 	LaneLabel         string                                `json:"lane_label"`
 	NotificationType  string                                `json:"notification_type"`
 	Opened            bool                                  `json:"opened"`
-	OpenedAt          *time.Time                            `json:"opened_at,omitempty"`
+	OpenedAt          *time.Time                            `json:"opened_at"`
 	Outcome           CommsNotificationTimelineEntryOutcome `json:"outcome"`
 	OutcomeLabel      string                                `json:"outcome_label"`
 	ReasonCode        string                                `json:"reason_code"`
@@ -6526,21 +6526,21 @@ type CommunicationLog struct {
 	ContentID            string                 `json:"ContentID"`
 	ContentType          string                 `json:"ContentType"`
 	CreatedAt            time.Time              `json:"CreatedAt"`
-	DeliveryID           *uuid.UUID             `json:"DeliveryID,omitempty"`
+	DeliveryID           *uuid.UUID             `json:"DeliveryID"`
 	EventType            string                 `json:"EventType"`
 	ID                   uuid.UUID              `json:"ID"`
-	JourneyID            *uuid.UUID             `json:"JourneyID,omitempty"`
+	JourneyID            *uuid.UUID             `json:"JourneyID"`
 	Metadata             map[string]interface{} `json:"Metadata"`
 	Outcome              string                 `json:"Outcome"`
 	OutcomeReason        string                 `json:"OutcomeReason"`
 	Recipient            string                 `json:"Recipient"`
-	RuleID               *uuid.UUID             `json:"RuleID,omitempty"`
+	RuleID               *uuid.UUID             `json:"RuleID"`
 	Source               string                 `json:"Source"`
 	Status               string                 `json:"Status"`
 	SuppressRepeatedCopy bool                   `json:"SuppressRepeatedCopy"`
 	TemplateID           string                 `json:"TemplateID"`
 	Type                 string                 `json:"Type"`
-	UserID               *uuid.UUID             `json:"UserID,omitempty"`
+	UserID               *uuid.UUID             `json:"UserID"`
 }
 
 // CompleteRoadmapStepRequest defines model for CompleteRoadmapStepRequest.
@@ -6596,7 +6596,7 @@ type ConceptHubCore struct {
 	CommonMistakes  []CommonMistake             `json:"common_mistakes"`
 	Examples        []ExampleSentencePairCms    `json:"examples"`
 	ExplanationHtml string                      `json:"explanation_html"`
-	ImageUrl        *string                     `json:"image_url,omitempty"`
+	ImageUrl        *string                     `json:"image_url"`
 	InTheWild       []ConceptHubSentenceExample `json:"in_the_wild"`
 }
 
@@ -6780,7 +6780,7 @@ type ConceptHubResponse struct {
 	Category               *string            `json:"category,omitempty"`
 	CefrLevel              *string            `json:"cefr_level,omitempty"`
 	CoreContent            *ConceptHubCore    `json:"core_content,omitempty"`
-	Description            *string            `json:"description,omitempty"`
+	Description            *string            `json:"description"`
 	EnrichmentCompletedAt  *time.Time         `json:"enrichment_completed_at,omitempty"`
 	EnrichmentErrorMessage *string            `json:"enrichment_error_message,omitempty"`
 	EnrichmentStartedAt    *time.Time         `json:"enrichment_started_at,omitempty"`
@@ -7072,7 +7072,7 @@ type ContextualLearningOpportunityKielolearnEngineTargetItemType string
 
 // ContinueDevice defines model for ContinueDevice.
 type ContinueDevice struct {
-	Name       *string `json:"name,omitempty"`
+	Name       *string `json:"name"`
 	Platform   string  `json:"platform"`
 	ThisDevice bool    `json:"this_device"`
 }
@@ -7080,12 +7080,12 @@ type ContinueDevice struct {
 // ContinueEntry defines model for ContinueEntry.
 type ContinueEntry struct {
 	Device    ContinueDevice `json:"device"`
-	ImageUrl  *string        `json:"image_url,omitempty"`
+	ImageUrl  *string        `json:"image_url"`
 	ItemId    string         `json:"item_id"`
 	Kind      string         `json:"kind"`
 	Position  interface{}    `json:"position"`
 	Progress  float32        `json:"progress"`
-	Subtitle  *string        `json:"subtitle,omitempty"`
+	Subtitle  *string        `json:"subtitle"`
 	Title     string         `json:"title"`
 	UpdatedAt time.Time      `json:"updated_at"`
 }
@@ -7093,12 +7093,12 @@ type ContinueEntry struct {
 // ContinueRequest defines model for ContinueRequest.
 type ContinueRequest struct {
 	Finished bool                `json:"finished"`
-	ImageUrl *string             `json:"image_url,omitempty"`
+	ImageUrl *string             `json:"image_url"`
 	ItemId   string              `json:"item_id"`
 	Kind     ContinueRequestKind `json:"kind"`
 	Position interface{}         `json:"position"`
 	Progress float32             `json:"progress"`
-	Subtitle *string             `json:"subtitle,omitempty"`
+	Subtitle *string             `json:"subtitle"`
 	Title    string              `json:"title"`
 }
 
@@ -7107,7 +7107,7 @@ type ContinueRequestKind string
 
 // ContinueResponse defines model for ContinueResponse.
 type ContinueResponse struct {
-	Item   *ContinueEntry  `json:"item,omitempty"`
+	Item   *ContinueEntry  `json:"item"`
 	Recent []ContinueEntry `json:"recent"`
 }
 
@@ -7501,10 +7501,10 @@ type ConvoCreateScenarioRequest struct {
 // ConvoCreateVoiceAgentRequest defines model for ConvoCreateVoiceAgentRequest.
 type ConvoCreateVoiceAgentRequest struct {
 	AvatarMediaId *string `json:"avatar_media_id,omitempty"`
-	AvatarUrl     *string `json:"avatar_url,omitempty"`
-	Description   *string `json:"description,omitempty"`
-	Gender        *string `json:"gender,omitempty"`
-	IsActive      *bool   `json:"is_active,omitempty"`
+	AvatarUrl     *string `json:"avatar_url"`
+	Description   *string `json:"description"`
+	Gender        *string `json:"gender"`
+	IsActive      *bool   `json:"is_active"`
 	Language      string  `json:"language"`
 	LanguageCode  *string `json:"language_code,omitempty"`
 	Name          string  `json:"name"`
@@ -7805,7 +7805,7 @@ type CreateJobRequest struct {
 	Body             string                 `json:"body"`
 	Data             map[string]interface{} `json:"data"`
 	NotificationType string                 `json:"notification_type"`
-	ScheduledAt      *string                `json:"scheduled_at,omitempty"`
+	ScheduledAt      *string                `json:"scheduled_at"`
 	TargetIds        []string               `json:"target_ids"`
 	TargetType       string                 `json:"target_type"`
 	Title            string                 `json:"title"`
@@ -7833,16 +7833,16 @@ type CreateNamespaceRequest struct {
 
 // CreateOfferCohortRequest defines model for CreateOfferCohortRequest.
 type CreateOfferCohortRequest struct {
-	AudienceId         *uuid.UUID `json:"audience_id,omitempty"`
-	CooldownDays       *int       `json:"cooldown_days,omitempty"`
-	HoldoutPct         *int       `json:"holdout_pct,omitempty"`
+	AudienceId         *uuid.UUID `json:"audience_id"`
+	CooldownDays       *int       `json:"cooldown_days"`
+	HoldoutPct         *int       `json:"holdout_pct"`
 	Name               string     `json:"name"`
-	OfferHours         *int       `json:"offer_hours,omitempty"`
-	PercentOff         *int       `json:"percent_off,omitempty"`
+	OfferHours         *int       `json:"offer_hours"`
+	PercentOff         *int       `json:"percent_off"`
 	Plan               string     `json:"plan"`
 	Reason             string     `json:"reason"`
-	RoundEveryDays     *int       `json:"round_every_days,omitempty"`
-	RoundSize          *int       `json:"round_size,omitempty"`
+	RoundEveryDays     *int       `json:"round_every_days"`
+	RoundSize          *int       `json:"round_size"`
 	TemplateCampaignId uuid.UUID  `json:"template_campaign_id"`
 }
 
@@ -7869,9 +7869,9 @@ type CreatePartnerCodeRequest struct {
 	AndroidOfferTag string     `json:"android_offer_tag"`
 	Code            string     `json:"code"`
 	DiscountPercent int        `json:"discount_percent"`
-	EndsAt          *time.Time `json:"ends_at,omitempty"`
+	EndsAt          *time.Time `json:"ends_at"`
 	IosOfferCode    string     `json:"ios_offer_code"`
-	StartsAt        *time.Time `json:"starts_at,omitempty"`
+	StartsAt        *time.Time `json:"starts_at"`
 	WebDiscountCode string     `json:"web_discount_code"`
 }
 
@@ -7886,8 +7886,8 @@ type CreatePartnerRequest struct {
 	ContactEmail      string `json:"contact_email"`
 	LegalName         string `json:"legal_name"`
 	Name              string `json:"name"`
-	ShareBps          *int   `json:"share_bps,omitempty"`
-	ShareWindowMonths *int   `json:"share_window_months,omitempty"`
+	ShareBps          *int   `json:"share_bps"`
+	ShareWindowMonths *int   `json:"share_window_months"`
 }
 
 // CreatePromoCampaignRequest defines model for CreatePromoCampaignRequest.
@@ -8692,8 +8692,8 @@ type DataQualityRepairResponse struct {
 // DataQualityRepairResult defines model for DataQualityRepairResult.
 type DataQualityRepairResult struct {
 	Action   string  `json:"action"`
-	Detail   *string `json:"detail"`
-	Error    *string `json:"error"`
+	Detail   *string `json:"detail,omitempty"`
+	Error    *string `json:"error,omitempty"`
 	Repaired bool    `json:"repaired"`
 }
 
@@ -8701,7 +8701,7 @@ type DataQualityRepairResult struct {
 type DataQualityRepairedIssue struct {
 	Code            string                           `json:"code"`
 	Domain          string                           `json:"domain"`
-	LanguageCode    *string                          `json:"language_code"`
+	LanguageCode    *string                          `json:"language_code,omitempty"`
 	ResourceId      string                           `json:"resource_id"`
 	Severity        DataQualityRepairedIssueSeverity `json:"severity"`
 	SuggestedAction string                           `json:"suggested_action"`
@@ -8724,7 +8724,7 @@ type DataQualitySummary struct {
 
 // DataQualitySweepChain defines model for DataQualitySweepChain.
 type DataQualitySweepChain struct {
-	LanguageCode *string `json:"language_code"`
+	LanguageCode *string `json:"language_code,omitempty"`
 	MessageId    string  `json:"message_id"`
 	RunId        string  `json:"run_id"`
 }
@@ -8852,10 +8852,10 @@ type DeleteVoiceAgentResponse struct {
 
 // Device defines model for Device.
 type Device struct {
-	AppVersion   *string `json:"app_version,omitempty"`
+	AppVersion   *string `json:"app_version"`
 	Id           string  `json:"id"`
 	LastActiveAt string  `json:"last_active_at"`
-	Name         *string `json:"name,omitempty"`
+	Name         *string `json:"name"`
 	Platform     string  `json:"platform"`
 	PushEnabled  bool    `json:"push_enabled"`
 	SignedInAt   string  `json:"signed_in_at"`
@@ -8864,7 +8864,7 @@ type Device struct {
 
 // DevicePreferences defines model for DevicePreferences.
 type DevicePreferences struct {
-	DeviceId            string                  `json:"device_id"`
+	DeviceId            *string                 `json:"device_id,omitempty"`
 	Notifications       NotificationPreferences `json:"notifications"`
 	SoundEnabled        bool                    `json:"sound_enabled"`
 	SupportLanguageCode string                  `json:"support_language_code"`
@@ -9135,27 +9135,27 @@ type DictionaryWordForm struct {
 type DiscountCampaign struct {
 	AndroidOfferTag   string                  `json:"android_offer_tag"`
 	ArtUrl            string                  `json:"art_url"`
-	AudienceId        *uuid.UUID              `json:"audience_id,omitempty"`
+	AudienceId        *uuid.UUID              `json:"audience_id"`
 	ClaimOnly         bool                    `json:"claim_only"`
 	Copy              []DiscountCampaignCopy  `json:"copy"`
 	CreatedAt         time.Time               `json:"created_at"`
-	CreatedBy         *uuid.UUID              `json:"created_by,omitempty"`
+	CreatedBy         *uuid.UUID              `json:"created_by"`
 	EffectiveStatus   string                  `json:"effective_status"`
 	Eligibility       string                  `json:"eligibility"`
-	EndsAt            *time.Time              `json:"ends_at,omitempty"`
+	EndsAt            *time.Time              `json:"ends_at"`
 	Id                uuid.UUID               `json:"id"`
 	IosMechanism      string                  `json:"ios_mechanism"`
 	IosOfferRef       string                  `json:"ios_offer_ref"`
 	Kind              string                  `json:"kind"`
 	Name              string                  `json:"name"`
 	Offers            []DiscountCampaignOffer `json:"offers"`
-	PercentOff        *int                    `json:"percent_off,omitempty"`
+	PercentOff        *int                    `json:"percent_off"`
 	Platforms         []string                `json:"platforms"`
 	RcWebDiscountCode string                  `json:"rc_web_discount_code"`
-	StartsAt          *time.Time              `json:"starts_at,omitempty"`
+	StartsAt          *time.Time              `json:"starts_at"`
 	Stats             *DiscountCampaignStats  `json:"stats,omitempty"`
 	Status            string                  `json:"status"`
-	Theme             *DiscountCampaignTheme  `json:"theme,omitempty"`
+	Theme             *DiscountCampaignTheme  `json:"theme"`
 	UpdatedAt         time.Time               `json:"updated_at"`
 }
 
@@ -9205,28 +9205,28 @@ type DiscountCampaignTheme struct {
 
 // DiscountCampaignWrite defines model for DiscountCampaignWrite.
 type DiscountCampaignWrite struct {
-	AndroidOfferTag   *string                  `json:"android_offer_tag,omitempty"`
-	ArtUrl            *string                  `json:"art_url,omitempty"`
-	AudienceId        *uuid.UUID               `json:"audience_id,omitempty"`
-	ClaimOnly         *bool                    `json:"claim_only,omitempty"`
+	AndroidOfferTag   *string                  `json:"android_offer_tag"`
+	ArtUrl            *string                  `json:"art_url"`
+	AudienceId        *uuid.UUID               `json:"audience_id"`
+	ClaimOnly         *bool                    `json:"claim_only"`
 	ClearAudience     *bool                    `json:"clear_audience,omitempty"`
 	ClearEndsAt       *bool                    `json:"clear_ends_at,omitempty"`
 	ClearStartsAt     *bool                    `json:"clear_starts_at,omitempty"`
 	ClearTheme        *bool                    `json:"clear_theme,omitempty"`
-	Copy              *[]DiscountCampaignCopy  `json:"copy,omitempty"`
-	Eligibility       *string                  `json:"eligibility,omitempty"`
-	EndsAt            *time.Time               `json:"ends_at,omitempty"`
-	IosMechanism      *string                  `json:"ios_mechanism,omitempty"`
-	IosOfferRef       *string                  `json:"ios_offer_ref,omitempty"`
-	Kind              *string                  `json:"kind,omitempty"`
-	Name              *string                  `json:"name,omitempty"`
-	Offers            *[]DiscountCampaignOffer `json:"offers,omitempty"`
-	PercentOff        *int                     `json:"percent_off,omitempty"`
-	Platforms         *[]string                `json:"platforms,omitempty"`
-	RcWebDiscountCode *string                  `json:"rc_web_discount_code,omitempty"`
-	StartsAt          *time.Time               `json:"starts_at,omitempty"`
-	Status            *string                  `json:"status,omitempty"`
-	Theme             *DiscountCampaignTheme   `json:"theme,omitempty"`
+	Copy              *[]DiscountCampaignCopy  `json:"copy"`
+	Eligibility       *string                  `json:"eligibility"`
+	EndsAt            *time.Time               `json:"ends_at"`
+	IosMechanism      *string                  `json:"ios_mechanism"`
+	IosOfferRef       *string                  `json:"ios_offer_ref"`
+	Kind              *string                  `json:"kind"`
+	Name              *string                  `json:"name"`
+	Offers            *[]DiscountCampaignOffer `json:"offers"`
+	PercentOff        *int                     `json:"percent_off"`
+	Platforms         *[]string                `json:"platforms"`
+	RcWebDiscountCode *string                  `json:"rc_web_discount_code"`
+	StartsAt          *time.Time               `json:"starts_at"`
+	Status            *string                  `json:"status"`
+	Theme             *DiscountCampaignTheme   `json:"theme"`
 }
 
 // DiscoveryItemsResponse defines model for DiscoveryItemsResponse.
@@ -9322,7 +9322,7 @@ type EffectiveUserLimitsResponse struct {
 
 // Email defines model for Email.
 type Email struct {
-	CampaignId *uuid.UUID           `json:"campaign_id,omitempty"`
+	CampaignId *uuid.UUID           `json:"campaign_id"`
 	Copy       map[string]EmailCopy `json:"copy"`
 	Link       string               `json:"link"`
 }
@@ -9482,7 +9482,7 @@ type Event struct {
 	CreatedAt time.Time `json:"created_at"`
 	Detail    string    `json:"detail"`
 	Id        int       `json:"id"`
-	ProfileId *string   `json:"profile_id,omitempty"`
+	ProfileId *string   `json:"profile_id"`
 }
 
 // ExamItem defines model for ExamItem.
@@ -9490,7 +9490,7 @@ type ExamItem struct {
 	Audio           interface{} `json:"audio"`
 	Content         interface{} `json:"content"`
 	CreatedAt       time.Time   `json:"created_at"`
-	DurationSeconds *float32    `json:"duration_seconds,omitempty"`
+	DurationSeconds *float32    `json:"duration_seconds"`
 	Enabled         bool        `json:"enabled"`
 	ExamKey         string      `json:"exam_key"`
 	Format          string      `json:"format"`
@@ -9498,13 +9498,13 @@ type ExamItem struct {
 	Judge           interface{} `json:"judge"`
 	Kind            string      `json:"kind"`
 	Level           string      `json:"level"`
-	PlayCount       *int        `json:"play_count,omitempty"`
+	PlayCount       *int        `json:"play_count"`
 	Position        int         `json:"position"`
 	Questions       interface{} `json:"questions"`
 	ReviewNote      string      `json:"review_note"`
 	ReviewStatus    string      `json:"review_status"`
-	ReviewedAt      *time.Time  `json:"reviewed_at,omitempty"`
-	ReviewedBy      *string     `json:"reviewed_by,omitempty"`
+	ReviewedAt      *time.Time  `json:"reviewed_at"`
+	ReviewedBy      *string     `json:"reviewed_by"`
 	Source          interface{} `json:"source"`
 	Title           string      `json:"title"`
 	TitleEn         string      `json:"title_en"`
@@ -10112,7 +10112,7 @@ type ExerciseDeckHeader struct {
 	DeckId         uuid.UUID `json:"deck_id"`
 	Difficulty     int       `json:"difficulty"`
 	ExerciseCount  int       `json:"exercise_count"`
-	ThemeThumbnail *string   `json:"theme_thumbnail,omitempty"`
+	ThemeThumbnail *string   `json:"theme_thumbnail"`
 	Title          string    `json:"title"`
 }
 
@@ -10206,18 +10206,18 @@ type Exit struct {
 // Experiment defines model for Experiment.
 type Experiment struct {
 	Arms          []ExperimentArm   `json:"arms"`
-	AudienceId    *uuid.UUID        `json:"audience_id,omitempty"`
+	AudienceId    *uuid.UUID        `json:"audience_id"`
 	CreatedAt     time.Time         `json:"created_at"`
-	Decision      *string           `json:"decision,omitempty"`
+	Decision      *string           `json:"decision"`
 	Hypothesis    string            `json:"hypothesis"`
 	Id            uuid.UUID         `json:"id"`
 	Key           string            `json:"key"`
-	MinAppVersion *string           `json:"min_app_version,omitempty"`
+	MinAppVersion *string           `json:"min_app_version"`
 	Name          string            `json:"name"`
 	Platforms     []string          `json:"platforms"`
-	StartedAt     *time.Time        `json:"started_at,omitempty"`
+	StartedAt     *time.Time        `json:"started_at"`
 	Status        string            `json:"status"`
-	StoppedAt     *time.Time        `json:"stopped_at,omitempty"`
+	StoppedAt     *time.Time        `json:"stopped_at"`
 	Summary       ExperimentSummary `json:"summary"`
 	Surface       string            `json:"surface"`
 	TrafficPct    int               `json:"traffic_pct"`
@@ -10254,7 +10254,7 @@ type ExperimentArmResult struct {
 	RefundRate           float32              `json:"refund_rate"`
 	RevenueEur           float32              `json:"revenue_eur"`
 	RevenuePerExposedEur float32              `json:"revenue_per_exposed_eur"`
-	VsControl            *ExperimentVsControl `json:"vs_control,omitempty"`
+	VsControl            *ExperimentVsControl `json:"vs_control"`
 }
 
 // ExperimentList defines model for ExperimentList.
@@ -10267,8 +10267,8 @@ type ExperimentResults struct {
 	Arms         []ExperimentArmResult `json:"arms"`
 	Definitions  map[string]string     `json:"definitions"`
 	ExperimentId uuid.UUID             `json:"experiment_id"`
-	NeededPerArm *int                  `json:"needed_per_arm,omitempty"`
-	Since        *time.Time            `json:"since,omitempty"`
+	NeededPerArm *int                  `json:"needed_per_arm"`
+	Since        *time.Time            `json:"since"`
 	Verdict      ExperimentVerdict     `json:"verdict"`
 }
 
@@ -10280,7 +10280,7 @@ type ExperimentSummary struct {
 
 // ExperimentVerdict defines model for ExperimentVerdict.
 type ExperimentVerdict struct {
-	Arm    *string `json:"arm,omitempty"`
+	Arm    *string `json:"arm"`
 	Status string  `json:"status"`
 	Text   string  `json:"text"`
 }
@@ -10295,15 +10295,15 @@ type ExperimentVsControl struct {
 
 // ExperimentWrite defines model for ExperimentWrite.
 type ExperimentWrite struct {
-	Arms          *[]ExperimentArm `json:"arms,omitempty"`
+	Arms          *[]ExperimentArm `json:"arms"`
 	AudienceId    interface{}      `json:"audience_id"`
-	Decision      *string          `json:"decision,omitempty"`
-	Hypothesis    *string          `json:"hypothesis,omitempty"`
-	Key           *string          `json:"key,omitempty"`
-	MinAppVersion *string          `json:"min_app_version,omitempty"`
-	Name          *string          `json:"name,omitempty"`
-	Platforms     *[]string        `json:"platforms,omitempty"`
-	TrafficPct    *int             `json:"traffic_pct,omitempty"`
+	Decision      *string          `json:"decision"`
+	Hypothesis    *string          `json:"hypothesis"`
+	Key           *string          `json:"key"`
+	MinAppVersion *string          `json:"min_app_version"`
+	Name          *string          `json:"name"`
+	Platforms     *[]string        `json:"platforms"`
+	TrafficPct    *int             `json:"traffic_pct"`
 }
 
 // FeatureCheckAndIncrementResponse defines model for FeatureCheckAndIncrementResponse.
@@ -10571,8 +10571,8 @@ type FeedbackMessage struct {
 	CreatedAt  string                    `json:"created_at"`
 	FeedbackId string                    `json:"feedback_id"`
 	Id         string                    `json:"id"`
-	Media      *FeedbackMessageMedia     `json:"media,omitempty"`
-	ReadAt     *string                   `json:"read_at,omitempty"`
+	Media      *FeedbackMessageMedia     `json:"media"`
+	ReadAt     *string                   `json:"read_at"`
 	SenderType FeedbackMessageSenderType `json:"sender_type"`
 }
 
@@ -10585,8 +10585,8 @@ type FeedbackMessageCms struct {
 	CreatedAt  time.Time                    `json:"created_at"`
 	FeedbackId uuid.UUID                    `json:"feedback_id"`
 	Id         uuid.UUID                    `json:"id"`
-	Media      *MediaRef                    `json:"media,omitempty"`
-	ReadAt     *time.Time                   `json:"read_at,omitempty"`
+	Media      *MediaRef                    `json:"media"`
+	ReadAt     *time.Time                   `json:"read_at"`
 	SenderType FeedbackMessageCmsSenderType `json:"sender_type"`
 }
 
@@ -10602,20 +10602,20 @@ type FeedbackMessageCreateRequest struct {
 // FeedbackMessageCreateRequestUserService defines model for FeedbackMessageCreateRequestUserService.
 type FeedbackMessageCreateRequestUserService struct {
 	Body       string     `json:"body"`
-	MediaId    *uuid.UUID `json:"media_id,omitempty"`
-	SenderId   *uuid.UUID `json:"sender_id,omitempty"`
+	MediaId    *uuid.UUID `json:"media_id"`
+	SenderId   *uuid.UUID `json:"sender_id"`
 	SenderType string     `json:"sender_type"`
 }
 
 // FeedbackMessageList defines model for FeedbackMessageList.
 type FeedbackMessageList struct {
-	FeedbackUserId *uuid.UUID           `json:"feedback_user_id,omitempty"`
+	FeedbackUserId *uuid.UUID           `json:"feedback_user_id"`
 	Items          []FeedbackMessageCms `json:"items"`
 }
 
 // FeedbackMessageListResponse defines model for FeedbackMessageListResponse.
 type FeedbackMessageListResponse struct {
-	FeedbackUserId *uuid.UUID                   `json:"feedback_user_id,omitempty"`
+	FeedbackUserId *uuid.UUID                   `json:"feedback_user_id"`
 	Items          []FeedbackMessageUserService `json:"items"`
 }
 
@@ -10636,7 +10636,7 @@ type FeedbackMessageUserService struct {
 	FeedbackId uuid.UUID  `json:"feedback_id"`
 	Id         uuid.UUID  `json:"id"`
 	Media      *MediaRef  `json:"media,omitempty"`
-	ReadAt     *time.Time `json:"read_at,omitempty"`
+	ReadAt     *time.Time `json:"read_at"`
 	SenderType string     `json:"sender_type"`
 }
 
@@ -10689,8 +10689,8 @@ type FeedbackReplyDraftPutRequest struct {
 
 // FeedbackReplyDraftView defines model for FeedbackReplyDraftView.
 type FeedbackReplyDraftView struct {
-	Draft          *FeedbackReplyDraft  `json:"draft,omitempty"`
-	FeedbackUserId *uuid.UUID           `json:"feedback_user_id,omitempty"`
+	Draft          *FeedbackReplyDraft  `json:"draft"`
+	FeedbackUserId *uuid.UUID           `json:"feedback_user_id"`
 	Messages       []FeedbackMessageCms `json:"messages"`
 }
 
@@ -11135,17 +11135,17 @@ type GitHubLoginRequest struct {
 
 // GlobalOverride defines model for GlobalOverride.
 type GlobalOverride struct {
-	ActivityWindowDays     *int `json:"activity_window_days,omitempty"`
-	CrossLaneProbeDays     *int `json:"cross_lane_probe_days,omitempty"`
-	CrossLaneWindow        *int `json:"cross_lane_window,omitempty"`
-	DailyCap               *int `json:"daily_cap,omitempty"`
-	DisengagementProbeDays *int `json:"disengagement_probe_days,omitempty"`
-	DisengagementWindow    *int `json:"disengagement_window,omitempty"`
-	OpenGraceHours         *int `json:"open_grace_hours,omitempty"`
-	ProactiveDailyLimit    *int `json:"proactive_daily_limit,omitempty"`
-	ProactiveWeeklyLimit   *int `json:"proactive_weekly_limit,omitempty"`
-	QuietHoursEndLocal     *int `json:"quiet_hours_end_local,omitempty"`
-	QuietHoursStartLocal   *int `json:"quiet_hours_start_local,omitempty"`
+	ActivityWindowDays     *int `json:"activity_window_days"`
+	CrossLaneProbeDays     *int `json:"cross_lane_probe_days"`
+	CrossLaneWindow        *int `json:"cross_lane_window"`
+	DailyCap               *int `json:"daily_cap"`
+	DisengagementProbeDays *int `json:"disengagement_probe_days"`
+	DisengagementWindow    *int `json:"disengagement_window"`
+	OpenGraceHours         *int `json:"open_grace_hours"`
+	ProactiveDailyLimit    *int `json:"proactive_daily_limit"`
+	ProactiveWeeklyLimit   *int `json:"proactive_weekly_limit"`
+	QuietHoursEndLocal     *int `json:"quiet_hours_end_local"`
+	QuietHoursStartLocal   *int `json:"quiet_hours_start_local"`
 }
 
 // GlobalRuleUpdateRequest defines model for GlobalRuleUpdateRequest.
@@ -11347,7 +11347,7 @@ type GrowthCancellationReason struct {
 // GrowthCancellations defines model for GrowthCancellations.
 type GrowthCancellations struct {
 	BillingIssues int                        `json:"billing_issues"`
-	DataSince     *string                    `json:"data_since,omitempty"`
+	DataSince     *string                    `json:"data_since"`
 	Definitions   map[string]string          `json:"definitions"`
 	Reasons       []GrowthCancellationReason `json:"reasons"`
 	Refunds       []GrowthRefund             `json:"refunds"`
@@ -11356,7 +11356,7 @@ type GrowthCancellations struct {
 // GrowthCharge defines model for GrowthCharge.
 type GrowthCharge struct {
 	Amount       float32    `json:"amount"`
-	AmountEur    *float32   `json:"amount_eur,omitempty"`
+	AmountEur    *float32   `json:"amount_eur"`
 	Attribution  string     `json:"attribution"`
 	CampaignId   *string    `json:"campaign_id,omitempty"`
 	CampaignName *string    `json:"campaign_name,omitempty"`
@@ -11375,7 +11375,7 @@ type GrowthCharge struct {
 	RefundedAt   *time.Time `json:"refunded_at,omitempty"`
 	Status       string     `json:"status"`
 	Store        string     `json:"store"`
-	WillRenew    *bool      `json:"will_renew,omitempty"`
+	WillRenew    *bool      `json:"will_renew"`
 }
 
 // GrowthCharges defines model for GrowthCharges.
@@ -11455,7 +11455,7 @@ type GrowthFxRateList struct {
 // GrowthKPIs defines model for GrowthKPIs.
 type GrowthKPIs struct {
 	ActiveSubscribers int     `json:"active_subscribers"`
-	Cancelling        *int    `json:"cancelling,omitempty"`
+	Cancelling        *int    `json:"cancelling"`
 	Charges           int     `json:"charges"`
 	Churned           int     `json:"churned"`
 	MrrEur            float32 `json:"mrr_eur"`
@@ -11498,11 +11498,11 @@ type GrowthLearnerLanguages struct {
 	From         string                      `json:"from"`
 	Matrix       []GrowthLearnerLanguageCell `json:"matrix"`
 	NewInWindow  int                         `json:"new_in_window"`
-	Platform     *string                     `json:"platform,omitempty"`
+	Platform     *string                     `json:"platform"`
 	To           string                      `json:"to"`
 	TotalPaying  int                         `json:"total_paying"`
 	Unattributed GrowthLanguageUnattributed  `json:"unattributed"`
-	WillNotRenew *int                        `json:"will_not_renew,omitempty"`
+	WillNotRenew *int                        `json:"will_not_renew"`
 }
 
 // GrowthOverview defines model for GrowthOverview.
@@ -11513,7 +11513,7 @@ type GrowthOverview struct {
 	Excluded    GrowthExcluded          `json:"excluded"`
 	From        string                  `json:"from"`
 	Kpis        GrowthKPIs              `json:"kpis"`
-	Platform    *string                 `json:"platform,omitempty"`
+	Platform    *string                 `json:"platform"`
 	Previous    GrowthKPIs              `json:"previous"`
 	Series      []GrowthSeriesPoint     `json:"series"`
 	To          string                  `json:"to"`
@@ -11521,7 +11521,7 @@ type GrowthOverview struct {
 
 // GrowthOverviewDataSince defines model for GrowthOverviewDataSince.
 type GrowthOverviewDataSince struct {
-	Refunds *string `json:"refunds,omitempty"`
+	Refunds *string `json:"refunds"`
 }
 
 // GrowthRefund defines model for GrowthRefund.
@@ -11823,7 +11823,7 @@ type InAppNudgeStateTransitionKielolearnEngine struct {
 
 // Inbox defines model for Inbox.
 type Inbox struct {
-	CampaignId *uuid.UUID          `json:"campaign_id,omitempty"`
+	CampaignId *uuid.UUID          `json:"campaign_id"`
 	Copy       map[string]PushCopy `json:"copy"`
 	Link       string              `json:"link"`
 }
@@ -12065,7 +12065,7 @@ type JoinSessionResponseState string
 
 // Journey defines model for Journey.
 type Journey struct {
-	AudienceId  *uuid.UUID                  `json:"audience_id,omitempty"`
+	AudienceId  *uuid.UUID                  `json:"audience_id"`
 	CreatedAt   time.Time                   `json:"created_at"`
 	Daily       *[]DailyCount               `json:"daily,omitempty"`
 	Exit        Exit                        `json:"exit"`
@@ -12105,8 +12105,8 @@ type JourneyResultsArm struct {
 	Eligible48h   int      `json:"eligible_48h"`
 	Eligible7d    int      `json:"eligible_7d"`
 	Entered       int      `json:"entered"`
-	ReturnRate48h *float32 `json:"return_rate_48h,omitempty"`
-	ReturnRate7d  *float32 `json:"return_rate_7d,omitempty"`
+	ReturnRate48h *float32 `json:"return_rate_48h"`
+	ReturnRate7d  *float32 `json:"return_rate_7d"`
 	Returned48h   int      `json:"returned_48h"`
 	Returned7d    int      `json:"returned_7d"`
 }
@@ -12116,7 +12116,7 @@ type JourneyResultsResponse struct {
 	Arms             []JourneyResultsArm  `json:"arms"`
 	Daily            []DailyCount         `json:"daily"`
 	Definitions      map[string]string    `json:"definitions"`
-	Lift             *Lift                `json:"lift,omitempty"`
+	Lift             *Lift                `json:"lift"`
 	LiftNeedsEntered int                  `json:"lift_needs_entered"`
 	ReturnLift       JourneyReturnLift    `json:"return_lift"`
 	Sends            []JourneyResultsSend `json:"sends"`
@@ -12133,8 +12133,8 @@ type JourneyResultsSend struct {
 
 // JourneyReturnLift defines model for JourneyReturnLift.
 type JourneyReturnLift struct {
-	Within48h *Lift `json:"within_48h,omitempty"`
-	Within7d  *Lift `json:"within_7d,omitempty"`
+	Within48h *Lift `json:"within_48h"`
+	Within7d  *Lift `json:"within_7d"`
 }
 
 // JourneySkipReason defines model for JourneySkipReason.
@@ -12292,7 +12292,7 @@ type KTVCaptionGenerateRequest struct {
 type KTVCaptionGenerateResponse struct {
 	Description string       `json:"description"`
 	Title       string       `json:"title"`
-	Workflow    *KTVWorkflow `json:"workflow,omitempty"`
+	Workflow    *KTVWorkflow `json:"workflow"`
 }
 
 // KTVEditCanvas defines model for KTVEditCanvas.
@@ -12314,18 +12314,18 @@ type KTVEditClip struct {
 	MediaAssetId string  `json:"media_asset_id"`
 	Out          float32 `json:"out"`
 	Speed        float32 `json:"speed"`
-	VideoId      *string `json:"video_id,omitempty"`
+	VideoId      *string `json:"video_id"`
 	Volume       float32 `json:"volume"`
 }
 
 // KTVEditDocument defines model for KTVEditDocument.
 type KTVEditDocument struct {
 	Canvas   KTVEditCanvas    `json:"canvas"`
-	Captions *KTVEditCaptions `json:"captions,omitempty"`
+	Captions *KTVEditCaptions `json:"captions"`
 	Clips    []KTVEditClip    `json:"clips"`
 	Export   KTVEditExport    `json:"export"`
-	Music    *KTVEditMusic    `json:"music,omitempty"`
-	Outro    *KTVEditOutro    `json:"outro,omitempty"`
+	Music    *KTVEditMusic    `json:"music"`
+	Outro    *KTVEditOutro    `json:"outro"`
 	Version  int              `json:"version"`
 }
 
@@ -12429,7 +12429,7 @@ type KTVGenerationJobFinalizeRequest struct {
 
 // KTVGenerationJobFinalizeResponse defines model for KTVGenerationJobFinalizeResponse.
 type KTVGenerationJobFinalizeResponse struct {
-	Job      *KTVGenerationJob      `json:"job,omitempty"`
+	Job      *KTVGenerationJob      `json:"job"`
 	Variants *[]KTVGeneratedVariant `json:"variants,omitempty"`
 }
 
@@ -12489,7 +12489,7 @@ type KTVSocialSheetConfigRequest struct {
 // KTVSocialSheetConfigResponse defines model for KTVSocialSheetConfigResponse.
 type KTVSocialSheetConfigResponse struct {
 	SpreadsheetId string       `json:"spreadsheet_id"`
-	Workflow      *KTVWorkflow `json:"workflow,omitempty"`
+	Workflow      *KTVWorkflow `json:"workflow"`
 	Worksheet     string       `json:"worksheet"`
 }
 
@@ -12506,7 +12506,7 @@ type KTVSocialSheetExportResponse struct {
 	UpdatedRange  *string      `json:"updated_range,omitempty"`
 	UpdatedRows   *int         `json:"updated_rows,omitempty"`
 	VariantId     uuid.UUID    `json:"variant_id"`
-	Workflow      *KTVWorkflow `json:"workflow,omitempty"`
+	Workflow      *KTVWorkflow `json:"workflow"`
 	Worksheet     string       `json:"worksheet"`
 }
 
@@ -12527,7 +12527,7 @@ type KTVSpeechFixResponse struct {
 	Changed      bool         `json:"changed"`
 	Notes        *string      `json:"notes,omitempty"`
 	SpeechScript string       `json:"speech_script"`
-	Workflow     *KTVWorkflow `json:"workflow,omitempty"`
+	Workflow     *KTVWorkflow `json:"workflow"`
 }
 
 // KTVStudioClass defines model for KTVStudioClass.
@@ -12656,7 +12656,7 @@ type KTVVariantProcessResponse struct {
 	Profile        *string              `json:"profile,omitempty"`
 	Progress       *int                 `json:"progress,omitempty"`
 	Target         *string              `json:"target,omitempty"`
-	Variant        *KTVGeneratedVariant `json:"variant,omitempty"`
+	Variant        *KTVGeneratedVariant `json:"variant"`
 	WorkflowId     uuid.UUID            `json:"workflow_id"`
 }
 
@@ -12714,7 +12714,7 @@ type KTVWorkflowPromptGenerateRequest struct {
 // KTVWorkflowPromptGenerateResponse defines model for KTVWorkflowPromptGenerateResponse.
 type KTVWorkflowPromptGenerateResponse struct {
 	Prompt   string       `json:"prompt"`
-	Workflow *KTVWorkflow `json:"workflow,omitempty"`
+	Workflow *KTVWorkflow `json:"workflow"`
 }
 
 // KTVWorkflowPromptUpdateRequest defines model for KTVWorkflowPromptUpdateRequest.
@@ -12805,7 +12805,7 @@ type KTVWorkflowSubmitResponse struct {
 	QueuedMediaProcessing bool         `json:"queued_media_processing"`
 	VariantId             uuid.UUID    `json:"variant_id"`
 	Warnings              *[]string    `json:"warnings,omitempty"`
-	Workflow              *KTVWorkflow `json:"workflow,omitempty"`
+	Workflow              *KTVWorkflow `json:"workflow"`
 }
 
 // KieloTVAvailableLocales defines model for KieloTVAvailableLocales.
@@ -12961,12 +12961,12 @@ type KieloTVEditSocialExport struct {
 type KieloTVEditSource struct {
 	Duration    float32            `json:"duration"`
 	OriginalUrl string             `json:"original_url"`
-	Peaks       *KieloTVEditPeaks  `json:"peaks,omitempty"`
+	Peaks       *KieloTVEditPeaks  `json:"peaks"`
 	ProxyUrl    string             `json:"proxy_url"`
-	Sprite      *KieloTVEditSprite `json:"sprite,omitempty"`
+	Sprite      *KieloTVEditSprite `json:"sprite"`
 	SpriteUrl   string             `json:"sprite_url"`
 	Title       string             `json:"title"`
-	VideoId     *string            `json:"video_id,omitempty"`
+	VideoId     *string            `json:"video_id"`
 }
 
 // KieloTVEditSprite defines model for KieloTVEditSprite.
@@ -12985,7 +12985,7 @@ type KieloTVEditStateResponse struct {
 	DocHash         string                       `json:"doc_hash"`
 	Document        KTVEditDocument              `json:"document"`
 	Proxies         map[string]KieloTVEditProxy  `json:"proxies"`
-	Published       *KieloTVEditPublished        `json:"published,omitempty"`
+	Published       *KieloTVEditPublished        `json:"published"`
 	Renders         KieloTVEditRenders           `json:"renders"`
 	SocialExport    *KieloTVEditSocialExport     `json:"social_export,omitempty"`
 	Sources         map[string]KieloTVEditSource `json:"sources"`
@@ -13114,7 +13114,7 @@ type KieloTVPipelineStep struct {
 // KieloTVPracticeAnswer defines model for KieloTVPracticeAnswer.
 type KieloTVPracticeAnswer struct {
 	AnsweredAt string  `json:"answered_at"`
-	BaseWordId *string `json:"base_word_id,omitempty"`
+	BaseWordId *string `json:"base_word_id"`
 	Chosen     string  `json:"chosen"`
 	Correct    bool    `json:"correct"`
 	LineIndex  int     `json:"line_index"`
@@ -13259,7 +13259,7 @@ type LLMCandidateRequest struct {
 	Evidence       *string `json:"evidence,omitempty"`
 	Model          string  `json:"model"`
 	Reason         string  `json:"reason"`
-	Share          *int    `json:"share,omitempty"`
+	Share          *int    `json:"share"`
 	ThinkingBudget *int    `json:"thinking_budget,omitempty"`
 }
 
@@ -13362,15 +13362,15 @@ type LLMModelListResponse struct {
 
 // LLMModelRequest defines model for LLMModelRequest.
 type LLMModelRequest struct {
-	Active           *bool    `json:"active,omitempty"`
+	Active           *bool    `json:"active"`
 	Actor            string   `json:"actor"`
 	ActorKind        string   `json:"actor_kind"`
 	Evidence         *string  `json:"evidence,omitempty"`
-	InputUsdPerMtok  *float32 `json:"input_usd_per_mtok,omitempty"`
+	InputUsdPerMtok  *float32 `json:"input_usd_per_mtok"`
 	Model            string   `json:"model"`
-	Note             *string  `json:"note,omitempty"`
-	OutputUsdPerMtok *float32 `json:"output_usd_per_mtok,omitempty"`
-	PriceVerified    *bool    `json:"price_verified,omitempty"`
+	Note             *string  `json:"note"`
+	OutputUsdPerMtok *float32 `json:"output_usd_per_mtok"`
+	PriceVerified    *bool    `json:"price_verified"`
 	Provider         string   `json:"provider"`
 	Reason           string   `json:"reason"`
 }
@@ -13386,10 +13386,10 @@ type LLMRevertRequest struct {
 
 // LLMRoute defines model for LLMRoute.
 type LLMRoute struct {
-	CandidateModel          *string    `json:"candidate_model,omitempty"`
+	CandidateModel          *string    `json:"candidate_model"`
 	CandidateShare          int        `json:"candidate_share"`
 	CandidateThinkingBudget int        `json:"candidate_thinking_budget"`
-	DailyBudgetUsd          *float32   `json:"daily_budget_usd,omitempty"`
+	DailyBudgetUsd          *float32   `json:"daily_budget_usd"`
 	Family                  string     `json:"family"`
 	Label                   string     `json:"label"`
 	Model                   string     `json:"model"`
@@ -13408,10 +13408,10 @@ type LLMRouteChange struct {
 	After     interface{} `json:"after"`
 	Before    interface{} `json:"before"`
 	ChangedAt time.Time   `json:"changed_at"`
-	Evidence  *string     `json:"evidence,omitempty"`
-	Family    *string     `json:"family,omitempty"`
+	Evidence  *string     `json:"evidence"`
+	Family    *string     `json:"family"`
 	Id        int         `json:"id"`
-	Model     *string     `json:"model,omitempty"`
+	Model     *string     `json:"model"`
 	Reason    string      `json:"reason"`
 }
 
@@ -13458,8 +13458,8 @@ type LLMUsageRow struct {
 	Family         string    `json:"family"`
 	Hour           time.Time `json:"hour"`
 	InputTokens    int       `json:"input_tokens"`
-	LatencyMsP50   *int      `json:"latency_ms_p50,omitempty"`
-	LatencyMsP95   *int      `json:"latency_ms_p95,omitempty"`
+	LatencyMsP50   *int      `json:"latency_ms_p50"`
+	LatencyMsP95   *int      `json:"latency_ms_p95"`
 	Model          string    `json:"model"`
 	OutputTokens   int       `json:"output_tokens"`
 	Rejected       int       `json:"rejected"`
@@ -13487,16 +13487,16 @@ type LandingResponse struct {
 
 // LaneOverride defines model for LaneOverride.
 type LaneOverride struct {
-	ApplyFrequencyCap        *bool     `json:"apply_frequency_cap,omitempty"`
-	ApplyQuietHours          *bool     `json:"apply_quiet_hours,omitempty"`
-	CrossLaneCeilingExempt   *bool     `json:"cross_lane_ceiling_exempt,omitempty"`
-	DailyExclusiveWith       *[]string `json:"daily_exclusive_with,omitempty"`
-	MaxPerDay                *int      `json:"max_per_day,omitempty"`
-	PersonalizeSendTime      *bool     `json:"personalize_send_time,omitempty"`
-	SuppressRepeatedCopy     *bool     `json:"suppress_repeated_copy,omitempty"`
-	SuppressWhenDisengaged   *bool     `json:"suppress_when_disengaged,omitempty"`
-	TtlHours                 *int      `json:"ttl_hours,omitempty"`
-	UnknownTimezoneInboxOnly *bool     `json:"unknown_timezone_inbox_only,omitempty"`
+	ApplyFrequencyCap        *bool     `json:"apply_frequency_cap"`
+	ApplyQuietHours          *bool     `json:"apply_quiet_hours"`
+	CrossLaneCeilingExempt   *bool     `json:"cross_lane_ceiling_exempt"`
+	DailyExclusiveWith       *[]string `json:"daily_exclusive_with"`
+	MaxPerDay                *int      `json:"max_per_day"`
+	PersonalizeSendTime      *bool     `json:"personalize_send_time"`
+	SuppressRepeatedCopy     *bool     `json:"suppress_repeated_copy"`
+	SuppressWhenDisengaged   *bool     `json:"suppress_when_disengaged"`
+	TtlHours                 *int      `json:"ttl_hours"`
+	UnknownTimezoneInboxOnly *bool     `json:"unknown_timezone_inbox_only"`
 }
 
 // LaneRuleAuditEntry defines model for LaneRuleAuditEntry.
@@ -13669,20 +13669,20 @@ type LearnerBilling struct {
 type LearnerClassChange struct {
 	AccountClass       string  `json:"account_class"`
 	AccountClassReason string  `json:"account_class_reason"`
-	Override           *string `json:"override,omitempty"`
-	PreviousOverride   *string `json:"previous_override,omitempty"`
+	Override           *string `json:"override"`
+	PreviousOverride   *string `json:"previous_override"`
 }
 
 // LearnerConversation defines model for LearnerConversation.
 type LearnerConversation struct {
 	CreatedAt       time.Time  `json:"created_at"`
-	DurationSeconds *int       `json:"duration_seconds,omitempty"`
-	EndedAt         *time.Time `json:"ended_at,omitempty"`
-	Focus           *string    `json:"focus,omitempty"`
+	DurationSeconds *int       `json:"duration_seconds"`
+	EndedAt         *time.Time `json:"ended_at"`
+	Focus           *string    `json:"focus"`
 	Id              uuid.UUID  `json:"id"`
-	ScenarioId      *uuid.UUID `json:"scenario_id,omitempty"`
-	Score           *float32   `json:"score,omitempty"`
-	StartedAt       *time.Time `json:"started_at,omitempty"`
+	ScenarioId      *uuid.UUID `json:"scenario_id"`
+	Score           *float32   `json:"score"`
+	StartedAt       *time.Time `json:"started_at"`
 	Status          string     `json:"status"`
 }
 
@@ -13725,7 +13725,7 @@ type LearnerFeatureUsage struct {
 	Feature   string     `json:"feature"`
 	Limit     int        `json:"limit"`
 	Period    string     `json:"period"`
-	ResetDate *time.Time `json:"reset_date,omitempty"`
+	ResetDate *time.Time `json:"reset_date"`
 	Used      int        `json:"used"`
 }
 
@@ -13737,13 +13737,13 @@ type LearnerFeedback struct {
 
 // LearnerLearning defines model for LearnerLearning.
 type LearnerLearning struct {
-	Activity          *LearnerActivity `json:"activity,omitempty"`
+	Activity          *LearnerActivity `json:"activity"`
 	CurrentStreakDays int              `json:"current_streak_days"`
 	EngineUnavailable *string          `json:"engine_unavailable,omitempty"`
-	ExercisesTotal    *int             `json:"exercises_total,omitempty"`
+	ExercisesTotal    *int             `json:"exercises_total"`
 	LongestStreakDays int              `json:"longest_streak_days"`
-	StudyMinutes      *int             `json:"study_minutes,omitempty"`
-	WordsLearned      *int             `json:"words_learned,omitempty"`
+	StudyMinutes      *int             `json:"study_minutes"`
+	WordsLearned      *int             `json:"words_learned"`
 }
 
 // LearnerLevel defines model for LearnerLevel.
@@ -13766,7 +13766,7 @@ type LearnerNotification struct {
 	CreatedAt time.Time  `json:"created_at"`
 	Id        uuid.UUID  `json:"id"`
 	IsRead    bool       `json:"is_read"`
-	ReadAt    *time.Time `json:"read_at,omitempty"`
+	ReadAt    *time.Time `json:"read_at"`
 	Title     string     `json:"title"`
 	Type      string     `json:"type"`
 }
@@ -13801,13 +13801,13 @@ type LearnerOverviewBilling struct {
 // LearnerPlan defines model for LearnerPlan.
 type LearnerPlan struct {
 	AutoRenew           bool       `json:"auto_renew"`
-	CanceledAt          *time.Time `json:"canceled_at,omitempty"`
+	CanceledAt          *time.Time `json:"canceled_at"`
 	CurrentPeriodStatus string     `json:"current_period_status"`
-	ExpiresAt           *time.Time `json:"expires_at,omitempty"`
+	ExpiresAt           *time.Time `json:"expires_at"`
 	GrantSource         string     `json:"grant_source"`
 	IsStaffComp         bool       `json:"is_staff_comp"`
 	ProductId           string     `json:"product_id"`
-	StartedAt           *time.Time `json:"started_at,omitempty"`
+	StartedAt           *time.Time `json:"started_at"`
 	Status              string     `json:"status"`
 	Store               string     `json:"store"`
 	SubscriptionType    string     `json:"subscription_type"`
@@ -13823,30 +13823,30 @@ type LearnerProfile struct {
 	CurrentStreakDays        int            `json:"current_streak_days"`
 	Email                    string         `json:"email"`
 	Entitled                 bool           `json:"entitled"`
-	EntitlementExpiresAt     *time.Time     `json:"entitlement_expires_at,omitempty"`
+	EntitlementExpiresAt     *time.Time     `json:"entitlement_expires_at"`
 	EntitlementSource        string         `json:"entitlement_source"`
 	EntitlementTier          string         `json:"entitlement_tier"`
 	Id                       uuid.UUID      `json:"id"`
-	LastActiveDate           *time.Time     `json:"last_active_date,omitempty"`
-	LastMeaningfulActivityAt *time.Time     `json:"last_meaningful_activity_at,omitempty"`
+	LastActiveDate           *time.Time     `json:"last_active_date"`
+	LastMeaningfulActivityAt *time.Time     `json:"last_meaningful_activity_at"`
 	LearningLanguage         string         `json:"learning_language"`
 	LearningMinutesGoal      int            `json:"learning_minutes_goal"`
 	Levels                   []LearnerLevel `json:"levels"`
 	LongestStreakDays        int            `json:"longest_streak_days"`
 	Name                     string         `json:"name"`
-	OnboardingCompletedAt    *time.Time     `json:"onboarding_completed_at,omitempty"`
+	OnboardingCompletedAt    *time.Time     `json:"onboarding_completed_at"`
 	Role                     string         `json:"role"`
 	SkillLevel               string         `json:"skill_level"`
 	SupportLanguage          string         `json:"support_language"`
-	TimezoneOffsetMinutes    *int           `json:"timezone_offset_minutes,omitempty"`
+	TimezoneOffsetMinutes    *int           `json:"timezone_offset_minutes"`
 }
 
 // LearnerProgressSummary defines model for LearnerProgressSummary.
 type LearnerProgressSummary struct {
 	CurrentStreakDays int     `json:"current_streak_days"`
-	DaysSinceActive   *int    `json:"days_since_active,omitempty"`
+	DaysSinceActive   *int    `json:"days_since_active"`
 	GraceDayUsed      bool    `json:"grace_day_used"`
-	LastActiveDate    *string `json:"last_active_date,omitempty"`
+	LastActiveDate    *string `json:"last_active_date"`
 	LongestStreakDays int     `json:"longest_streak_days"`
 	StudyMinutes      int     `json:"study_minutes"`
 }
@@ -13855,10 +13855,10 @@ type LearnerProgressSummary struct {
 type LearnerRedemption struct {
 	Code           string     `json:"code"`
 	GrantDays      int        `json:"grant_days"`
-	GrantExpiresAt *time.Time `json:"grant_expires_at,omitempty"`
+	GrantExpiresAt *time.Time `json:"grant_expires_at"`
 	Platform       string     `json:"platform"`
 	RedeemedAt     time.Time  `json:"redeemed_at"`
-	RevokedAt      *time.Time `json:"revoked_at,omitempty"`
+	RevokedAt      *time.Time `json:"revoked_at"`
 	Via            string     `json:"via"`
 }
 
@@ -13951,12 +13951,12 @@ type LearnerSectionLearnerUsage struct {
 
 // LearnerTransaction defines model for LearnerTransaction.
 type LearnerTransaction struct {
-	Amount        *float32   `json:"amount,omitempty"`
+	Amount        *float32   `json:"amount"`
 	CreatedAt     time.Time  `json:"created_at"`
 	Currency      string     `json:"currency"`
 	EventType     string     `json:"event_type"`
 	ProductId     string     `json:"product_id"`
-	PurchasedAt   *time.Time `json:"purchased_at,omitempty"`
+	PurchasedAt   *time.Time `json:"purchased_at"`
 	Status        string     `json:"status"`
 	Store         string     `json:"store"`
 	TransactionId string     `json:"transaction_id"`
@@ -14597,22 +14597,22 @@ type ListeningComprehensionExerciseSourceType string
 // LiveKitExhaustRequest defines model for LiveKitExhaustRequest.
 type LiveKitExhaustRequest struct {
 	Reason string     `json:"reason"`
-	Until  *time.Time `json:"until,omitempty"`
+	Until  *time.Time `json:"until"`
 }
 
 // LiveKitPoolDesiredResponse defines model for LiveKitPoolDesiredResponse.
 type LiveKitPoolDesiredResponse struct {
-	Desired *Profile `json:"desired,omitempty"`
-	Serving *Profile `json:"serving,omitempty"`
+	Desired *Profile `json:"desired"`
+	Serving *Profile `json:"serving"`
 }
 
 // LiveKitPoolResponse defines model for LiveKitPoolResponse.
 type LiveKitPoolResponse struct {
-	ActiveProfileId  *uuid.UUID        `json:"active_profile_id,omitempty"`
+	ActiveProfileId  *uuid.UUID        `json:"active_profile_id"`
 	MonthStart       time.Time         `json:"month_start"`
 	Profiles         []ProfileUsage    `json:"profiles"`
 	RecentEvents     []Event           `json:"recent_events"`
-	ServingProfileId *uuid.UUID        `json:"serving_profile_id,omitempty"`
+	ServingProfileId *uuid.UUID        `json:"serving_profile_id"`
 	Totals           LiveKitPoolTotals `json:"totals"`
 }
 
@@ -14626,28 +14626,28 @@ type LiveKitPoolTotals struct {
 
 // LiveKitProfileCreateRequest defines model for LiveKitProfileCreateRequest.
 type LiveKitProfileCreateRequest struct {
-	ApiKey                        *string `json:"api_key,omitempty"`
-	ApiSecret                     *string `json:"api_secret,omitempty"`
+	ApiKey                        *string `json:"api_key"`
+	ApiSecret                     *string `json:"api_secret"`
 	Enabled                       bool    `json:"enabled"`
 	MonthlyParticipantMinuteLimit int     `json:"monthly_participant_minute_limit"`
 	Name                          string  `json:"name"`
-	Notes                         *string `json:"notes,omitempty"`
+	Notes                         *string `json:"notes"`
 	Priority                      int     `json:"priority"`
-	SecretRef                     *string `json:"secret_ref,omitempty"`
+	SecretRef                     *string `json:"secret_ref"`
 	Url                           string  `json:"url"`
 }
 
 // LiveKitProfileUpdateRequest defines model for LiveKitProfileUpdateRequest.
 type LiveKitProfileUpdateRequest struct {
-	ApiKey                        *string `json:"api_key,omitempty"`
-	ApiSecret                     *string `json:"api_secret,omitempty"`
-	Enabled                       *bool   `json:"enabled,omitempty"`
-	MonthlyParticipantMinuteLimit *int    `json:"monthly_participant_minute_limit,omitempty"`
-	Name                          *string `json:"name,omitempty"`
-	Notes                         *string `json:"notes,omitempty"`
-	Priority                      *int    `json:"priority,omitempty"`
-	SecretRef                     *string `json:"secret_ref,omitempty"`
-	Url                           *string `json:"url,omitempty"`
+	ApiKey                        *string `json:"api_key"`
+	ApiSecret                     *string `json:"api_secret"`
+	Enabled                       *bool   `json:"enabled"`
+	MonthlyParticipantMinuteLimit *int    `json:"monthly_participant_minute_limit"`
+	Name                          *string `json:"name"`
+	Notes                         *string `json:"notes"`
+	Priority                      *int    `json:"priority"`
+	SecretRef                     *string `json:"secret_ref"`
+	Url                           *string `json:"url"`
 }
 
 // LiveKitServingRequest defines model for LiveKitServingRequest.
@@ -15234,19 +15234,19 @@ type MeteringSettings struct {
 
 // Mindmap defines model for Mindmap.
 type Mindmap struct {
-	ContentEntryId       *uuid.UUID  `json:"content_entry_id,omitempty"`
-	ContentVersionId     *uuid.UUID  `json:"content_version_id,omitempty"`
-	CreatedAt            time.Time   `json:"created_at"`
-	Graph                interface{} `json:"graph"`
-	Id                   uuid.UUID   `json:"id"`
-	IsFallback           bool        `json:"is_fallback"`
-	LearningLanguageCode *string     `json:"learning_language_code,omitempty"`
-	Locale               string      `json:"locale"`
-	SourceLocale         string      `json:"source_locale"`
-	TranslationSource    *string     `json:"translation_source,omitempty"`
-	TranslationStatus    interface{} `json:"translation_status"`
-	UpdatedAt            time.Time   `json:"updated_at"`
-	VideoId              uuid.UUID   `json:"video_id"`
+	ContentEntryId       *uuid.UUID         `json:"content_entry_id,omitempty"`
+	ContentVersionId     *uuid.UUID         `json:"content_version_id,omitempty"`
+	CreatedAt            time.Time          `json:"created_at"`
+	Graph                interface{}        `json:"graph"`
+	Id                   uuid.UUID          `json:"id"`
+	IsFallback           bool               `json:"is_fallback"`
+	LearningLanguageCode *string            `json:"learning_language_code,omitempty"`
+	Locale               string             `json:"locale"`
+	SourceLocale         string             `json:"source_locale"`
+	TranslationSource    *string            `json:"translation_source,omitempty"`
+	TranslationStatus    *TranslationStatus `json:"translation_status,omitempty"`
+	UpdatedAt            time.Time          `json:"updated_at"`
+	VideoId              uuid.UUID          `json:"video_id"`
 }
 
 // MockCurrentResponse defines model for MockCurrentResponse.
@@ -15582,12 +15582,12 @@ type NotificationBackoffState struct {
 	CrossLane             NotificationLaneBackoff     `json:"cross_lane"`
 	HeldLanes             int                         `json:"held_lanes"`
 	Lanes                 []NotificationLaneBackoff   `json:"lanes"`
-	LastActiveAt          *time.Time                  `json:"last_active_at,omitempty"`
-	LastReset             *NotificationBackoffReset   `json:"last_reset,omitempty"`
+	LastActiveAt          *time.Time                  `json:"last_active_at"`
+	LastReset             *NotificationBackoffReset   `json:"last_reset"`
 	Preferences           NotificationPreferencesView `json:"preferences"`
 	ProactiveHeld         bool                        `json:"proactive_held"`
 	RecentlyActive        bool                        `json:"recently_active"`
-	TimezoneOffsetMinutes *int                        `json:"timezone_offset_minutes,omitempty"`
+	TimezoneOffsetMinutes *int                        `json:"timezone_offset_minutes"`
 	UserId                string                      `json:"user_id"`
 }
 
@@ -15621,9 +15621,9 @@ type NotificationInboxPreferences struct {
 // NotificationJob defines model for NotificationJob.
 type NotificationJob struct {
 	Body                 string                 `json:"body"`
-	CompletedAt          *time.Time             `json:"completed_at,omitempty"`
+	CompletedAt          *time.Time             `json:"completed_at"`
 	CreatedAt            time.Time              `json:"created_at"`
-	CreatedBy            *uuid.UUID             `json:"created_by,omitempty"`
+	CreatedBy            *uuid.UUID             `json:"created_by"`
 	Data                 map[string]interface{} `json:"data"`
 	DedupKey             *string                `json:"dedup_key,omitempty"`
 	DeferredRenderRuleId *uuid.UUID             `json:"deferred_render_rule_id,omitempty"`
@@ -15634,8 +15634,8 @@ type NotificationJob struct {
 	ProcessedCount       int                    `json:"processed_count"`
 	RenderLanguageCode   *string                `json:"render_language_code,omitempty"`
 	ResolvedUserIds      *[]string              `json:"resolved_user_ids,omitempty"`
-	ScheduledAt          *time.Time             `json:"scheduled_at,omitempty"`
-	StartedAt            *time.Time             `json:"started_at,omitempty"`
+	ScheduledAt          *time.Time             `json:"scheduled_at"`
+	StartedAt            *time.Time             `json:"started_at"`
 	Status               string                 `json:"status"`
 	SuccessCount         int                    `json:"success_count"`
 	TargetIds            []string               `json:"target_ids"`
@@ -15657,8 +15657,8 @@ type NotificationLaneBackoff struct {
 	Held           bool                          `json:"held"`
 	Label          string                        `json:"label"`
 	Lane           string                        `json:"lane"`
-	LastPushAt     *time.Time                    `json:"last_push_at,omitempty"`
-	NextProbeAt    *time.Time                    `json:"next_probe_at,omitempty"`
+	LastPushAt     *time.Time                    `json:"last_push_at"`
+	NextProbeAt    *time.Time                    `json:"next_probe_at"`
 	ProbeDue       bool                          `json:"probe_due"`
 	Status         NotificationLaneBackoffStatus `json:"status"`
 	StatusText     string                        `json:"status_text"`
@@ -15676,7 +15676,7 @@ type NotificationLanePeriod struct {
 	Failed             int                       `json:"failed"`
 	InboxOnly          int                       `json:"inbox_only"`
 	Learners           int                       `json:"learners"`
-	OpenRate           *float32                  `json:"open_rate,omitempty"`
+	OpenRate           *float32                  `json:"open_rate"`
 	Opened             int                       `json:"opened"`
 	Suppressed         int                       `json:"suppressed"`
 	SuppressedByReason []NotificationReasonCount `json:"suppressed_by_reason"`
@@ -15685,8 +15685,8 @@ type NotificationLanePeriod struct {
 // NotificationLaneRecurrence defines model for NotificationLaneRecurrence.
 type NotificationLaneRecurrence struct {
 	Breaches                  []string  `json:"breaches"`
-	BudgetDuplicatePct        *float32  `json:"budget_duplicate_pct,omitempty"`
-	BudgetWeekRecurrenceUsers *int      `json:"budget_week_recurrence_users,omitempty"`
+	BudgetDuplicatePct        *float32  `json:"budget_duplicate_pct"`
+	BudgetWeekRecurrenceUsers *int      `json:"budget_week_recurrence_users"`
 	DuplicatePct              float32   `json:"duplicate_pct"`
 	OpenPct                   float32   `json:"open_pct"`
 	OverBudget                bool      `json:"over_budget"`
@@ -15703,7 +15703,7 @@ type NotificationLaneStats struct {
 	Lane       string                      `json:"lane"`
 	Last30Days NotificationLanePeriod      `json:"last_30_days"`
 	Last7Days  NotificationLanePeriod      `json:"last_7_days"`
-	Recurrence *NotificationLaneRecurrence `json:"recurrence,omitempty"`
+	Recurrence *NotificationLaneRecurrence `json:"recurrence"`
 }
 
 // NotificationLaneStatsResponse defines model for NotificationLaneStatsResponse.
@@ -15796,7 +15796,7 @@ type NotificationSegmentList struct {
 type NotificationTimeline struct {
 	Entries               []NotificationTimelineEntry `json:"entries"`
 	Limit                 int                         `json:"limit"`
-	TimezoneOffsetMinutes *int                        `json:"timezone_offset_minutes,omitempty"`
+	TimezoneOffsetMinutes *int                        `json:"timezone_offset_minutes"`
 	UserId                string                      `json:"user_id"`
 }
 
@@ -15809,7 +15809,7 @@ type NotificationTimelineEntry struct {
 	LaneLabel         string                           `json:"lane_label"`
 	NotificationType  string                           `json:"notification_type"`
 	Opened            bool                             `json:"opened"`
-	OpenedAt          *time.Time                       `json:"opened_at,omitempty"`
+	OpenedAt          *time.Time                       `json:"opened_at"`
 	Outcome           NotificationTimelineEntryOutcome `json:"outcome"`
 	OutcomeLabel      string                           `json:"outcome_label"`
 	ReasonCode        string                           `json:"reason_code"`
@@ -15841,14 +15841,14 @@ type NullUUID struct {
 
 // OfferCohort defines model for OfferCohort.
 type OfferCohort struct {
-	AudienceId         *uuid.UUID `json:"audience_id,omitempty"`
+	AudienceId         *uuid.UUID `json:"audience_id"`
 	CooldownDays       int        `json:"cooldown_days"`
 	CreatedAt          time.Time  `json:"created_at"`
-	CreatedBy          *uuid.UUID `json:"created_by,omitempty"`
+	CreatedBy          *uuid.UUID `json:"created_by"`
 	HoldoutPct         int        `json:"holdout_pct"`
 	Id                 uuid.UUID  `json:"id"`
 	Name               string     `json:"name"`
-	NextRoundAt        *time.Time `json:"next_round_at,omitempty"`
+	NextRoundAt        *time.Time `json:"next_round_at"`
 	OfferHours         int        `json:"offer_hours"`
 	PercentOff         int        `json:"percent_off"`
 	Plan               string     `json:"plan"`
@@ -15880,7 +15880,7 @@ type OfferCohortChange struct {
 	Before     interface{} `json:"before"`
 	CohortId   uuid.UUID   `json:"cohort_id"`
 	Id         int         `json:"id"`
-	OperatorId *uuid.UUID  `json:"operator_id,omitempty"`
+	OperatorId *uuid.UUID  `json:"operator_id"`
 	Reason     string      `json:"reason"`
 }
 
@@ -15916,7 +15916,7 @@ type OfferCohortOfferArm struct {
 // OfferCohortPooled defines model for OfferCohortPooled.
 type OfferCohortPooled struct {
 	Holdout                        OfferCohortArm      `json:"holdout"`
-	Lift                           *OfferCohortLift    `json:"lift,omitempty"`
+	Lift                           *OfferCohortLift    `json:"lift"`
 	Offer                          OfferCohortOfferArm `json:"offer"`
 	OpenRounds                     int                 `json:"open_rounds"`
 	PercentOff                     int                 `json:"percent_off"`
@@ -15942,7 +15942,7 @@ type OfferCohortRoundResult struct {
 	HoldoutCount                   int                 `json:"holdout_count"`
 	HoldoutPct                     int                 `json:"holdout_pct"`
 	Id                             uuid.UUID           `json:"id"`
-	Lift                           *OfferCohortLift    `json:"lift,omitempty"`
+	Lift                           *OfferCohortLift    `json:"lift"`
 	Offer                          OfferCohortOfferArm `json:"offer"`
 	OfferCount                     int                 `json:"offer_count"`
 	OfferHours                     int                 `json:"offer_hours"`
@@ -16177,9 +16177,9 @@ type Paragraph struct {
 
 // ParagraphEditRequest defines model for ParagraphEditRequest.
 type ParagraphEditRequest struct {
-	ExpectedText *string `json:"expected_text,omitempty"`
+	ExpectedText *string `json:"expected_text"`
 	Reason       string  `json:"reason"`
-	Text         *string `json:"text,omitempty"`
+	Text         *string `json:"text"`
 }
 
 // ParagraphRevertRequest defines model for ParagraphRevertRequest.
@@ -16410,8 +16410,8 @@ type PaymentHistoryUserService struct {
 // PaywallConfig defines model for PaywallConfig.
 type PaywallConfig struct {
 	DefaultPlan  PaywallConfigDefaultPlan `json:"default_plan"`
-	ExperimentId *string                  `json:"experiment_id,omitempty"`
-	Headline     *PaywallHeadline         `json:"headline,omitempty"`
+	ExperimentId *string                  `json:"experiment_id"`
+	Headline     *PaywallHeadline         `json:"headline"`
 	PlanOrder    []string                 `json:"plan_order"`
 	Variant      string                   `json:"variant"`
 }
@@ -16422,8 +16422,8 @@ type PaywallConfigDefaultPlan string
 // PaywallConfigUserService defines model for PaywallConfigUserService.
 type PaywallConfigUserService struct {
 	DefaultPlan  string           `json:"default_plan"`
-	ExperimentId *string          `json:"experiment_id,omitempty"`
-	Headline     *PaywallHeadline `json:"headline,omitempty"`
+	ExperimentId *string          `json:"experiment_id"`
+	Headline     *PaywallHeadline `json:"headline"`
 	PlanOrder    []string         `json:"plan_order"`
 	Variant      string           `json:"variant"`
 }
@@ -16436,14 +16436,14 @@ type PaywallHeadline struct {
 
 // PendingDeletionRow defines model for PendingDeletionRow.
 type PendingDeletionRow struct {
-	DeletedAt         *time.Time `json:"deleted_at,omitempty"`
+	DeletedAt         *time.Time `json:"deleted_at"`
 	LegalHold         bool       `json:"legal_hold"`
 	MediaId           string     `json:"media_id"`
 	ProcessingStatus  string     `json:"processing_status"`
-	Profile           *string    `json:"profile,omitempty"`
-	StorageBucket     *string    `json:"storage_bucket,omitempty"`
-	StoragePathPrefix *string    `json:"storage_path_prefix,omitempty"`
-	SubjectUserId     *string    `json:"subject_user_id,omitempty"`
+	Profile           *string    `json:"profile"`
+	StorageBucket     *string    `json:"storage_bucket"`
+	StoragePathPrefix *string    `json:"storage_path_prefix"`
+	SubjectUserId     *string    `json:"subject_user_id"`
 }
 
 // PendingTransactionEntry defines model for PendingTransactionEntry.
@@ -16547,9 +16547,9 @@ type PlacementItemsV3 struct {
 // PlacementTestItem defines model for PlacementTestItem.
 type PlacementTestItem struct {
 	BaseWordId   uuid.UUID `json:"base_word_id"`
-	CefrLevel    *string   `json:"cefr_level,omitempty"`
+	CefrLevel    *string   `json:"cefr_level"`
 	Meaning      *string   `json:"meaning,omitempty"`
-	PartOfSpeech *string   `json:"part_of_speech,omitempty"`
+	PartOfSpeech *string   `json:"part_of_speech"`
 	Term         *string   `json:"term,omitempty"`
 }
 
@@ -16781,16 +16781,16 @@ type ProcessedParagraphToken struct {
 
 // Profile defines model for Profile.
 type Profile struct {
-	ApiKey                        *string    `json:"api_key,omitempty"`
+	ApiKey                        *string    `json:"api_key"`
 	CreatedAt                     time.Time  `json:"created_at"`
 	Enabled                       bool       `json:"enabled"`
-	ExhaustedUntil                *time.Time `json:"exhausted_until,omitempty"`
+	ExhaustedUntil                *time.Time `json:"exhausted_until"`
 	Id                            uuid.UUID  `json:"id"`
 	MonthlyParticipantMinuteLimit int        `json:"monthly_participant_minute_limit"`
 	Name                          string     `json:"name"`
-	Notes                         *string    `json:"notes,omitempty"`
+	Notes                         *string    `json:"notes"`
 	Priority                      int        `json:"priority"`
-	SecretRef                     *string    `json:"secret_ref,omitempty"`
+	SecretRef                     *string    `json:"secret_ref"`
 	Serving                       bool       `json:"serving"`
 	Status                        string     `json:"status"`
 	UpdatedAt                     time.Time  `json:"updated_at"`
@@ -16986,17 +16986,17 @@ type ProfileRunner struct {
 
 // ProfileUsage defines model for ProfileUsage.
 type ProfileUsage struct {
-	ApiKey                        *string     `json:"api_key,omitempty"`
+	ApiKey                        *string     `json:"api_key"`
 	CreatedAt                     time.Time   `json:"created_at"`
 	Enabled                       bool        `json:"enabled"`
-	ExhaustedUntil                *time.Time  `json:"exhausted_until,omitempty"`
+	ExhaustedUntil                *time.Time  `json:"exhausted_until"`
 	Id                            uuid.UUID   `json:"id"`
-	LastProbe                     *ProbeState `json:"last_probe,omitempty"`
+	LastProbe                     *ProbeState `json:"last_probe"`
 	MonthlyParticipantMinuteLimit int         `json:"monthly_participant_minute_limit"`
 	Name                          string      `json:"name"`
-	Notes                         *string     `json:"notes,omitempty"`
+	Notes                         *string     `json:"notes"`
 	Priority                      int         `json:"priority"`
-	SecretRef                     *string     `json:"secret_ref,omitempty"`
+	SecretRef                     *string     `json:"secret_ref"`
 	Serving                       bool        `json:"serving"`
 	Status                        string      `json:"status"`
 	UpdatedAt                     time.Time   `json:"updated_at"`
@@ -17201,7 +17201,7 @@ type PromoStats struct {
 
 // PronunciationAggregateBody defines model for PronunciationAggregateBody.
 type PronunciationAggregateBody struct {
-	Score         *float32    `json:"score,omitempty"`
+	Score         *float32    `json:"score"`
 	ScorerVersion string      `json:"scorer_version"`
 	Scores        interface{} `json:"scores"`
 	Status        string      `json:"status"`
@@ -17212,15 +17212,15 @@ type PronunciationCandidateBody struct {
 	Attribution  string                    `json:"attribution"`
 	AudioSha256  string                    `json:"audio_sha256"`
 	BaseWordId   uuid.UUID                 `json:"base_word_id"`
-	DurationMs   *int                      `json:"duration_ms,omitempty"`
+	DurationMs   *int                      `json:"duration_ms"`
 	License      string                    `json:"license"`
 	LicenseUrl   string                    `json:"license_url"`
-	LoudnessLufs *float32                  `json:"loudness_lufs,omitempty"`
+	LoudnessLufs *float32                  `json:"loudness_lufs"`
 	MediaUrl     string                    `json:"media_url"`
-	Provenance   *PronunciationSourceInput `json:"provenance,omitempty"`
+	Provenance   *PronunciationSourceInput `json:"provenance"`
 	Provider     string                    `json:"provider"`
 	Region       string                    `json:"region"`
-	SnrDb        *float32                  `json:"snr_db,omitempty"`
+	SnrDb        *float32                  `json:"snr_db"`
 	Source       string                    `json:"source"`
 	SourceKey    string                    `json:"source_key"`
 	SourceUrl    string                    `json:"source_url"`
@@ -17303,10 +17303,10 @@ type PronunciationKnownWordsBody struct {
 // PronunciationRecordingAudioBody defines model for PronunciationRecordingAudioBody.
 type PronunciationRecordingAudioBody struct {
 	AudioSha256  string   `json:"audio_sha256"`
-	DurationMs   *int     `json:"duration_ms,omitempty"`
-	LoudnessLufs *float32 `json:"loudness_lufs,omitempty"`
+	DurationMs   *int     `json:"duration_ms"`
+	LoudnessLufs *float32 `json:"loudness_lufs"`
 	MediaUrl     string   `json:"media_url"`
-	SnrDb        *float32 `json:"snr_db,omitempty"`
+	SnrDb        *float32 `json:"snr_db"`
 }
 
 // PronunciationSelectionRequest defines model for PronunciationSelectionRequest.
@@ -17319,7 +17319,7 @@ type PronunciationSourceInput struct {
 	AttributionRequired bool       `json:"attribution_required"`
 	AttributionText     string     `json:"attribution_text"`
 	Dialect             string     `json:"dialect"`
-	FetchedAt           *time.Time `json:"fetched_at,omitempty"`
+	FetchedAt           *time.Time `json:"fetched_at"`
 	FileUrl             string     `json:"file_url"`
 	LicenseSpdx         string     `json:"license_spdx"`
 	LicenseUrl          string     `json:"license_url"`
@@ -17403,7 +17403,7 @@ type PurchaseMatch struct {
 
 // Push defines model for Push.
 type Push struct {
-	CampaignId *uuid.UUID          `json:"campaign_id,omitempty"`
+	CampaignId *uuid.UUID          `json:"campaign_id"`
 	Copy       map[string]PushCopy `json:"copy"`
 	Link       string              `json:"link"`
 }
@@ -17520,13 +17520,13 @@ type PushTokensResponse struct {
 type PutContinueRequest struct {
 	DeviceToken string      `json:"device_token"`
 	Finished    bool        `json:"finished"`
-	ImageUrl    *string     `json:"image_url,omitempty"`
+	ImageUrl    *string     `json:"image_url"`
 	ItemId      string      `json:"item_id"`
 	Kind        string      `json:"kind"`
 	Platform    string      `json:"platform"`
 	Position    interface{} `json:"position"`
 	Progress    float32     `json:"progress"`
-	Subtitle    *string     `json:"subtitle,omitempty"`
+	Subtitle    *string     `json:"subtitle"`
 	Title       string      `json:"title"`
 }
 
@@ -17913,7 +17913,7 @@ type RecommendationCampaign struct {
 	ContentTypes     []string               `json:"content_types"`
 	CooldownHours    int                    `json:"cooldown_hours"`
 	CreatedAt        time.Time              `json:"created_at"`
-	CreatedBy        *uuid.UUID             `json:"created_by,omitempty"`
+	CreatedBy        *uuid.UUID             `json:"created_by"`
 	DataTemplate     map[string]interface{} `json:"data_template"`
 	DeliveryConfig   map[string]interface{} `json:"delivery_config"`
 	Enabled          bool                   `json:"enabled"`
@@ -17942,7 +17942,7 @@ type RecommendationCampaignRun struct {
 	CampaignId        uuid.UUID              `json:"campaign_id"`
 	CreatedAt         time.Time              `json:"created_at"`
 	Id                uuid.UUID              `json:"id"`
-	NotificationJobId *uuid.UUID             `json:"notification_job_id,omitempty"`
+	NotificationJobId *uuid.UUID             `json:"notification_job_id"`
 	RunDate           time.Time              `json:"run_date"`
 	ScheduledFor      time.Time              `json:"scheduled_for"`
 	Status            string                 `json:"status"`
@@ -18025,12 +18025,12 @@ type RecoveryOffer struct {
 
 // RecoveryOfferResponse defines model for RecoveryOfferResponse.
 type RecoveryOfferResponse struct {
-	Offer *RecoveryOffer `json:"offer,omitempty"`
+	Offer *RecoveryOffer `json:"offer"`
 }
 
 // RecoveryOfferResponseUserService defines model for RecoveryOfferResponseUserService.
 type RecoveryOfferResponseUserService struct {
-	Offer *RecoveryOfferView `json:"offer,omitempty"`
+	Offer *RecoveryOfferView `json:"offer"`
 }
 
 // RecoveryOfferView defines model for RecoveryOfferView.
@@ -18346,8 +18346,8 @@ type RelatedVersionsResponseContentService struct {
 // RelatedWord defines model for RelatedWord.
 type RelatedWord struct {
 	BaseWordId      string  `json:"base_word_id"`
-	CefrLevel       *string `json:"cefr_level,omitempty"`
-	PartOfSpeech    *string `json:"part_of_speech,omitempty"`
+	CefrLevel       *string `json:"cefr_level"`
+	PartOfSpeech    *string `json:"part_of_speech"`
 	SimilarityScore float32 `json:"similarity_score"`
 	Term            *string `json:"term,omitempty"`
 	Translation     *string `json:"translation,omitempty"`
@@ -20689,7 +20689,7 @@ type SessionWordScrambleItemV3 struct {
 
 // SetAccountClassRequest defines model for SetAccountClassRequest.
 type SetAccountClassRequest struct {
-	AccountClass *string `json:"account_class,omitempty"`
+	AccountClass *string `json:"account_class"`
 }
 
 // SetActiveTrackRequest defines model for SetActiveTrackRequest.
@@ -20711,7 +20711,7 @@ type SetDynamicTranslationStatusRequest struct {
 
 // SetLearnerClassRequest defines model for SetLearnerClassRequest.
 type SetLearnerClassRequest struct {
-	AccountClass *string `json:"account_class,omitempty"`
+	AccountClass *string `json:"account_class"`
 }
 
 // SetLegalHoldRequest defines model for SetLegalHoldRequest.
@@ -25154,7 +25154,7 @@ type SocialCommentHandover struct {
 	Reason        SocialCommentHandoverReason     `json:"reason"`
 	Resolution    SocialCommentHandoverResolution `json:"resolution"`
 	RunId         uuid.UUID                       `json:"run_id"`
-	ScreenshotUrl *string                         `json:"screenshot_url,omitempty"`
+	ScreenshotUrl *string                         `json:"screenshot_url"`
 	Since         time.Time                       `json:"since"`
 	Title         string                          `json:"title"`
 }
@@ -25549,7 +25549,7 @@ type SocialProfileAdoptResponse struct {
 
 // SocialProfileClaimResponse defines model for SocialProfileClaimResponse.
 type SocialProfileClaimResponse struct {
-	Job *ProfileRunJob `json:"job,omitempty"`
+	Job *ProfileRunJob `json:"job"`
 }
 
 // SocialProfileHeartbeatRequest defines model for SocialProfileHeartbeatRequest.
@@ -25874,7 +25874,7 @@ type StaleRow struct {
 	HasOwner         bool      `json:"has_owner"`
 	MediaId          string    `json:"media_id"`
 	ProcessingStatus string    `json:"processing_status"`
-	Profile          *string   `json:"profile,omitempty"`
+	Profile          *string   `json:"profile"`
 }
 
 // StartRequest defines model for StartRequest.
@@ -25965,7 +25965,7 @@ type StepStop struct {
 
 // StopExperimentRequest defines model for StopExperimentRequest.
 type StopExperimentRequest struct {
-	Decision *string `json:"decision,omitempty"`
+	Decision *string `json:"decision"`
 }
 
 // StorageAdoptRequest defines model for StorageAdoptRequest.
@@ -26639,7 +26639,7 @@ type StoreSyncOffer struct {
 type StoreSyncPlatform struct {
 	Label        string           `json:"label"`
 	LastError    string           `json:"last_error"`
-	LastSyncedAt *time.Time       `json:"last_synced_at,omitempty"`
+	LastSyncedAt *time.Time       `json:"last_synced_at"`
 	Offers       []StoreSyncOffer `json:"offers"`
 	Platform     string           `json:"platform"`
 	Reason       string           `json:"reason"`
@@ -26671,9 +26671,9 @@ type StoreSyncState struct {
 
 // StrandedGuestPlusItem defines model for StrandedGuestPlusItem.
 type StrandedGuestPlusItem struct {
-	ExpiresAt             *time.Time `json:"expires_at,omitempty"`
+	ExpiresAt             *time.Time `json:"expires_at"`
 	GuestId               uuid.UUID  `json:"guest_id"`
-	GuestLastActive       *time.Time `json:"guest_last_active,omitempty"`
+	GuestLastActive       *time.Time `json:"guest_last_active"`
 	GuestName             string     `json:"guest_name"`
 	LastMoveInto          *uuid.UUID `json:"last_move_into,omitempty"`
 	LastMoveStatus        *string    `json:"last_move_status,omitempty"`
@@ -26683,7 +26683,7 @@ type StrandedGuestPlusItem struct {
 	MatchedAccountId      *uuid.UUID `json:"matched_account_id,omitempty"`
 	ProductId             string     `json:"product_id"`
 	ReceiptEmail          *string    `json:"receipt_email,omitempty"`
-	StartedAt             *time.Time `json:"started_at,omitempty"`
+	StartedAt             *time.Time `json:"started_at"`
 	Store                 string     `json:"store"`
 	SubscriptionId        uuid.UUID  `json:"subscription_id"`
 }
@@ -27304,44 +27304,44 @@ type TTSBucket struct {
 
 // TTSClip defines model for TTSClip.
 type TTSClip struct {
-	AudioUrl          *string   `json:"audio_url,omitempty"`
+	AudioUrl          *string   `json:"audio_url"`
 	EntityId          string    `json:"entity_id"`
 	JobId             string    `json:"job_id"`
 	JobType           string    `json:"job_type"`
 	Language          string    `json:"language"`
-	LessonId          *string   `json:"lesson_id,omitempty"`
-	Model             *string   `json:"model,omitempty"`
+	LessonId          *string   `json:"lesson_id"`
+	Model             *string   `json:"model"`
 	Provider          string    `json:"provider"`
-	RelatedEntityId   *string   `json:"related_entity_id,omitempty"`
-	RelatedEntityType *string   `json:"related_entity_type,omitempty"`
-	Source            *string   `json:"source,omitempty"`
-	Speed             *float32  `json:"speed,omitempty"`
+	RelatedEntityId   *string   `json:"related_entity_id"`
+	RelatedEntityType *string   `json:"related_entity_type"`
+	Source            *string   `json:"source"`
+	Speed             *float32  `json:"speed"`
 	Status            string    `json:"status"`
-	StepId            *string   `json:"step_id,omitempty"`
-	StepIndex         *int      `json:"step_index,omitempty"`
+	StepId            *string   `json:"step_id"`
+	StepIndex         *int      `json:"step_index"`
 	Text              string    `json:"text"`
 	UpdatedAt         time.Time `json:"updated_at"`
-	Voice             *string   `json:"voice,omitempty"`
+	Voice             *string   `json:"voice"`
 }
 
 // TTSClipsResponse defines model for TTSClipsResponse.
 type TTSClipsResponse struct {
 	AsOf        *time.Time `json:"as_of,omitempty"`
 	Items       []TTSClip  `json:"items"`
-	NextPageKey *string    `json:"next_page_key,omitempty"`
+	NextPageKey *string    `json:"next_page_key"`
 }
 
 // TTSElevenLabsBalance defines model for TTSElevenLabsBalance.
 type TTSElevenLabsBalance struct {
-	Error     *string `json:"error,omitempty"`
-	Remaining *int    `json:"remaining,omitempty"`
-	Total     *int    `json:"total,omitempty"`
+	Error     *string `json:"error"`
+	Remaining *int    `json:"remaining"`
+	Total     *int    `json:"total"`
 }
 
 // TTSFailure defines model for TTSFailure.
 type TTSFailure struct {
 	At       time.Time `json:"at"`
-	Error    *string   `json:"error,omitempty"`
+	Error    *string   `json:"error"`
 	JobId    string    `json:"job_id"`
 	JobType  string    `json:"job_type"`
 	Language string    `json:"language"`
@@ -27431,16 +27431,16 @@ type TTSJobStatusResponseKielolearnEngineStatus string
 
 // TTSOverview defines model for TTSOverview.
 type TTSOverview struct {
-	AgeSeconds          *int                 `json:"age_seconds,omitempty"`
+	AgeSeconds          *int                 `json:"age_seconds"`
 	AsOf                *time.Time           `json:"as_of,omitempty"`
 	ByBucket            []TTSBucket          `json:"by_bucket"`
 	ElevenlabsBalance   TTSElevenLabsBalance `json:"elevenlabs_balance"`
-	Failed24h           *int                 `json:"failed_24h,omitempty"`
-	InFlight            *int                 `json:"in_flight,omitempty"`
+	Failed24h           *int                 `json:"failed_24h"`
+	InFlight            *int                 `json:"in_flight"`
 	Partial             *[]string            `json:"partial,omitempty"`
-	PendingRegeneration *int                 `json:"pending_regeneration,omitempty"`
+	PendingRegeneration *int                 `json:"pending_regeneration"`
 	RecentFailures      []TTSFailure         `json:"recent_failures"`
-	Stale               *bool                `json:"stale,omitempty"`
+	Stale               *bool                `json:"stale"`
 	Throughput          []TTSThroughputHour  `json:"throughput"`
 	ThroughputDaily     []TTSThroughputDay   `json:"throughput_daily"`
 }
@@ -27581,7 +27581,7 @@ type TTSPrewarmRun struct {
 	BudgetExhausted bool      `json:"budget_exhausted"`
 	Cached          int       `json:"cached"`
 	DurationMs      int       `json:"duration_ms"`
-	Error           *string   `json:"error,omitempty"`
+	Error           *string   `json:"error"`
 	Failed          int       `json:"failed"`
 	FinishedAt      time.Time `json:"finished_at"`
 	Generated       int       `json:"generated"`
@@ -27679,9 +27679,9 @@ type TTSRoute struct {
 	Model           string    `json:"model"`
 	Note            string    `json:"note"`
 	Provider        string    `json:"provider"`
-	SimilarityBoost *float32  `json:"similarity_boost,omitempty"`
+	SimilarityBoost *float32  `json:"similarity_boost"`
 	Speed           float32   `json:"speed"`
-	Stability       *float32  `json:"stability,omitempty"`
+	Stability       *float32  `json:"stability"`
 	Surface         string    `json:"surface"`
 	UpdatedAt       time.Time `json:"updated_at"`
 	UpdatedBy       string    `json:"updated_by"`
@@ -27756,11 +27756,11 @@ type TTSThroughputDay struct {
 // TTSThroughputHour defines model for TTSThroughputHour.
 type TTSThroughputHour struct {
 	Chars     int       `json:"chars"`
-	Failed    *int      `json:"failed,omitempty"`
+	Failed    *int      `json:"failed"`
 	Generated int       `json:"generated"`
 	Hour      time.Time `json:"hour"`
-	P50Ms     *int      `json:"p50_ms,omitempty"`
-	P95Ms     *int      `json:"p95_ms,omitempty"`
+	P50Ms     *int      `json:"p50_ms"`
+	P95Ms     *int      `json:"p95_ms"`
 	Provider  string    `json:"provider"`
 }
 
@@ -28042,7 +28042,7 @@ type TopicListItemResponse struct {
 	BaseWordId           uuid.UUID `json:"base_word_id"`
 	Meaning              *string   `json:"meaning,omitempty"`
 	Position             int       `json:"position"`
-	SimilarityToCentroid *float32  `json:"similarity_to_centroid,omitempty"`
+	SimilarityToCentroid *float32  `json:"similarity_to_centroid"`
 	Term                 *string   `json:"term,omitempty"`
 }
 
@@ -28819,6 +28819,12 @@ type TranslationStateResponse struct {
 	Status string `json:"status"`
 }
 
+// TranslationStatus defines model for TranslationStatus.
+type TranslationStatus struct {
+	State            *string `json:"state,omitempty"`
+	TranslatorSource *string `json:"translator_source,omitempty"`
+}
+
 // Trigger defines model for Trigger.
 type Trigger struct {
 	EventType *string                 `json:"event_type,omitempty"`
@@ -28864,7 +28870,7 @@ type UnreadNotificationCountResponseV3 struct {
 type UpcomingExpiryRow struct {
 	ExpiresAt time.Time `json:"expires_at"`
 	MediaId   string    `json:"media_id"`
-	Profile   *string   `json:"profile,omitempty"`
+	Profile   *string   `json:"profile"`
 }
 
 // UpdateAuthUserFirebaseUIDRequest defines model for UpdateAuthUserFirebaseUIDRequest.
@@ -28905,12 +28911,12 @@ type UpdateDevicePreferencesRequestSupportLanguageSource string
 
 // UpdateFeatureCategoryRequest defines model for UpdateFeatureCategoryRequest.
 type UpdateFeatureCategoryRequest struct {
-	Category *string `json:"category,omitempty"`
+	Category *string `json:"category"`
 }
 
 // UpdateFeatureCategoryResponse defines model for UpdateFeatureCategoryResponse.
 type UpdateFeatureCategoryResponse struct {
-	Category *string `json:"category,omitempty"`
+	Category *string `json:"category"`
 }
 
 // UpdateFeaturePrivacyRequest defines model for UpdateFeaturePrivacyRequest.
@@ -28973,39 +28979,39 @@ type UpdateNamespaceRequest struct {
 
 // UpdateOfferCohortRequest defines model for UpdateOfferCohortRequest.
 type UpdateOfferCohortRequest struct {
-	AudienceId         *uuid.UUID `json:"audience_id,omitempty"`
+	AudienceId         *uuid.UUID `json:"audience_id"`
 	ClearAudience      *bool      `json:"clear_audience,omitempty"`
-	CooldownDays       *int       `json:"cooldown_days,omitempty"`
-	HoldoutPct         *int       `json:"holdout_pct,omitempty"`
-	Name               *string    `json:"name,omitempty"`
-	OfferHours         *int       `json:"offer_hours,omitempty"`
-	PercentOff         *int       `json:"percent_off,omitempty"`
-	Plan               *string    `json:"plan,omitempty"`
+	CooldownDays       *int       `json:"cooldown_days"`
+	HoldoutPct         *int       `json:"holdout_pct"`
+	Name               *string    `json:"name"`
+	OfferHours         *int       `json:"offer_hours"`
+	PercentOff         *int       `json:"percent_off"`
+	Plan               *string    `json:"plan"`
 	Reason             string     `json:"reason"`
-	RoundEveryDays     *int       `json:"round_every_days,omitempty"`
-	RoundSize          *int       `json:"round_size,omitempty"`
-	TemplateCampaignId *uuid.UUID `json:"template_campaign_id,omitempty"`
+	RoundEveryDays     *int       `json:"round_every_days"`
+	RoundSize          *int       `json:"round_size"`
+	TemplateCampaignId *uuid.UUID `json:"template_campaign_id"`
 }
 
 // UpdatePartnerCodeRequest defines model for UpdatePartnerCodeRequest.
 type UpdatePartnerCodeRequest struct {
-	AndroidOfferTag *string    `json:"android_offer_tag,omitempty"`
-	DiscountPercent *int       `json:"discount_percent,omitempty"`
-	EndsAt          *time.Time `json:"ends_at,omitempty"`
-	IosOfferCode    *string    `json:"ios_offer_code,omitempty"`
-	StartsAt        *time.Time `json:"starts_at,omitempty"`
-	Status          *string    `json:"status,omitempty"`
-	WebDiscountCode *string    `json:"web_discount_code,omitempty"`
+	AndroidOfferTag *string    `json:"android_offer_tag"`
+	DiscountPercent *int       `json:"discount_percent"`
+	EndsAt          *time.Time `json:"ends_at"`
+	IosOfferCode    *string    `json:"ios_offer_code"`
+	StartsAt        *time.Time `json:"starts_at"`
+	Status          *string    `json:"status"`
+	WebDiscountCode *string    `json:"web_discount_code"`
 }
 
 // UpdatePartnerRequest defines model for UpdatePartnerRequest.
 type UpdatePartnerRequest struct {
-	ContactEmail      *string `json:"contact_email,omitempty"`
-	LegalName         *string `json:"legal_name,omitempty"`
-	Name              *string `json:"name,omitempty"`
-	ShareBps          *int    `json:"share_bps,omitempty"`
-	ShareWindowMonths *int    `json:"share_window_months,omitempty"`
-	Status            *string `json:"status,omitempty"`
+	ContactEmail      *string `json:"contact_email"`
+	LegalName         *string `json:"legal_name"`
+	Name              *string `json:"name"`
+	ShareBps          *int    `json:"share_bps"`
+	ShareWindowMonths *int    `json:"share_window_months"`
+	Status            *string `json:"status"`
 }
 
 // UpdateProfileRequest defines model for UpdateProfileRequest.
@@ -29130,7 +29136,7 @@ type UpsertDynamicTranslationRequest struct {
 // UpsertDynamicTranslationResponse defines model for UpsertDynamicTranslationResponse.
 type UpsertDynamicTranslationResponse struct {
 	Inserted bool                            `json:"inserted"`
-	Row      *DynamicTranslationLocalization `json:"row,omitempty"`
+	Row      *DynamicTranslationLocalization `json:"row"`
 }
 
 // UpsertTierLimitRequest defines model for UpsertTierLimitRequest.
@@ -29207,7 +29213,7 @@ type UserAchievementsResponse struct {
 // UserAchievementsResult defines model for UserAchievementsResult.
 type UserAchievementsResult struct {
 	Achievements []UserAchievementWithDetails `json:"achievements"`
-	User         *UserBasicInfo               `json:"user,omitempty"`
+	User         *UserBasicInfo               `json:"user"`
 }
 
 // UserActionEnvelope defines model for UserActionEnvelope.
@@ -29285,7 +29291,7 @@ type UserFeatureLimitsResponse struct {
 // UserFeatureOverridesResult defines model for UserFeatureOverridesResult.
 type UserFeatureOverridesResult struct {
 	Overrides []FeatureLimitCms `json:"overrides"`
-	User      *UserBasicInfo    `json:"user,omitempty"`
+	User      *UserBasicInfo    `json:"user"`
 }
 
 // UserNotification defines model for UserNotification.
@@ -29333,12 +29339,12 @@ type UserProfile struct {
 	NewsletterConsent    *bool                      `json:"newsletter_consent,omitempty"`
 
 	// OnboardingCompletedAt When setup finished. Sent as null when the account still owes setup, and always present on servers that know the field, so an absent key means an older server. (Plain string, not a [string, null] type array: the Go SDK generator cannot resolve type arrays.)
-	OnboardingCompletedAt     *time.Time `json:"onboarding_completed_at,omitempty"`
-	OnboardingFirstExperience *string    `json:"onboarding_first_experience,omitempty"`
-	OnboardingVariant         *string    `json:"onboarding_variant,omitempty"`
-	ReminderHour              *int       `json:"reminder_hour,omitempty"`
-	StreakGraceUsedOn         *string    `json:"streak_grace_used_on,omitempty"`
-	SupportLanguageCode       *string    `json:"support_language_code,omitempty"`
+	OnboardingCompletedAt     time.Time `json:"onboarding_completed_at"`
+	OnboardingFirstExperience *string   `json:"onboarding_first_experience,omitempty"`
+	OnboardingVariant         *string   `json:"onboarding_variant,omitempty"`
+	ReminderHour              *int      `json:"reminder_hour,omitempty"`
+	StreakGraceUsedOn         *string   `json:"streak_grace_used_on,omitempty"`
+	SupportLanguageCode       *string   `json:"support_language_code,omitempty"`
 
 	// SupportLanguageSource Sweep VVV: write-source classifier for users.users.support_language_code. 8 canonical values.
 	SupportLanguageSource *UserProfileSupportLanguageSource `json:"support_language_source,omitempty"`
@@ -29386,7 +29392,7 @@ type UserProfileUserService struct {
 	LongestStreakDays         int                 `json:"longest_streak_days"`
 	Name                      *string             `json:"name,omitempty"`
 	NewsletterConsent         *bool               `json:"newsletter_consent,omitempty"`
-	OnboardingCompletedAt     *time.Time          `json:"onboarding_completed_at,omitempty"`
+	OnboardingCompletedAt     *time.Time          `json:"onboarding_completed_at"`
 	OnboardingFirstExperience *string             `json:"onboarding_first_experience,omitempty"`
 	OnboardingVariant         *string             `json:"onboarding_variant,omitempty"`
 	ReminderHour              *int                `json:"reminder_hour,omitempty"`
@@ -29731,7 +29737,7 @@ type WebIngestTarget struct {
 	HideContentWhenInactive bool       `json:"hide_content_when_inactive"`
 	InRotation              bool       `json:"in_rotation"`
 	IsActive                bool       `json:"is_active"`
-	LastArticleAt           *time.Time `json:"last_article_at,omitempty"`
+	LastArticleAt           *time.Time `json:"last_article_at"`
 	LearningLanguageCode    string     `json:"learning_language_code"`
 	MaxArticlesPerRun       *int       `json:"max_articles_per_run,omitempty"`
 	Notes                   *string    `json:"notes,omitempty"`
@@ -30177,7 +30183,7 @@ type SrcKielolearnengineServicesExamPrepLongOptionOut struct {
 
 // UnpauseResponse defines model for unpauseResponse.
 type UnpauseResponse struct {
-	DailyRemainingSec *int   `json:"daily_remaining_sec,omitempty"`
+	DailyRemainingSec *int   `json:"daily_remaining_sec"`
 	State             string `json:"state"`
 	Unlimited         bool   `json:"unlimited"`
 }

@@ -153,10 +153,11 @@ func TestNullableTagRendersRequiredNullable(t *testing.T) {
 			t.Errorf("%s must stay optional", n)
 		}
 	}
-	for _, n := range []string{"legacy", "legacy_opt"} {
-		if got := prop(t, s, n)["type"]; got != "string" {
-			t.Errorf("%s without the tag stays non-nullable, got %v", n, got)
-		}
+	if got := asJSON(prop(t, s, "legacy")["type"]); got != `["string","null"]` {
+		t.Errorf("legacy is a pointer the encoder writes as null, got %s", got)
+	}
+	if got := prop(t, s, "legacy_opt")["type"]; got != "string" {
+		t.Errorf("legacy_opt is omitted when nil, so it stays non-nullable, got %v", got)
 	}
 	if got := asJSON(prop(t, s, "opt")["type"]); got != `["string","null"]` {
 		t.Errorf("opt keeps nullable when optional, got %s", got)
