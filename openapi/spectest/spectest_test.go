@@ -225,3 +225,23 @@ func TestRunEndToEnd(t *testing.T) {
 	require.Len(t, r.errs, 1)
 	assert.Contains(t, r.errs[0], "route-not-in-spec")
 }
+
+func TestAllowMatchesSegmentBoundaryOnly(t *testing.T) {
+	e, reg := newApp(t)
+	e.GET("/livekit/sessions", noop)
+	e.GET("/readyz", noop)
+	e.GET("/live/ping", noop)
+	fs, err := Findings(e, reg, Options{})
+	require.NoError(t, err)
+	assert.Equal(t, []string{"parity|GET /livekit/sessions|route-not-in-spec"}, kinds(fs))
+}
+
+func TestUpdateWritesOneEntryPerKey(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "b.json")
+	t.Setenv("SPECTEST_UPDATE", "1")
+	dup := Finding{NameTyped, "GET /x", "untyped-success", "200 has no schema"}
+	AssertBaseline(t, path, []Finding{dup, dup})
+	b, err := LoadBaseline(path)
+	require.NoError(t, err)
+	assert.Len(t, b.Entries, 1)
+}

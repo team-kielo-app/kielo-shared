@@ -114,7 +114,12 @@ func AssertBaseline(t testing.TB, path string, findings []Finding) {
 			reasons[e.key()] = e.Reason
 		}
 		next := Baseline{}
+		written := map[string]bool{}
 		for _, f := range findings {
+			if written[f.key()] {
+				continue
+			}
+			written[f.key()] = true
 			next.Entries = append(next.Entries, Entry{Check: f.Check, Op: f.Op, Kind: f.Kind, Reason: reasons[f.key()]})
 		}
 		if err := next.Save(path); err != nil {

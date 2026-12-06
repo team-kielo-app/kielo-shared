@@ -12,7 +12,7 @@ import (
 
 // DefaultAllow lists route prefixes that never belong in the spec.
 var DefaultAllow = []string{
-	"/health", "/healthz", "/readiness", "/ready", "/live", "/metrics", "/docs", "/swagger",
+	"/health", "/healthz", "/readiness", "/readyz", "/ready", "/live", "/livez", "/metrics", "/docs", "/swagger",
 	"/openapi", "/internal/openapi", "/api/v3/openapi", "/favicon.ico",
 }
 
@@ -57,11 +57,18 @@ func CheckParity(e *echo.Echo, s *Spec, allow []string, specPrefix string) []Fin
 
 func allowed(allow []string, method, path string) bool {
 	for _, a := range allow {
-		if a == method+" "+path || (!strings.Contains(a, " ") && strings.HasPrefix(path, a)) {
+		if a == method+" "+path || (!strings.Contains(a, " ") && pathUnder(path, a)) {
 			return true
 		}
 	}
 	return false
+}
+
+// pathUnder reports whether path is prefix or sits below it at a segment boundary, so "/live" exempts
+// "/live/x" but never a real "/livekit/sessions" route.
+func pathUnder(path, prefix string) bool {
+	prefix = strings.TrimSuffix(prefix, "/")
+	return path == prefix || strings.HasPrefix(path, prefix+"/")
 }
 
 func withPrefix(p, prefix string) string {
