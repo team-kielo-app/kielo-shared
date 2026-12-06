@@ -68,23 +68,23 @@ export type AiDailyUsage = {
 
 export type AiEvalRun = {
     created_at: string;
-    error?: string;
+    error: string | null;
     family: string;
-    finished_at?: string;
+    finished_at: string | null;
     id: string;
-    items?: number;
-    judge_or_prompt_version?: string;
-    latency_p50?: number;
-    latency_p95?: number;
+    items: number | null;
+    judge_or_prompt_version: string | null;
+    latency_p50: number | null;
+    latency_p95: number | null;
     max_usd: number;
     model: string;
     report?: unknown;
-    sensitivity?: number;
-    specificity?: number;
+    sensitivity: number | null;
+    specificity: number | null;
     spent_usd: number;
     status: string;
     thinking_budget: number;
-    usd_per_item?: number;
+    usd_per_item: number | null;
 };
 
 export type AiEvalRunRequest = {
@@ -106,10 +106,10 @@ export type AillmModel = {
 
 export type AiModelAddRequest = {
     active: boolean;
-    input_usd_per_mtok?: number;
+    input_usd_per_mtok?: number | null;
     model: string;
     note?: string;
-    output_usd_per_mtok?: number;
+    output_usd_per_mtok?: number | null;
     price_verified: boolean;
     provider: string;
     reason: string;
@@ -119,21 +119,21 @@ export type AiModelFamily = {
     by_model: Array<AiModelStat>;
     by_model_24h: Array<AiModelStat>;
     calls_today: number;
-    candidate?: AiCandidate;
-    cost_per_good_item_usd?: number;
+    candidate: AiCandidate | null;
+    cost_per_good_item_usd: number | null;
     daily?: Array<AiDailyUsage>;
-    daily_budget_usd?: number;
+    daily_budget_usd: number | null;
     error_rate: number;
     family: string;
     has_eval_set: boolean;
-    kill_switch_key?: string;
+    kill_switch_key: string | null;
     label: string;
     latency_p50_ms: number;
     latency_p95_ms: number;
     model: string;
     models: Array<AiModelPrice>;
     paused: boolean;
-    paused_message?: string;
+    paused_message: string | null;
     quality: AiQuality;
     recent_changes: Array<AiRouteChange>;
     retry_rate: number;
@@ -161,19 +161,19 @@ export type AiModelRouteRequest = {
 };
 
 export type AiModelStat = {
-    accept_rate?: number;
+    accept_rate: number | null;
     accepted: number;
     calls: number;
     errors: number;
     fallbacks: number;
     model: string;
-    p50_ms?: number;
-    p95_ms?: number;
+    p50_ms: number | null;
+    p95_ms: number | null;
     provider: string;
     rejected: number;
-    thinking_share?: number;
+    thinking_share: number | null;
     usd: number;
-    usd_per_accepted?: number;
+    usd_per_accepted: number | null;
 };
 
 export type AiModelUpdateRequest = {
@@ -192,9 +192,9 @@ export type AiModelsListResponse = {
 
 export type AiQuality = {
     evals: Array<AiEvalRun>;
-    held_rate?: number;
-    latest_eval?: AiEvalRun;
-    rejected_rate?: number;
+    held_rate: number | null;
+    latest_eval: AiEvalRun | null;
+    rejected_rate: number | null;
 };
 
 export type AiReasonRequest = {
@@ -213,10 +213,10 @@ export type AiRouteChange = {
     after: unknown;
     before: unknown;
     changed_at: string;
-    evidence?: string;
-    family?: string;
+    evidence: string | null;
+    family: string | null;
     id: number;
-    model?: string;
+    model: string | null;
     reason: string;
 };
 
@@ -248,8 +248,8 @@ export type ApiKeyCreateResult = {
 export type AccountClassChange = {
     account_class: string;
     account_class_reason: string;
-    override?: string;
-    previous_override?: string;
+    override: string | null;
+    previous_override: string | null;
 };
 
 export type AchievementCatalogItemV3 = {
@@ -294,7 +294,7 @@ export type AchievementDetails = {
 
 export type AchievementProgressV3 = {
     achievement_id: string;
-    current?: number;
+    current: number | null;
     metric: string;
     target: number;
 };
@@ -393,7 +393,7 @@ export type AdminBroadcastRequest = {
 export type AdminContentItem = {
     content_source: string;
     content_type: string;
-    created_at?: string;
+    created_at: string | null;
     created_by?: string;
     description?: string;
     external_id: string;
@@ -407,7 +407,7 @@ export type AdminContentItem = {
     status: string;
     thumbnail_url?: string;
     title: string;
-    updated_at?: string;
+    updated_at: string | null;
     updated_by?: string;
     version_count: number;
     view_count: number;
@@ -482,7 +482,7 @@ export type AdminDigestSettings = {
 
 export type AdminDigestSettingsRequest = {
     send_all_clear: boolean;
-    send_hour_local?: number;
+    send_hour_local?: number | null;
     subscribed: boolean;
     timezone?: string;
 };
@@ -673,7 +673,7 @@ export type AgentExercise = {
     item_id: string;
     item_term: string;
     item_type: string;
-    judge_quality?: number;
+    judge_quality: number | null;
     learners_exposed_30d: number;
     level?: string;
     origin_type?: string;
@@ -683,7 +683,7 @@ export type AgentExercise = {
     retired_reason?: string;
     status: string;
     times_served: number;
-    updated_at?: string;
+    updated_at: string | null;
 };
 
 export type AgentFocusArea = {
@@ -699,7 +699,7 @@ export type AgentFocusClaim = {
 
 export type AgentFocusItem = {
     area: string;
-    claim?: AgentFocusClaim;
+    claim: AgentFocusClaim | null;
     flag_note: string;
     flagged: boolean;
     item_id: string;
@@ -779,7 +779,7 @@ export type AgentMarkRow = {
     id: number;
     item_id: string;
     link?: string;
-    note?: string;
+    note: string | null;
     title?: string;
     verdict: string;
 };
@@ -868,7 +868,7 @@ export type AgentReviewsRequest = {
 };
 
 export type AgentRoadmapChapter = {
-    description?: string;
+    description: string | null;
     id: string;
     learning_objectives: unknown;
     lesson_count: number;
@@ -912,8 +912,8 @@ export type AgentRoadmapEdit = {
 
 export type AgentRoadmapLesson = {
     category: string;
-    cefr_level?: string;
-    chapter_id?: string;
+    cefr_level: string | null;
+    chapter_id: string | null;
     difficulty_level: string;
     estimated_duration_minutes: number;
     id: string;
@@ -928,10 +928,10 @@ export type AgentRoadmapLesson = {
 
 export type AgentRoadmapLessonDetail = {
     category: string;
-    cefr_level?: string;
-    chapter_id?: string;
-    chapter_title?: string;
-    description?: string;
+    cefr_level: string | null;
+    chapter_id: string | null;
+    chapter_title: string | null;
+    description: string | null;
     difficulty_level: string;
     estimated_duration_minutes: number;
     id: string;
@@ -939,21 +939,21 @@ export type AgentRoadmapLessonDetail = {
     item_ref?: string;
     kind: string;
     lesson_content: unknown;
-    level_id?: string;
-    level_title?: string;
+    level_id: string | null;
+    level_title: string | null;
     position: number;
     status: string;
     step_count: number;
     title: string;
-    track_id?: string;
-    track_title?: string;
+    track_id: string | null;
+    track_title: string | null;
     videos: Array<AgentRoadmapVideo>;
 };
 
 export type AgentRoadmapLevel = {
-    cefr_level?: string;
+    cefr_level: string | null;
     chapter_count: number;
-    description?: string;
+    description: string | null;
     id: string;
     position: number;
     status: string;
@@ -985,7 +985,7 @@ export type AgentRoadmapOutlineLesson = {
 };
 
 export type AgentRoadmapOutlineLevel = {
-    cefr_level?: string;
+    cefr_level: string | null;
     chapters: Array<AgentRoadmapOutlineChapter>;
     id: string;
     position: number;
@@ -994,7 +994,7 @@ export type AgentRoadmapOutlineLevel = {
 };
 
 export type AgentRoadmapTrack = {
-    description?: string;
+    description: string | null;
     id: string;
     level_count: number;
     position: number;
@@ -1055,7 +1055,7 @@ export type AgentVideoCreateRequest = {
 export type AgentVideoDetail = {
     caption_locales: Array<string>;
     caption_review?: unknown;
-    captions?: AgentVideoCaptions;
+    captions: AgentVideoCaptions | null;
     created_at: string;
     created_by_agent_key?: string;
     description: string;
@@ -1348,18 +1348,18 @@ export type ArticleVersionIngestionWire = {
     brand_id: string;
     content_data: unknown;
     content_hash: string;
-    difficulty_score?: number;
-    fetched_at?: string;
+    difficulty_score: number | null;
+    fetched_at: string | null;
     is_latest: boolean;
     is_premium: boolean;
     learning_language_code: string;
     locale: string;
     original_content_text: string;
     processing_status: string;
-    publication_date?: string;
+    publication_date: string | null;
     source_url: string;
     support_language_code: string;
-    thumbnail_media_id?: string;
+    thumbnail_media_id: string | null;
     title: string;
     translation: unknown;
     translation_fallback: boolean;
@@ -1406,7 +1406,7 @@ export type ArticleVersionOccurrenceContentService = {
     kpt_rule_applied?: string;
     occurrence_id: string;
     occurrence_type: string;
-    original_token_phrase?: string;
+    original_token_phrase?: string | null;
     paragraph_id: string;
     pick_reason?: string;
     sentence_text?: string;
@@ -1484,11 +1484,11 @@ export type Attribution = {
 };
 
 export type Audience = {
-    archived_at?: string;
+    archived_at: string | null;
     count?: number;
     counted_at?: string;
     created_at: string;
-    created_by?: string;
+    created_by: string | null;
     definition: unknown;
     description: string;
     id: string;
@@ -1527,8 +1527,8 @@ export type AudiencePreviewRequest = {
 
 export type AudienceWrite = {
     definition: unknown;
-    description?: string;
-    name?: string;
+    description?: string | null;
+    name?: string | null;
 };
 
 export type AudioCredit = {
@@ -1558,15 +1558,15 @@ export type AuditLogsListResponse = {
 };
 
 export type AuditRow = {
-    actor?: string;
-    completed_at?: string;
+    actor: string | null;
+    completed_at: string | null;
     gcs_purged: boolean;
     id: string;
     media_id: string;
-    profile?: string;
+    profile: string | null;
     reason: string;
     requested_at: string;
-    subject_user_id?: string;
+    subject_user_id: string | null;
 };
 
 export type AvailableLocales = {
@@ -1705,15 +1705,15 @@ export type BaseWordReviewResult = {
     example_sentences: Array<BaseWordExample>;
     exercises_restored: number;
     exercises_retired: number;
-    fact_en?: string;
-    fact_source_url?: string;
-    meaning?: string;
-    meaning_locked_at?: string;
+    fact_en: string | null;
+    fact_source_url: string | null;
+    meaning: string | null;
+    meaning_locked_at: string | null;
     meaning_source: 'human' | 'curated' | 'ingest' | 'llm' | 'lookup' | 'heuristic' | null;
-    notes?: string;
-    part_of_speech?: string;
-    retire_reason?: string;
-    retired_at?: string;
+    notes: string | null;
+    part_of_speech: string | null;
+    retire_reason: string | null;
+    retired_at: string | null;
     status: 'active' | 'quarantined' | 'retired';
     term: string;
 };
@@ -1799,9 +1799,9 @@ export type Beat = {
 };
 
 export type BeatTarget = {
-    lesson_id?: string;
-    scenario_id?: string;
-    video_id?: string;
+    lesson_id: string | null;
+    scenario_id: string | null;
+    video_id: string | null;
     word_ids: Array<string>;
 };
 
@@ -2031,9 +2031,9 @@ export type CampaignValidateResult = {
 
 export type CampaignWindow = {
     effective_status: string;
-    ends_at?: string;
+    ends_at: string | null;
     id: string;
-    starts_at?: string;
+    starts_at: string | null;
     status: string;
 };
 
@@ -2085,7 +2085,7 @@ export type Captions = {
     prepared?: PreparedInfo;
     source_locale: string;
     translation_source?: string;
-    translation_status: unknown;
+    translation_status?: TranslationStatus;
     updated_at: string;
     video_id: string;
 };
@@ -2138,7 +2138,7 @@ export type ChapterTestOutOfferV3 = {
     available: boolean;
     pass_percent: number;
     question_count: number;
-    reason?: string;
+    reason: string | null;
 };
 
 export type ChapterTestOutResultV3 = {
@@ -2370,16 +2370,16 @@ export type CommsCommunicationHistoryListResponse = {
 export type CommsCommunicationLog = {
     CreatedAt: string;
     ID: string;
-    JourneyID?: string;
+    JourneyID: string | null;
     Metadata: {
         [key: string]: unknown;
     };
     Recipient: string;
-    RuleID?: string;
+    RuleID: string | null;
     Status: string;
     TemplateID: string;
     Type: string;
-    UserID?: string;
+    UserID: string | null;
 };
 
 export type CommsCreateJobRequest = {
@@ -2981,12 +2981,12 @@ export type CommsNotificationBackoffState = {
     cross_lane: CommsNotificationLaneBackoff;
     held_lanes: number;
     lanes: Array<CommsNotificationLaneBackoff>;
-    last_active_at?: string;
-    last_reset?: CommsNotificationBackoffReset;
+    last_active_at: string | null;
+    last_reset: CommsNotificationBackoffReset | null;
     preferences: CommsNotificationPreferencesView;
     proactive_held: boolean;
     recently_active: boolean;
-    timezone_offset_minutes?: number;
+    timezone_offset_minutes: number | null;
     user_id: string;
 };
 
@@ -3028,8 +3028,8 @@ export type CommsNotificationLaneBackoff = {
     held: boolean;
     label: string;
     lane: string;
-    last_push_at?: string;
-    next_probe_at?: string;
+    last_push_at: string | null;
+    next_probe_at: string | null;
     probe_due: boolean;
     status: 'clear' | 'watching' | 'held' | 'probe_due' | 'learner_active';
     status_text: string;
@@ -3043,7 +3043,7 @@ export type CommsNotificationLanePeriod = {
     failed: number;
     inbox_only: number;
     learners: number;
-    open_rate?: number;
+    open_rate: number | null;
     opened: number;
     suppressed: number;
     suppressed_by_reason: Array<CommsNotificationReasonCount>;
@@ -3051,8 +3051,8 @@ export type CommsNotificationLanePeriod = {
 
 export type CommsNotificationLaneRecurrence = {
     breaches: Array<string>;
-    budget_duplicate_pct?: number;
-    budget_week_recurrence_users?: number;
+    budget_duplicate_pct: number | null;
+    budget_week_recurrence_users: number | null;
     duplicate_pct: number;
     open_pct: number;
     over_budget: boolean;
@@ -3068,7 +3068,7 @@ export type CommsNotificationLaneStats = {
     lane: string;
     last_30_days: CommsNotificationLanePeriod;
     last_7_days: CommsNotificationLanePeriod;
-    recurrence?: CommsNotificationLaneRecurrence;
+    recurrence: CommsNotificationLaneRecurrence | null;
 };
 
 export type CommsNotificationLaneStatsResponse = {
@@ -3145,7 +3145,7 @@ export type CommsNotificationSegmentList = {
 export type CommsNotificationTimeline = {
     entries: Array<CommsNotificationTimelineEntry>;
     limit: number;
-    timezone_offset_minutes?: number;
+    timezone_offset_minutes: number | null;
     user_id: string;
 };
 
@@ -3157,7 +3157,7 @@ export type CommsNotificationTimelineEntry = {
     lane_label: string;
     notification_type: string;
     opened: boolean;
-    opened_at?: string;
+    opened_at: string | null;
     outcome: 'delivered' | 'inbox_only' | 'suppressed' | 'failed' | 'expired' | 'pending' | 'unknown';
     outcome_label: string;
     reason_code: string;
@@ -3450,23 +3450,23 @@ export type CommunicationLog = {
     ContentID: string;
     ContentType: string;
     CreatedAt: string;
-    DeliveryID?: string;
+    DeliveryID: string | null;
     EventType: string;
     ID: string;
-    JourneyID?: string;
+    JourneyID: string | null;
     Metadata: {
         [key: string]: unknown;
     };
     Outcome: string;
     OutcomeReason: string;
     Recipient: string;
-    RuleID?: string;
+    RuleID: string | null;
     Source: string;
     Status: string;
     SuppressRepeatedCopy: boolean;
     TemplateID: string;
     Type: string;
-    UserID?: string;
+    UserID: string | null;
 };
 
 export type CompleteRoadmapStepRequest = {
@@ -3507,7 +3507,7 @@ export type ConceptHubCore = {
     common_mistakes: Array<CommonMistake>;
     examples: Array<ExampleSentencePairCms>;
     explanation_html: string;
-    image_url?: string;
+    image_url: string | null;
     in_the_wild: Array<ConceptHubSentenceExample>;
 };
 
@@ -3544,14 +3544,14 @@ export type ConceptHubGenerationJobResponse = {
 };
 
 export type ConceptHubGenerationJobV3 = {
-    concept_hub_id?: string;
+    concept_hub_id: string | null;
     concept_id: string;
     error?: string;
-    error_message?: string;
+    error_message: string | null;
     job_id: string;
     job_type: 'concept_hub' | 'concept_hub_enrichment';
-    preview?: ConceptHubPreviewV3;
-    stage?: string;
+    preview: ConceptHubPreviewV3 | null;
+    stage: string | null;
     status: 'queued' | 'running' | 'preview_ready' | 'publishing' | 'published' | 'failed';
 };
 
@@ -3644,7 +3644,7 @@ export type ConceptHubResponse = {
     category?: string;
     cefr_level?: string;
     core_content?: ConceptHubCore;
-    description?: string;
+    description: string | null;
     enrichment_completed_at?: string;
     enrichment_error_message?: string;
     enrichment_started_at?: string;
@@ -3761,10 +3761,10 @@ export type ContentVersionStatusResponse = {
 
 export type ContextualLearningOpportunity = {
     article_id: string;
-    context_snippet?: string;
+    context_snippet: string | null;
     opportunity_id: string;
     reason: string;
-    suggested_exercise_types?: Array<string>;
+    suggested_exercise_types: Array<string> | null;
     target_item_display_text: string;
     target_item_id: string;
     target_item_type: 'BaseWord' | 'GrammarConcept';
@@ -3772,36 +3772,36 @@ export type ContextualLearningOpportunity = {
 };
 
 export type ContinueDevice = {
-    name?: string;
+    name: string | null;
     platform: string;
     this_device: boolean;
 };
 
 export type ContinueEntry = {
     device: ContinueDevice;
-    image_url?: string;
+    image_url: string | null;
     item_id: string;
     kind: string;
     position: unknown;
     progress: number;
-    subtitle?: string;
+    subtitle: string | null;
     title: string;
     updated_at: string;
 };
 
 export type ContinueRequest = {
     finished: boolean;
-    image_url?: string;
+    image_url?: string | null;
     item_id: string;
     kind: 'lesson' | 'article' | 'reader' | 'video';
     position: unknown;
     progress: number;
-    subtitle?: string;
+    subtitle?: string | null;
     title: string;
 };
 
 export type ContinueResponse = {
-    item?: ContinueEntry;
+    item: ContinueEntry | null;
     recent: Array<ContinueEntry>;
 };
 
@@ -4087,10 +4087,10 @@ export type ConvoCreateScenarioRequest = {
 
 export type ConvoCreateVoiceAgentRequest = {
     avatar_media_id?: string;
-    avatar_url?: string;
-    description?: string;
-    gender?: string;
-    is_active?: boolean;
+    avatar_url?: string | null;
+    description?: string | null;
+    gender?: string | null;
+    is_active?: boolean | null;
     language: string;
     language_code?: string;
     name: string;
@@ -4336,7 +4336,7 @@ export type CreateJobRequest = {
         [key: string]: unknown;
     };
     notification_type: string;
-    scheduled_at?: string;
+    scheduled_at?: string | null;
     target_ids: Array<string>;
     target_type: string;
     title: string;
@@ -4361,16 +4361,16 @@ export type CreateNamespaceRequest = {
 };
 
 export type CreateOfferCohortRequest = {
-    audience_id?: string;
-    cooldown_days?: number;
-    holdout_pct?: number;
+    audience_id?: string | null;
+    cooldown_days?: number | null;
+    holdout_pct?: number | null;
     name: string;
-    offer_hours?: number;
-    percent_off?: number;
+    offer_hours?: number | null;
+    percent_off?: number | null;
     plan: string;
     reason: string;
-    round_every_days?: number;
-    round_size?: number;
+    round_every_days?: number | null;
+    round_size?: number | null;
     template_campaign_id: string;
 };
 
@@ -4394,9 +4394,9 @@ export type CreatePartnerCodeRequest = {
     android_offer_tag: string;
     code: string;
     discount_percent: number;
-    ends_at?: string;
+    ends_at?: string | null;
     ios_offer_code: string;
-    starts_at?: string;
+    starts_at?: string | null;
     web_discount_code: string;
 };
 
@@ -4409,8 +4409,8 @@ export type CreatePartnerRequest = {
     contact_email: string;
     legal_name: string;
     name: string;
-    share_bps?: number;
-    share_window_months?: number;
+    share_bps?: number | null;
+    share_window_months?: number | null;
 };
 
 export type CreatePromoCampaignRequest = {
@@ -4610,19 +4610,19 @@ export type CurriculumTrackUpsertRequest = {
 };
 
 export type CurriculumTrackV3 = {
-    audience?: string;
+    audience: string | null;
     cefr_levels: Array<string>;
     chapter_count: number;
-    color_hex?: string;
-    description?: string;
-    icon_emoji?: string;
+    color_hex: string | null;
+    description: string | null;
+    icon_emoji: string | null;
     id: string;
     is_recommended: boolean;
-    label?: string;
+    label: string | null;
     level_count: number;
     slug: string;
-    thumbnail_media_id?: string;
-    thumbnail_url?: string;
+    thumbnail_media_id: string | null;
+    thumbnail_url: string | null;
     title: string;
     total_lessons: number;
 };
@@ -5002,10 +5002,10 @@ export type DeleteVoiceAgentResponse = {
 };
 
 export type Device = {
-    app_version?: string;
+    app_version: string | null;
     id: string;
     last_active_at: string;
-    name?: string;
+    name: string | null;
     platform: string;
     push_enabled: boolean;
     signed_in_at: string;
@@ -5013,7 +5013,7 @@ export type Device = {
 };
 
 export type DevicePreferences = {
-    device_id: string;
+    device_id?: string;
     notifications: NotificationPreferences;
     sound_enabled: boolean;
     support_language_code: string;
@@ -5259,27 +5259,27 @@ export type DictionaryWordForm = {
 export type DiscountCampaign = {
     android_offer_tag: string;
     art_url: string;
-    audience_id?: string;
+    audience_id: string | null;
     claim_only: boolean;
     copy: Array<DiscountCampaignCopy>;
     created_at: string;
-    created_by?: string;
+    created_by: string | null;
     effective_status: string;
     eligibility: string;
-    ends_at?: string;
+    ends_at: string | null;
     id: string;
     ios_mechanism: string;
     ios_offer_ref: string;
     kind: string;
     name: string;
     offers: Array<DiscountCampaignOffer>;
-    percent_off?: number;
+    percent_off: number | null;
     platforms: Array<string>;
     rc_web_discount_code: string;
-    starts_at?: string;
+    starts_at: string | null;
     stats?: DiscountCampaignStats;
     status: string;
-    theme?: DiscountCampaignTheme;
+    theme: DiscountCampaignTheme | null;
     updated_at: string;
 };
 
@@ -5323,28 +5323,28 @@ export type DiscountCampaignTheme = {
 };
 
 export type DiscountCampaignWrite = {
-    android_offer_tag?: string;
-    art_url?: string;
-    audience_id?: string;
-    claim_only?: boolean;
+    android_offer_tag?: string | null;
+    art_url?: string | null;
+    audience_id?: string | null;
+    claim_only?: boolean | null;
     clear_audience?: boolean;
     clear_ends_at?: boolean;
     clear_starts_at?: boolean;
     clear_theme?: boolean;
-    copy?: Array<DiscountCampaignCopy>;
-    eligibility?: string;
-    ends_at?: string;
-    ios_mechanism?: string;
-    ios_offer_ref?: string;
-    kind?: string;
-    name?: string;
-    offers?: Array<DiscountCampaignOffer>;
-    percent_off?: number;
-    platforms?: Array<string>;
-    rc_web_discount_code?: string;
-    starts_at?: string;
-    status?: string;
-    theme?: DiscountCampaignTheme;
+    copy?: Array<DiscountCampaignCopy> | null;
+    eligibility?: string | null;
+    ends_at?: string | null;
+    ios_mechanism?: string | null;
+    ios_offer_ref?: string | null;
+    kind?: string | null;
+    name?: string | null;
+    offers?: Array<DiscountCampaignOffer> | null;
+    percent_off?: number | null;
+    platforms?: Array<string> | null;
+    rc_web_discount_code?: string | null;
+    starts_at?: string | null;
+    status?: string | null;
+    theme?: DiscountCampaignTheme | null;
 };
 
 export type DomainCount = {
@@ -5412,7 +5412,7 @@ export type EffectiveUserLimitsResponse = {
 };
 
 export type Email = {
-    campaign_id?: string;
+    campaign_id: string | null;
     copy: {
         [key: string]: EmailCopy;
     };
@@ -5553,14 +5553,14 @@ export type Event = {
     created_at: string;
     detail: string;
     id: number;
-    profile_id?: string;
+    profile_id: string | null;
 };
 
 export type ExamItem = {
     audio: unknown;
     content: unknown;
     created_at: string;
-    duration_seconds?: number;
+    duration_seconds: number | null;
     enabled: boolean;
     exam_key: string;
     format: string;
@@ -5568,13 +5568,13 @@ export type ExamItem = {
     judge: unknown;
     kind: string;
     level: string;
-    play_count?: number;
+    play_count: number | null;
     position: number;
     questions: unknown;
     review_note: string;
     review_status: string;
-    reviewed_at?: string;
-    reviewed_by?: string;
+    reviewed_at: string | null;
+    reviewed_by: string | null;
     source: unknown;
     title: string;
     title_en: string;
@@ -5615,7 +5615,7 @@ export type ExamPrepAttempt = {
     id: string;
     meets_target: boolean;
     score: number;
-    seconds?: number;
+    seconds: number | null;
     set_id: string;
     task_kind: string;
     topic: string;
@@ -5701,24 +5701,24 @@ export type ExamPrepExamReadiness = {
 };
 
 export type ExamPrepItem = {
-    audio_url?: string;
-    duration_seconds?: number;
+    audio_url: string | null;
+    duration_seconds: number | null;
     exam_key: string;
     format: string;
     id: string;
     instruction: string;
     kind: string;
     level: string;
-    play_count?: number;
+    play_count: number | null;
     questions: Array<ExamPrepQuestion>;
     source: ExamPrepItemSource;
-    speakers?: Array<ExamPrepSpeaker>;
-    text?: string;
+    speakers: Array<ExamPrepSpeaker> | null;
+    text: string | null;
     title: string;
     title_en: string;
     topic: string;
     word_count: number;
-    writing?: ExamPrepWritingTask;
+    writing: ExamPrepWritingTask | null;
 };
 
 export type ExamPrepItemDone = {
@@ -5732,20 +5732,20 @@ export type ExamPrepItemSource = {
 };
 
 export type ExamPrepItemSummary = {
-    done?: ExamPrepItemDone;
-    duration_seconds?: number;
+    done: ExamPrepItemDone | null;
+    duration_seconds: number | null;
     exam_key: string;
     format: string;
     id: string;
     kind: string;
     level: string;
-    minutes?: number;
-    play_count?: number;
+    minutes: number | null;
+    play_count: number | null;
     question_count: number;
     title: string;
     topic: string;
     word_count: number;
-    words?: Array<number>;
+    words: Array<number> | null;
 };
 
 export type ExamPrepItemsResponse = {
@@ -5767,7 +5767,7 @@ export type ExamPrepLongDebriefResponse = {
     kind: string;
     meets_target: boolean;
     min_words: number;
-    option_id?: string;
+    option_id: string | null;
     points: Array<ExamPrepPointResult>;
     prompt_id: string;
     score: number;
@@ -5809,10 +5809,10 @@ export type ExamPrepLongSpeechResponse = {
 };
 
 export type ExamPrepMockCurrentResponse = {
-    mock?: ExamPrepMockTest;
+    mock: ExamPrepMockTest | null;
     mock_limit_exempt: boolean;
     mocks_started: number;
-    plan?: ExamPrepMockPlan;
+    plan: ExamPrepMockPlan | null;
 };
 
 export type ExamPrepMockPart = {
@@ -5835,17 +5835,17 @@ export type ExamPrepMockPartPlan = {
 
 export type ExamPrepMockPartResult = {
     budget_seconds: number;
-    correct?: number;
-    level?: number;
-    meets_target?: boolean;
-    not_enough?: 'not_done' | 'too_few' | 'not_graded';
+    correct: number | null;
+    level: number | null;
+    meets_target: boolean | null;
+    not_enough: 'not_done' | 'too_few' | 'not_graded' | null;
     part: string;
     status: 'todo' | 'running' | 'paused' | 'done' | 'time_up';
     tasks_done: number;
     tasks_total: number;
-    total?: number;
+    total: number | null;
     used_seconds: number;
-    weakest_criterion?: string;
+    weakest_criterion: string | null;
 };
 
 export type ExamPrepMockPlan = {
@@ -5871,11 +5871,11 @@ export type ExamPrepMockResult = {
 export type ExamPrepMockTask = {
     kind: string;
     ref: string;
-    title?: string;
+    title: string | null;
 };
 
 export type ExamPrepMockTest = {
-    current_part?: string;
+    current_part: string | null;
     exam_key: string;
     id: string;
     left_out: Array<{
@@ -5891,21 +5891,21 @@ export type ExamPrepNextTask = {
     kind: string;
     reason: 'not_done' | 'weakest_topic';
     ref: string;
-    title?: string;
-    topic?: string;
+    title: string | null;
+    topic: string | null;
 };
 
 export type ExamPrepPartReadiness = {
     by_kind: Array<ExamPrepKindCount>;
     estimated: boolean;
-    grade_estimate?: number;
+    grade_estimate: number | null;
     graded: boolean;
     levels: Array<ExamPrepRecentAttempt>;
     max_level: number;
-    mean_score?: number;
+    mean_score: number | null;
     meets_target: boolean;
     more_needed: number;
-    next_task?: ExamPrepNextTask;
+    next_task: ExamPrepNextTask | null;
     part: string;
     recent: Array<ExamPrepRecentAttempt>;
     target_grade: number;
@@ -5931,7 +5931,7 @@ export type ExamPrepPracticeNext = {
 
 export type ExamPrepQuestion = {
     id: string;
-    options?: Array<ExamPrepQuestionOption>;
+    options: Array<ExamPrepQuestionOption> | null;
     prompt: string;
     prompt_en: string;
     type: string;
@@ -5992,19 +5992,19 @@ export type ExamPrepSubmitResponse = {
     correct: number;
     item_id: string;
     results: Array<ExamPrepQuestionResult>;
-    text?: string;
+    text: string | null;
     total: number;
-    transcript?: Array<ExamPrepTranscriptTurn>;
+    transcript: Array<ExamPrepTranscriptTurn> | null;
 };
 
 export type ExamPrepTask = {
-    answer_seconds?: number;
+    answer_seconds: number | null;
     kind: string;
-    prep_seconds?: number;
+    prep_seconds: number | null;
     ref: string;
-    title?: string;
-    topic?: string;
-    why?: string;
+    title: string | null;
+    topic: string | null;
+    why: string | null;
 };
 
 export type ExamPrepTranscriptTurn = {
@@ -6065,7 +6065,7 @@ export type ExerciseDeckHeader = {
     deck_id: string;
     difficulty: number;
     exercise_count: number;
-    theme_thumbnail?: string;
+    theme_thumbnail: string | null;
     title: string;
 };
 
@@ -6085,18 +6085,18 @@ export type Exit = {
 
 export type Experiment = {
     arms: Array<ExperimentArm>;
-    audience_id?: string;
+    audience_id: string | null;
     created_at: string;
-    decision?: string;
+    decision: string | null;
     hypothesis: string;
     id: string;
     key: string;
-    min_app_version?: string;
+    min_app_version: string | null;
     name: string;
     platforms: Array<string>;
-    started_at?: string;
+    started_at: string | null;
     status: string;
-    stopped_at?: string;
+    stopped_at: string | null;
     summary: ExperimentSummary;
     surface: string;
     traffic_pct: number;
@@ -6132,7 +6132,7 @@ export type ExperimentArmResult = {
     refund_rate: number;
     revenue_eur: number;
     revenue_per_exposed_eur: number;
-    vs_control?: ExperimentVsControl;
+    vs_control: ExperimentVsControl | null;
 };
 
 export type ExperimentList = {
@@ -6145,8 +6145,8 @@ export type ExperimentResults = {
         [key: string]: string;
     };
     experiment_id: string;
-    needed_per_arm?: number;
-    since?: string;
+    needed_per_arm: number | null;
+    since: string | null;
     verdict: ExperimentVerdict;
 };
 
@@ -6156,7 +6156,7 @@ export type ExperimentSummary = {
 };
 
 export type ExperimentVerdict = {
-    arm?: string;
+    arm: string | null;
     status: string;
     text: string;
 };
@@ -6169,15 +6169,15 @@ export type ExperimentVsControl = {
 };
 
 export type ExperimentWrite = {
-    arms?: Array<ExperimentArm>;
+    arms?: Array<ExperimentArm> | null;
     audience_id: unknown;
-    decision?: string;
-    hypothesis?: string;
-    key?: string;
-    min_app_version?: string;
-    name?: string;
-    platforms?: Array<string>;
-    traffic_pct?: number;
+    decision?: string | null;
+    hypothesis?: string | null;
+    key?: string | null;
+    min_app_version?: string | null;
+    name?: string | null;
+    platforms?: Array<string> | null;
+    traffic_pct?: number | null;
 };
 
 export type FeatureCheckAndIncrementResponse = {
@@ -6419,8 +6419,8 @@ export type FeedbackMessage = {
     created_at: string;
     feedback_id: string;
     id: string;
-    media?: FeedbackMessageMedia;
-    read_at?: string;
+    media: FeedbackMessageMedia | null;
+    read_at: string | null;
     sender_type: 'user' | 'admin';
 };
 
@@ -6429,8 +6429,8 @@ export type FeedbackMessageCms = {
     created_at: string;
     feedback_id: string;
     id: string;
-    media?: MediaRef;
-    read_at?: string;
+    media: MediaRef | null;
+    read_at: string | null;
     sender_type: 'user' | 'admin';
 };
 
@@ -6441,18 +6441,18 @@ export type FeedbackMessageCreateRequest = {
 
 export type FeedbackMessageCreateRequestUserService = {
     body: string;
-    media_id?: string;
-    sender_id?: string;
+    media_id?: string | null;
+    sender_id?: string | null;
     sender_type: string;
 };
 
 export type FeedbackMessageList = {
-    feedback_user_id?: string;
+    feedback_user_id: string | null;
     items: Array<FeedbackMessageCms>;
 };
 
 export type FeedbackMessageListResponse = {
-    feedback_user_id?: string;
+    feedback_user_id: string | null;
     items: Array<FeedbackMessageUserService>;
 };
 
@@ -6473,7 +6473,7 @@ export type FeedbackMessageUserService = {
     feedback_id: string;
     id: string;
     media?: MediaRef;
-    read_at?: string;
+    read_at: string | null;
     sender_type: string;
 };
 
@@ -6514,8 +6514,8 @@ export type FeedbackReplyDraftPutRequest = {
 };
 
 export type FeedbackReplyDraftView = {
-    draft?: FeedbackReplyDraft;
-    feedback_user_id?: string;
+    draft: FeedbackReplyDraft | null;
+    feedback_user_id: string | null;
     messages: Array<FeedbackMessageCms>;
 };
 
@@ -6749,17 +6749,17 @@ export type GitHubLoginRequest = {
 };
 
 export type GlobalOverride = {
-    activity_window_days?: number;
-    cross_lane_probe_days?: number;
-    cross_lane_window?: number;
-    daily_cap?: number;
-    disengagement_probe_days?: number;
-    disengagement_window?: number;
-    open_grace_hours?: number;
-    proactive_daily_limit?: number;
-    proactive_weekly_limit?: number;
-    quiet_hours_end_local?: number;
-    quiet_hours_start_local?: number;
+    activity_window_days?: number | null;
+    cross_lane_probe_days?: number | null;
+    cross_lane_window?: number | null;
+    daily_cap?: number | null;
+    disengagement_probe_days?: number | null;
+    disengagement_window?: number | null;
+    open_grace_hours?: number | null;
+    proactive_daily_limit?: number | null;
+    proactive_weekly_limit?: number | null;
+    quiet_hours_end_local?: number | null;
+    quiet_hours_start_local?: number | null;
 };
 
 export type GlobalRuleUpdateRequest = {
@@ -6936,7 +6936,7 @@ export type GrowthCancellationReason = {
 
 export type GrowthCancellations = {
     billing_issues: number;
-    data_since?: string;
+    data_since: string | null;
     definitions: {
         [key: string]: string;
     };
@@ -6946,7 +6946,7 @@ export type GrowthCancellations = {
 
 export type GrowthCharge = {
     amount: number;
-    amount_eur?: number;
+    amount_eur: number | null;
     attribution: string;
     campaign_id?: string;
     campaign_name?: string;
@@ -6965,7 +6965,7 @@ export type GrowthCharge = {
     refunded_at?: string;
     status: string;
     store: string;
-    will_renew?: boolean;
+    will_renew: boolean | null;
 };
 
 export type GrowthCharges = {
@@ -7038,7 +7038,7 @@ export type GrowthFxRateList = {
 
 export type GrowthKpis = {
     active_subscribers: number;
-    cancelling?: number;
+    cancelling: number | null;
     charges: number;
     churned: number;
     mrr_eur: number;
@@ -7079,11 +7079,11 @@ export type GrowthLearnerLanguages = {
     from: string;
     matrix: Array<GrowthLearnerLanguageCell>;
     new_in_window: number;
-    platform?: string;
+    platform: string | null;
     to: string;
     total_paying: number;
     unattributed: GrowthLanguageUnattributed;
-    will_not_renew?: number;
+    will_not_renew: number | null;
 };
 
 export type GrowthOverview = {
@@ -7095,14 +7095,14 @@ export type GrowthOverview = {
     excluded: GrowthExcluded;
     from: string;
     kpis: GrowthKpis;
-    platform?: string;
+    platform: string | null;
     previous: GrowthKpis;
     series: Array<GrowthSeriesPoint>;
     to: string;
 };
 
 export type GrowthOverviewDataSince = {
-    refunds?: string;
+    refunds: string | null;
 };
 
 export type GrowthRefund = {
@@ -7235,7 +7235,7 @@ export type InAppNudgeStateTransition = {
 };
 
 export type Inbox = {
-    campaign_id?: string;
+    campaign_id: string | null;
     copy: {
         [key: string]: PushCopy;
     };
@@ -7377,7 +7377,7 @@ export type JoinSessionResponse = {
 };
 
 export type Journey = {
-    audience_id?: string;
+    audience_id: string | null;
     created_at: string;
     daily?: Array<DailyCount>;
     exit: Exit;
@@ -7414,8 +7414,8 @@ export type JourneyResultsArm = {
     eligible_48h: number;
     eligible_7d: number;
     entered: number;
-    return_rate_48h?: number;
-    return_rate_7d?: number;
+    return_rate_48h: number | null;
+    return_rate_7d: number | null;
     returned_48h: number;
     returned_7d: number;
 };
@@ -7426,7 +7426,7 @@ export type JourneyResultsResponse = {
     definitions: {
         [key: string]: string;
     };
-    lift?: Lift;
+    lift: Lift | null;
     lift_needs_entered: number;
     return_lift: JourneyReturnLift;
     sends: Array<JourneyResultsSend>;
@@ -7441,8 +7441,8 @@ export type JourneyResultsSend = {
 };
 
 export type JourneyReturnLift = {
-    within_48h?: Lift;
-    within_7d?: Lift;
+    within_48h: Lift | null;
+    within_7d: Lift | null;
 };
 
 export type JourneySkipReason = {
@@ -7589,7 +7589,7 @@ export type KtvCaptionGenerateRequest = {
 export type KtvCaptionGenerateResponse = {
     description: string;
     title: string;
-    workflow?: KtvWorkflow;
+    workflow: KtvWorkflow | null;
 };
 
 export type KtvEditCanvas = {
@@ -7608,17 +7608,17 @@ export type KtvEditClip = {
     media_asset_id: string;
     out: number;
     speed: number;
-    video_id?: string;
+    video_id: string | null;
     volume: number;
 };
 
 export type KtvEditDocument = {
     canvas: KtvEditCanvas;
-    captions?: KtvEditCaptions;
+    captions: KtvEditCaptions | null;
     clips: Array<KtvEditClip>;
     export: KtvEditExport;
-    music?: KtvEditMusic;
-    outro?: KtvEditOutro;
+    music: KtvEditMusic | null;
+    outro: KtvEditOutro | null;
     version: number;
 };
 
@@ -7722,7 +7722,7 @@ export type KtvGenerationJobFinalizeRequest = {
 };
 
 export type KtvGenerationJobFinalizeResponse = {
-    job?: KtvGenerationJob;
+    job: KtvGenerationJob | null;
     variants?: Array<KtvGeneratedVariant>;
 };
 
@@ -7775,7 +7775,7 @@ export type KtvSocialSheetConfigRequest = {
 
 export type KtvSocialSheetConfigResponse = {
     spreadsheet_id: string;
-    workflow?: KtvWorkflow;
+    workflow: KtvWorkflow | null;
     worksheet: string;
 };
 
@@ -7790,7 +7790,7 @@ export type KtvSocialSheetExportResponse = {
     updated_range?: string;
     updated_rows?: number;
     variant_id: string;
-    workflow?: KtvWorkflow;
+    workflow: KtvWorkflow | null;
     worksheet: string;
 };
 
@@ -7808,7 +7808,7 @@ export type KtvSpeechFixResponse = {
     changed: boolean;
     notes?: string;
     speech_script: string;
-    workflow?: KtvWorkflow;
+    workflow: KtvWorkflow | null;
 };
 
 export type KtvStudioClass = {
@@ -7931,7 +7931,7 @@ export type KtvVariantProcessResponse = {
     profile?: string;
     progress?: number;
     target?: string;
-    variant?: KtvGeneratedVariant;
+    variant: KtvGeneratedVariant | null;
     workflow_id: string;
 };
 
@@ -7989,7 +7989,7 @@ export type KtvWorkflowPromptGenerateRequest = {
 
 export type KtvWorkflowPromptGenerateResponse = {
     prompt: string;
-    workflow?: KtvWorkflow;
+    workflow: KtvWorkflow | null;
 };
 
 export type KtvWorkflowPromptUpdateRequest = {
@@ -8071,7 +8071,7 @@ export type KtvWorkflowSubmitResponse = {
     queued_media_processing: boolean;
     variant_id: string;
     warnings?: Array<string>;
-    workflow?: KtvWorkflow;
+    workflow: KtvWorkflow | null;
 };
 
 export type KieloTvAvailableLocales = {
@@ -8209,12 +8209,12 @@ export type KieloTvEditSocialExport = {
 export type KieloTvEditSource = {
     duration: number;
     original_url: string;
-    peaks?: KieloTvEditPeaks;
+    peaks: KieloTvEditPeaks | null;
     proxy_url: string;
-    sprite?: KieloTvEditSprite;
+    sprite: KieloTvEditSprite | null;
     sprite_url: string;
     title: string;
-    video_id?: string;
+    video_id: string | null;
 };
 
 export type KieloTvEditSprite = {
@@ -8235,7 +8235,7 @@ export type KieloTvEditStateResponse = {
     proxies: {
         [key: string]: KieloTvEditProxy;
     };
-    published?: KieloTvEditPublished;
+    published: KieloTvEditPublished | null;
     renders: KieloTvEditRenders;
     social_export?: KieloTvEditSocialExport;
     sources: {
@@ -8356,7 +8356,7 @@ export type KieloTvPipelineStep = {
 
 export type KieloTvPracticeAnswer = {
     answered_at: string;
-    base_word_id?: string;
+    base_word_id?: string | null;
     chosen: string;
     correct: boolean;
     line_index: number;
@@ -8489,7 +8489,7 @@ export type LlmCandidateRequest = {
     evidence?: string;
     model: string;
     reason: string;
-    share?: number;
+    share?: number | null;
     thinking_budget?: number;
 };
 
@@ -8581,15 +8581,15 @@ export type LlmModelListResponse = {
 };
 
 export type LlmModelRequest = {
-    active?: boolean;
+    active?: boolean | null;
     actor: string;
     actor_kind: string;
     evidence?: string;
-    input_usd_per_mtok?: number;
+    input_usd_per_mtok?: number | null;
     model: string;
-    note?: string;
-    output_usd_per_mtok?: number;
-    price_verified?: boolean;
+    note?: string | null;
+    output_usd_per_mtok?: number | null;
+    price_verified?: boolean | null;
     provider: string;
     reason: string;
 };
@@ -8603,10 +8603,10 @@ export type LlmRevertRequest = {
 };
 
 export type LlmRoute = {
-    candidate_model?: string;
+    candidate_model: string | null;
     candidate_share: number;
     candidate_thinking_budget: number;
-    daily_budget_usd?: number;
+    daily_budget_usd: number | null;
     family: string;
     label: string;
     model: string;
@@ -8624,10 +8624,10 @@ export type LlmRouteChange = {
     after: unknown;
     before: unknown;
     changed_at: string;
-    evidence?: string;
-    family?: string;
+    evidence: string | null;
+    family: string | null;
     id: number;
-    model?: string;
+    model: string | null;
     reason: string;
 };
 
@@ -8668,8 +8668,8 @@ export type LlmUsageRow = {
     family: string;
     hour: string;
     input_tokens: number;
-    latency_ms_p50?: number;
-    latency_ms_p95?: number;
+    latency_ms_p50: number | null;
+    latency_ms_p95: number | null;
     model: string;
     output_tokens: number;
     rejected: number;
@@ -8694,16 +8694,16 @@ export type LandingResponse = {
 };
 
 export type LaneOverride = {
-    apply_frequency_cap?: boolean;
-    apply_quiet_hours?: boolean;
-    cross_lane_ceiling_exempt?: boolean;
-    daily_exclusive_with?: Array<string>;
-    max_per_day?: number;
-    personalize_send_time?: boolean;
-    suppress_repeated_copy?: boolean;
-    suppress_when_disengaged?: boolean;
-    ttl_hours?: number;
-    unknown_timezone_inbox_only?: boolean;
+    apply_frequency_cap?: boolean | null;
+    apply_quiet_hours?: boolean | null;
+    cross_lane_ceiling_exempt?: boolean | null;
+    daily_exclusive_with?: Array<string> | null;
+    max_per_day?: number | null;
+    personalize_send_time?: boolean | null;
+    suppress_repeated_copy?: boolean | null;
+    suppress_when_disengaged?: boolean | null;
+    ttl_hours?: number | null;
+    unknown_timezone_inbox_only?: boolean | null;
 };
 
 export type LaneRuleAuditEntry = {
@@ -8871,19 +8871,19 @@ export type LearnerBilling = {
 export type LearnerClassChange = {
     account_class: string;
     account_class_reason: string;
-    override?: string;
-    previous_override?: string;
+    override: string | null;
+    previous_override: string | null;
 };
 
 export type LearnerConversation = {
     created_at: string;
-    duration_seconds?: number;
-    ended_at?: string;
-    focus?: string;
+    duration_seconds: number | null;
+    ended_at: string | null;
+    focus: string | null;
     id: string;
-    scenario_id?: string;
-    score?: number;
-    started_at?: string;
+    scenario_id: string | null;
+    score: number | null;
+    started_at: string | null;
     status: string;
 };
 
@@ -8908,7 +8908,7 @@ export type LearnerFeatureUsage = {
     feature: string;
     limit: number;
     period: string;
-    reset_date?: string;
+    reset_date: string | null;
     used: number;
 };
 
@@ -8918,13 +8918,13 @@ export type LearnerFeedback = {
 };
 
 export type LearnerLearning = {
-    activity?: LearnerActivity;
+    activity: LearnerActivity | null;
     current_streak_days: number;
     engine_unavailable?: string;
-    exercises_total?: number;
+    exercises_total: number | null;
     longest_streak_days: number;
-    study_minutes?: number;
-    words_learned?: number;
+    study_minutes: number | null;
+    words_learned: number | null;
 };
 
 export type LearnerLevel = {
@@ -8944,7 +8944,7 @@ export type LearnerNotification = {
     created_at: string;
     id: string;
     is_read: boolean;
-    read_at?: string;
+    read_at: string | null;
     title: string;
     type: string;
 };
@@ -8975,13 +8975,13 @@ export type LearnerOverviewBilling = {
 
 export type LearnerPlan = {
     auto_renew: boolean;
-    canceled_at?: string;
+    canceled_at: string | null;
     current_period_status: string;
-    expires_at?: string;
+    expires_at: string | null;
     grant_source: string;
     is_staff_comp: boolean;
     product_id: string;
-    started_at?: string;
+    started_at: string | null;
     status: string;
     store: string;
     subscription_type: string;
@@ -8996,29 +8996,29 @@ export type LearnerProfile = {
     current_streak_days: number;
     email: string;
     entitled: boolean;
-    entitlement_expires_at?: string;
+    entitlement_expires_at: string | null;
     entitlement_source: string;
     entitlement_tier: string;
     id: string;
-    last_active_date?: string;
-    last_meaningful_activity_at?: string;
+    last_active_date: string | null;
+    last_meaningful_activity_at: string | null;
     learning_language: string;
     learning_minutes_goal: number;
     levels: Array<LearnerLevel>;
     longest_streak_days: number;
     name: string;
-    onboarding_completed_at?: string;
+    onboarding_completed_at: string | null;
     role: string;
     skill_level: string;
     support_language: string;
-    timezone_offset_minutes?: number;
+    timezone_offset_minutes: number | null;
 };
 
 export type LearnerProgressSummary = {
     current_streak_days: number;
-    days_since_active?: number;
+    days_since_active: number | null;
     grace_day_used: boolean;
-    last_active_date?: string;
+    last_active_date: string | null;
     longest_streak_days: number;
     study_minutes: number;
 };
@@ -9026,10 +9026,10 @@ export type LearnerProgressSummary = {
 export type LearnerRedemption = {
     code: string;
     grant_days: number;
-    grant_expires_at?: string;
+    grant_expires_at: string | null;
     platform: string;
     redeemed_at: string;
-    revoked_at?: string;
+    revoked_at: string | null;
     via: string;
 };
 
@@ -9103,12 +9103,12 @@ export type LearnerSectionLearnerUsage = {
 };
 
 export type LearnerTransaction = {
-    amount?: number;
+    amount: number | null;
     created_at: string;
     currency: string;
     event_type: string;
     product_id: string;
-    purchased_at?: string;
+    purchased_at: string | null;
     status: string;
     store: string;
     transaction_id: string;
@@ -9389,20 +9389,20 @@ export type ListVideoItem = {
 
 export type LiveKitExhaustRequest = {
     reason: string;
-    until?: string;
+    until?: string | null;
 };
 
 export type LiveKitPoolDesiredResponse = {
-    desired?: Profile;
-    serving?: Profile;
+    desired: Profile | null;
+    serving: Profile | null;
 };
 
 export type LiveKitPoolResponse = {
-    active_profile_id?: string;
+    active_profile_id: string | null;
     month_start: string;
     profiles: Array<ProfileUsage>;
     recent_events: Array<Event>;
-    serving_profile_id?: string;
+    serving_profile_id: string | null;
     totals: LiveKitPoolTotals;
 };
 
@@ -9414,27 +9414,27 @@ export type LiveKitPoolTotals = {
 };
 
 export type LiveKitProfileCreateRequest = {
-    api_key?: string;
-    api_secret?: string;
+    api_key?: string | null;
+    api_secret?: string | null;
     enabled: boolean;
     monthly_participant_minute_limit: number;
     name: string;
-    notes?: string;
+    notes?: string | null;
     priority: number;
-    secret_ref?: string;
+    secret_ref?: string | null;
     url: string;
 };
 
 export type LiveKitProfileUpdateRequest = {
-    api_key?: string;
-    api_secret?: string;
-    enabled?: boolean;
-    monthly_participant_minute_limit?: number;
-    name?: string;
-    notes?: string;
-    priority?: number;
-    secret_ref?: string;
-    url?: string;
+    api_key?: string | null;
+    api_secret?: string | null;
+    enabled?: boolean | null;
+    monthly_participant_minute_limit?: number | null;
+    name?: string | null;
+    notes?: string | null;
+    priority?: number | null;
+    secret_ref?: string | null;
+    url?: string | null;
 };
 
 export type LiveKitServingRequest = {
@@ -9881,7 +9881,7 @@ export type Mindmap = {
     locale: string;
     source_locale: string;
     translation_source?: string;
-    translation_status: unknown;
+    translation_status?: TranslationStatus;
     updated_at: string;
     video_id: string;
 };
@@ -9998,12 +9998,12 @@ export type NotificationBackoffState = {
     cross_lane: NotificationLaneBackoff;
     held_lanes: number;
     lanes: Array<NotificationLaneBackoff>;
-    last_active_at?: string;
-    last_reset?: NotificationBackoffReset;
+    last_active_at: string | null;
+    last_reset: NotificationBackoffReset | null;
     preferences: NotificationPreferencesView;
     proactive_held: boolean;
     recently_active: boolean;
-    timezone_offset_minutes?: number;
+    timezone_offset_minutes: number | null;
     user_id: string;
 };
 
@@ -10031,9 +10031,9 @@ export type NotificationInboxPreferences = {
 
 export type NotificationJob = {
     body: string;
-    completed_at?: string;
+    completed_at: string | null;
     created_at: string;
-    created_by?: string;
+    created_by: string | null;
     data: {
         [key: string]: unknown;
     };
@@ -10046,8 +10046,8 @@ export type NotificationJob = {
     processed_count: number;
     render_language_code?: string;
     resolved_user_ids?: Array<string>;
-    scheduled_at?: string;
-    started_at?: string;
+    scheduled_at: string | null;
+    started_at: string | null;
     status: string;
     success_count: number;
     target_ids: Array<string>;
@@ -10067,8 +10067,8 @@ export type NotificationLaneBackoff = {
     held: boolean;
     label: string;
     lane: string;
-    last_push_at?: string;
-    next_probe_at?: string;
+    last_push_at: string | null;
+    next_probe_at: string | null;
     probe_due: boolean;
     status: 'clear' | 'watching' | 'held' | 'probe_due' | 'learner_active';
     status_text: string;
@@ -10082,7 +10082,7 @@ export type NotificationLanePeriod = {
     failed: number;
     inbox_only: number;
     learners: number;
-    open_rate?: number;
+    open_rate: number | null;
     opened: number;
     suppressed: number;
     suppressed_by_reason: Array<NotificationReasonCount>;
@@ -10090,8 +10090,8 @@ export type NotificationLanePeriod = {
 
 export type NotificationLaneRecurrence = {
     breaches: Array<string>;
-    budget_duplicate_pct?: number;
-    budget_week_recurrence_users?: number;
+    budget_duplicate_pct: number | null;
+    budget_week_recurrence_users: number | null;
     duplicate_pct: number;
     open_pct: number;
     over_budget: boolean;
@@ -10107,7 +10107,7 @@ export type NotificationLaneStats = {
     lane: string;
     last_30_days: NotificationLanePeriod;
     last_7_days: NotificationLanePeriod;
-    recurrence?: NotificationLaneRecurrence;
+    recurrence: NotificationLaneRecurrence | null;
 };
 
 export type NotificationLaneStatsResponse = {
@@ -10188,7 +10188,7 @@ export type NotificationSegmentList = {
 export type NotificationTimeline = {
     entries: Array<NotificationTimelineEntry>;
     limit: number;
-    timezone_offset_minutes?: number;
+    timezone_offset_minutes: number | null;
     user_id: string;
 };
 
@@ -10200,7 +10200,7 @@ export type NotificationTimelineEntry = {
     lane_label: string;
     notification_type: string;
     opened: boolean;
-    opened_at?: string;
+    opened_at: string | null;
     outcome: 'delivered' | 'inbox_only' | 'suppressed' | 'failed' | 'expired' | 'pending' | 'unknown';
     outcome_label: string;
     reason_code: string;
@@ -10225,14 +10225,14 @@ export type NullUuid = {
 };
 
 export type OfferCohort = {
-    audience_id?: string;
+    audience_id: string | null;
     cooldown_days: number;
     created_at: string;
-    created_by?: string;
+    created_by: string | null;
     holdout_pct: number;
     id: string;
     name: string;
-    next_round_at?: string;
+    next_round_at: string | null;
     offer_hours: number;
     percent_off: number;
     plan: string;
@@ -10261,7 +10261,7 @@ export type OfferCohortChange = {
     before: unknown;
     cohort_id: string;
     id: number;
-    operator_id?: string;
+    operator_id: string | null;
     reason: string;
 };
 
@@ -10292,7 +10292,7 @@ export type OfferCohortOfferArm = {
 
 export type OfferCohortPooled = {
     holdout: OfferCohortArm;
-    lift?: OfferCohortLift;
+    lift: OfferCohortLift | null;
     offer: OfferCohortOfferArm;
     open_rounds: number;
     percent_off: number;
@@ -10316,7 +10316,7 @@ export type OfferCohortRoundResult = {
     holdout_count: number;
     holdout_pct: number;
     id: string;
-    lift?: OfferCohortLift;
+    lift: OfferCohortLift | null;
     offer: OfferCohortOfferArm;
     offer_count: number;
     offer_hours: number;
@@ -10468,9 +10468,9 @@ export type Paragraph = {
 };
 
 export type ParagraphEditRequest = {
-    expected_text?: string;
+    expected_text?: string | null;
     reason: string;
-    text?: string;
+    text?: string | null;
 };
 
 export type ParagraphRevertRequest = {
@@ -10624,16 +10624,16 @@ export type PaymentHistoryUserService = {
 
 export type PaywallConfig = {
     default_plan: 'annual' | 'monthly' | 'weekly';
-    experiment_id?: string;
-    headline?: PaywallHeadline;
+    experiment_id: string | null;
+    headline: PaywallHeadline | null;
     plan_order: Array<string>;
     variant: string;
 };
 
 export type PaywallConfigUserService = {
     default_plan: string;
-    experiment_id?: string;
-    headline?: PaywallHeadline;
+    experiment_id: string | null;
+    headline: PaywallHeadline | null;
     plan_order: Array<string>;
     variant: string;
 };
@@ -10644,14 +10644,14 @@ export type PaywallHeadline = {
 };
 
 export type PendingDeletionRow = {
-    deleted_at?: string;
+    deleted_at: string | null;
     legal_hold: boolean;
     media_id: string;
     processing_status: string;
-    profile?: string;
-    storage_bucket?: string;
-    storage_path_prefix?: string;
-    subject_user_id?: string;
+    profile: string | null;
+    storage_bucket: string | null;
+    storage_path_prefix: string | null;
+    subject_user_id: string | null;
 };
 
 export type PendingTransactionEntry = {
@@ -10702,9 +10702,9 @@ export type PlacementItemsV3 = {
 
 export type PlacementTestItem = {
     base_word_id: string;
-    cefr_level?: string;
+    cefr_level: string | null;
     meaning?: string;
-    part_of_speech?: string;
+    part_of_speech: string | null;
     term?: string;
 };
 
@@ -10836,16 +10836,16 @@ export type ProcessedParagraphToken = {
 };
 
 export type Profile = {
-    api_key?: string;
+    api_key: string | null;
     created_at: string;
     enabled: boolean;
-    exhausted_until?: string;
+    exhausted_until: string | null;
     id: string;
     monthly_participant_minute_limit: number;
     name: string;
-    notes?: string;
+    notes: string | null;
     priority: number;
-    secret_ref?: string;
+    secret_ref: string | null;
     serving: boolean;
     status: string;
     updated_at: string;
@@ -11028,17 +11028,17 @@ export type ProfileRunner = {
 };
 
 export type ProfileUsage = {
-    api_key?: string;
+    api_key: string | null;
     created_at: string;
     enabled: boolean;
-    exhausted_until?: string;
+    exhausted_until: string | null;
     id: string;
-    last_probe?: ProbeState;
+    last_probe: ProbeState | null;
     monthly_participant_minute_limit: number;
     name: string;
-    notes?: string;
+    notes: string | null;
     priority: number;
-    secret_ref?: string;
+    secret_ref: string | null;
     serving: boolean;
     status: string;
     updated_at: string;
@@ -11222,7 +11222,7 @@ export type PromoStats = {
 };
 
 export type PronunciationAggregateBody = {
-    score?: number;
+    score?: number | null;
     scorer_version: string;
     scores: unknown;
     status: string;
@@ -11232,15 +11232,15 @@ export type PronunciationCandidateBody = {
     attribution: string;
     audio_sha256: string;
     base_word_id: string;
-    duration_ms?: number;
+    duration_ms?: number | null;
     license: string;
     license_url: string;
-    loudness_lufs?: number;
+    loudness_lufs?: number | null;
     media_url: string;
-    provenance?: PronunciationSourceInput;
+    provenance?: PronunciationSourceInput | null;
     provider: string;
     region: string;
-    snr_db?: number;
+    snr_db?: number | null;
     source: string;
     source_key: string;
     source_url: string;
@@ -11304,17 +11304,17 @@ export type PronunciationKnownWordsBody = {
 
 export type PronunciationRecordingAudioBody = {
     audio_sha256: string;
-    duration_ms?: number;
-    loudness_lufs?: number;
+    duration_ms?: number | null;
+    loudness_lufs?: number | null;
     media_url: string;
-    snr_db?: number;
+    snr_db?: number | null;
 };
 
 export type PronunciationSourceInput = {
     attribution_required: boolean;
     attribution_text: string;
     dialect: string;
-    fetched_at?: string;
+    fetched_at?: string | null;
     file_url: string;
     license_spdx: string;
     license_url: string;
@@ -11380,7 +11380,7 @@ export type PurchaseMatch = {
 };
 
 export type Push = {
-    campaign_id?: string;
+    campaign_id: string | null;
     copy: {
         [key: string]: PushCopy;
     };
@@ -11485,13 +11485,13 @@ export type PushTokensResponse = {
 export type PutContinueRequest = {
     device_token: string;
     finished: boolean;
-    image_url?: string;
+    image_url?: string | null;
     item_id: string;
     kind: string;
     platform: string;
     position: unknown;
     progress: number;
-    subtitle?: string;
+    subtitle?: string | null;
     title: string;
 };
 
@@ -11719,7 +11719,7 @@ export type RecommendationCampaign = {
     content_types: Array<string>;
     cooldown_hours: number;
     created_at: string;
-    created_by?: string;
+    created_by: string | null;
     data_template: {
         [key: string]: unknown;
     };
@@ -11756,7 +11756,7 @@ export type RecommendationCampaignRun = {
     campaign_id: string;
     created_at: string;
     id: string;
-    notification_job_id?: string;
+    notification_job_id: string | null;
     run_date: string;
     scheduled_for: string;
     status: string;
@@ -11810,11 +11810,11 @@ export type RecoveryOffer = {
 };
 
 export type RecoveryOfferResponse = {
-    offer?: RecoveryOffer;
+    offer: RecoveryOffer | null;
 };
 
 export type RecoveryOfferResponseUserService = {
-    offer?: RecoveryOfferView;
+    offer: RecoveryOfferView | null;
 };
 
 export type RecoveryOfferView = {
@@ -11836,13 +11836,13 @@ export type RecoveryVerifyRequest = {
 };
 
 export type RecurringConfusionV3 = {
-    chosen_cue?: string;
+    chosen_cue: string | null;
     chosen_form: string;
-    chosen_term?: string;
-    contrast_tag?: string;
-    correct_cue?: string;
+    chosen_term: string | null;
+    contrast_tag: string | null;
+    correct_cue: string | null;
     correct_form: string;
-    correct_term?: string;
+    correct_term: string | null;
     times: number;
 };
 
@@ -12072,8 +12072,8 @@ export type RelatedVersionsResponseContentService = {
 
 export type RelatedWord = {
     base_word_id: string;
-    cefr_level?: string;
-    part_of_speech?: string;
+    cefr_level: string | null;
+    part_of_speech: string | null;
     similarity_score: number;
     term?: string;
     translation?: string;
@@ -12335,8 +12335,8 @@ export type RoadmapBriefTarget = {
 
 export type RoadmapCompleteLessonV3 = {
     lesson_id: string;
-    practice_recommendation?: NextStepRecommendationV3;
-    practice_session_id?: string;
+    practice_recommendation: NextStepRecommendationV3 | null;
+    practice_session_id: string | null;
     practice_status: 'unavailable' | 'available' | 'started' | 'completed';
     practice_target_source: 'explicit' | 'fallback' | 'unavailable';
     progress: RoadmapLessonProgressV3;
@@ -12344,9 +12344,9 @@ export type RoadmapCompleteLessonV3 = {
 
 export type RoadmapLessonDetailV3 = {
     category: string;
-    cefr_level?: string;
-    chapter_title?: string;
-    description?: string;
+    cefr_level: string | null;
+    chapter_title: string | null;
+    description: string | null;
     difficulty_level: string;
     estimated_duration_minutes: number;
     is_last_in_chapter: boolean;
@@ -12354,18 +12354,18 @@ export type RoadmapLessonDetailV3 = {
         [key: string]: unknown;
     };
     lesson_id: string;
-    next_lesson_in_chapter_id?: string;
-    next_lesson_in_chapter_title?: string;
+    next_lesson_in_chapter_id: string | null;
+    next_lesson_in_chapter_title: string | null;
     order_index: number;
     picks?: Array<RoadmapLessonPickV3>;
-    practice_recommendation?: NextStepRecommendationV3;
+    practice_recommendation: NextStepRecommendationV3 | null;
     practice_status: 'unavailable' | 'available' | 'started' | 'completed';
     practice_target_source: 'explicit' | 'fallback' | 'unavailable';
     progress: RoadmapLessonProgressV3;
     state: 'active' | 'completed';
     targets: Array<RoadmapLessonTargetV3>;
-    thumbnail_media_id?: string;
-    thumbnail_url?: string;
+    thumbnail_media_id: string | null;
+    thumbnail_url: string | null;
     title: string;
 };
 
@@ -12433,9 +12433,9 @@ export type RoadmapLessonHistoryResponse = {
 
 export type RoadmapLessonLearnerPreviewResponse = {
     category: string;
-    cefr_level?: string;
-    chapter_title?: string;
-    description?: string;
+    cefr_level: string | null;
+    chapter_title: string | null;
+    description: string | null;
     estimated_duration_minutes: number;
     is_published: boolean;
     learning_language_code: string;
@@ -12456,31 +12456,31 @@ export type RoadmapLessonOverviewResponse = {
 
 export type RoadmapLessonOverviewRow = {
     attention: number;
-    cefr_level?: string;
-    chapter_id?: string;
-    chapter_title?: string;
+    cefr_level: string | null;
+    chapter_id: string | null;
+    chapter_title: string | null;
     completed: number;
-    completion_rate?: number;
+    completion_rate: number | null;
     is_published: boolean;
     is_video: boolean;
     lesson_id: string;
-    level_id?: string;
-    level_title?: string;
+    level_id: string | null;
+    level_title: string | null;
     lost: number;
     open_reports: number;
     order_index: number;
     reports: number;
-    shape?: string;
+    shape: string | null;
     starts: number;
     step_count: number;
     stop_count: number;
-    stop_step?: number;
-    stop_step_title?: string;
-    stop_step_type?: string;
+    stop_step: number | null;
+    stop_step_title: string | null;
+    stop_step_type: string | null;
     title: string;
-    track_id?: string;
-    track_title?: string;
-    updated_at?: string;
+    track_id: string | null;
+    track_title: string | null;
+    updated_at: string | null;
 };
 
 export type RoadmapLessonPickV3 = {
@@ -12510,12 +12510,12 @@ export type RoadmapLessonProgressV3 = {
 };
 
 export type RoadmapLessonReport = {
-    category?: string;
+    category: string | null;
     created_at: string;
     feedback_id: string;
     message: string;
     status: string;
-    step_index?: number;
+    step_index: number | null;
 };
 
 export type RoadmapLessonRevision = {
@@ -12558,30 +12558,30 @@ export type RoadmapLessonStepStop = {
 
 export type RoadmapLessonSummaryV3 = {
     category: string;
-    cefr_level?: string;
-    chapter_title?: string;
-    description?: string;
+    cefr_level: string | null;
+    chapter_title: string | null;
+    description: string | null;
     difficulty_level: string;
     estimated_duration_minutes: number;
-    kind?: string;
+    kind: string | null;
     lesson_id: string;
     order_index: number;
     progress: RoadmapLessonProgressV3;
     state: 'active' | 'completed';
-    thumbnail_media_id?: string;
-    thumbnail_url?: string;
+    thumbnail_media_id: string | null;
+    thumbnail_url: string | null;
     title: string;
 };
 
 export type RoadmapLessonTarget = {
-    gloss?: string;
+    gloss: string | null;
     item_id: string;
     kind: string;
     term: string;
 };
 
 export type RoadmapLessonTargetV3 = {
-    gloss?: string;
+    gloss: string | null;
     item_id: string;
     kind: 'word' | 'grammar';
     term: string;
@@ -12612,7 +12612,7 @@ export type RoadmapLessonsV3 = {
 };
 
 export type RoadmapProgressV3 = {
-    active_lesson_id?: string;
+    active_lesson_id: string | null;
     completed_lessons: number;
     progress_percent: number;
     total_lessons: number;
@@ -12666,7 +12666,7 @@ export type RoadmapSpeechEvaluationV3 = {
 
 export type RoadmapSpeechSegmentV3 = {
     end_time: number;
-    language_code?: string;
+    language_code: string | null;
     segment_index: number;
     start_time: number;
     text: string;
@@ -12690,7 +12690,7 @@ export type RoadmapStepTtsRequest = {
 export type RoadmapStepTtsStreamSessionV3 = {
     cache_hit: boolean;
     expires_at: string;
-    job_id?: string;
+    job_id: string | null;
     session_id: string;
     text: string;
     token: string;
@@ -13676,7 +13676,7 @@ export type SessionWordScrambleItemV3 = {
 };
 
 export type SetAccountClassRequest = {
-    account_class?: string;
+    account_class?: string | null;
 };
 
 export type SetActiveTrackRequest = {
@@ -13690,7 +13690,7 @@ export type SetDynamicTranslationStatusRequest = {
 };
 
 export type SetLearnerClassRequest = {
-    account_class?: string;
+    account_class?: string | null;
 };
 
 export type SetLegalHoldRequest = {
@@ -16715,10 +16715,10 @@ export type Situation = {
     chapter_id: string;
     done: boolean;
     free: boolean;
-    level?: string;
+    level: string | null;
     life_area: string;
     life_area_title: string;
-    next_beat?: string;
+    next_beat: string | null;
     title: string;
 };
 
@@ -16738,7 +16738,7 @@ export type SituationMapGroup = {
 
 export type SituationMapLevel = {
     done: number;
-    level?: string;
+    level: string | null;
     situations: Array<SituationSummary>;
     total: number;
 };
@@ -16751,7 +16751,7 @@ export type SituationSummary = {
     current: boolean;
     done: boolean;
     free: boolean;
-    level?: string;
+    level: string | null;
     title: string;
 };
 
@@ -16814,7 +16814,7 @@ export type SocialCommentHandover = {
     reason: 'captcha' | 'wall' | 'automation';
     resolution: '' | 'done' | 'skip';
     run_id: string;
-    screenshot_url?: string;
+    screenshot_url: string | null;
     since: string;
     title: string;
 };
@@ -17118,7 +17118,7 @@ export type SocialProfileAdoptResponse = {
 };
 
 export type SocialProfileClaimResponse = {
-    job?: ProfileRunJob;
+    job: ProfileRunJob | null;
 };
 
 export type SocialProfileHeartbeatRequest = {
@@ -17305,7 +17305,7 @@ export type StaleRow = {
     has_owner: boolean;
     media_id: string;
     processing_status: string;
-    profile?: string;
+    profile: string | null;
 };
 
 export type Stats = {
@@ -17376,7 +17376,7 @@ export type StepDiff = {
 };
 
 export type StopExperimentRequest = {
-    decision?: string;
+    decision?: string | null;
 };
 
 export type StorageAdoptRequest = {
@@ -17964,7 +17964,7 @@ export type StoreSyncOffer = {
 export type StoreSyncPlatform = {
     label: string;
     last_error: string;
-    last_synced_at?: string;
+    last_synced_at: string | null;
     offers: Array<StoreSyncOffer>;
     platform: string;
     reason: string;
@@ -17992,9 +17992,9 @@ export type StoreSyncState = {
 };
 
 export type StrandedGuestPlusItem = {
-    expires_at?: string;
+    expires_at: string | null;
     guest_id: string;
-    guest_last_active?: string;
+    guest_last_active: string | null;
     guest_name: string;
     last_move_into?: string;
     last_move_status?: string;
@@ -18004,7 +18004,7 @@ export type StrandedGuestPlusItem = {
     matched_account_id?: string;
     product_id: string;
     receipt_email?: string;
-    started_at?: string;
+    started_at: string | null;
     store: string;
     subscription_id: string;
 };
@@ -18329,7 +18329,7 @@ export type SyncResult = {
 export type TtsBaseWordStreamSession = {
     cache_hit: boolean;
     expires_at: string;
-    job_id?: string;
+    job_id: string | null;
     session_id: string;
     token: string;
 };
@@ -18352,41 +18352,41 @@ export type TtsBucket = {
 };
 
 export type TtsClip = {
-    audio_url?: string;
+    audio_url: string | null;
     entity_id: string;
     job_id: string;
     job_type: string;
     language: string;
-    lesson_id?: string;
-    model?: string;
+    lesson_id: string | null;
+    model: string | null;
     provider: string;
-    related_entity_id?: string;
-    related_entity_type?: string;
-    source?: string;
-    speed?: number;
+    related_entity_id: string | null;
+    related_entity_type: string | null;
+    source: string | null;
+    speed: number | null;
     status: string;
-    step_id?: string;
-    step_index?: number;
+    step_id: string | null;
+    step_index: number | null;
     text: string;
     updated_at: string;
-    voice?: string;
+    voice: string | null;
 };
 
 export type TtsClipsResponse = {
     as_of?: string;
     items: Array<TtsClip>;
-    next_page_key?: string;
+    next_page_key: string | null;
 };
 
 export type TtsElevenLabsBalance = {
-    error?: string;
-    remaining?: number;
-    total?: number;
+    error: string | null;
+    remaining: number | null;
+    total: number | null;
 };
 
 export type TtsFailure = {
     at: string;
-    error?: string;
+    error: string | null;
     job_id: string;
     job_type: string;
     language: string;
@@ -18404,13 +18404,13 @@ export type TtsGenerateResponse = {
 };
 
 export type TtsJobStatus = {
-    audio_url?: string;
+    audio_url: string | null;
     base_word_id: string;
-    error_message?: string;
+    error_message: string | null;
     job_id: string;
-    media_id?: string;
-    stage?: string;
-    status?: 'queued' | 'running' | 'preview_ready' | 'publishing' | 'published' | 'failed';
+    media_id: string | null;
+    stage: string | null;
+    status: 'queued' | 'running' | 'preview_ready' | 'publishing' | 'published' | 'failed' | null;
 };
 
 export type TtsJobStatusResponse = {
@@ -18424,16 +18424,16 @@ export type TtsJobStatusResponse = {
 };
 
 export type TtsOverview = {
-    age_seconds?: number;
+    age_seconds: number | null;
     as_of?: string;
     by_bucket: Array<TtsBucket>;
     elevenlabs_balance: TtsElevenLabsBalance;
-    failed_24h?: number;
-    in_flight?: number;
+    failed_24h: number | null;
+    in_flight: number | null;
     partial?: Array<string>;
-    pending_regeneration?: number;
+    pending_regeneration: number | null;
     recent_failures: Array<TtsFailure>;
-    stale?: boolean;
+    stale: boolean | null;
     throughput: Array<TtsThroughputHour>;
     throughput_daily: Array<TtsThroughputDay>;
 };
@@ -18461,14 +18461,14 @@ export type TtsParagraphGenerateResponseContentService = {
 };
 
 export type TtsParagraphJobStatus = {
-    audio_url?: string;
-    error_message?: string;
+    audio_url: string | null;
+    error_message: string | null;
     job_id: string;
-    media_id?: string;
+    media_id: string | null;
     paragraph_id: string;
-    stage?: string;
-    status?: 'queued' | 'running' | 'preview_ready' | 'publishing' | 'published' | 'failed';
-    word_timings?: Array<TtsWordTiming>;
+    stage: string | null;
+    status: 'queued' | 'running' | 'preview_ready' | 'publishing' | 'published' | 'failed' | null;
+    word_timings: Array<TtsWordTiming> | null;
 };
 
 export type TtsParagraphJobStatusResponse = {
@@ -18507,7 +18507,7 @@ export type TtsPrewarmRun = {
     budget_exhausted: boolean;
     cached: number;
     duration_ms: number;
-    error?: string;
+    error: string | null;
     failed: number;
     finished_at: string;
     generated: number;
@@ -18543,9 +18543,9 @@ export type TtsRoute = {
     model: string;
     note: string;
     provider: string;
-    similarity_boost?: number;
+    similarity_boost: number | null;
     speed: number;
-    stability?: number;
+    stability: number | null;
     surface: string;
     updated_at: string;
     updated_by: string;
@@ -18586,10 +18586,10 @@ export type TtsRoutesResponse = {
 export type TtsStreamSession = {
     cache_hit: boolean;
     expires_at: string;
-    job_id?: string;
+    job_id: string | null;
     session_id: string;
     token: string;
-    word_timings?: Array<TtsWordTiming>;
+    word_timings: Array<TtsWordTiming> | null;
 };
 
 export type TtsSynthesizedClip = {
@@ -18612,11 +18612,11 @@ export type TtsThroughputDay = {
 
 export type TtsThroughputHour = {
     chars: number;
-    failed?: number;
+    failed: number | null;
     generated: number;
     hour: string;
-    p50_ms?: number;
-    p95_ms?: number;
+    p50_ms: number | null;
+    p95_ms: number | null;
     provider: string;
 };
 
@@ -18768,7 +18768,7 @@ export type TopicListItemResponse = {
     base_word_id: string;
     meaning?: string;
     position: number;
-    similarity_to_centroid?: number;
+    similarity_to_centroid: number | null;
     term?: string;
 };
 
@@ -18889,19 +18889,19 @@ export type TopicListsForWordV3 = {
 
 export type TrackRoadmapChapterV3 = {
     completed_lesson_count: number;
-    description?: string;
-    icon_emoji?: string;
+    description: string | null;
+    icon_emoji: string | null;
     id: string;
     lesson_count: number;
     lessons: Array<TrackRoadmapEntryV3>;
     status: 'completed' | 'active' | 'locked';
     test_out: ChapterTestOutOfferV3;
     tested_out_lesson_count: number;
-    thumbnail_media_id?: string;
-    thumbnail_url?: string;
+    thumbnail_media_id: string | null;
+    thumbnail_url: string | null;
     title: string;
-    title_meaning?: string;
-    title_original?: string;
+    title_meaning: string | null;
+    title_original: string | null;
 };
 
 export type TrackRoadmapEntryV3 = {
@@ -18915,8 +18915,8 @@ export type TrackRoadmapEntryV3 = {
     ref?: string;
     state?: 'completed' | 'active' | 'locked';
     status?: 'done' | 'in_progress' | 'available';
-    thumbnail_media_id?: string;
-    thumbnail_url?: string;
+    thumbnail_media_id: string | null;
+    thumbnail_url: string | null;
     title: string;
     title_meaning?: string;
     title_original?: string;
@@ -18924,38 +18924,38 @@ export type TrackRoadmapEntryV3 = {
 };
 
 export type TrackRoadmapLevelV3 = {
-    cefr_level?: string;
+    cefr_level: string | null;
     chapter_count: number;
     chapters: Array<TrackRoadmapChapterV3>;
     completed_chapter_count: number;
-    description?: string;
-    icon_emoji?: string;
+    description: string | null;
+    icon_emoji: string | null;
     id: string;
     placed_past: boolean;
     progress_percent: number;
     status: 'completed' | 'active' | 'locked';
-    thumbnail_media_id?: string;
-    thumbnail_url?: string;
+    thumbnail_media_id: string | null;
+    thumbnail_url: string | null;
     title: string;
 };
 
 export type TrackRoadmapV3 = {
     completed_lessons: number;
     levels: Array<TrackRoadmapLevelV3>;
-    next_chapter_title?: string;
-    next_lesson_id?: string;
-    next_lesson_title?: string;
+    next_chapter_title: string | null;
+    next_lesson_id: string | null;
+    next_lesson_title: string | null;
     progress_percent: number;
     total_lessons: number;
-    track_color_hex?: string;
-    track_description?: string;
-    track_icon_emoji?: string;
+    track_color_hex: string | null;
+    track_description: string | null;
+    track_icon_emoji: string | null;
     track_id: string;
-    track_thumbnail_media_id?: string;
-    track_thumbnail_url?: string;
+    track_thumbnail_media_id: string | null;
+    track_thumbnail_url: string | null;
     track_title: string;
-    track_title_meaning?: string;
-    track_title_original?: string;
+    track_title_meaning: string | null;
+    track_title_original: string | null;
 };
 
 export type TrackedLink = {
@@ -19263,6 +19263,11 @@ export type TranslationStateResponse = {
     status: string;
 };
 
+export type TranslationStatus = {
+    state?: string;
+    translator_source?: string;
+};
+
 export type Trigger = {
     event_type?: string;
     props?: {
@@ -19303,7 +19308,7 @@ export type UnreadNotificationCountResponseV3 = {
 export type UpcomingExpiryRow = {
     expires_at: string;
     media_id: string;
-    profile?: string;
+    profile: string | null;
 };
 
 export type UpdateAuthUserFirebaseUidRequest = {
@@ -19338,11 +19343,11 @@ export type UpdateDevicePreferencesRequest = {
 };
 
 export type UpdateFeatureCategoryRequest = {
-    category?: string;
+    category?: string | null;
 };
 
 export type UpdateFeatureCategoryResponse = {
-    category?: string;
+    category: string | null;
 };
 
 export type UpdateFeaturePrivacyRequest = {
@@ -19395,37 +19400,37 @@ export type UpdateNamespaceRequest = {
 };
 
 export type UpdateOfferCohortRequest = {
-    audience_id?: string;
+    audience_id?: string | null;
     clear_audience?: boolean;
-    cooldown_days?: number;
-    holdout_pct?: number;
-    name?: string;
-    offer_hours?: number;
-    percent_off?: number;
-    plan?: string;
+    cooldown_days?: number | null;
+    holdout_pct?: number | null;
+    name?: string | null;
+    offer_hours?: number | null;
+    percent_off?: number | null;
+    plan?: string | null;
     reason: string;
-    round_every_days?: number;
-    round_size?: number;
-    template_campaign_id?: string;
+    round_every_days?: number | null;
+    round_size?: number | null;
+    template_campaign_id?: string | null;
 };
 
 export type UpdatePartnerCodeRequest = {
-    android_offer_tag?: string;
-    discount_percent?: number;
-    ends_at?: string;
-    ios_offer_code?: string;
-    starts_at?: string;
-    status?: string;
-    web_discount_code?: string;
+    android_offer_tag?: string | null;
+    discount_percent?: number | null;
+    ends_at?: string | null;
+    ios_offer_code?: string | null;
+    starts_at?: string | null;
+    status?: string | null;
+    web_discount_code?: string | null;
 };
 
 export type UpdatePartnerRequest = {
-    contact_email?: string;
-    legal_name?: string;
-    name?: string;
-    share_bps?: number;
-    share_window_months?: number;
-    status?: string;
+    contact_email?: string | null;
+    legal_name?: string | null;
+    name?: string | null;
+    share_bps?: number | null;
+    share_window_months?: number | null;
+    status?: string | null;
 };
 
 export type UpdateProfileRequest = {
@@ -19538,7 +19543,7 @@ export type UpsertDynamicTranslationRequest = {
 
 export type UpsertDynamicTranslationResponse = {
     inserted: boolean;
-    row?: DynamicTranslationLocalization;
+    row: DynamicTranslationLocalization | null;
 };
 
 export type UpsertTierLimitRequest = {
@@ -19605,7 +19610,7 @@ export type UserAchievementsResponse = {
 
 export type UserAchievementsResult = {
     achievements: Array<UserAchievementWithDetails>;
-    user?: UserBasicInfo;
+    user: UserBasicInfo | null;
 };
 
 export type UserActionEnvelope = {
@@ -19621,10 +19626,10 @@ export type UserActionEnvelope = {
 export type UserActiveTrackV3 = {
     progress_percent: number;
     roadmap?: TrackRoadmapV3;
-    track_color_hex?: string;
-    track_icon_emoji?: string;
-    track_id?: string;
-    track_title?: string;
+    track_color_hex: string | null;
+    track_icon_emoji: string | null;
+    track_id: string | null;
+    track_title: string | null;
 };
 
 export type UserBasicInfo = {
@@ -19651,7 +19656,7 @@ export type UserFeatureLimitsResponse = {
 
 export type UserFeatureOverridesResult = {
     overrides: Array<FeatureLimitCms>;
-    user?: UserBasicInfo;
+    user: UserBasicInfo | null;
 };
 
 export type UserNotification = {
@@ -19702,7 +19707,7 @@ export type UserProfile = {
     /**
      * When setup finished. Sent as null when the account still owes setup, and always present on servers that know the field, so an absent key means an older server. (Plain string, not a [string, null] type array: the Go SDK generator cannot resolve type arrays.)
      */
-    onboarding_completed_at?: string;
+    onboarding_completed_at: string;
     onboarding_first_experience?: string;
     onboarding_variant?: string;
     reminder_hour?: number;
@@ -19742,7 +19747,7 @@ export type UserProfileUserService = {
     longest_streak_days: number;
     name?: string;
     newsletter_consent?: boolean;
-    onboarding_completed_at?: string;
+    onboarding_completed_at?: string | null;
     onboarding_first_experience?: string;
     onboarding_variant?: string;
     reminder_hour?: number;
@@ -19825,7 +19830,7 @@ export type VariantResyncResponse = {
     dry_run: boolean;
     exercises_scanned: number;
     exhausted: boolean;
-    next_cursor?: string;
+    next_cursor: string | null;
     other_card: number;
     other_card_variant_ids?: Array<string>;
     synced_variant_ids?: Array<string>;
@@ -20031,7 +20036,7 @@ export type WebIngestTarget = {
     hide_content_when_inactive: boolean;
     in_rotation: boolean;
     is_active: boolean;
-    last_article_at?: string;
+    last_article_at: string | null;
     learning_language_code: string;
     max_articles_per_run?: number;
     notes?: string;
@@ -20133,7 +20138,7 @@ export type WritingCheckRequest = {
 export type WritingCheckResponse = {
     checks_left_today: number;
     good: string;
-    model_answer?: WritingModelAnswer;
+    model_answer: WritingModelAnswer | null;
     sentences: Array<WritingCheckedSentence>;
     used_item_ids: Array<string>;
 };
@@ -20148,9 +20153,9 @@ export type WritingCheckedSentence = {
 
 export type WritingFix = {
     from: string;
-    item_id?: string;
+    item_id: string | null;
     note: string;
-    term?: string;
+    term: string | null;
     to: string;
 };
 
@@ -20171,7 +20176,7 @@ export type WritingTaskRequest = {
 };
 
 export type WritingTaskResponse = {
-    task?: WritingTask;
+    task: WritingTask | null;
 };
 
 export type WritingTodayResponse = {
@@ -20181,7 +20186,7 @@ export type WritingTodayResponse = {
 export type WritingTodayWord = {
     item_id: string;
     meaning: string;
-    sentence?: string;
+    sentence: string | null;
     term: string;
 };
 
@@ -20208,7 +20213,7 @@ export type PauseResponse = {
 };
 
 export type UnpauseResponse = {
-    daily_remaining_sec?: number;
+    daily_remaining_sec: number | null;
     state: string;
     unlimited: boolean;
 };
