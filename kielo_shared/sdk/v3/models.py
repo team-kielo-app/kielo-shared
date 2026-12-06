@@ -12173,6 +12173,18 @@ class SimplifiedArticleTeaserKielolearnEngine(BaseModel):
     title: str = Field(..., title="Title")
 
 
+class SingletonAIEvalRunList(BaseModel):
+    data: list[AIEvalRun]
+
+
+class SingletonAILLMModel(BaseModel):
+    data: AILLMModel
+
+
+class SingletonAIRouteChangeList(BaseModel):
+    data: list[AIRouteChange]
+
+
 class SingletonAPIKeyCreateResult(BaseModel):
     data: APIKeyCreateResult
 
@@ -12181,12 +12193,20 @@ class SingletonAPIKeyList(BaseModel):
     data: list[APIKey]
 
 
+class SingletonAccountClassChange(BaseModel):
+    data: AccountClassChange
+
+
 class SingletonAchievementDefinitionList(BaseModel):
     data: AchievementDefinitionList
 
 
 class SingletonAchievementDefinitionsResponse(BaseModel):
     data: AchievementDefinitionsResponse
+
+
+class SingletonActivateAgentResponse(BaseModel):
+    data: ActivateAgentResponse
 
 
 class SingletonAdminContentItem(BaseModel):
@@ -12213,8 +12233,40 @@ class SingletonAdminInboxDigest(BaseModel):
     data: AdminInboxDigest
 
 
+class SingletonAgentKey(BaseModel):
+    data: AgentKey
+
+
+class SingletonAgentKeyCreateResponse(BaseModel):
+    data: AgentKeyCreateResponse
+
+
+class SingletonAgentKeyList(BaseModel):
+    data: list[AgentKey]
+
+
+class SingletonAgentMeResponse(BaseModel):
+    data: AgentMeResponse
+
+
+class SingletonAgentReviewResult(BaseModel):
+    data: AgentReviewResult
+
+
+class SingletonAgentVideoUploadCompleteResponse(BaseModel):
+    data: AgentVideoUploadCompleteResponse
+
+
+class SingletonAgentVideoUploadResponse(BaseModel):
+    data: AgentVideoUploadResponse
+
+
 class SingletonAppFeedback(BaseModel):
     data: AppFeedback
+
+
+class SingletonAppFeedbackAwaitingCounts(BaseModel):
+    data: AppFeedbackAwaitingCounts
 
 
 class SingletonAppLinkRuleList(BaseModel):
@@ -12231,6 +12283,10 @@ class SingletonArticleParagraphTranslationsResponse(BaseModel):
 
 class SingletonArticleVersionIngestionWire(BaseModel):
     data: ArticleVersionIngestionWire
+
+
+class SingletonAttemptsResponse(BaseModel):
+    data: AttemptsResponse
 
 
 class SingletonAttribution(BaseModel):
@@ -12309,6 +12365,10 @@ class SingletonCardCheckoutStatus(BaseModel):
     data: CardCheckoutStatus
 
 
+class SingletonChapterTestOutResult(BaseModel):
+    data: ChapterTestOutResult
+
+
 class SingletonChapterTestOutResultV3(BaseModel):
     data: ChapterTestOutResultV3
 
@@ -12333,12 +12393,20 @@ class SingletonClaimResult(BaseModel):
     data: ClaimResult
 
 
+class SingletonClientErrorResponse(BaseModel):
+    data: ClientErrorResponse
+
+
 class SingletonCommsCampaignValidateResult(BaseModel):
     data: CommsCampaignValidateResult
 
 
 class SingletonCommsCommunicationLog(BaseModel):
     data: CommsCommunicationLog
+
+
+class SingletonCommsDLQAuditReplayResponse(BaseModel):
+    data: CommsDLQAuditReplayResponse
 
 
 class SingletonCommsEmailPreview(BaseModel):
@@ -12351,6 +12419,10 @@ class SingletonCommsEmailTemplateList(BaseModel):
 
 class SingletonCommsEmailTestSendResult(BaseModel):
     data: CommsEmailTestSendResult
+
+
+class SingletonCommsJourneyTriggerEventsResponse(BaseModel):
+    data: CommsJourneyTriggerEventsResponse
 
 
 class SingletonCommsLaneRuleChange(BaseModel):
@@ -12369,6 +12441,26 @@ class SingletonCommsNotificationRule(BaseModel):
     data: CommsNotificationRule
 
 
+class SingletonCommsPushFilterTerm(BaseModel):
+    data: CommsPushFilterTerm
+
+
+class SingletonCommsPushFilterTermList(BaseModel):
+    data: CommsPushFilterTermList
+
+
+class SingletonCommsPushNeverEntry(BaseModel):
+    data: CommsPushNeverEntry
+
+
+class SingletonCommsPushNeverList(BaseModel):
+    data: CommsPushNeverList
+
+
+class SingletonCommsRecommendationCampaign(BaseModel):
+    data: CommsRecommendationCampaign
+
+
 class SingletonCommsRecommendationCampaignRunNowResult(BaseModel):
     data: CommsRecommendationCampaignRunNowResult
 
@@ -12383,6 +12475,10 @@ class SingletonCommsSendEmailResult(BaseModel):
 
 class SingletonCommsStats(BaseModel):
     data: CommsStats
+
+
+class SingletonCommsStatsBreakdown(BaseModel):
+    data: CommsStatsBreakdown
 
 
 class SingletonCommsUserCountResult(BaseModel):
@@ -12433,6 +12529,10 @@ class SingletonContinueResponse(BaseModel):
     data: ContinueResponse
 
 
+class SingletonConversationFocusResponse(BaseModel):
+    data: ConversationFocusResponse
+
+
 class SingletonConversationForOrigin(BaseModel):
     data: ConversationForOrigin
 
@@ -12457,6 +12557,10 @@ class SingletonConvoScenario(BaseModel):
     data: ConvoScenario
 
 
+class SingletonConvoScenarioListItemList(BaseModel):
+    data: list[ConvoScenarioListItem]
+
+
 class SingletonConvoVoiceAgent(BaseModel):
     data: ConvoVoiceAgent
 
@@ -12467,6 +12571,10 @@ class SingletonConvoVoiceAgentList(BaseModel):
 
 class SingletonCopyMediaResponse(BaseModel):
     data: CopyMediaResponse
+
+
+class SingletonCoreContent(BaseModel):
+    data: CoreContent
 
 
 class SingletonCountResponse(BaseModel):
@@ -12485,12 +12593,20 @@ class SingletonCurriculumChapterResponse(BaseModel):
     data: CurriculumChapterResponse
 
 
+class SingletonCurriculumChapterResponseKielolearnEngine(BaseModel):
+    data: CurriculumChapterResponseKielolearnEngine
+
+
 class SingletonCurriculumChapterResponseList(BaseModel):
     data: list[CurriculumChapterResponse]
 
 
 class SingletonCurriculumLevelResponse(BaseModel):
     data: CurriculumLevelResponse
+
+
+class SingletonCurriculumLevelResponseKielolearnEngine(BaseModel):
+    data: CurriculumLevelResponseKielolearnEngine
 
 
 class SingletonCurriculumLevelResponseList(BaseModel):
@@ -12501,8 +12617,28 @@ class SingletonCurriculumTrackResponse(BaseModel):
     data: CurriculumTrackResponse
 
 
+class SingletonCurriculumTrackResponseKielolearnEngine(BaseModel):
+    data: CurriculumTrackResponseKielolearnEngine
+
+
 class SingletonCurriculumTracksV3(BaseModel):
     data: CurriculumTracksV3
+
+
+class SingletonDLQAuditReplayResponse(BaseModel):
+    data: DLQAuditReplayResponse
+
+
+class SingletonDailyChallengeGenerationAccepted(BaseModel):
+    data: DailyChallengeGenerationAccepted
+
+
+class SingletonDailyChallengeGenerationJobResponse(BaseModel):
+    data: DailyChallengeGenerationJobResponse
+
+
+class SingletonDailyChallengePendingAccepted(BaseModel):
+    data: DailyChallengePendingAccepted
 
 
 class SingletonDailyChallengePendingV3(BaseModel):
@@ -12513,12 +12649,28 @@ class SingletonDataExportLink(BaseModel):
     data: DataExportLink
 
 
+class SingletonDataQualityDomainsResponse(BaseModel):
+    data: DataQualityDomainsResponse
+
+
+class SingletonDataQualitySweepResponse(BaseModel):
+    data: DataQualitySweepResponse
+
+
+class SingletonDataQualityWontFixResponse(BaseModel):
+    data: DataQualityWontFixResponse
+
+
 class SingletonDeleteTierLimitResponse(BaseModel):
     data: DeleteTierLimitResponse
 
 
 class SingletonDeleteUserFeatureLimitResponse(BaseModel):
     data: DeleteUserFeatureLimitResponse
+
+
+class SingletonDeleteVoiceAgentResponse(BaseModel):
+    data: DeleteVoiceAgentResponse
 
 
 class SingletonDevicesResponse(BaseModel):
@@ -12531,6 +12683,10 @@ class SingletonDictionaryCacheInvalidation(BaseModel):
 
 class SingletonDynamicTranslation(BaseModel):
     data: DynamicTranslation
+
+
+class SingletonDynamicTranslationLocalization(BaseModel):
+    data: DynamicTranslationLocalization
 
 
 class SingletonEmailChangePending(BaseModel):
@@ -12565,6 +12721,10 @@ class SingletonEndSessionResponse(BaseModel):
     data: EndSessionResponse
 
 
+class SingletonExamItem(BaseModel):
+    data: ExamItem
+
+
 class SingletonExamPrepAttemptsResponse(BaseModel):
     data: ExamPrepAttemptsResponse
 
@@ -12591,6 +12751,10 @@ class SingletonExamPrepSituationSet(BaseModel):
 
 class SingletonExamPrepWritingDebriefResponse(BaseModel):
     data: ExamPrepWritingDebriefResponse
+
+
+class SingletonExerciseVariantBackfillResponse(BaseModel):
+    data: ExerciseVariantBackfillResponse
 
 
 class SingletonFeatureCheckAndIncrementResponse(BaseModel):
@@ -12669,12 +12833,20 @@ class SingletonFirstSceneVideo(BaseModel):
     data: FirstSceneVideo
 
 
+class SingletonFirstSentenceSpeechResponse(BaseModel):
+    data: FirstSentenceSpeechResponse
+
+
 class SingletonFirstSentenceSpeechV3(BaseModel):
     data: FirstSentenceSpeechV3
 
 
 class SingletonForgotPasswordResponse(BaseModel):
     data: ForgotPasswordResponse
+
+
+class SingletonGenerateResponse(BaseModel):
+    data: GenerateResponse
 
 
 class SingletonGenerateUploadURLResponse(BaseModel):
@@ -12687,6 +12859,10 @@ class SingletonGeneratedPromoCodes(BaseModel):
 
 class SingletonGetUploadURLResponse(BaseModel):
     data: GetUploadURLResponse
+
+
+class SingletonGitHubLoginConfigResponse(BaseModel):
+    data: GitHubLoginConfigResponse
 
 
 class SingletonGlossaryTerm(BaseModel):
@@ -12707,6 +12883,10 @@ class SingletonGrammarConceptDetailV3(BaseModel):
 
 class SingletonGrammarConceptList(BaseModel):
     data: list[GrammarConceptCms]
+
+
+class SingletonGrammarConceptResponse(BaseModel):
+    data: GrammarConceptResponse
 
 
 class SingletonGrantSubscriptionResponse(BaseModel):
@@ -12737,6 +12917,10 @@ class SingletonInAppNudge(BaseModel):
     data: InAppNudge
 
 
+class SingletonIngestResponse(BaseModel):
+    data: IngestResponse
+
+
 class SingletonIngestedURLsResponse(BaseModel):
     data: IngestedURLsResponse
 
@@ -12747,6 +12931,10 @@ class SingletonInvalidateCacheResponse(BaseModel):
 
 class SingletonIssueRow(BaseModel):
     data: IssueRow
+
+
+class SingletonJoinResp(BaseModel):
+    data: JoinResp
 
 
 class SingletonJoinSessionResponse(BaseModel):
@@ -12837,12 +13025,28 @@ class SingletonKieloTVLocaleSupport(BaseModel):
     data: KieloTVLocaleSupport
 
 
+class SingletonKieloTVMindmapCms(BaseModel):
+    data: KieloTVMindmapCms
+
+
+class SingletonKieloTVPracticeAnswersAccepted(BaseModel):
+    data: KieloTVPracticeAnswersAccepted
+
+
 class SingletonKieloTVToolboxJobState(BaseModel):
     data: KieloTVToolboxJobState
 
 
 class SingletonKieloTVVideo(BaseModel):
     data: KieloTVVideo
+
+
+class SingletonLLMModel(BaseModel):
+    data: LLMModel
+
+
+class SingletonLLMRoute(BaseModel):
+    data: LLMRoute
 
 
 class SingletonLaneRuleAuditResponse(BaseModel):
@@ -12863,6 +13067,14 @@ class SingletonLanguageCoverageList(BaseModel):
 
 class SingletonLanguageList(BaseModel):
     data: list[Language]
+
+
+class SingletonLanguageReadiness(BaseModel):
+    data: LanguageReadiness
+
+
+class SingletonLanguageReadinessList(BaseModel):
+    data: list[LanguageReadiness]
 
 
 class SingletonLanguageReadinessV3List(BaseModel):
@@ -12901,6 +13113,14 @@ class SingletonLegalHoldResult(BaseModel):
     data: LegalHoldResult
 
 
+class SingletonLessonDraftResponse(BaseModel):
+    data: LessonDraftResponse
+
+
+class SingletonLevelCheckResponse(BaseModel):
+    data: LevelCheckResponse
+
+
 class SingletonLevelCheckV3(BaseModel):
     data: LevelCheckV3
 
@@ -12927,6 +13147,10 @@ class SingletonLoginResponse(BaseModel):
 
 class SingletonLogoutResponse(BaseModel):
     data: LogoutResponse
+
+
+class SingletonLongSpeechResponse(BaseModel):
+    data: LongSpeechResponse
 
 
 class SingletonLookupCacheInvalidation(BaseModel):
@@ -12967,6 +13191,30 @@ class SingletonMediaAssetList(BaseModel):
 
 class SingletonMediaAssetResponse(BaseModel):
     data: MediaAssetResponseContentService
+
+
+class SingletonMediaFieldRowsPage(BaseModel):
+    data: MediaFieldRowsPage
+
+
+class SingletonMediaFieldRowsPageKielolearnEngine(BaseModel):
+    data: MediaFieldRowsPageKielolearnEngine
+
+
+class SingletonMediaFieldUpdateResult(BaseModel):
+    data: MediaFieldUpdateResult
+
+
+class SingletonMediaFieldUpdateResultKielolearnEngine(BaseModel):
+    data: MediaFieldUpdateResultKielolearnEngine
+
+
+class SingletonMediaFieldsSummary(BaseModel):
+    data: MediaFieldsSummary
+
+
+class SingletonMediaFieldsSummaryKielolearnEngine(BaseModel):
+    data: MediaFieldsSummaryKielolearnEngine
 
 
 class SingletonMediaLifecycleSummary(BaseModel):
@@ -13033,6 +13281,14 @@ class SingletonOnboardingFirstScene(BaseModel):
     data: OnboardingFirstScene
 
 
+class SingletonOperatorSwitch(BaseModel):
+    data: OperatorSwitch
+
+
+class SingletonOperatorSwitchLocalization(BaseModel):
+    data: OperatorSwitchLocalization
+
+
 class SingletonPartner(BaseModel):
     data: Partner
 
@@ -13077,6 +13333,30 @@ class SingletonPlacementItemsV3(BaseModel):
     data: PlacementItemsV3
 
 
+class SingletonPracticeAnswersResult(BaseModel):
+    data: PracticeAnswersResult
+
+
+class SingletonPracticeContext(BaseModel):
+    data: PracticeContext
+
+
+class SingletonPracticeTargetsBackfillResponse(BaseModel):
+    data: PracticeTargetsBackfillResponse
+
+
+class SingletonPrepareReport(BaseModel):
+    data: PrepareReport
+
+
+class SingletonProbeState(BaseModel):
+    data: ProbeState
+
+
+class SingletonProfile(BaseModel):
+    data: Profile
+
+
 class SingletonPromoCampaign(BaseModel):
     data: PromoCampaign
 
@@ -13117,12 +13397,28 @@ class SingletonPronunciationFetchSettingsResponse(BaseModel):
     data: PronunciationFetchSettingsResponse
 
 
+class SingletonPushFilterTermResponse(BaseModel):
+    data: PushFilterTermResponse
+
+
+class SingletonPushNeverEntry(BaseModel):
+    data: PushNeverEntry
+
+
+class SingletonPushNeverListResponse(BaseModel):
+    data: PushNeverListResponse
+
+
 class SingletonPushTokensResponse(BaseModel):
     data: PushTokensResponse
 
 
 class SingletonQueueStatus(BaseModel):
     data: QueueStatus
+
+
+class SingletonQueueStatusResponse(BaseModel):
+    data: QueueStatusResponse
 
 
 class SingletonReadArticleIDs(BaseModel):
@@ -13147,6 +13443,10 @@ class SingletonRecommendationCampaign(BaseModel):
 
 class SingletonRecommendationCampaignRunNowResult(BaseModel):
     data: RecommendationCampaignRunNowResult
+
+
+class SingletonRecoveryClaimResponse(BaseModel):
+    data: RecoveryClaimResponse
 
 
 class SingletonRecoveryOfferResponse(BaseModel):
@@ -13225,6 +13525,10 @@ class SingletonRelatedWordsSummaryResponse(BaseModel):
     data: RelatedWordsSummaryResponse
 
 
+class SingletonReplaceItemReferencesResponse(BaseModel):
+    data: ReplaceItemReferencesResponse
+
+
 class SingletonReportPurchaseResponse(BaseModel):
     data: ReportPurchaseResponse
 
@@ -13261,6 +13565,10 @@ class SingletonRevenueCatUserResponse(BaseModel):
     data: RevenueCatUserResponse
 
 
+class SingletonReviewScheduleResponse(BaseModel):
+    data: ReviewScheduleResponse
+
+
 class SingletonReviewScheduleV3(BaseModel):
     data: ReviewScheduleV3
 
@@ -13277,12 +13585,20 @@ class SingletonRoadmapAdminLessonResponse(BaseModel):
     data: RoadmapAdminLessonResponse
 
 
+class SingletonRoadmapAdminLessonResponseKielolearnEngine(BaseModel):
+    data: RoadmapAdminLessonResponseKielolearnEngine
+
+
 class SingletonRoadmapLessonDraftResponse(BaseModel):
     data: RoadmapLessonDraftResponse
 
 
 class SingletonRoadmapLessonsV3(BaseModel):
     data: RoadmapLessonsV3
+
+
+class SingletonRoadmapPracticeTargetBackfillResponse(BaseModel):
+    data: RoadmapPracticeTargetBackfillResponse
 
 
 class SingletonRoadmapProgressV3(BaseModel):
@@ -13293,16 +13609,32 @@ class SingletonRoadmapRevisionRestoreResponse(BaseModel):
     data: RoadmapRevisionRestoreResponse
 
 
+class SingletonRoadmapStartLessonResponse(BaseModel):
+    data: RoadmapStartLessonResponse
+
+
 class SingletonRoadmapStartLessonV3(BaseModel):
     data: RoadmapStartLessonV3
+
+
+class SingletonRoadmapStepCompleteResponse(BaseModel):
+    data: RoadmapStepCompleteResponse
 
 
 class SingletonRoadmapStepCompleteV3(BaseModel):
     data: RoadmapStepCompleteV3
 
 
+class SingletonRoadmapStepTTSStreamSessionResponse(BaseModel):
+    data: RoadmapStepTTSStreamSessionResponse
+
+
 class SingletonRoadmapStepTTSStreamSessionV3(BaseModel):
     data: RoadmapStepTTSStreamSessionV3
+
+
+class SingletonRoadmapUserProgressResponse(BaseModel):
+    data: RoadmapUserProgressResponse
 
 
 class SingletonSavedItem(BaseModel):
@@ -13329,8 +13661,16 @@ class SingletonSavedItemsDashboardResponseV3(BaseModel):
     data: SavedItemsDashboardResponseV3
 
 
+class SingletonScenario(BaseModel):
+    data: Scenario
+
+
 class SingletonScenarioArtResult(BaseModel):
     data: ScenarioArtResult
+
+
+class SingletonScenarioList(BaseModel):
+    data: list[Scenario]
 
 
 class SingletonScheduledCommunication(BaseModel):
@@ -20194,8 +20534,32 @@ class SessionSentenceConstructionExerciseV3(BaseModel):
     validation_signature: str | None = None
 
 
+class SingletonAIModelFamily(BaseModel):
+    data: AIModelFamily
+
+
+class SingletonAIModelFamilyList(BaseModel):
+    data: list[AIModelFamily]
+
+
 class SingletonActiveCampaignList(BaseModel):
     data: ActiveCampaignList
+
+
+class SingletonAgentBriefList(BaseModel):
+    data: list[AgentBrief]
+
+
+class SingletonAgentClaimsResponse(BaseModel):
+    data: AgentClaimsResponse
+
+
+class SingletonAgentRoadmapLessonDetail(BaseModel):
+    data: AgentRoadmapLessonDetail
+
+
+class SingletonAgentsAtWork(BaseModel):
+    data: AgentsAtWork
 
 
 class SingletonAllFeatureLimitsResponse(BaseModel):
@@ -20218,12 +20582,20 @@ class SingletonBaseWordList(BaseModel):
     data: list[BaseWordCms]
 
 
+class SingletonBaseWordResponse(BaseModel):
+    data: BaseWordResponse
+
+
 class SingletonBatchEmailResult(BaseModel):
     data: BatchEmailResult
 
 
 class SingletonBatchLookupResponse(BaseModel):
     data: BatchLookupResponse
+
+
+class SingletonBulkUpsertDynamicTranslationsResponse(BaseModel):
+    data: BulkUpsertDynamicTranslationsResponse
 
 
 class SingletonCAMArticleContent(BaseModel):
@@ -20290,6 +20662,14 @@ class SingletonCommsNotificationTimeline(BaseModel):
     data: CommsNotificationTimeline
 
 
+class SingletonCommsPushFilterBlocked(BaseModel):
+    data: CommsPushFilterBlocked
+
+
+class SingletonCommsPushFilterPreview(BaseModel):
+    data: CommsPushFilterPreview
+
+
 class SingletonConceptHubCore(BaseModel):
     data: ConceptHubCore
 
@@ -20300,6 +20680,14 @@ class SingletonConceptHubCoreContent(BaseModel):
 
 class SingletonConceptHubStatusV3(BaseModel):
     data: ConceptHubStatusV3
+
+
+class SingletonContentDiscoveryResponse(BaseModel):
+    data: ContentDiscoveryResponse
+
+
+class SingletonConversationBriefResponse(BaseModel):
+    data: ConversationBriefResponse
 
 
 class SingletonConversationScenario(BaseModel):
@@ -20316,6 +20704,10 @@ class SingletonConversationScenariosResponse(BaseModel):
 
 class SingletonDataQualityIssuesPage(BaseModel):
     data: DataQualityIssuesPage
+
+
+class SingletonDataQualityRepairResponse(BaseModel):
+    data: DataQualityRepairResponse
 
 
 class SingletonDataQualityRunsPage(BaseModel):
@@ -20362,6 +20754,10 @@ class SingletonExamPrepMockTest(BaseModel):
     data: ExamPrepMockTest
 
 
+class SingletonExamPrepResponse(BaseModel):
+    data: ExamPrepResponse
+
+
 class SingletonExamPrepSubmitResponse(BaseModel):
     data: ExamPrepSubmitResponse
 
@@ -20396,6 +20792,14 @@ class SingletonFeedbackReplyDraftApproveResponse(BaseModel):
 
 class SingletonFeedbackReplyDraftView(BaseModel):
     data: FeedbackReplyDraftView
+
+
+class SingletonFindBySourceResponse(BaseModel):
+    data: FindBySourceResponse
+
+
+class SingletonGenerateScenarioResponse(BaseModel):
+    data: GenerateScenarioResponse
 
 
 class SingletonGetMediaResponse(BaseModel):
@@ -20490,6 +20894,30 @@ class SingletonLearningSession(BaseModel):
     data: LearningSession
 
 
+class SingletonLessonLearnerPreview(BaseModel):
+    data: LessonLearnerPreview
+
+
+class SingletonLessonOverviewResponse(BaseModel):
+    data: LessonOverviewResponse
+
+
+class SingletonLessonSignals(BaseModel):
+    data: LessonSignals
+
+
+class SingletonLiveKitPoolDesiredResponse(BaseModel):
+    data: LiveKitPoolDesiredResponse
+
+
+class SingletonLongDebriefResponse(BaseModel):
+    data: LongDebriefResponse
+
+
+class SingletonLongPromptOut(BaseModel):
+    data: LongPromptOut
+
+
 class SingletonMarketingCampaignResponse(BaseModel):
     data: MarketingCampaignResponse
 
@@ -20502,6 +20930,14 @@ class SingletonMediaMetadata(BaseModel):
     data: MediaMetadata
 
 
+class SingletonMockResult(BaseModel):
+    data: MockResult
+
+
+class SingletonMockTestOut(BaseModel):
+    data: MockTestOut
+
+
 class SingletonMyTopicListsResponse(BaseModel):
     data: MyTopicListsResponse
 
@@ -20510,16 +20946,40 @@ class SingletonMyTopicListsV3(BaseModel):
     data: MyTopicListsV3
 
 
+class SingletonNextStepsResponse(BaseModel):
+    data: NextStepsResponse
+
+
 class SingletonNextStepsResponseV3(BaseModel):
     data: NextStepsResponseV3
+
+
+class SingletonNotificationBackoffState(BaseModel):
+    data: NotificationBackoffState
+
+
+class SingletonNotificationLaneStatsResponse(BaseModel):
+    data: NotificationLaneStatsResponse
 
 
 class SingletonNotificationPreferences(BaseModel):
     data: NotificationPreferences
 
 
+class SingletonNotificationTimeline(BaseModel):
+    data: NotificationTimeline
+
+
 class SingletonOfferCohortResults(BaseModel):
     data: OfferCohortResults
+
+
+class SingletonOmorfiAnalysisResponse(BaseModel):
+    data: OmorfiAnalysisResponse
+
+
+class SingletonOmorfiResponse(BaseModel):
+    data: OmorfiResponse
 
 
 class SingletonParagraphTranslationResponse(BaseModel):
@@ -20532,6 +20992,10 @@ class SingletonPaywallConfig(BaseModel):
 
 class SingletonPaywallConfigUserService(BaseModel):
     data: PaywallConfigUserService
+
+
+class SingletonPlacementTestItemsResponse(BaseModel):
+    data: PlacementTestItemsResponseKielolearnEngine
 
 
 class SingletonProfileRun(BaseModel):
@@ -20554,6 +21018,18 @@ class SingletonPurchaseLookupResult(BaseModel):
     data: PurchaseLookupResult
 
 
+class SingletonPushFilterBlockedResponse(BaseModel):
+    data: PushFilterBlockedResponse
+
+
+class SingletonPushFilterPreviewResult(BaseModel):
+    data: PushFilterPreviewResult
+
+
+class SingletonPushFilterTermListResponse(BaseModel):
+    data: PushFilterTermListResponse
+
+
 class SingletonReaderCollectionsResponse(BaseModel):
     data: ReaderCollectionsResponse
 
@@ -20562,12 +21038,24 @@ class SingletonReaderText(BaseModel):
     data: ReaderText
 
 
+class SingletonRecoveryOfferResponseUserService(BaseModel):
+    data: RecoveryOfferResponseUserService
+
+
 class SingletonRelatedVersionsResponseContentService(BaseModel):
     data: RelatedVersionsResponseContentService
 
 
+class SingletonRoadmapCompleteLessonResponse(BaseModel):
+    data: RoadmapCompleteLessonResponse
+
+
 class SingletonRoadmapCompleteLessonV3(BaseModel):
     data: RoadmapCompleteLessonV3
+
+
+class SingletonRoadmapLessonDetailResponse(BaseModel):
+    data: RoadmapLessonDetailResponse
 
 
 class SingletonRoadmapLessonDetailV3(BaseModel):
@@ -20584,6 +21072,14 @@ class SingletonRoadmapLessonOverviewResponse(BaseModel):
 
 class SingletonRoadmapLessonSignalsResponse(BaseModel):
     data: RoadmapLessonSignalsResponse
+
+
+class SingletonRoadmapLessonsResponse(BaseModel):
+    data: RoadmapLessonsResponse
+
+
+class SingletonRoadmapSpeechEvaluationResponse(BaseModel):
+    data: RoadmapSpeechEvaluationResponse
 
 
 class SingletonRoadmapSpeechEvaluationV3(BaseModel):
@@ -20608,6 +21104,10 @@ class SingletonSiteLandingSettingsResponse(BaseModel):
 
 class SingletonSitePost(BaseModel):
     data: SitePost
+
+
+class SingletonSituationSetOut(BaseModel):
+    data: SituationSetOut
 
 
 class SingletonSocialChannel(BaseModel):
@@ -20676,6 +21176,10 @@ class SingletonStats(BaseModel):
 
 class SingletonStatsBreakdown(BaseModel):
     data: StatsBreakdown
+
+
+class SingletonStatusResponse(BaseModel):
+    data: StatusResponse
 
 
 class SingletonStatusResult(BaseModel):
@@ -20838,6 +21342,10 @@ class SingletonSyncResult(BaseModel):
     data: SyncResult
 
 
+class SingletonTTSAdminPrewarmRunsResponse(BaseModel):
+    data: TTSAdminPrewarmRunsResponse
+
+
 class SingletonTTSBaseWordStreamSession(BaseModel):
     data: TTSBaseWordStreamSession
 
@@ -20846,8 +21354,16 @@ class SingletonTTSBaseWordStreamSessionResponse(BaseModel):
     data: TTSBaseWordStreamSessionResponse
 
 
+class SingletonTTSBaseWordStreamSessionResponseKielolearnEngine(BaseModel):
+    data: TTSBaseWordStreamSessionResponseKielolearnEngine
+
+
 class SingletonTTSGenerateResponse(BaseModel):
     data: TTSGenerateResponse
+
+
+class SingletonTTSGenerateResponseKielolearnEngine(BaseModel):
+    data: TTSGenerateResponseKielolearnEngine
 
 
 class SingletonTTSJobStatus(BaseModel):
@@ -20858,6 +21374,10 @@ class SingletonTTSJobStatusResponse(BaseModel):
     data: TTSJobStatusResponse
 
 
+class SingletonTTSJobStatusResponseKielolearnEngine(BaseModel):
+    data: TTSJobStatusResponseKielolearnEngine
+
+
 class SingletonTTSParagraphGenerateResponse(BaseModel):
     data: TTSParagraphGenerateResponse
 
@@ -20866,12 +21386,56 @@ class SingletonTTSParagraphGenerateResponseContentService(BaseModel):
     data: TTSParagraphGenerateResponseContentService
 
 
+class SingletonTTSParagraphGenerateResponseKielolearnEngine(BaseModel):
+    data: TTSParagraphGenerateResponseKielolearnEngine
+
+
+class SingletonTTSPrewarmRunsResponse(BaseModel):
+    data: TTSPrewarmRunsResponse
+
+
+class SingletonTTSReviewFlagResponse(BaseModel):
+    data: TTSReviewFlagResponse
+
+
+class SingletonTTSReviewResult(BaseModel):
+    data: TTSReviewResult
+
+
+class SingletonTTSRoute(BaseModel):
+    data: TTSRoute
+
+
+class SingletonTTSRouteListResponse(BaseModel):
+    data: TTSRouteListResponse
+
+
+class SingletonTTSRoutesResponse(BaseModel):
+    data: TTSRoutesResponse
+
+
+class SingletonTargetedLessonResponse(BaseModel):
+    data: TargetedLessonResponse
+
+
 class SingletonTargetedSuggestionsResponse(BaseModel):
     data: TargetedSuggestionsResponse
 
 
+class SingletonTextPicksResponse(BaseModel):
+    data: TextPicksResponse
+
+
+class SingletonTodayWords(BaseModel):
+    data: TodayWords
+
+
 class SingletonTokenResponse(BaseModel):
     data: TokenResponse
+
+
+class SingletonTopicListItemResponse(BaseModel):
+    data: TopicListItemResponseKielolearnEngine
 
 
 class SingletonTopicListItemV3(BaseModel):
@@ -20882,6 +21446,10 @@ class SingletonTopicListWithWordsResponse(BaseModel):
     data: TopicListWithWordsResponse
 
 
+class SingletonTopicListWithWordsResponseKielolearnEngine(BaseModel):
+    data: TopicListWithWordsResponseKielolearnEngine
+
+
 class SingletonTopicListWithWordsV3(BaseModel):
     data: TopicListWithWordsV3
 
@@ -20890,8 +21458,16 @@ class SingletonTopicListsForWordResponse(BaseModel):
     data: TopicListsForWordResponse
 
 
+class SingletonTopicListsForWordResponseKielolearnEngine(BaseModel):
+    data: TopicListsForWordResponseKielolearnEngine
+
+
 class SingletonTopicListsForWordV3(BaseModel):
     data: TopicListsForWordV3
+
+
+class SingletonTrackListResponse(BaseModel):
+    data: TrackListResponse
 
 
 class SingletonTrackedLink(BaseModel):
@@ -20916,6 +21492,10 @@ class SingletonTransactionHistoryResponse(BaseModel):
 
 class SingletonTransactionHistoryResponseUserService(BaseModel):
     data: TransactionHistoryResponseUserService
+
+
+class SingletonTranscriptResponseConvo(BaseModel):
+    data: TranscriptResponseConvo
 
 
 class SingletonTransferCodeResponse(BaseModel):
@@ -20990,6 +21570,14 @@ class SingletonUpdateProgressResponse(BaseModel):
     data: UpdateProgressResponse
 
 
+class SingletonUpdateScenarioResponse(BaseModel):
+    data: UpdateScenarioResponse
+
+
+class SingletonUpsertDynamicTranslationResponse(BaseModel):
+    data: UpsertDynamicTranslationResponse
+
+
 class SingletonUpsertTierLimitResponse(BaseModel):
     data: UpsertTierLimitResponse
 
@@ -21006,12 +21594,20 @@ class SingletonUserAchievementsResponse(BaseModel):
     data: UserAchievementsResponse
 
 
+class SingletonUserActiveTrackResponse(BaseModel):
+    data: UserActiveTrackResponse
+
+
 class SingletonUserBasicInfoList(BaseModel):
     data: list[UserBasicInfo]
 
 
 class SingletonUserCountResult(BaseModel):
     data: UserCountResult
+
+
+class SingletonUserDerivedProfileResponse(BaseModel):
+    data: UserDerivedProfileResponse
 
 
 class SingletonUserExistsResponse(BaseModel):
@@ -21062,12 +21658,24 @@ class SingletonUsersWithOverridesResponse(BaseModel):
     data: UsersWithOverridesResponse
 
 
+class SingletonVariantResyncResponse(BaseModel):
+    data: VariantResyncResponse
+
+
 class SingletonVerifyResetTokenResponse(BaseModel):
     data: VerifyResetTokenResponse
 
 
 class SingletonVideo(BaseModel):
     data: Video
+
+
+class SingletonVoiceAgent(BaseModel):
+    data: VoiceAgent
+
+
+class SingletonVoiceAgentList(BaseModel):
+    data: list[VoiceAgent]
 
 
 class SingletonWatchedVideosResponse(BaseModel):
@@ -21094,12 +21702,40 @@ class SingletonWordClusterSessionPreparingV3(BaseModel):
     data: WordClusterSessionPreparingV3
 
 
+class SingletonWordClusterSessionStatusResponse(BaseModel):
+    data: WordClusterSessionStatusResponse
+
+
+class SingletonWordDeckItemResponse(BaseModel):
+    data: WordDeckItemResponse
+
+
+class SingletonWordDeckResponse(BaseModel):
+    data: WordDeckResponse
+
+
 class SingletonWordReadingResponse(BaseModel):
     data: WordReadingResponse
 
 
 class SingletonWritingTaskResponse(BaseModel):
     data: WritingTaskResponse
+
+
+class SingletonTranslateBatchResponse(BaseModel):
+    data: FieldTranslateBatchResponse
+
+
+class SingletonpauseResponse(BaseModel):
+    data: PauseResponse
+
+
+class SingletonsrcKielolearnengineMainReadinessResponse(BaseModel):
+    data: SrcKielolearnengineMainReadinessResponse
+
+
+class SingletonunpauseResponse(BaseModel):
+    data: UnpauseResponse
 
 
 class SitePostList(BaseModel):
@@ -23040,6 +23676,18 @@ class SingletonActiveCampaignListUserService(BaseModel):
     data: ActiveCampaignListUserService
 
 
+class SingletonAgentRoadmapOutline(BaseModel):
+    data: AgentRoadmapOutline
+
+
+class SingletonAgentVideoDetail(BaseModel):
+    data: AgentVideoDetail
+
+
+class SingletonAiConversationScenarioResponse(BaseModel):
+    data: AiConversationScenarioResponse
+
+
 class SingletonAudienceFields(BaseModel):
     data: AudienceFields
 
@@ -23056,6 +23704,22 @@ class SingletonCommsEmailCoverage(BaseModel):
     data: CommsEmailCoverage
 
 
+class SingletonCommsJourney(BaseModel):
+    data: CommsJourney
+
+
+class SingletonCommsJourneyListResponse(BaseModel):
+    data: CommsJourneyListResponse
+
+
+class SingletonCommsJourneyResultsResponse(BaseModel):
+    data: CommsJourneyResultsResponse
+
+
+class SingletonCommsJourneyTemplatesResponse(BaseModel):
+    data: CommsJourneyTemplatesResponse
+
+
 class SingletonConceptHub(BaseModel):
     data: ConceptHub
 
@@ -23068,6 +23732,10 @@ class SingletonConceptHubResponse(BaseModel):
     data: ConceptHubResponse
 
 
+class SingletonConceptHubResponseKielolearnEngine(BaseModel):
+    data: ConceptHubResponseKielolearnEngine
+
+
 class SingletonConversationDiscoveryResponse(BaseModel):
     data: ConversationDiscoveryResponse
 
@@ -23078,6 +23746,10 @@ class SingletonConversationDiscoveryResponseUserService(BaseModel):
 
 class SingletonCurriculumTreeResponse(BaseModel):
     data: CurriculumTreeResponse
+
+
+class SingletonCurriculumTreeResponseKielolearnEngine(BaseModel):
+    data: CurriculumTreeResponseKielolearnEngine
 
 
 class SingletonDevicePreferences(BaseModel):
@@ -23124,6 +23796,14 @@ class SingletonFeedbackListResponse(BaseModel):
     data: FeedbackListResponse
 
 
+class SingletonHubStatusResponse(BaseModel):
+    data: HubStatusResponse
+
+
+class SingletonItemOut(BaseModel):
+    data: ItemOut
+
+
 class SingletonJourney(BaseModel):
     data: Journey
 
@@ -23140,16 +23820,36 @@ class SingletonKieloTVMindmap(BaseModel):
     data: KieloTVMindmap
 
 
+class SingletonLearningSessionKielolearnEngine(BaseModel):
+    data: LearningSessionKielolearnEngine
+
+
+class SingletonLiveKitPoolResponse(BaseModel):
+    data: LiveKitPoolResponse
+
+
 class SingletonMarketingCampaignListResponse(BaseModel):
     data: MarketingCampaignListResponse
+
+
+class SingletonMockCurrentResponse(BaseModel):
+    data: MockCurrentResponse
 
 
 class SingletonPronunciationFetchRunList(BaseModel):
     data: PronunciationFetchRunList
 
 
+class SingletonRecapResponse(BaseModel):
+    data: RecapResponse
+
+
 class SingletonRecapV3(BaseModel):
     data: RecapV3
+
+
+class SingletonReviewMissesResponse(BaseModel):
+    data: ReviewMissesResponse
 
 
 class SingletonRoadmapLessonDiffResponse(BaseModel):
@@ -23158,6 +23858,10 @@ class SingletonRoadmapLessonDiffResponse(BaseModel):
 
 class SingletonRoadmapRevisionDetailResponse(BaseModel):
     data: RoadmapRevisionDetailResponse
+
+
+class SingletonSessionReconcileResponse(BaseModel):
+    data: SessionReconcileResponse
 
 
 class SingletonSitePostList(BaseModel):
@@ -23252,8 +23956,16 @@ class SingletonStoreSyncPreview(BaseModel):
     data: StoreSyncPreview
 
 
+class SingletonSubmissionResult(BaseModel):
+    data: SubmissionResult
+
+
 class SingletonSubmitAnswerResponseV3(BaseModel):
     data: SubmitAnswerResponseV3
+
+
+class SingletonSubmitResponse(BaseModel):
+    data: SubmitResponse
 
 
 class SingletonSubscriptionInfo(BaseModel):
@@ -23264,6 +23976,18 @@ class SingletonSubscriptionInfoUserService(BaseModel):
     data: SubscriptionInfoUserService
 
 
+class SingletonTTSAdminOverviewResponse(BaseModel):
+    data: TTSAdminOverviewResponse
+
+
+class SingletonTTSAdminRegenerateResponse(BaseModel):
+    data: TTSAdminRegenerateResponse
+
+
+class SingletonTTSOverview(BaseModel):
+    data: TTSOverview
+
+
 class SingletonTTSParagraphJobStatus(BaseModel):
     data: TTSParagraphJobStatus
 
@@ -23272,8 +23996,20 @@ class SingletonTTSParagraphJobStatusResponse(BaseModel):
     data: TTSParagraphJobStatusResponse
 
 
+class SingletonTTSParagraphJobStatusResponseKielolearnEngine(BaseModel):
+    data: TTSParagraphJobStatusResponseKielolearnEngine
+
+
 class SingletonTTSParagraphStreamSessionResponse(BaseModel):
     data: TTSParagraphStreamSessionResponse
+
+
+class SingletonTTSParagraphStreamSessionResponseKielolearnEngine(BaseModel):
+    data: TTSParagraphStreamSessionResponseKielolearnEngine
+
+
+class SingletonTTSRegenerateResponse(BaseModel):
+    data: TTSRegenerateResponse
 
 
 class SingletonTTSStreamSession(BaseModel):
@@ -23288,8 +24024,20 @@ class SingletonTokenRefitResponse(BaseModel):
     data: TokenRefitResponse
 
 
+class SingletonTopicListGenerationJobResponse(BaseModel):
+    data: TopicListGenerationJobResponseKielolearnEngine
+
+
+class SingletonTopicListStatusResponse(BaseModel):
+    data: TopicListStatusResponse
+
+
 class SingletonTopicListStatusV3(BaseModel):
     data: TopicListStatusV3
+
+
+class SingletonTrackRoadmapResponse(BaseModel):
+    data: TrackRoadmapResponse
 
 
 class SingletonTrackRoadmapV3(BaseModel):
@@ -23306,6 +24054,10 @@ class SingletonTranslationKey(BaseModel):
 
 class SingletonTranslationKeyList(BaseModel):
     data: list[TranslationKey]
+
+
+class SingletonTranslationKeyLocalization(BaseModel):
+    data: TranslationKeyLocalization
 
 
 class SingletonTranslationKeysListResponse(BaseModel):
@@ -23340,8 +24092,24 @@ class SingletonWebIngestRunList(BaseModel):
     data: list[WebIngestRun]
 
 
+class SingletonWritingCheckResult(BaseModel):
+    data: WritingCheckResult
+
+
+class SingletonWritingDebriefResponse(BaseModel):
+    data: WritingDebriefResponse
+
+
+class SingletonWritingTaskAnswer(BaseModel):
+    data: WritingTaskAnswer
+
+
 class SingletonWritingTodayResponse(BaseModel):
     data: WritingTodayResponse
+
+
+class SingletonbundledHintResponse(BaseModel):
+    data: BundledHintResponse
 
 
 class SituationMapGroup(BaseModel):
@@ -23638,6 +24406,10 @@ class SingletonArticleVersionContentService(BaseModel):
     data: ArticleVersionContentService
 
 
+class SingletonConceptHubGenerationJobResponse(BaseModel):
+    data: ConceptHubGenerationJobResponseKielolearnEngine
+
+
 class SingletonEmailCoverageResponse(BaseModel):
     data: EmailCoverageResponse
 
@@ -23674,12 +24446,20 @@ class SingletonSessionReconcileResponseV3(BaseModel):
     data: SessionReconcileResponseV3
 
 
+class SingletonSituationMapResponse(BaseModel):
+    data: SituationMapResponse
+
+
 class SingletonTrackedLinkStatsOverview(BaseModel):
     data: TrackedLinkStatsOverview
 
 
 class SingletonWritingCheckResponse(BaseModel):
     data: WritingCheckResponse
+
+
+class SingletonsrcKielolearnengineServicesExamPrepAttemptsReadinessResponse(BaseModel):
+    data: SrcKielolearnengineServicesExamPrepAttemptsReadinessResponse
 
 
 class SituationMap(BaseModel):
