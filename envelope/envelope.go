@@ -69,10 +69,11 @@ func IsMarked(g *echo.Group) bool {
 var wrapperPC atomic.Uintptr
 
 // RegisterWrapper tells the package which middleware function is the
-// singleton envelope wrapper so IsMarked can recognise it in a group's chain.
+// singleton envelope wrapper so IsMarked can recognize it in a group's chain.
 // middleware calls it from init; every wrapper closure shares one code pointer.
-func RegisterWrapper(mw echo.MiddlewareFunc) {
+func RegisterWrapper(mw echo.MiddlewareFunc) bool {
 	wrapperPC.Store(reflect.ValueOf(mw).Pointer())
+	return true
 }
 
 func chainHasWrapper(g *echo.Group) bool {
