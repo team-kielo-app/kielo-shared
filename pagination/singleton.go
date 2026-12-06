@@ -1,5 +1,7 @@
 package pagination
 
+import "github.com/team-kielo-app/kielo-shared/jsonx"
+
 // Singleton wraps a single object response in the canonical /api/v3 shape:
 //
 //	{ "data": { ...the resource fields... } }
@@ -26,6 +28,8 @@ type Singleton[T any] struct {
 
 // NewSingleton wraps a value into the canonical singleton envelope. Type
 // inference handles the parameter; callers write `pagination.NewSingleton(profile)`.
+// A nil slice or map payload becomes empty, so `{"data":null}` never reaches
+// a client that the spec says receives an array or object.
 func NewSingleton[T any](data T) Singleton[T] {
-	return Singleton[T]{Data: data}
+	return Singleton[T]{Data: jsonx.NonNil(data)}
 }

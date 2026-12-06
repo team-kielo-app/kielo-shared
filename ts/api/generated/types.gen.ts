@@ -10490,7 +10490,9 @@ export type OfferCohortActionRequest = {
 export type OfferCohortArm = {
     conversion_rate_pct: number;
     converted: number;
+    drawn: number;
     n: number;
+    not_exposed: number;
     revenue_per_learner_usd: number;
     revenue_usd: number;
 };
@@ -10523,7 +10525,9 @@ export type OfferCohortOfferArm = {
     clicked: number;
     conversion_rate_pct: number;
     converted: number;
+    drawn: number;
     n: number;
+    not_exposed: number;
     purchased: number;
     revenue_per_learner_usd: number;
     revenue_usd: number;

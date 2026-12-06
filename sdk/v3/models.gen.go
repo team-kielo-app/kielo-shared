@@ -16587,7 +16587,9 @@ type OfferCohortActionRequest struct {
 type OfferCohortArm struct {
 	ConversionRatePct    float32 `json:"conversion_rate_pct"`
 	Converted            int     `json:"converted"`
+	Drawn                int     `json:"drawn"`
 	N                    int     `json:"n"`
+	NotExposed           int     `json:"not_exposed"`
 	RevenuePerLearnerUsd float32 `json:"revenue_per_learner_usd"`
 	RevenueUsd           float32 `json:"revenue_usd"`
 }
@@ -16625,7 +16627,9 @@ type OfferCohortOfferArm struct {
 	Clicked              int     `json:"clicked"`
 	ConversionRatePct    float32 `json:"conversion_rate_pct"`
 	Converted            int     `json:"converted"`
+	Drawn                int     `json:"drawn"`
 	N                    int     `json:"n"`
+	NotExposed           int     `json:"not_exposed"`
 	Purchased            int     `json:"purchased"`
 	RevenuePerLearnerUsd float32 `json:"revenue_per_learner_usd"`
 	RevenueUsd           float32 `json:"revenue_usd"`
