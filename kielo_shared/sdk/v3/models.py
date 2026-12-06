@@ -260,6 +260,25 @@ class AchievementDetails(BaseModel):
     points: int
 
 
+class AchievementDetailsKielolearnEngine(BaseModel):
+    achievement_id: str = Field(..., title="Achievement Id")
+    description: str | None = Field(None, title="Description")
+    icon_name: str | None = Field(None, title="Icon Name")
+    name: str | None = Field(None, title="Name")
+    points: int | None = Field(None, title="Points")
+
+
+class AchievementProgressItem(BaseModel):
+    achievement_id: str = Field(..., title="Achievement Id")
+    current: int | None = Field(None, title="Current")
+    metric: str = Field(..., title="Metric")
+    target: int = Field(..., title="Target")
+
+
+class AchievementProgressResponse(BaseModel):
+    progress: list[AchievementProgressItem] = Field(..., title="Progress")
+
+
 class AchievementProgressV3(BaseModel):
     achievement_id: str
     current: int | None
@@ -397,6 +416,11 @@ class AdminContentListResponse(BaseModel):
 
 class AdminContentSyncResponse(BaseModel):
     message: str
+    status: str
+
+
+class AdminDigestEmailResponse(BaseModel):
+    recipient: str
     status: str
 
 
@@ -1020,6 +1044,13 @@ class ArticleBrand(BaseModel):
     source_identifier: str
 
 
+class ArticleParagraphCms(BaseModel):
+    highlights: int
+    paragraph_id: UUID_aliased
+    paragraph_index: int
+    text: str
+
+
 class ArticleParagraphTranslationItem(BaseModel):
     content_locale: str
     fallback: bool
@@ -1625,6 +1656,18 @@ class CategoryProgress(BaseModel):
 
 class CategoryProgressV3(CategoryProgress):
     pass
+
+
+class ChallengeDecisionLogEntry(BaseModel):
+    challenge_date: date_aliased = Field(..., title="Challenge Date")
+    challenge_id: UUID_aliased = Field(..., title="Challenge Id")
+    decision_log: dict[str, Any] | None = Field(None, title="Decision Log")
+    session_goal: str | None = Field(None, title="Session Goal")
+
+
+class ChallengeDecisionLogsResponse(BaseModel):
+    decision_logs: list[ChallengeDecisionLogEntry] = Field(..., title="Decision Logs")
+    user_id: UUID_aliased = Field(..., title="User Id")
 
 
 class SectionType(StrEnum):
@@ -2586,9 +2629,8 @@ class CommsSendEmailRequest(BaseModel):
     template_id: str
 
 
-class CommsSendEmailResult(BaseModel):
-    recipient: str
-    status: str
+class CommsSendEmailResult(AdminDigestEmailResponse):
+    pass
 
 
 class CommsSendNotificationRequest(BaseModel):
@@ -3217,12 +3259,91 @@ class ConvoCreateVoiceAgentRequest(BaseModel):
     voice_id: str
 
 
+class ConvoDeleteVoiceAgentResponse(BaseModel):
+    message: str
+
+
 class ConvoGenerateScenarioRequest(BaseModel):
     cefr_level: str
     conversation_length: str
     description: str
     learning_language_code: str
     topic: str
+
+
+class ConvoLiveKitEvent(BaseModel):
+    action: str
+    actor: str
+    created_at: str
+    detail: str
+    id: int
+    profile_id: str | None
+
+
+class ConvoLiveKitExhaustRequest(BaseModel):
+    reason: str | None = None
+    until: str | None = None
+
+
+class ConvoLiveKitPoolTotals(BaseModel):
+    calls: int
+    limit_minutes: int
+    participant_minutes: float
+    pct: float
+
+
+class ConvoLiveKitProbeState(BaseModel):
+    at: str
+    detail: str
+    result: str
+    status: int
+
+
+class ConvoLiveKitProfile(BaseModel):
+    api_key: str | None
+    created_at: str
+    enabled: bool
+    exhausted_until: str | None
+    id: str
+    monthly_participant_minute_limit: int
+    name: str
+    notes: str | None
+    priority: int
+    secret_ref: str | None
+    serving: bool
+    status: str
+    updated_at: str
+    url: str
+
+
+class ConvoLiveKitProfileCreateRequest(BaseModel):
+    api_key: str | None = None
+    api_secret: str | None = None
+    enabled: bool
+    monthly_participant_minute_limit: int
+    name: str
+    notes: str | None = None
+    priority: int
+    secret_ref: str | None = None
+    url: str
+
+
+class ConvoLiveKitProfileUpdateRequest(BaseModel):
+    api_key: str | None = None
+    api_secret: str | None = None
+    enabled: bool | None = None
+    monthly_participant_minute_limit: int | None = None
+    name: str | None = None
+    notes: str | None = None
+    priority: int | None = None
+    secret_ref: str | None = None
+    url: str | None = None
+
+
+class ConvoLiveKitUsage(BaseModel):
+    calls: int
+    participant_minutes: float
+    pct: float
 
 
 class ConvoScenario(BaseModel):
@@ -3357,6 +3478,10 @@ class CountResponse(BaseModel):
     item_id: UUID_aliased
     language_code: str
     total: int
+
+
+class CountResponseKielolearnEngine(BaseModel):
+    count: int = Field(..., title="Count")
 
 
 class CreateAuditLogRequest(BaseModel):
@@ -4003,12 +4128,69 @@ class DataQualityDomain(BaseModel):
     supported_languages: list[str]
 
 
+class DataQualityDomainCount(BaseModel):
+    count: int = Field(..., title="Count")
+    domain: str = Field(..., title="Domain")
+
+
+class DataQualityDomainKielolearnEngine(BaseModel):
+    domain: str = Field(..., title="Domain")
+    supported_languages: list[str] = Field(..., title="Supported Languages")
+
+
 class DataQualityDomainsResponse(BaseModel):
     domains: list[DataQualityDomain]
 
 
+class DataQualityDomainsResponseKielolearnEngine(BaseModel):
+    domains: list[DataQualityDomainKielolearnEngine] = Field(..., title="Domains")
+
+
+class DataQualityInboxGroup(BaseModel):
+    count: int = Field(..., title="Count")
+    domain: str = Field(..., title="Domain")
+    newest: AwareDatetime = Field(..., title="Newest")
+    oldest: AwareDatetime = Field(..., title="Oldest")
+    severity: str = Field(..., title="Severity")
+
+
+class DataQualityInboxGroupsResponse(BaseModel):
+    groups: list[DataQualityInboxGroup] = Field(..., title="Groups")
+
+
+class DataQualityIssue(BaseModel):
+    code: str = Field(..., title="Code")
+    detail: str | None = Field(None, title="Detail")
+    detected_at: AwareDatetime = Field(..., title="Detected At")
+    detected_run_id: str | None = Field(None, title="Detected Run Id")
+    domain: str = Field(..., title="Domain")
+    issue_id: str = Field(..., title="Issue Id")
+    language_code: str | None = Field(None, title="Language Code")
+    metadata: dict[str, Any] = Field(..., title="Metadata")
+    repair_action: str | None = Field(None, title="Repair Action")
+    repair_run_id: str | None = Field(None, title="Repair Run Id")
+    repaired_at: AwareDatetime | None = Field(None, title="Repaired At")
+    resource_id: str = Field(..., title="Resource Id")
+    severity: str = Field(..., title="Severity")
+    suggested_action: str = Field(..., title="Suggested Action")
+
+
+class DataQualityIssuesResponse(BaseModel):
+    issues: list[DataQualityIssue] = Field(..., title="Issues")
+    limit: int = Field(..., title="Limit")
+    offset: int = Field(..., title="Offset")
+    total: int = Field(..., title="Total")
+
+
 class DataQualityProxyError(Error):
     pass
+
+
+class DataQualityRepairOutcome(BaseModel):
+    action: str = Field(..., title="Action")
+    detail: str | None = Field(None, title="Detail")
+    error: str | None = Field(None, title="Error")
+    repaired: bool = Field(..., title="Repaired")
 
 
 class DataQualityRepairResult(BaseModel):
@@ -4033,10 +4215,52 @@ class DataQualityRepairedIssue(BaseModel):
     suggested_action: str
 
 
+class DataQualityRepairedIssueKielolearnEngine(BaseModel):
+    code: str = Field(..., title="Code")
+    domain: str = Field(..., title="Domain")
+    language_code: str | None = Field(None, title="Language Code")
+    resource_id: str = Field(..., title="Resource Id")
+    severity: str = Field(..., title="Severity")
+    suggested_action: str = Field(..., title="Suggested Action")
+
+
+class DataQualityRun(BaseModel):
+    completed_at: AwareDatetime | None = Field(None, title="Completed At")
+    domain: str = Field(..., title="Domain")
+    dry_run: bool = Field(..., title="Dry Run")
+    errors: int = Field(..., title="Errors")
+    issues_detected: int = Field(..., title="Issues Detected")
+    issues_repaired: int = Field(..., title="Issues Repaired")
+    language_code: str | None = Field(None, title="Language Code")
+    notes: str | None = Field(None, title="Notes")
+    reasons: dict[str, Any] = Field(..., title="Reasons")
+    run_id: str = Field(..., title="Run Id")
+    scanned: int = Field(..., title="Scanned")
+    started_at: AwareDatetime = Field(..., title="Started At")
+    trigger: str = Field(..., title="Trigger")
+    triggered_by: str | None = Field(None, title="Triggered By")
+
+
+class DataQualityRunsResponse(BaseModel):
+    runs: list[DataQualityRun] = Field(..., title="Runs")
+
+
+class DataQualitySummaryResponse(BaseModel):
+    by_domain: list[DataQualityDomainCount] = Field(..., title="By Domain")
+    by_severity: dict[str, int] = Field(..., title="By Severity")
+    open: int = Field(..., title="Open")
+
+
 class DataQualitySweepChain(BaseModel):
     language_code: str | None = None
     message_id: str
     run_id: str
+
+
+class DataQualitySweepChainKielolearnEngine(BaseModel):
+    language_code: str | None = Field(None, title="Language Code")
+    message_id: str = Field(..., title="Message Id")
+    run_id: str = Field(..., title="Run Id")
 
 
 class DataQualitySweepResponse(BaseModel):
@@ -4047,10 +4271,30 @@ class DataQualitySweepResponse(BaseModel):
     dry_run: bool
 
 
+class DataQualitySweepResponseKielolearnEngine(BaseModel):
+    auto_repair: bool = Field(..., title="Auto Repair")
+    batch_size: int = Field(..., title="Batch Size")
+    chains: list[DataQualitySweepChainKielolearnEngine] = Field(..., title="Chains")
+    domain: str = Field(..., title="Domain")
+    dry_run: bool = Field(..., title="Dry Run")
+
+
 class DataQualityWontFixResponse(BaseModel):
     already_closed: bool | None = None
     closed: bool | None = None
     issue_id: str
+
+
+class DataQualityWontFixResponseKielolearnEngine(BaseModel):
+    already_closed: bool | None = Field(
+        None,
+        description="True when the issue was already closed.",
+        title="Already Closed",
+    )
+    closed: bool | None = Field(
+        None, description="True when this call closed the issue.", title="Closed"
+    )
+    issue_id: str = Field(..., title="Issue Id")
 
 
 class Handled(StrEnum):
@@ -4114,8 +4358,8 @@ class DeleteUserFeatureLimitResponse(BaseModel):
     user_id: str
 
 
-class DeleteVoiceAgentResponse(BaseModel):
-    message: str
+class DeleteVoiceAgentResponse(ConvoDeleteVoiceAgentResponse):
+    pass
 
 
 class Device(BaseModel):
@@ -4144,6 +4388,15 @@ class DevicesResponse(BaseModel):
     devices: list[Device]
 
 
+class DictionaryBackfillEmptyMeaningsResponse(BaseModel):
+    apply: bool = Field(..., title="Apply")
+    candidates: int = Field(..., title="Candidates")
+    estimated_usd: float = Field(..., title="Estimated Usd")
+    language: str = Field(..., title="Language")
+    terms: list[str] = Field(..., title="Terms")
+    translated_count: int = Field(..., title="Translated Count")
+
+
 class DictionaryCacheInvalidateRequest(BaseModel):
     base_word_ids: list[str]
     learning_language_code: str
@@ -4165,6 +4418,30 @@ class DictionaryDefinition(BaseModel):
 
 class DictionaryDefinitionContentService(Definition):
     pass
+
+
+class DictionaryEnrichmentPayloadBody(BaseModel):
+    antonyms: list[str] | None = Field(None, title="Antonyms")
+    antonyms_source: str | None = Field(None, title="Antonyms Source")
+    base_word_id: str = Field(..., title="Base Word Id")
+    confusables: list[dict[str, Any]] | None = Field(None, title="Confusables")
+    confusables_source: str | None = Field(None, title="Confusables Source")
+    domain_tags: list[str] | None = Field(None, title="Domain Tags")
+    domain_tags_source: str | None = Field(None, title="Domain Tags Source")
+    language_code: str = Field(..., title="Language Code")
+    mnemonic: str | None = Field(None, title="Mnemonic")
+    mnemonic_source: str | None = Field(None, title="Mnemonic Source")
+    paradigm: dict[str, Any] | None = Field(None, title="Paradigm")
+    paradigm_source: str | None = Field(None, title="Paradigm Source")
+    phrase_frames: list[dict[str, Any]] | None = Field(None, title="Phrase Frames")
+    phrase_frames_source: str | None = Field(None, title="Phrase Frames Source")
+    senses: list[dict[str, Any]] | None = Field(None, title="Senses")
+    synonyms: list[str] | None = Field(None, title="Synonyms")
+    synonyms_source: str | None = Field(None, title="Synonyms Source")
+    used_llm: bool = Field(..., title="Used Llm")
+    word_cluster: dict[str, Any] | None = Field(None, title="Word Cluster")
+    word_cluster_source: str | None = Field(None, title="Word Cluster Source")
+    word_forms: list[dict[str, Any]] | None = Field(None, title="Word Forms")
 
 
 class DictionaryExample(BaseModel):
@@ -4295,6 +4572,17 @@ class DiscountCampaignWrite(BaseModel):
     theme: DiscountCampaignTheme | None = None
 
 
+class DiscoveryItem(BaseModel):
+    cefr_level: str | None = Field(None, title="Cefr Level")
+    description: str = Field(..., title="Description")
+    grammar_concept_id: UUID_aliased = Field(..., title="Grammar Concept Id")
+    id: UUID_aliased = Field(..., title="Id")
+    thumbnail_media_id: UUID_aliased | None = Field(None, title="Thumbnail Media Id")
+    thumbnail_url: str | None = Field(None, title="Thumbnail Url")
+    title: str = Field(..., title="Title")
+    user_proficiency_score: float | None = Field(None, title="User Proficiency Score")
+
+
 class DomainCount(BaseModel):
     count: int
     domain: str
@@ -4353,6 +4641,16 @@ class DynamicTranslationLocalization(BaseModel):
     updated_at: AwareDatetime
 
 
+class EarnedAchievement(BaseModel):
+    achievement_id: str = Field(..., title="Achievement Id")
+    details: AchievementDetailsKielolearnEngine
+    earned_at: str | None = Field(None, title="Earned At")
+
+
+class EarnedAchievementsResponse(BaseModel):
+    achievements: list[EarnedAchievement] = Field(..., title="Achievements")
+
+
 class Level(StrEnum):
     B1 = "B1"
     B2 = "B2"
@@ -4364,6 +4662,34 @@ class EditRequest(BaseModel):
     question_edits: list[dict[str, Any]] | None = Field(None, title="Question Edits")
     questions: list[dict[str, Any]] | None = Field(None, title="Questions")
     title: constr(max_length=200) | None = Field(None, title="Title")
+
+
+class Band(StrEnum):
+    foundation = "foundation"
+    intermediate = "intermediate"
+    advanced = "advanced"
+
+
+class Cefr(StrEnum):
+    A1 = "A1"
+    A2 = "A2"
+    B1 = "B1"
+    B2 = "B2"
+    C1 = "C1"
+    C2 = "C2"
+
+
+class Source2(StrEnum):
+    measured = "measured"
+    stated = "stated"
+    default = "default"
+
+
+class EffectiveLevelBody(BaseModel):
+    band: Band = Field(..., title="Band")
+    cefr: Cefr = Field(..., title="Cefr")
+    confidence: float | None = Field(None, title="Confidence")
+    source: Source2 = Field(..., title="Source")
 
 
 class EmailChangeConfirmRequest(BaseModel):
@@ -4468,6 +4794,18 @@ class EndSessionResponse(AppFeedbackUpdateStatusRequest):
     pass
 
 
+class EnrichWordsResponse(BaseModel):
+    enriched_count: int = Field(..., title="Enriched Count")
+    message: str = Field(..., title="Message")
+
+
+class EnrichWordsTranslationsResponse(BaseModel):
+    message: str = Field(..., title="Message")
+    regenerated_embeddings: bool | None = Field(None, title="Regenerated Embeddings")
+    total_found: int | None = Field(None, title="Total Found")
+    translated_count: int = Field(..., title="Translated Count")
+
+
 class Event(BaseModel):
     action: str
     actor: str
@@ -4475,6 +4813,11 @@ class Event(BaseModel):
     detail: str
     id: int
     profile_id: str | None
+
+
+class EvictRetiredResponse(BaseModel):
+    entries_evicted: int = Field(..., title="Entries Evicted")
+    pairs: int = Field(..., title="Pairs")
 
 
 class ExamItem(BaseModel):
@@ -4512,6 +4855,21 @@ class ExamItemGenerateRequest(BaseModel):
     step: str
 
 
+class ExamItemGenerateResponse(BaseModel):
+    audio_whisper: dict[str, Any] | None = None
+    duration_seconds: float | None = None
+    flags: list[str] | None = None
+    id: str
+    llm_calls: int | None = None
+    models: dict[str, str] | None = None
+    notes: list[str] | None = None
+    scores: dict[str, int] | None = None
+    stored: bool | None = None
+    tts_takes: int
+    verdict: str | None = None
+    whisper: dict[str, Any] | None = None
+
+
 class ExamItemListResponse(BaseModel):
     items: list[ExamItem]
 
@@ -4520,6 +4878,14 @@ class ExamItemReviewRequest(BaseModel):
     language: str
     note: str
     status: str
+
+
+class ExamItemRevoiceResponse(BaseModel):
+    duration_seconds: float = Field(..., title="Duration Seconds")
+    id: str = Field(..., title="Id")
+    tts_takes: int = Field(..., title="Tts Takes")
+    verdict: str | None = Field(None, title="Verdict")
+    whisper: dict[str, Any] = Field(..., title="Whisper")
 
 
 class ExamPrepAttempt(BaseModel):
@@ -4980,6 +5346,16 @@ class ExperimentVsControl(BaseModel):
     points: float
 
 
+class FSMLogResponse(BaseModel):
+    count: int
+    items: list[dict[str, Any]]
+    session_id: str
+
+
+class FeatureCategoryUpdateResult(BaseModel):
+    category: str | None
+
+
 class FeatureCheckAndIncrementResponse(BaseModel):
     allowed: bool
     already_accessed: bool
@@ -5076,6 +5452,10 @@ class FeatureLimitWithUsage(BaseModel):
     used: int
 
 
+class FeaturePrivacyUpdateResult(BaseModel):
+    is_private: bool
+
+
 class FeatureRequest(BaseModel):
     author_id: str
     author_learning_language_code: str | None = None
@@ -5145,6 +5525,10 @@ class FeatureRequestsAdminResponse(BaseModel):
     limit: int
     offset: int
     total: int
+
+
+class FeatureStatusUpdateResult(AppFeedbackUpdateStatusRequest):
+    pass
 
 
 class FeatureVoteResult(BaseModel):
@@ -6090,6 +6474,13 @@ class InboxLocalizeRequest(BaseModel):
     target_language_code: str
 
 
+class InboxLocalizeResult(BaseModel):
+    body: str
+    id: str
+    language_code: str
+    title: str
+
+
 class Inflection(BaseModel):
     case: str | None = None
     comparison: str | None = None
@@ -6195,6 +6586,15 @@ class ItemStandingV3(BaseModel):
     next_review_at: str | None = None
     proficiency: float
     transfer_ready: bool
+
+
+class ItemStatus(BaseModel):
+    id: str = Field(..., title="Id")
+    status: str = Field(..., title="Status")
+
+
+class ItemStatusesResponse(BaseModel):
+    statuses: list[ItemStatus] = Field(..., title="Statuses")
 
 
 class JoinResp(BaseModel):
@@ -6979,6 +7379,56 @@ class KindCount(BaseModel):
     total: int = Field(..., title="Total")
 
 
+class KlearnActiveLearningItem(BaseModel):
+    cefr_level: str | None = None
+    display_text: str | None = None
+    item_id: str
+    item_type: str
+
+
+class KlearnActiveLearningItemsResponse(BaseModel):
+    items: list[KlearnActiveLearningItem]
+    user_id: str
+
+
+class KlearnDiscoveryItem(BaseModel):
+    cefr_level: str | None = None
+    description: str
+    grammar_concept_id: str
+    id: str
+    thumbnail_media_id: str | None = None
+    thumbnail_url: str | None = None
+    title: str
+    user_proficiency_score: float | None = None
+
+
+class KlearnDiscoveryItemsResponse(BaseModel):
+    items: list[KlearnDiscoveryItem]
+
+
+class KlearnItemStatus(BaseModel):
+    id: str
+    status: str
+
+
+class KlearnReviewableItem(BaseModel):
+    current_kielo_status: str | None = None
+    display_text: str
+    item_id: str
+    item_type: str
+    last_reviewed_at: str | None = None
+    next_review_at: str
+    source: str
+
+
+class KlearnReviewableItemsResponse(BaseModel):
+    items: list[KlearnReviewableItem]
+
+
+class KlearnStatusBatchResponse(BaseModel):
+    statuses: list[KlearnItemStatus]
+
+
 class LLMCandidateActionRequest(BaseModel):
     actor: str
     actor_kind: str
@@ -7328,6 +7778,32 @@ class LearnerDevice(BaseModel):
     updated_at: AwareDatetime
 
 
+class Kind4(StrEnum):
+    word = "word"
+    grammar = "grammar"
+    item = "item"
+
+
+class LearnerExportItem(BaseModel):
+    first_seen_at: str | None = Field(None, title="First Seen At")
+    item_id: str = Field(..., title="Item Id")
+    kind: Kind4 = Field(..., title="Kind")
+    next_review_at: str | None = Field(None, title="Next Review At")
+    proficiency: float | None = Field(None, title="Proficiency")
+    status: str | None = Field(None, title="Status")
+    term: str | None = Field(None, title="Term")
+    updated_at: str | None = Field(None, title="Updated At")
+
+
+class LearnerExportLanguage(BaseModel):
+    exercises_answered: int = Field(..., title="Exercises Answered")
+    items: list[LearnerExportItem] = Field(..., title="Items")
+
+
+class LearnerExportResponse(BaseModel):
+    languages: dict[str, LearnerExportLanguage] = Field(..., title="Languages")
+
+
 class LearnerFeatureUsage(BaseModel):
     feature: str
     limit: int
@@ -7356,6 +7832,10 @@ class LearnerLevel(BaseModel):
 class LearnerLimitOverride(BaseModel):
     feature: str
     limit: int
+
+
+class LearnerMergeResponse(BaseModel):
+    moved: dict[str, int] = Field(..., title="Moved")
 
 
 class LearnerNotification(BaseModel):
@@ -7412,6 +7892,34 @@ class LearnerProfile(BaseModel):
     skill_level: str
     support_language: str
     timezone_offset_minutes: int | None
+
+
+class BandSource(StrEnum):
+    measured = "measured"
+    stated = "stated"
+
+
+class Stage(StrEnum):
+    new = "new"
+    forming = "forming"
+    steady = "steady"
+    lapsing = "lapsing"
+    dormant = "dormant"
+    churned = "churned"
+
+
+class LearnerProfileResponse(BaseModel):
+    band_confidence: float | None = Field(None, title="Band Confidence")
+    band_source: BandSource | None = Field(None, title="Band Source")
+    cefr_estimate: Cefr | None = Field(None, title="Cefr Estimate")
+    computed_at: str | None = Field(None, title="Computed At")
+    effective: EffectiveLevelBody
+    evidence: dict[str, Any] | None = Field(None, title="Evidence")
+    learning_language_code: str = Field(..., title="Learning Language Code")
+    level_band: Band | None = Field(None, title="Level Band")
+    stage: Stage | None = Field(None, title="Stage")
+    stage_since: str | None = Field(None, title="Stage Since")
+    user_id: str = Field(..., title="User Id")
 
 
 class LearnerProgressSummary(BaseModel):
@@ -7493,6 +8001,11 @@ class LearnerSectionLearnerPlan(BaseModel):
 class LearnerSectionLearnerProfile(BaseModel):
     data: LearnerProfile | None = None
     error: str | None = None
+
+
+class LearnerStatsResponse(BaseModel):
+    total_study_time_minutes: int = Field(..., title="Total Study Time Minutes")
+    total_words_learned: int = Field(..., title="Total Words Learned")
 
 
 class LearnerTransaction(BaseModel):
@@ -7631,7 +8144,7 @@ class LearningSessionState(BaseModel):
     user_answer: str | None = None
 
 
-class Source2(StrEnum):
+class Source3(StrEnum):
     reader = "reader"
     reader_pick_due = "reader_pick_due"
     reader_pick_mistake = "reader_pick_mistake"
@@ -7645,7 +8158,7 @@ class LearningStatusUpdateRequest(BaseModel):
     klearn_proficiency: confloat(ge=0.0, le=1.0) | None = Field(
         None, title="Klearn Proficiency"
     )
-    source: Source2 | None = Field(None, title="Source")
+    source: Source3 | None = Field(None, title="Source")
     suggested_kielo_status: str | None = Field(None, title="Suggested Kielo Status")
 
 
@@ -7988,35 +8501,16 @@ class LiveKitExhaustRequest(BaseModel):
     until: AwareDatetime | None = None
 
 
-class LiveKitPoolTotals(BaseModel):
-    calls: int
-    limit_minutes: int
-    participant_minutes: float
-    pct: float
+class LiveKitPoolTotals(ConvoLiveKitPoolTotals):
+    pass
 
 
-class LiveKitProfileCreateRequest(BaseModel):
-    api_key: str | None = None
-    api_secret: str | None = None
-    enabled: bool
-    monthly_participant_minute_limit: int
-    name: str
-    notes: str | None = None
-    priority: int
-    secret_ref: str | None = None
-    url: str
+class LiveKitProfileCreateRequest(ConvoLiveKitProfileCreateRequest):
+    pass
 
 
-class LiveKitProfileUpdateRequest(BaseModel):
-    api_key: str | None = None
-    api_secret: str | None = None
-    enabled: bool | None = None
-    monthly_participant_minute_limit: int | None = None
-    name: str | None = None
-    notes: str | None = None
-    priority: int | None = None
-    secret_ref: str | None = None
-    url: str | None = None
+class LiveKitProfileUpdateRequest(ConvoLiveKitProfileUpdateRequest):
+    pass
 
 
 class LiveKitServingRequest(BaseModel):
@@ -8181,6 +8675,14 @@ class MarketingTestRequest(BaseModel):
 
 class MarketingTestResponse(CommsMarketingTestResult):
     pass
+
+
+class MarketingTickResponse(BaseModel):
+    activated: int
+    busy: bool
+    completed: int
+    processed: int
+    sent_today: int
 
 
 class MediaAsset(BaseModel):
@@ -8419,6 +8921,11 @@ class Morphology(DictionaryMorphology):
     pass
 
 
+class MorphologyBaseFormResponse(BaseModel):
+    base_form: str = Field(..., title="Base Form")
+    word: str = Field(..., title="Word")
+
+
 class MorphologyContentService(BaseModel):
     case: str | None = None
     clitics: list[str] | None = None
@@ -8431,6 +8938,16 @@ class MorphologyContentService(BaseModel):
 
 class MorphologyContentbridge(MorphologyContentService):
     pass
+
+
+class MorphologySpellCheckResponse(BaseModel):
+    is_valid: bool = Field(..., title="Is Valid")
+    word: str = Field(..., title="Word")
+
+
+class MorphologySuggestResponse(BaseModel):
+    suggestions: list[str] = Field(..., title="Suggestions")
+    word: str = Field(..., title="Word")
 
 
 class MoveGuestPlusRequest(BaseModel):
@@ -8954,10 +9471,53 @@ class ParadigmRow(DictionaryParadigmRow):
     pass
 
 
+class ParagraphEditRecord(BaseModel):
+    action: str
+    actor: str
+    after: str
+    before: str
+    change_set_id: str | None = None
+    content_version_id: str
+    details: Any
+    edit_id: UUID_aliased
+    edited_at: AwareDatetime
+    learning_language_code: str
+    paragraph_id: UUID_aliased
+    reason: str
+    reverts_edit_id: str | None = None
+
+
 class ParagraphEditRequest(BaseModel):
     expected_text: str | None = None
     reason: str
     text: str | None = None
+
+
+class ParagraphEditResult(BaseModel):
+    after: str
+    before: str
+    body_updated: bool
+    content_version_id: UUID_aliased
+    edit_id: UUID_aliased
+    highlights_dropped: int
+    highlights_kept: int
+    highlights_moved: int
+    highlights_restored: int
+    pack_exercises_retired: list[UUID_aliased]
+    paragraph_id: UUID_aliased
+    paragraph_index: int
+    reverts_edit_id: UUID_aliased | None = None
+    tokens_cleared: int
+
+
+class ParagraphHistoryResponse(BaseModel):
+    edits: list[ParagraphEditRecord]
+    paragraph_id: UUID_aliased
+
+
+class ParagraphListResponse(BaseModel):
+    content_version_id: UUID_aliased
+    paragraphs: list[ArticleParagraphCms]
 
 
 class ParagraphRevertRequest(AIReasonRequest):
@@ -8968,6 +9528,15 @@ class ParagraphTTSRequest(BaseModel):
     force: bool
     paragraph_id: UUID_aliased
     text: str
+
+
+class ParagraphTokensUpsertResponse(BaseModel):
+    headword_kept: int
+    lemmatized: int
+    paragraphs_found: int
+    paragraphs_received: int
+    tokens_written: int
+    with_base_word: int
 
 
 class ParagraphTranslationItem(BaseModel):
@@ -9370,22 +9939,13 @@ class PracticeTargetsBackfillResponse(BaseModel):
     updated_lesson_ids: list[UUID_aliased]
 
 
-class UserSetCefrLevel(StrEnum):
-    A1 = "A1"
-    A2 = "A2"
-    B1 = "B1"
-    B2 = "B2"
-    C1 = "C1"
-    C2 = "C2"
-
-
 class PreferredDifficultyProfile(BaseModel):
     derived_difficulty_score: confloat(ge=0.0, le=1.0) | None = Field(
         0.5,
         description="System-inferred difficulty preference (0=easy, 1=hard).",
         title="Derived Difficulty Score",
     )
-    user_set_cefr_level: UserSetCefrLevel | None = Field(
+    user_set_cefr_level: Cefr | None = Field(
         None,
         description="The CEFR level the user is explicitly targeting.",
         title="User Set Cefr Level",
@@ -9963,6 +10523,10 @@ class QuickAddToStudyListRequest(AddTopicListItemRequest):
     pass
 
 
+class RateLimitSlot(BaseModel):
+    remaining_sec: Any
+
+
 class ReadArticleIDs(BaseModel):
     ids: list[str]
     reads: list[ArticleReadTime]
@@ -9981,6 +10545,13 @@ class ReaderCover(BaseModel):
     variants: dict[str, MediaAssetVariant] | None = None
 
 
+class ReaderFunnel(BaseModel):
+    finish_rate: float | None = None
+    finished: int
+    opens: int
+    stories: int
+
+
 class ReaderGlossaryEntry(GlossaryEntry):
     pass
 
@@ -9994,6 +10565,35 @@ class ReaderItem(BaseModel):
     position: int
     title: str
     title_en: str
+
+
+class ReaderLibraryStory(BaseModel):
+    attention: str | None = None
+    attention_note: str | None = None
+    avg_score: float | None = None
+    chapter: int | None = None
+    cover_url: str | None = None
+    entry_id: UUID_aliased
+    finish_rate: float | None = None
+    finished: int
+    gated: bool
+    has_cover: bool
+    level: str
+    live: bool
+    minutes: int | None = None
+    on_shelf: bool
+    opens: int
+    position: int | None = None
+    processing_status: str
+    published_at: AwareDatetime | None = None
+    scored: int
+    shelf_id: UUID_aliased | None = None
+    shelf_live: bool
+    shelf_slug: str | None = None
+    shelf_title: str | None = None
+    shelves: int
+    status: str
+    title: str
 
 
 class ReaderProgress(BaseModel):
@@ -10010,6 +10610,30 @@ class ReaderProgressResponse(BaseModel):
 
 class ReaderQuestion(Question):
     pass
+
+
+class ReaderStory(BaseModel):
+    attention: str | None = None
+    attention_note: str | None = None
+    avg_score: float | None = None
+    chapter: int | None = None
+    entry_id: UUID_aliased
+    finish_rate: float | None = None
+    finished: int
+    gated: bool
+    live: bool
+    opens: int
+    position: int | None = None
+    published_at: AwareDatetime | None = None
+    scored: int
+    shelves: int
+    status: str
+    title: str
+
+
+class ReaderStoryResponse(BaseModel):
+    days: int
+    story: ReaderStory | None
 
 
 class ReaderTextCollection(BaseModel):
@@ -10065,7 +10689,7 @@ class RecapMistakesV3(BaseModel):
     missed: int
 
 
-class Kind4(StrEnum):
+class Kind5(StrEnum):
     article = "article"
     ktv_video = "ktv_video"
     conversation = "conversation"
@@ -10076,7 +10700,7 @@ class Kind4(StrEnum):
 class RecapNextUp(BaseModel):
     cta_label: str = Field(..., title="Cta Label")
     deep_link: str = Field(..., title="Deep Link")
-    kind: Kind4 = Field(..., title="Kind")
+    kind: Kind5 = Field(..., title="Kind")
     subtitle: str | None = Field(None, title="Subtitle")
     title: str = Field(..., title="Title")
 
@@ -10084,7 +10708,7 @@ class RecapNextUp(BaseModel):
 class RecapNextUpV3(BaseModel):
     cta_label: str
     deep_link: str
-    kind: Kind4
+    kind: Kind5
     subtitle: str | None = None
     title: str
 
@@ -10662,6 +11286,20 @@ class ResumeSubscriptionResponse(CancelSubscriptionResponse):
     pass
 
 
+class RevalidationChain(BaseModel):
+    learning_language_code: str = Field(..., title="Learning Language Code")
+    message_id: str = Field(..., title="Message Id")
+
+
+class RevalidationStartResponse(BaseModel):
+    batch_size: int = Field(..., title="Batch Size")
+    chains: list[RevalidationChain] = Field(..., title="Chains")
+    dry_run: bool = Field(..., title="Dry Run")
+    flush_cache: bool = Field(..., title="Flush Cache")
+    run_id: str = Field(..., title="Run Id")
+    validate_morphology: bool = Field(..., title="Validate Morphology")
+
+
 class RevenueCatUserResponse(BaseModel):
     linked_at: str
     revenue_cat_user_id: str
@@ -10720,6 +11358,21 @@ class ReviewScheduleResponse(BaseModel):
 class ReviewScheduleV3(BaseModel):
     items_to_review: list[ReviewItemV3]
     user_id: str | None = None
+
+
+class ReviewableItem(BaseModel):
+    current_kielo_status: str | None = Field(None, title="Current Kielo Status")
+    display_text: str = Field(..., title="Display Text")
+    first_review: bool | None = Field(None, title="First Review")
+    item_id: str = Field(..., title="Item Id")
+    item_type: str = Field(..., title="Item Type")
+    last_reviewed_at: str | None = Field(None, title="Last Reviewed At")
+    next_review_at: str = Field(..., title="Next Review At")
+    source: str = Field(..., title="Source")
+
+
+class ReviewableItemsResponse(BaseModel):
+    items: list[ReviewableItem] = Field(..., title="Items")
 
 
 class RevokeAchievementResponse(BaseModel):
@@ -11525,7 +12178,7 @@ class SendEmailRequest(CommsSendEmailRequest):
     pass
 
 
-class SendEmailResult(CommsSendEmailResult):
+class SendEmailResult(AdminDigestEmailResponse):
     pass
 
 
@@ -12189,6 +12842,10 @@ class SingletonAchievementDefinitionsResponse(BaseModel):
     data: AchievementDefinitionsResponse
 
 
+class SingletonAchievementProgressResponse(BaseModel):
+    data: AchievementProgressResponse
+
+
 class SingletonActivateAgentResponse(BaseModel):
     data: ActivateAgentResponse
 
@@ -12339,6 +12996,10 @@ class SingletonCancelSubscriptionResponse(BaseModel):
 
 class SingletonCardCheckoutStatus(BaseModel):
     data: CardCheckoutStatus
+
+
+class SingletonChallengeDecisionLogsResponse(BaseModel):
+    data: ChallengeDecisionLogsResponse
 
 
 class SingletonChapterTestOutResult(BaseModel):
@@ -12525,6 +13186,18 @@ class SingletonConversationScenarioStepsResponse(BaseModel):
     data: ConversationScenarioStepsResponse
 
 
+class SingletonConvoDeleteVoiceAgentResponse(BaseModel):
+    data: ConvoDeleteVoiceAgentResponse
+
+
+class SingletonConvoLiveKitProbeState(BaseModel):
+    data: ConvoLiveKitProbeState
+
+
+class SingletonConvoLiveKitProfile(BaseModel):
+    data: ConvoLiveKitProfile
+
+
 class SingletonConvoScenario(BaseModel):
     data: ConvoScenario
 
@@ -12551,6 +13224,10 @@ class SingletonCoreContent(BaseModel):
 
 class SingletonCountResponse(BaseModel):
     data: CountResponse
+
+
+class SingletonCountResponseKielolearnEngine(BaseModel):
+    data: CountResponseKielolearnEngine
 
 
 class SingletonCreateAuthUserResponse(BaseModel):
@@ -12625,12 +13302,44 @@ class SingletonDataQualityDomainsResponse(BaseModel):
     data: DataQualityDomainsResponse
 
 
+class SingletonDataQualityDomainsResponseKielolearnEngine(BaseModel):
+    data: DataQualityDomainsResponseKielolearnEngine
+
+
+class SingletonDataQualityInboxGroupsResponse(BaseModel):
+    data: DataQualityInboxGroupsResponse
+
+
+class SingletonDataQualityIssue(BaseModel):
+    data: DataQualityIssue
+
+
+class SingletonDataQualityIssuesResponse(BaseModel):
+    data: DataQualityIssuesResponse
+
+
+class SingletonDataQualityRunsResponse(BaseModel):
+    data: DataQualityRunsResponse
+
+
+class SingletonDataQualitySummaryResponse(BaseModel):
+    data: DataQualitySummaryResponse
+
+
 class SingletonDataQualitySweepResponse(BaseModel):
     data: DataQualitySweepResponse
 
 
+class SingletonDataQualitySweepResponseKielolearnEngine(BaseModel):
+    data: DataQualitySweepResponseKielolearnEngine
+
+
 class SingletonDataQualityWontFixResponse(BaseModel):
     data: DataQualityWontFixResponse
+
+
+class SingletonDataQualityWontFixResponseKielolearnEngine(BaseModel):
+    data: DataQualityWontFixResponseKielolearnEngine
 
 
 class SingletonDeleteTierLimitResponse(BaseModel):
@@ -12649,6 +13358,10 @@ class SingletonDevicesResponse(BaseModel):
     data: DevicesResponse
 
 
+class SingletonDictionaryBackfillEmptyMeaningsResponse(BaseModel):
+    data: DictionaryBackfillEmptyMeaningsResponse
+
+
 class SingletonDictionaryCacheInvalidation(BaseModel):
     data: DictionaryCacheInvalidation
 
@@ -12659,6 +13372,10 @@ class SingletonDynamicTranslation(BaseModel):
 
 class SingletonDynamicTranslationLocalization(BaseModel):
     data: DynamicTranslationLocalization
+
+
+class SingletonEarnedAchievementsResponse(BaseModel):
+    data: EarnedAchievementsResponse
 
 
 class SingletonEmailChangePending(BaseModel):
@@ -12693,8 +13410,28 @@ class SingletonEndSessionResponse(BaseModel):
     data: EndSessionResponse
 
 
+class SingletonEnrichWordsResponse(BaseModel):
+    data: EnrichWordsResponse
+
+
+class SingletonEnrichWordsTranslationsResponse(BaseModel):
+    data: EnrichWordsTranslationsResponse
+
+
+class SingletonEvictRetiredResponse(BaseModel):
+    data: EvictRetiredResponse
+
+
 class SingletonExamItem(BaseModel):
     data: ExamItem
+
+
+class SingletonExamItemGenerateResponse(BaseModel):
+    data: ExamItemGenerateResponse
+
+
+class SingletonExamItemRevoiceResponse(BaseModel):
+    data: ExamItemRevoiceResponse
 
 
 class SingletonExamPrepAttemptsResponse(BaseModel):
@@ -12719,6 +13456,10 @@ class SingletonExamPrepWritingDebriefResponse(BaseModel):
 
 class SingletonExerciseVariantBackfillResponse(BaseModel):
     data: ExerciseVariantBackfillResponse
+
+
+class SingletonFeatureCategoryUpdateResult(BaseModel):
+    data: FeatureCategoryUpdateResult
 
 
 class SingletonFeatureCheckAndIncrementResponse(BaseModel):
@@ -12757,6 +13498,10 @@ class SingletonFeatureLimitResult(BaseModel):
     data: FeatureLimitResult
 
 
+class SingletonFeaturePrivacyUpdateResult(BaseModel):
+    data: FeaturePrivacyUpdateResult
+
+
 class SingletonFeatureRequest(BaseModel):
     data: FeatureRequest
 
@@ -12775,6 +13520,10 @@ class SingletonFeatureRequestUserService(BaseModel):
 
 class SingletonFeatureRequestsAdminResponse(BaseModel):
     data: FeatureRequestsAdminResponse
+
+
+class SingletonFeatureStatusUpdateResult(BaseModel):
+    data: FeatureStatusUpdateResult
 
 
 class SingletonFeatureVoteResult(BaseModel):
@@ -12897,6 +13646,14 @@ class SingletonIssueRow(BaseModel):
     data: IssueRow
 
 
+class SingletonItemProficiencies(BaseModel):
+    data: dict[str, float]
+
+
+class SingletonItemStatusesResponse(BaseModel):
+    data: ItemStatusesResponse
+
+
 class SingletonJoinResp(BaseModel):
     data: JoinResp
 
@@ -12997,6 +13754,10 @@ class SingletonKieloTVVideo(BaseModel):
     data: KieloTVVideo
 
 
+class SingletonKlearnStatusBatchResponse(BaseModel):
+    data: KlearnStatusBatchResponse
+
+
 class SingletonLLMEvalRun(BaseModel):
     data: LLMEvalRun
 
@@ -13045,8 +13806,24 @@ class SingletonLearnerClassChange(BaseModel):
     data: LearnerClassChange
 
 
+class SingletonLearnerExportResponse(BaseModel):
+    data: LearnerExportResponse
+
+
+class SingletonLearnerMergeResponse(BaseModel):
+    data: LearnerMergeResponse
+
+
+class SingletonLearnerProfileResponse(BaseModel):
+    data: LearnerProfileResponse
+
+
 class SingletonLearnerProgressSummary(BaseModel):
     data: LearnerProgressSummary
+
+
+class SingletonLearnerStatsResponse(BaseModel):
+    data: LearnerStatsResponse
 
 
 class SingletonLearningItemsCountsResponse(BaseModel):
@@ -13193,6 +13970,18 @@ class SingletonMeteringSettings(BaseModel):
     data: MeteringSettings
 
 
+class SingletonMorphologyBaseFormResponse(BaseModel):
+    data: MorphologyBaseFormResponse
+
+
+class SingletonMorphologySpellCheckResponse(BaseModel):
+    data: MorphologySpellCheckResponse
+
+
+class SingletonMorphologySuggestResponse(BaseModel):
+    data: MorphologySuggestResponse
+
+
 class SingletonNamespace(BaseModel):
     data: Namespace
 
@@ -13235,6 +14024,22 @@ class SingletonOperatorSwitch(BaseModel):
 
 class SingletonOperatorSwitchLocalization(BaseModel):
     data: OperatorSwitchLocalization
+
+
+class SingletonParagraphEditResult(BaseModel):
+    data: ParagraphEditResult
+
+
+class SingletonParagraphHistoryResponse(BaseModel):
+    data: ParagraphHistoryResponse
+
+
+class SingletonParagraphListResponse(BaseModel):
+    data: ParagraphListResponse
+
+
+class SingletonParagraphTokensUpsertResponse(BaseModel):
+    data: ParagraphTokensUpsertResponse
 
 
 class SingletonPartner(BaseModel):
@@ -13381,6 +14186,10 @@ class SingletonReaderProgressResponse(BaseModel):
     data: ReaderProgressResponse
 
 
+class SingletonReaderStoryResponse(BaseModel):
+    data: ReaderStoryResponse
+
+
 class SingletonRecentArticleReadIDsResponse(BaseModel):
     data: RecentArticleReadIDsResponse
 
@@ -13507,6 +14316,10 @@ class SingletonResumeSessionResponse(BaseModel):
 
 class SingletonResumeSubscriptionResponse(BaseModel):
     data: ResumeSubscriptionResponse
+
+
+class SingletonRevalidationStartResponse(BaseModel):
+    data: RevalidationStartResponse
 
 
 class SingletonRevenueCatUserResponse(BaseModel):
@@ -13797,6 +14610,11 @@ class SituationSummaryResponse(BaseModel):
     title: str = Field(..., title="Title")
 
 
+class SkillAssessmentResponse(BaseModel):
+    suggested_skill_level: str = Field(..., title="Suggested Skill Level")
+    user_id: str = Field(..., title="User Id")
+
+
 class Platform(StrEnum):
     instagram = "instagram"
     youtube = "youtube"
@@ -14009,7 +14827,7 @@ class SocialPhoneFinishRequest(BaseModel):
     submitted: bool | None = None
 
 
-class Kind9(StrEnum):
+class Kind10(StrEnum):
     carousel = "carousel"
     story = "story"
     verify = "verify"
@@ -14026,7 +14844,7 @@ class SocialPhoneJob(BaseModel):
     caption: str
     due_at: AwareDatetime
     images: list[str]
-    kind: Kind9
+    kind: Kind10
     language: str
     platform: Platform2
     post_id: UUID_aliased
@@ -14049,7 +14867,7 @@ class Format(StrEnum):
     text = "text"
 
 
-class Kind10(StrEnum):
+class Kind11(StrEnum):
     word = "word"
     custom = "custom"
 
@@ -14209,7 +15027,7 @@ class SocialSlotsRequest(BaseModel):
     times: list[str]
 
 
-class Source3(StrEnum):
+class Source4(StrEnum):
     kielo = "kielo"
     elevenlabs = "elevenlabs"
     upload = "upload"
@@ -14240,7 +15058,7 @@ class SocialSoundCreateRequest(BaseModel):
     mood: str
     name: str
     seconds: float
-    source: Source3 | None = None
+    source: Source4 | None = None
 
 
 class SocialSoundJob(BaseModel):
@@ -14253,7 +15071,7 @@ class SocialSoundJob(BaseModel):
     video_url: str
 
 
-class Kind11(StrEnum):
+class Kind12(StrEnum):
     own = "own"
     library = "library"
     video = "video"
@@ -14262,7 +15080,7 @@ class Kind11(StrEnum):
 
 
 class SocialSoundPlan(BaseModel):
-    kind: Kind11
+    kind: Kind12
     note: str
     plays: str
 
@@ -14801,13 +15619,13 @@ class StoreReview(BaseModel):
     translation: str
 
 
-class Kind12(StrEnum):
+class Kind13(StrEnum):
     bug = "bug"
     feature = "feature"
 
 
 class StoreReviewFileRequest(BaseModel):
-    kind: Kind12
+    kind: Kind13
 
 
 class StoreReviewReplyPreview(BaseModel):
@@ -15217,6 +16035,11 @@ class SuggestedConceptHub(BaseModel):
     title: str
 
 
+class SupportGloss(BaseModel):
+    gloss: str = Field(..., title="Gloss")
+    source: str = Field(..., title="Source")
+
+
 class SurfaceItem(BaseModel):
     item_id: UUID_aliased
     item_type: str
@@ -15500,6 +16323,11 @@ class TTSBucket(BaseModel):
     language: str
     provider: str
     status: str
+
+
+class TTSCachedAudioResponse(BaseModel):
+    audio_url: str = Field(..., title="Audio Url")
+    status: Literal["cached"] = Field(..., title="Status")
 
 
 class TTSClip(BaseModel):
@@ -15953,6 +16781,11 @@ class TokenResponse(BaseModel):
     user_id: UUID_aliased
 
 
+class TopicListClusterResponse(BaseModel):
+    count: int = Field(..., title="Count")
+    created_topic_list_ids: list[str] = Field(..., title="Created Topic List Ids")
+
+
 class TopicListClusteringRequest(BaseModel):
     candidate_limit: int | None = Field(300, title="Candidate Limit")
     cluster_size: int | None = Field(12, title="Cluster Size")
@@ -16200,7 +17033,7 @@ class TrackRoadmapEntryV3(BaseModel):
     total_count: int | None = None
 
 
-class Kind13(StrEnum):
+class Kind14(StrEnum):
     reading = "reading"
     text = "text"
     scene = "scene"
@@ -16209,7 +17042,7 @@ class Kind13(StrEnum):
 class TrackRoadmapItem(BaseModel):
     description: str | None = Field(None, title="Description")
     done_count: int | None = Field(None, title="Done Count")
-    kind: Kind13 = Field(..., title="Kind")
+    kind: Kind14 = Field(..., title="Kind")
     lesson_id: UUID_aliased = Field(..., title="Lesson Id")
     optional: Literal[True] = Field(True, title="Optional")
     order_index: int = Field(..., title="Order Index")
@@ -16302,7 +17135,7 @@ class TrackedLinkTotals(BaseModel):
     store_taps: int
 
 
-class Kind14(StrEnum):
+class Kind15(StrEnum):
     purchase = "purchase"
     renewal = "renewal"
     gift = "gift"
@@ -16321,7 +17154,7 @@ class Transaction(BaseModel):
     first_date: str | None = None
     id: str
     is_test: bool | None = None
-    kind: Kind14 | None = None
+    kind: Kind15 | None = None
     plan: Plan2 | None = None
     product_id: str
     renewal_count: int | None = None
@@ -16558,15 +17391,15 @@ class UpdateFeatureCategoryRequest(BaseModel):
     category: str | None = None
 
 
-class UpdateFeatureCategoryResponse(BaseModel):
-    category: str | None
+class UpdateFeatureCategoryResponse(FeatureCategoryUpdateResult):
+    pass
 
 
-class UpdateFeaturePrivacyRequest(BaseModel):
-    is_private: bool
+class UpdateFeaturePrivacyRequest(FeaturePrivacyUpdateResult):
+    pass
 
 
-class UpdateFeaturePrivacyResponse(UpdateFeaturePrivacyRequest):
+class UpdateFeaturePrivacyResponse(FeaturePrivacyUpdateResult):
     pass
 
 
@@ -16689,7 +17522,7 @@ class UpdateRefillSettingsRequest(BaseModel):
     window_hours: int
 
 
-class UpdateScenarioResponse(DeleteVoiceAgentResponse):
+class UpdateScenarioResponse(ConvoDeleteVoiceAgentResponse):
     pass
 
 
@@ -16749,10 +17582,8 @@ class UpsertTierLimitResponse(BaseModel):
     tier: str
 
 
-class Usage(BaseModel):
-    calls: int
-    participant_minutes: float
-    pct: float
+class Usage(ConvoLiveKitUsage):
+    pass
 
 
 class UserAchievementProgress(BaseModel):
@@ -17001,6 +17832,22 @@ class VariantResyncResponse(BaseModel):
     synced_variant_ids: list[str] | None = None
     variants_scanned: int
     variants_synced: int
+
+
+class VariantResyncResponseKielolearnEngine(BaseModel):
+    by_field: dict[str, int] = Field(..., title="By Field")
+    cache_entries_evicted: int = Field(..., title="Cache Entries Evicted")
+    dry_run: bool = Field(..., title="Dry Run")
+    exercises_scanned: int = Field(..., title="Exercises Scanned")
+    exhausted: bool = Field(..., title="Exhausted")
+    next_cursor: str | None = Field(None, title="Next Cursor")
+    other_card: int = Field(..., title="Other Card")
+    other_card_variant_ids: list[str] | None = Field(
+        None, title="Other Card Variant Ids"
+    )
+    synced_variant_ids: list[str] | None = Field(None, title="Synced Variant Ids")
+    variants_scanned: int = Field(..., title="Variants Scanned")
+    variants_synced: int = Field(..., title="Variants Synced")
 
 
 class VerifyResetTokenRequest(BaseModel):
@@ -17380,6 +18227,10 @@ class FieldTranslateBatchResponse(BaseModel):
 
 class PauseResponse(PauseSessionResponse):
     pass
+
+
+class SrcKielolearnengineApiInternalLearnerModelsDiscoveryItemsResponse(BaseModel):
+    items: list[DiscoveryItem] = Field(..., title="Items")
 
 
 class SrcKielolearnengineCoreSchemasEventsItemSummary(BaseModel):
@@ -18323,6 +19174,30 @@ class ConversationScenariosResponse(BaseModel):
     total: int
 
 
+class ConvoGenerateScenarioResponse(BaseModel):
+    message: str
+    scenario: ConvoScenario | None = None
+
+
+class ConvoLiveKitProfileUsage(BaseModel):
+    api_key: str | None
+    created_at: str
+    enabled: bool
+    exhausted_until: str | None
+    id: str
+    last_probe: ConvoLiveKitProbeState | None
+    monthly_participant_minute_limit: int
+    name: str
+    notes: str | None
+    priority: int
+    secret_ref: str | None
+    serving: bool
+    status: str
+    updated_at: str
+    url: str
+    usage: ConvoLiveKitUsage
+
+
 class CreateTranslationKeyRequest(BaseModel):
     context_screenshot_url: str | None = None
     description: str | None = None
@@ -18571,6 +19446,11 @@ class DataQualityRepairResponse(BaseModel):
     repair: DataQualityRepairResult
 
 
+class DataQualityRepairResponseKielolearnEngine(BaseModel):
+    issue: DataQualityRepairedIssueKielolearnEngine
+    repair: DataQualityRepairOutcome
+
+
 class DataQualityRunsPage(BaseModel):
     runs: list[RunRow]
 
@@ -18623,6 +19503,19 @@ class DecisionLog(BaseModel):
     session_shape: str | None = Field("", title="Session Shape")
     shape_reason: str | None = Field("", title="Shape Reason")
     timing_ms: dict[str, int] | None = Field(None, title="Timing Ms")
+
+
+class DictionaryEnrichResponse(BaseModel):
+    enrichment_updated: int | None = Field(None, title="Enrichment Updated")
+    failed: int | None = Field(None, title="Failed")
+    llm_used: int = Field(..., title="Llm Used")
+    payloads: dict[str, DictionaryEnrichmentPayloadBody] | None = Field(
+        None, title="Payloads"
+    )
+    processed: int = Field(..., title="Processed")
+    senses_updated: int | None = Field(None, title="Senses Updated")
+    updated: int = Field(..., title="Updated")
+    word_forms_updated: int | None = Field(None, title="Word Forms Updated")
 
 
 class DictionaryEntryCms(BaseModel):
@@ -18686,12 +19579,6 @@ class DiscountCampaignList(BaseModel):
     campaigns: list[DiscountCampaign]
 
 
-class DiscoveryItemsResponse(BaseModel):
-    items: list[SrcKielolearnengineCoreSchemasEventsItemSummary] = Field(
-        ..., title="Items"
-    )
-
-
 class EffectiveUserLimitsResponse(BaseModel):
     effective_limits: list[FeatureLimitWithUsage]
     tier: str
@@ -18702,6 +19589,18 @@ class Email(BaseModel):
     campaign_id: UUID_aliased | None
     copy_: dict[str, EmailCopy] = Field(..., alias="copy")
     link: str
+
+
+class EnrichWordsByIdsResponse(BaseModel):
+    embedding_deferred: bool | None = Field(None, title="Embedding Deferred")
+    enriched_count: int = Field(..., title="Enriched Count")
+    message: str = Field(..., title="Message")
+    requested_count: int | None = Field(None, title="Requested Count")
+    support_glosses: dict[str, SupportGloss] | None = Field(
+        None, title="Support Glosses"
+    )
+    support_language_code: str | None = Field(None, title="Support Language Code")
+    translated_count: int | None = Field(None, title="Translated Count")
 
 
 class ExamPrepConfig(BaseModel):
@@ -19077,6 +19976,10 @@ class Inbox(BaseModel):
     campaign_id: UUID_aliased | None
     copy_: dict[str, PushCopy] = Field(..., alias="copy")
     link: str
+
+
+class InboxLocalizeResponse(BaseModel):
+    items: list[InboxLocalizeResult]
 
 
 class Item(BaseModel):
@@ -19986,6 +20889,11 @@ class QuestionOut(BaseModel):
     type: str = Field(..., title="Type")
 
 
+class RateLimitResponse(BaseModel):
+    org: RateLimitSlot
+    user: RateLimitSlot
+
+
 class ReaderCollection(BaseModel):
     cover: ReaderCover | None = None
     description_en: str
@@ -19998,8 +20906,55 @@ class ReaderCollection(BaseModel):
     title_en: str
 
 
+class ReaderCollectionCms(BaseModel):
+    cover_url: str | None = None
+    created_at: AwareDatetime
+    description_en: str
+    finish_rate: float | None = None
+    finished: int
+    id: UUID_aliased
+    level: str
+    live_stories: int
+    needs_look: int
+    opens: int
+    position: int
+    slug: str
+    status: str
+    stories: int
+    stories_in_order: list[ReaderStory] | None = None
+    title: str
+    title_en: str
+
+
+class ReaderCollectionResponse(BaseModel):
+    collection: ReaderCollectionCms | None
+    days: int
+
+
 class ReaderCollectionsResponse(BaseModel):
     collections: list[ReaderCollection]
+
+
+class ReaderCollectionsResponseCms(BaseModel):
+    collections: list[ReaderCollectionCms]
+    days: int
+
+
+class ReaderLibrary(BaseModel):
+    first_chapters: ReaderFunnel
+    later_chapters: ReaderFunnel
+    need_look: int
+    not_live: int
+    off_shelf: int
+    stopped_at_taste: int
+    stories: list[ReaderLibraryStory]
+    stories_behind_gate: int
+    without_cover: int
+
+
+class ReaderLibraryResponse(BaseModel):
+    days: int
+    library: ReaderLibrary | None
 
 
 class ReaderText(BaseModel):
@@ -20665,6 +21620,10 @@ class SingletonConversationScenariosResponse(BaseModel):
     data: ConversationScenariosResponse
 
 
+class SingletonConvoGenerateScenarioResponse(BaseModel):
+    data: ConvoGenerateScenarioResponse
+
+
 class SingletonDataQualityIssuesPage(BaseModel):
     data: DataQualityIssuesPage
 
@@ -20673,12 +21632,20 @@ class SingletonDataQualityRepairResponse(BaseModel):
     data: DataQualityRepairResponse
 
 
+class SingletonDataQualityRepairResponseKielolearnEngine(BaseModel):
+    data: DataQualityRepairResponseKielolearnEngine
+
+
 class SingletonDataQualityRunsPage(BaseModel):
     data: DataQualityRunsPage
 
 
 class SingletonDataQualitySummary(BaseModel):
     data: DataQualitySummary
+
+
+class SingletonDictionaryEnrichResponse(BaseModel):
+    data: DictionaryEnrichResponse
 
 
 class SingletonDictionaryEntryCms(BaseModel):
@@ -20699,6 +21666,10 @@ class SingletonDiscountCampaignList(BaseModel):
 
 class SingletonEffectiveUserLimitsResponse(BaseModel):
     data: EffectiveUserLimitsResponse
+
+
+class SingletonEnrichWordsByIdsResponse(BaseModel):
+    data: EnrichWordsByIdsResponse
 
 
 class SingletonExamPrepConfigsResponse(BaseModel):
@@ -20993,8 +21964,24 @@ class SingletonPushFilterTermListResponse(BaseModel):
     data: PushFilterTermListResponse
 
 
+class SingletonRateLimitResponse(BaseModel):
+    data: RateLimitResponse
+
+
+class SingletonReaderCollectionResponse(BaseModel):
+    data: ReaderCollectionResponse
+
+
 class SingletonReaderCollectionsResponse(BaseModel):
     data: ReaderCollectionsResponse
+
+
+class SingletonReaderCollectionsResponseCms(BaseModel):
+    data: ReaderCollectionsResponseCms
+
+
+class SingletonReaderLibraryResponse(BaseModel):
+    data: ReaderLibraryResponse
 
 
 class SingletonReaderText(BaseModel):
@@ -21071,6 +22058,10 @@ class SingletonSitePost(BaseModel):
 
 class SingletonSituationSetOut(BaseModel):
     data: SituationSetOut
+
+
+class SingletonSkillAssessmentResponse(BaseModel):
+    data: SkillAssessmentResponse
 
 
 class SingletonSocialChannel(BaseModel):
@@ -21305,6 +22296,10 @@ class SingletonTTSBaseWordStreamSessionResponseKielolearnEngine(BaseModel):
     data: TTSBaseWordStreamSessionResponseKielolearnEngine
 
 
+class SingletonTTSCachedAudioResponse(BaseModel):
+    data: TTSCachedAudioResponse
+
+
 class SingletonTTSGenerateResponse(BaseModel):
     data: TTSGenerateResponse
 
@@ -21379,6 +22374,10 @@ class SingletonTodayWords(BaseModel):
 
 class SingletonTokenResponse(BaseModel):
     data: TokenResponse
+
+
+class SingletonTopicListClusterResponse(BaseModel):
+    data: TopicListClusterResponse
 
 
 class SingletonTopicListItemResponse(BaseModel):
@@ -21609,6 +22608,10 @@ class SingletonVariantResyncResponse(BaseModel):
     data: VariantResyncResponse
 
 
+class SingletonVariantResyncResponseKielolearnEngine(BaseModel):
+    data: VariantResyncResponseKielolearnEngine
+
+
 class SingletonVerifyResetTokenResponse(BaseModel):
     data: VerifyResetTokenResponse
 
@@ -21798,7 +22801,7 @@ class SocialPost(BaseModel):
     id: UUID_aliased
     images: list[SocialImage]
     in_buffer: bool
-    kind: Kind10
+    kind: Kind11
     label: str
     language: str
     last_error: str
@@ -21883,7 +22886,7 @@ class SocialSound(BaseModel):
     mood: str
     name: str
     seconds: float
-    source: Source3
+    source: Source4
     tag: str
 
 
@@ -22632,6 +23635,12 @@ class BundledHintResponse(HintResponse):
     pass
 
 
+class SrcKielolearnengineCoreSchemasEventsDiscoveryItemsResponse(BaseModel):
+    items: list[SrcKielolearnengineCoreSchemasEventsItemSummary] = Field(
+        ..., title="Items"
+    )
+
+
 class ActiveCampaignListUserService(BaseModel):
     campaigns: list[ActiveCampaignUserService]
 
@@ -23029,6 +24038,15 @@ class ConversationDiscoveryResponseUserService(BaseModel):
     next_page_key: str | None = None
     selected_interests: list[str]
     user_level: ConversationUserLevel
+
+
+class ConvoLiveKitPool(BaseModel):
+    active_profile_id: str | None
+    month_start: str
+    profiles: list[ConvoLiveKitProfileUsage]
+    recent_events: list[ConvoLiveKitEvent]
+    serving_profile_id: str | None
+    totals: ConvoLiveKitPoolTotals
 
 
 class CurriculumTreeResponse(BaseModel):
@@ -23685,6 +24703,10 @@ class SingletonConversationDiscoveryResponse(BaseModel):
 
 class SingletonConversationDiscoveryResponseUserService(BaseModel):
     data: ConversationDiscoveryResponseUserService
+
+
+class SingletonConvoLiveKitPool(BaseModel):
+    data: ConvoLiveKitPool
 
 
 class SingletonCurriculumTreeResponse(BaseModel):
