@@ -8750,7 +8750,9 @@ class OfferCohortActionRequest(AIReasonRequest):
 class OfferCohortArm(BaseModel):
     conversion_rate_pct: float
     converted: int
+    drawn: int
     n: int
+    not_exposed: int
     revenue_per_learner_usd: float
     revenue_usd: float
 
@@ -8781,7 +8783,9 @@ class OfferCohortOfferArm(BaseModel):
     clicked: int
     conversion_rate_pct: float
     converted: int
+    drawn: int
     n: int
+    not_exposed: int
     purchased: int
     revenue_per_learner_usd: float
     revenue_usd: float
