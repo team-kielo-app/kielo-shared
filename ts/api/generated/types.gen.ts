@@ -45973,7 +45973,7 @@ export type GetApiV3MeReadersProgressResponses = {
     /**
      * Success
      */
-    200: ReaderProgressResponse;
+    200: SingletonReaderProgressResponse;
 };
 
 export type GetApiV3MeReadersProgressResponse = GetApiV3MeReadersProgressResponses[keyof GetApiV3MeReadersProgressResponses];
