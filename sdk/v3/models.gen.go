@@ -20906,11 +20906,6 @@ type SingletonAdminContentItem struct {
 	Data AdminContentItem `json:"data"`
 }
 
-// SingletonAdminContentListResponse defines model for SingletonAdminContentListResponse.
-type SingletonAdminContentListResponse struct {
-	Data AdminContentListResponse `json:"data"`
-}
-
 // SingletonAdminContentSyncResponse defines model for SingletonAdminContentSyncResponse.
 type SingletonAdminContentSyncResponse struct {
 	Data AdminContentSyncResponse `json:"data"`
@@ -21074,11 +21069,6 @@ type SingletonAudienceList struct {
 // SingletonAudiencePreview defines model for SingletonAudiencePreview.
 type SingletonAudiencePreview struct {
 	Data AudiencePreview `json:"data"`
-}
-
-// SingletonAuditLogsListResponse defines model for SingletonAuditLogsListResponse.
-type SingletonAuditLogsListResponse struct {
-	Data AuditLogsListResponse `json:"data"`
 }
 
 // SingletonAuditRowList defines model for SingletonAuditRowList.
@@ -21256,11 +21246,6 @@ type SingletonClientErrorResponse struct {
 	Data ClientErrorResponse `json:"data"`
 }
 
-// SingletonCollection defines model for SingletonCollection.
-type SingletonCollection struct {
-	Data Collection `json:"data"`
-}
-
 // SingletonCollectionsResponse defines model for SingletonCollectionsResponse.
 type SingletonCollectionsResponse struct {
 	Data CollectionsResponse `json:"data"`
@@ -21364,11 +21349,6 @@ type SingletonCommsMarketingAudience struct {
 // SingletonCommsMarketingCampaign defines model for SingletonCommsMarketingCampaign.
 type SingletonCommsMarketingCampaign struct {
 	Data CommsMarketingCampaign `json:"data"`
-}
-
-// SingletonCommsMarketingCampaignList defines model for SingletonCommsMarketingCampaignList.
-type SingletonCommsMarketingCampaignList struct {
-	Data CommsMarketingCampaignList `json:"data"`
 }
 
 // SingletonCommsMarketingPreview defines model for SingletonCommsMarketingPreview.
@@ -21493,6 +21473,11 @@ type SingletonConceptHubCoreContent struct {
 
 // SingletonConceptHubGenerationJobResponse defines model for SingletonConceptHubGenerationJobResponse.
 type SingletonConceptHubGenerationJobResponse struct {
+	Data ConceptHubGenerationJobResponse `json:"data"`
+}
+
+// SingletonConceptHubGenerationJobResponseKielolearnEngine defines model for SingletonConceptHubGenerationJobResponseKielolearnEngine.
+type SingletonConceptHubGenerationJobResponseKielolearnEngine struct {
 	Data ConceptHubGenerationJobResponseKielolearnEngine `json:"data"`
 }
 
@@ -21589,11 +21574,6 @@ type SingletonConversationFocusResponse struct {
 // SingletonConversationForOrigin defines model for SingletonConversationForOrigin.
 type SingletonConversationForOrigin struct {
 	Data ConversationForOrigin `json:"data"`
-}
-
-// SingletonConversationHistoryResponse defines model for SingletonConversationHistoryResponse.
-type SingletonConversationHistoryResponse struct {
-	Data ConversationHistoryResponse `json:"data"`
 }
 
 // SingletonConversationInterestResponse defines model for SingletonConversationInterestResponse.
@@ -21941,19 +21921,9 @@ type SingletonExamPrepConfigsResponse struct {
 	Data ExamPrepConfigsResponse `json:"data"`
 }
 
-// SingletonExamPrepDebriefResponse defines model for SingletonExamPrepDebriefResponse.
-type SingletonExamPrepDebriefResponse struct {
-	Data ExamPrepDebriefResponse `json:"data"`
-}
-
 // SingletonExamPrepItem defines model for SingletonExamPrepItem.
 type SingletonExamPrepItem struct {
 	Data ExamPrepItem `json:"data"`
-}
-
-// SingletonExamPrepItemsResponse defines model for SingletonExamPrepItemsResponse.
-type SingletonExamPrepItemsResponse struct {
-	Data ExamPrepItemsResponse `json:"data"`
 }
 
 // SingletonExamPrepLongDebriefResponse defines model for SingletonExamPrepLongDebriefResponse.
@@ -22119,11 +22089,6 @@ type SingletonFeedback struct {
 // SingletonFeedbackAwaitingCounts defines model for SingletonFeedbackAwaitingCounts.
 type SingletonFeedbackAwaitingCounts struct {
 	Data FeedbackAwaitingCounts `json:"data"`
-}
-
-// SingletonFeedbackListResponse defines model for SingletonFeedbackListResponse.
-type SingletonFeedbackListResponse struct {
-	Data FeedbackListResponse `json:"data"`
 }
 
 // SingletonFeedbackMessage defines model for SingletonFeedbackMessage.
@@ -22431,11 +22396,6 @@ type SingletonKTVGenerationJobFinalizeResponse struct {
 	Data KTVGenerationJobFinalizeResponse `json:"data"`
 }
 
-// SingletonKTVGenerationJobsQueueListResponse defines model for SingletonKTVGenerationJobsQueueListResponse.
-type SingletonKTVGenerationJobsQueueListResponse struct {
-	Data KTVGenerationJobsQueueListResponse `json:"data"`
-}
-
 // SingletonKTVPromptTemplateResponse defines model for SingletonKTVPromptTemplateResponse.
 type SingletonKTVPromptTemplateResponse struct {
 	Data KTVPromptTemplateResponse `json:"data"`
@@ -22491,11 +22451,6 @@ type SingletonKTVWorkflow struct {
 	Data KTVWorkflow `json:"data"`
 }
 
-// SingletonKTVWorkflowListResponse defines model for SingletonKTVWorkflowListResponse.
-type SingletonKTVWorkflowListResponse struct {
-	Data KTVWorkflowListResponse `json:"data"`
-}
-
 // SingletonKTVWorkflowPromptGenerateResponse defines model for SingletonKTVWorkflowPromptGenerateResponse.
 type SingletonKTVWorkflowPromptGenerateResponse struct {
 	Data KTVWorkflowPromptGenerateResponse `json:"data"`
@@ -22504,11 +22459,6 @@ type SingletonKTVWorkflowPromptGenerateResponse struct {
 // SingletonKTVWorkflowSeedResponse defines model for SingletonKTVWorkflowSeedResponse.
 type SingletonKTVWorkflowSeedResponse struct {
 	Data KTVWorkflowSeedResponse `json:"data"`
-}
-
-// SingletonKTVWorkflowSourceImportResponse defines model for SingletonKTVWorkflowSourceImportResponse.
-type SingletonKTVWorkflowSourceImportResponse struct {
-	Data KTVWorkflowSourceImportResponse `json:"data"`
 }
 
 // SingletonKTVWorkflowSubmitResponse defines model for SingletonKTVWorkflowSubmitResponse.
@@ -22579,6 +22529,11 @@ type SingletonKieloTVVideoCms struct {
 // SingletonKieloTVVideoList defines model for SingletonKieloTVVideoList.
 type SingletonKieloTVVideoList struct {
 	Data []KieloTVVideoCms `json:"data"`
+}
+
+// SingletonLLMEvalRun defines model for SingletonLLMEvalRun.
+type SingletonLLMEvalRun struct {
+	Data LLMEvalRun `json:"data"`
 }
 
 // SingletonLLMModel defines model for SingletonLLMModel.
@@ -22654,11 +22609,6 @@ type SingletonLearnerOverview struct {
 // SingletonLearnerProgressSummary defines model for SingletonLearnerProgressSummary.
 type SingletonLearnerProgressSummary struct {
 	Data LearnerProgressSummary `json:"data"`
-}
-
-// SingletonLearnerSearchResult defines model for SingletonLearnerSearchResult.
-type SingletonLearnerSearchResult struct {
-	Data LearnerSearchResult `json:"data"`
 }
 
 // SingletonLearningItemsCountsResponse defines model for SingletonLearningItemsCountsResponse.
@@ -22809,11 +22759,6 @@ type SingletonMarkAllNotificationsReadResponseV3 struct {
 // SingletonMarketingAudienceResponse defines model for SingletonMarketingAudienceResponse.
 type SingletonMarketingAudienceResponse struct {
 	Data MarketingAudienceResponse `json:"data"`
-}
-
-// SingletonMarketingCampaignListResponse defines model for SingletonMarketingCampaignListResponse.
-type SingletonMarketingCampaignListResponse struct {
-	Data MarketingCampaignListResponse `json:"data"`
 }
 
 // SingletonMarketingCampaignResponse defines model for SingletonMarketingCampaignResponse.
@@ -22972,11 +22917,6 @@ type SingletonNotificationBackoffState struct {
 // SingletonNotificationDedupeClaimResponse defines model for SingletonNotificationDedupeClaimResponse.
 type SingletonNotificationDedupeClaimResponse struct {
 	Data NotificationDedupeClaimResponse `json:"data"`
-}
-
-// SingletonNotificationJob defines model for SingletonNotificationJob.
-type SingletonNotificationJob struct {
-	Data NotificationJob `json:"data"`
 }
 
 // SingletonNotificationLaneStatsResponse defines model for SingletonNotificationLaneStatsResponse.
@@ -24144,11 +24084,6 @@ type SingletonStoreSyncState struct {
 	Data StoreSyncState `json:"data"`
 }
 
-// SingletonStrandedGuestPlusList defines model for SingletonStrandedGuestPlusList.
-type SingletonStrandedGuestPlusList struct {
-	Data StrandedGuestPlusList `json:"data"`
-}
-
 // SingletonStringItem defines model for SingletonStringItem.
 type SingletonStringItem struct {
 	Data StringItem `json:"data"`
@@ -24202,21 +24137,6 @@ type SingletonSubscriptionInfoUserService struct {
 // SingletonSubscriptionOptions defines model for SingletonSubscriptionOptions.
 type SingletonSubscriptionOptions struct {
 	Data SubscriptionOptions `json:"data"`
-}
-
-// SingletonSurfaceItemsResponse defines model for SingletonSurfaceItemsResponse.
-type SingletonSurfaceItemsResponse struct {
-	Data SurfaceItemsResponse `json:"data"`
-}
-
-// SingletonSurfacesResponse defines model for SingletonSurfacesResponse.
-type SingletonSurfacesResponse struct {
-	Data SurfacesResponse `json:"data"`
-}
-
-// SingletonSurfacesResponseContentService defines model for SingletonSurfacesResponseContentService.
-type SingletonSurfacesResponseContentService struct {
-	Data SurfacesResponseContentService `json:"data"`
 }
 
 // SingletonSyncResult defines model for SingletonSyncResult.
@@ -24402,7 +24322,17 @@ type SingletonTokenResponse struct {
 
 // SingletonTopicListGenerationJobResponse defines model for SingletonTopicListGenerationJobResponse.
 type SingletonTopicListGenerationJobResponse struct {
+	Data TopicListGenerationJobResponse `json:"data"`
+}
+
+// SingletonTopicListGenerationJobResponseKielolearnEngine defines model for SingletonTopicListGenerationJobResponseKielolearnEngine.
+type SingletonTopicListGenerationJobResponseKielolearnEngine struct {
 	Data TopicListGenerationJobResponseKielolearnEngine `json:"data"`
+}
+
+// SingletonTopicListGenerationJobV3 defines model for SingletonTopicListGenerationJobV3.
+type SingletonTopicListGenerationJobV3 struct {
+	Data TopicListGenerationJobV3 `json:"data"`
 }
 
 // SingletonTopicListItemResponse defines model for SingletonTopicListItemResponse.
@@ -24573,11 +24503,6 @@ type SingletonTranslationKeyLocalization struct {
 // SingletonTranslationKeyWithTranslations defines model for SingletonTranslationKeyWithTranslations.
 type SingletonTranslationKeyWithTranslations struct {
 	Data TranslationKeyWithTranslations `json:"data"`
-}
-
-// SingletonTranslationKeysListResponse defines model for SingletonTranslationKeysListResponse.
-type SingletonTranslationKeysListResponse struct {
-	Data TranslationKeysListResponse `json:"data"`
 }
 
 // SingletonTranslationList defines model for SingletonTranslationList.

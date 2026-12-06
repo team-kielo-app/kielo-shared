@@ -13840,10 +13840,6 @@ export type SingletonAdminContentItem = {
     data: AdminContentItem;
 };
 
-export type SingletonAdminContentListResponse = {
-    data: AdminContentListResponse;
-};
-
 export type SingletonAdminContentSyncResponse = {
     data: AdminContentSyncResponse;
 };
@@ -13966,10 +13962,6 @@ export type SingletonAudienceList = {
 
 export type SingletonAudiencePreview = {
     data: AudiencePreview;
-};
-
-export type SingletonAuditLogsListResponse = {
-    data: AuditLogsListResponse;
 };
 
 export type SingletonAuditRowList = {
@@ -14104,10 +14096,6 @@ export type SingletonClientErrorResponse = {
     data: ClientErrorResponse;
 };
 
-export type SingletonCollection = {
-    data: Collection;
-};
-
 export type SingletonCollectionsResponse = {
     data: CollectionsResponse;
 };
@@ -14190,10 +14178,6 @@ export type SingletonCommsMarketingAudience = {
 
 export type SingletonCommsMarketingCampaign = {
     data: CommsMarketingCampaign;
-};
-
-export type SingletonCommsMarketingCampaignList = {
-    data: CommsMarketingCampaignList;
 };
 
 export type SingletonCommsMarketingPreview = {
@@ -14292,6 +14276,10 @@ export type SingletonConceptHubCoreContent = {
     data: ConceptHubCoreContent;
 };
 
+export type SingletonConceptHubGenerationJobResponse = {
+    data: ConceptHubGenerationJobResponse;
+};
+
 export type SingletonConceptHubGenerationJobV3 = {
     data: ConceptHubGenerationJobV3;
 };
@@ -14350,10 +14338,6 @@ export type SingletonConversationDiscoveryResponseUserService = {
 
 export type SingletonConversationForOrigin = {
     data: ConversationForOrigin;
-};
-
-export type SingletonConversationHistoryResponse = {
-    data: ConversationHistoryResponse;
 };
 
 export type SingletonConversationInterestResponse = {
@@ -14602,16 +14586,8 @@ export type SingletonExamPrepConfigsResponse = {
     data: ExamPrepConfigsResponse;
 };
 
-export type SingletonExamPrepDebriefResponse = {
-    data: ExamPrepDebriefResponse;
-};
-
 export type SingletonExamPrepItem = {
     data: ExamPrepItem;
-};
-
-export type SingletonExamPrepItemsResponse = {
-    data: ExamPrepItemsResponse;
 };
 
 export type SingletonExamPrepLongDebriefResponse = {
@@ -14736,10 +14712,6 @@ export type SingletonFeedback = {
 
 export type SingletonFeedbackAwaitingCounts = {
     data: FeedbackAwaitingCounts;
-};
-
-export type SingletonFeedbackListResponse = {
-    data: FeedbackListResponse;
 };
 
 export type SingletonFeedbackMessage = {
@@ -14966,10 +14938,6 @@ export type SingletonKtvGenerationJobFinalizeResponse = {
     data: KtvGenerationJobFinalizeResponse;
 };
 
-export type SingletonKtvGenerationJobsQueueListResponse = {
-    data: KtvGenerationJobsQueueListResponse;
-};
-
 export type SingletonKtvPromptTemplateResponse = {
     data: KtvPromptTemplateResponse;
 };
@@ -15014,20 +14982,12 @@ export type SingletonKtvWorkflow = {
     data: KtvWorkflow;
 };
 
-export type SingletonKtvWorkflowListResponse = {
-    data: KtvWorkflowListResponse;
-};
-
 export type SingletonKtvWorkflowPromptGenerateResponse = {
     data: KtvWorkflowPromptGenerateResponse;
 };
 
 export type SingletonKtvWorkflowSeedResponse = {
     data: KtvWorkflowSeedResponse;
-};
-
-export type SingletonKtvWorkflowSourceImportResponse = {
-    data: KtvWorkflowSourceImportResponse;
 };
 
 export type SingletonKtvWorkflowSubmitResponse = {
@@ -15084,6 +15044,10 @@ export type SingletonKieloTvVideoCms = {
 
 export type SingletonKieloTvVideoList = {
     data: Array<KieloTvVideoCms>;
+};
+
+export type SingletonLlmEvalRun = {
+    data: LlmEvalRun;
 };
 
 export type SingletonLlmModel = {
@@ -15144,10 +15108,6 @@ export type SingletonLearnerOverview = {
 
 export type SingletonLearnerProgressSummary = {
     data: LearnerProgressSummary;
-};
-
-export type SingletonLearnerSearchResult = {
-    data: LearnerSearchResult;
 };
 
 export type SingletonLearningItemsCountsResponse = {
@@ -15232,10 +15192,6 @@ export type SingletonMarkAllNotificationsReadResponseV3 = {
 
 export type SingletonMarketingAudienceResponse = {
     data: MarketingAudienceResponse;
-};
-
-export type SingletonMarketingCampaignListResponse = {
-    data: MarketingCampaignListResponse;
 };
 
 export type SingletonMarketingCampaignResponse = {
@@ -15332,10 +15288,6 @@ export type SingletonNotificationBackoffState = {
 
 export type SingletonNotificationDedupeClaimResponse = {
     data: NotificationDedupeClaimResponse;
-};
-
-export type SingletonNotificationJob = {
-    data: NotificationJob;
 };
 
 export type SingletonNotificationLaneStatsResponse = {
@@ -16190,10 +16142,6 @@ export type SingletonStoreSyncState = {
     data: StoreSyncState;
 };
 
-export type SingletonStrandedGuestPlusList = {
-    data: StrandedGuestPlusList;
-};
-
 export type SingletonStringItem = {
     data: StringItem;
 };
@@ -16228,18 +16176,6 @@ export type SingletonSubscriptionInfoUserService = {
 
 export type SingletonSubscriptionOptions = {
     data: SubscriptionOptions;
-};
-
-export type SingletonSurfaceItemsResponse = {
-    data: SurfaceItemsResponse;
-};
-
-export type SingletonSurfacesResponse = {
-    data: SurfacesResponse;
-};
-
-export type SingletonSurfacesResponseContentService = {
-    data: SurfacesResponseContentService;
 };
 
 export type SingletonSyncResult = {
@@ -16328,6 +16264,14 @@ export type SingletonTokenRefitResponse = {
 
 export type SingletonTokenResponse = {
     data: TokenResponse;
+};
+
+export type SingletonTopicListGenerationJobResponse = {
+    data: TopicListGenerationJobResponse;
+};
+
+export type SingletonTopicListGenerationJobV3 = {
+    data: TopicListGenerationJobV3;
 };
 
 export type SingletonTopicListItemV3 = {
@@ -16446,10 +16390,6 @@ export type SingletonTranslationKeyLocalization = {
 
 export type SingletonTranslationKeyWithTranslations = {
     data: TranslationKeyWithTranslations;
-};
-
-export type SingletonTranslationKeysListResponse = {
-    data: TranslationKeysListResponse;
 };
 
 export type SingletonTranslationList = {
@@ -25869,7 +25809,7 @@ export type GetAdminApiV3SubscriptionsStrandedGuestPlusResponses = {
     /**
      * Success
      */
-    200: SingletonStrandedGuestPlusList;
+    200: StrandedGuestPlusList;
 };
 
 export type GetAdminApiV3SubscriptionsStrandedGuestPlusResponse = GetAdminApiV3SubscriptionsStrandedGuestPlusResponses[keyof GetAdminApiV3SubscriptionsStrandedGuestPlusResponses];
@@ -27867,7 +27807,7 @@ export type GetApiV3AdminLearnersSearchResponses = {
     /**
      * Success
      */
-    200: SingletonLearnerSearchResult;
+    200: LearnerSearchResult;
 };
 
 export type GetApiV3AdminLearnersSearchResponse = GetApiV3AdminLearnersSearchResponses[keyof GetApiV3AdminLearnersSearchResponses];
@@ -30991,7 +30931,7 @@ export type GetApiV3CommunicationsMarketingEmailCampaignsResponses = {
     /**
      * Success
      */
-    200: SingletonCommsMarketingCampaignList;
+    200: CommsMarketingCampaignList;
 };
 
 export type GetApiV3CommunicationsMarketingEmailCampaignsResponse = GetApiV3CommunicationsMarketingEmailCampaignsResponses[keyof GetApiV3CommunicationsMarketingEmailCampaignsResponses];
@@ -32351,7 +32291,7 @@ export type PostApiV3CommunicationsRecommendationCampaignsCampaignIdValidateResp
     /**
      * Success
      */
-    200: SingletonCommsCampaignValidateResult;
+    200: SingletonCommsCampaignValidateResult | CommsCampaignValidateResult;
 };
 
 export type PostApiV3CommunicationsRecommendationCampaignsCampaignIdValidateResponse = PostApiV3CommunicationsRecommendationCampaignsCampaignIdValidateResponses[keyof PostApiV3CommunicationsRecommendationCampaignsCampaignIdValidateResponses];
@@ -32793,7 +32733,7 @@ export type GetApiV3ConceptHubsJobsJobIdResponses = {
     /**
      * Success
      */
-    200: SingletonConceptHubGenerationJobV3;
+    200: SingletonConceptHubGenerationJobV3 | ConceptHubGenerationJobV3;
 };
 
 export type GetApiV3ConceptHubsJobsJobIdResponse = GetApiV3ConceptHubsJobsJobIdResponses[keyof GetApiV3ConceptHubsJobsJobIdResponses];
@@ -33099,7 +33039,7 @@ export type GetApiV3ContentBridgeItemsItemIdSurfacesResponses = {
     /**
      * Success
      */
-    200: SingletonSurfacesResponse;
+    200: SurfacesResponse;
 };
 
 export type GetApiV3ContentBridgeItemsItemIdSurfacesResponse = GetApiV3ContentBridgeItemsItemIdSurfacesResponses[keyof GetApiV3ContentBridgeItemsItemIdSurfacesResponses];
@@ -36408,7 +36348,7 @@ export type GetApiV3ExamPrepItemsResponses = {
     /**
      * Success
      */
-    200: SingletonExamPrepItemsResponse;
+    200: ExamPrepItemsResponse;
 };
 
 export type GetApiV3ExamPrepItemsResponse = GetApiV3ExamPrepItemsResponses[keyof GetApiV3ExamPrepItemsResponses];
@@ -37100,7 +37040,7 @@ export type PostApiV3ExamPrepSituationSetsSetIdDebriefResponses = {
     /**
      * Success
      */
-    200: SingletonExamPrepDebriefResponse;
+    200: ExamPrepDebriefResponse;
 };
 
 export type PostApiV3ExamPrepSituationSetsSetIdDebriefResponse = PostApiV3ExamPrepSituationSetsSetIdDebriefResponses[keyof PostApiV3ExamPrepSituationSetsSetIdDebriefResponses];
@@ -37735,7 +37675,7 @@ export type GetApiV3FeedbackResponses = {
     /**
      * Success
      */
-    200: SingletonFeedbackListResponse;
+    200: FeedbackListResponse;
 };
 
 export type GetApiV3FeedbackResponse = GetApiV3FeedbackResponses[keyof GetApiV3FeedbackResponses];
@@ -38495,7 +38435,7 @@ export type PostApiV3JobsResponses = {
     /**
      * Success
      */
-    200: SingletonNotificationJob;
+    200: NotificationJob;
 };
 
 export type PostApiV3JobsResponse = PostApiV3JobsResponses[keyof PostApiV3JobsResponses];
@@ -38571,7 +38511,7 @@ export type GetApiV3JobsJobIdResponses = {
     /**
      * Success
      */
-    200: SingletonNotificationJob;
+    200: NotificationJob;
 };
 
 export type GetApiV3JobsJobIdResponse = GetApiV3JobsJobIdResponses[keyof GetApiV3JobsJobIdResponses];
@@ -40176,7 +40116,7 @@ export type PostApiV3KielotvVideoIdToolboxProcessResponses = {
     /**
      * Success
      */
-    200: SingletonKieloTvToolboxJobState;
+    200: SingletonKieloTvToolboxJobState | KieloTvToolboxJobState;
 };
 
 export type PostApiV3KielotvVideoIdToolboxProcessResponse = PostApiV3KielotvVideoIdToolboxProcessResponses[keyof PostApiV3KielotvVideoIdToolboxProcessResponses];
@@ -40214,7 +40154,7 @@ export type PostApiV3KielotvVideoIdToolboxSyncResponses = {
     /**
      * Success
      */
-    200: SingletonKieloTvToolboxJobState;
+    200: SingletonKieloTvToolboxJobState | KieloTvToolboxJobState;
 };
 
 export type PostApiV3KielotvVideoIdToolboxSyncResponse = PostApiV3KielotvVideoIdToolboxSyncResponses[keyof PostApiV3KielotvVideoIdToolboxSyncResponses];
@@ -40380,7 +40320,7 @@ export type GetApiV3KlearnConceptHubsGenerationJobIdResponses = {
     /**
      * Success
      */
-    200: ConceptHubGenerationJobResponse;
+    200: SingletonConceptHubGenerationJobResponse | ConceptHubGenerationJobResponse;
 };
 
 export type GetApiV3KlearnConceptHubsGenerationJobIdResponse = GetApiV3KlearnConceptHubsGenerationJobIdResponses[keyof GetApiV3KlearnConceptHubsGenerationJobIdResponses];
@@ -40575,7 +40515,7 @@ export type GetApiV3KlearnTopicListsGenerationJobIdResponses = {
     /**
      * Success
      */
-    200: TopicListGenerationJobResponse;
+    200: SingletonTopicListGenerationJobResponse | TopicListGenerationJobResponse;
 };
 
 export type GetApiV3KlearnTopicListsGenerationJobIdResponse = GetApiV3KlearnTopicListsGenerationJobIdResponses[keyof GetApiV3KlearnTopicListsGenerationJobIdResponses];
@@ -41211,7 +41151,7 @@ export type GetApiV3KtvJobsResponses = {
     /**
      * Success
      */
-    200: SingletonKtvGenerationJobsQueueListResponse;
+    200: KtvGenerationJobsQueueListResponse;
 };
 
 export type GetApiV3KtvJobsResponse = GetApiV3KtvJobsResponses[keyof GetApiV3KtvJobsResponses];
@@ -41832,7 +41772,7 @@ export type GetApiV3KtvWorkflowsResponses = {
     /**
      * Success
      */
-    200: SingletonKtvWorkflowListResponse;
+    200: KtvWorkflowListResponse;
 };
 
 export type GetApiV3KtvWorkflowsResponse = GetApiV3KtvWorkflowsResponses[keyof GetApiV3KtvWorkflowsResponses];
@@ -41898,7 +41838,7 @@ export type PostApiV3KtvWorkflowsImportResponses = {
     /**
      * Success
      */
-    200: SingletonKtvWorkflowSourceImportResponse;
+    200: KtvWorkflowSourceImportResponse;
 };
 
 export type PostApiV3KtvWorkflowsImportResponse = PostApiV3KtvWorkflowsImportResponses[keyof PostApiV3KtvWorkflowsImportResponses];
@@ -43173,7 +43113,7 @@ export type GetApiV3LocalizationAuditResponses = {
     /**
      * Success
      */
-    200: SingletonAuditLogsListResponse;
+    200: AuditLogsListResponse;
 };
 
 export type GetApiV3LocalizationAuditResponse = GetApiV3LocalizationAuditResponses[keyof GetApiV3LocalizationAuditResponses];
@@ -43932,7 +43872,7 @@ export type GetApiV3LocalizationKeysResponses = {
     /**
      * Success
      */
-    200: SingletonTranslationKeysListResponse;
+    200: TranslationKeysListResponse;
 };
 
 export type GetApiV3LocalizationKeysResponse = GetApiV3LocalizationKeysResponses[keyof GetApiV3LocalizationKeysResponses];
@@ -44761,7 +44701,7 @@ export type GetApiV3MarketingEmailCampaignsResponses = {
     /**
      * Success
      */
-    200: SingletonMarketingCampaignListResponse;
+    200: MarketingCampaignListResponse;
 };
 
 export type GetApiV3MarketingEmailCampaignsResponse = GetApiV3MarketingEmailCampaignsResponses[keyof GetApiV3MarketingEmailCampaignsResponses];
@@ -50750,7 +50690,7 @@ export type PostApiV3RecommendationCampaignsCampaignIdValidateResponses = {
     /**
      * Success
      */
-    200: SingletonCampaignValidateResult;
+    200: SingletonCampaignValidateResult | CampaignValidateResult;
 };
 
 export type PostApiV3RecommendationCampaignsCampaignIdValidateResponse = PostApiV3RecommendationCampaignsCampaignIdValidateResponses[keyof PostApiV3RecommendationCampaignsCampaignIdValidateResponses];
@@ -55004,7 +54944,7 @@ export type GetApiV3TopicListsJobsJobIdResponses = {
     /**
      * Success
      */
-    200: TopicListGenerationJobV3;
+    200: SingletonTopicListGenerationJobV3 | TopicListGenerationJobV3;
 };
 
 export type GetApiV3TopicListsJobsJobIdResponse = GetApiV3TopicListsJobsJobIdResponses[keyof GetApiV3TopicListsJobsJobIdResponses];
@@ -56404,7 +56344,7 @@ export type GetApiV3WebIngestRunsRunIdResponses = {
     /**
      * Success
      */
-    200: SingletonWebIngestRun;
+    200: SingletonWebIngestRun | WebIngestRun;
 };
 
 export type GetApiV3WebIngestRunsRunIdResponse = GetApiV3WebIngestRunsRunIdResponses[keyof GetApiV3WebIngestRunsRunIdResponses];
