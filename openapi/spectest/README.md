@@ -27,10 +27,15 @@ and `/openapi` are exempt by default). `Options.SpecPathPrefix` is for specs emi
 | `typed-response` | `untyped-success` | a 2xx declares content with no schema (204/205/no-content are fine) |
 | `envelope` | `bare-would-be-wrapped`, `bare-but-canonical-key-optional`, `anyof-without-optional-canonical-key`, `explicit-singleton-over-canonical-key` | declared body disagrees with what `SingletonEnvelopeWrapper` does; only ops on an enveloped group are checked |
 | `error-responses` | `no-error-response` | no 4xx, 5xx or default declared |
+| `nulls-on-wire` | `null-on-wire` | the zero value of a response type, encoded through `jsonx`, has a null where the schema is non-null (nil `[]byte`, `json.RawMessage`, a marshaler that writes null) |
 
 `explicit-singleton-over-canonical-key` is legitimate when the handler wraps itself in `pagination.Singleton[T]`
 over a `T` that already has an always-present `data`/`items`/`error` key. Baseline it and fill in `reason`
 (the test fails while the reason is empty).
+
+`nulls-on-wire` assumes the service installs `jsonx.Serializer` (nil slices are `[]`, nil maps `{}`); see
+`jsonx/doc.go`. Fix a hit with a pointer, `omitempty`, or `kielo:"nullable"` when null is the honest answer.
+Baseline only what cannot be fixed; the baseline is shrink-only (`-spectest.update` is refused under CI).
 
 ## Baseline format
 

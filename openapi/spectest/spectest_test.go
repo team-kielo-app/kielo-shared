@@ -262,3 +262,36 @@ func TestUpdateRefusedInCI(t *testing.T) {
 	_, err := os.Stat(path)
 	assert.True(t, os.IsNotExist(err))
 }
+
+type nullBody struct {
+	Items    []string          `json:"items"`
+	Lookup   map[string]string `json:"lookup"`
+	Optional []string          `json:"optional" kielo:"nullable"`
+	Maybe    *string           `json:"maybe"`
+	Payload  []byte            `json:"payload"`
+	Nested   struct {
+		Raw []byte `json:"raw"`
+	} `json:"nested"`
+}
+
+func TestNullsOnWireFlagsOnlyWhatJSONXCannotFix(t *testing.T) {
+	e := echo.New()
+	reg := openapi.NewRegistry("svc", "Svc", "test")
+	w := openapi.NewWrapper(reg, e.Group("/api/v3"), "/api/v3")
+	w.GET("/n", noop, openapi.Route{Response: pagination.Singleton[nullBody]{}})
+
+	fs := CheckNulls(reg)
+	assert.Equal(t, []string{
+		"nulls-on-wire|spectest.nullBody.nested.raw|null-on-wire",
+		"nulls-on-wire|spectest.nullBody.payload|null-on-wire",
+	}, kinds(fs), "nil slices and maps, nullable-tagged and pointer fields are fine; nil []byte is not")
+
+	all, err := Findings(e, reg, Options{})
+	require.NoError(t, err)
+	assert.Contains(t, kinds(all), "nulls-on-wire|spectest.nullBody.payload|null-on-wire")
+}
+
+func TestNullsOnWireCleanForOrdinaryBodies(t *testing.T) {
+	_, reg := newApp(t)
+	assert.Empty(t, CheckNulls(reg))
+}
