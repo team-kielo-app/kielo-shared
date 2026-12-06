@@ -12737,8 +12737,8 @@ type KLearnArticleInjection struct {
 // KLearnArticleInjectionContentService defines model for KLearnArticleInjectionContentService.
 type KLearnArticleInjectionContentService struct {
 	Action           string                  `json:"action"`
-	BaseWordId       *NullUUID               `json:"base_word_id,omitempty"`
-	GrammarConceptId *NullUUID               `json:"grammar_concept_id,omitempty"`
+	BaseWordId       *NullUUID               `json:"base_word_id"`
+	GrammarConceptId *NullUUID               `json:"grammar_concept_id"`
 	ParagraphIndex   int                     `json:"paragraph_index"`
 	Payload          *map[string]interface{} `json:"payload,omitempty"`
 	SentenceIndex    *int                    `json:"sentence_index,omitempty"`
@@ -12772,7 +12772,7 @@ type KLearnExercise struct {
 	Explanation            *string                `json:"explanation,omitempty"`
 	ExplanationHtml        *string                `json:"explanation_html,omitempty"`
 	Hint                   *string                `json:"hint,omitempty"`
-	ItemIdFk               *NullUUID              `json:"item_id_fk,omitempty"`
+	ItemIdFk               *NullUUID              `json:"item_id_fk"`
 	ItemTypeFk             *string                `json:"item_type_fk,omitempty"`
 	Options                *interface{}           `json:"options,omitempty"`
 	PhraseOptions          *[]string              `json:"phrase_options,omitempty"`

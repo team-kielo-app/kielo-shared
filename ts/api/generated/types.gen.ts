@@ -7654,8 +7654,8 @@ export type KLearnArticleInjection = {
 
 export type KLearnArticleInjectionContentService = {
     action: string;
-    base_word_id?: NullUuid;
-    grammar_concept_id?: NullUuid;
+    base_word_id?: NullUuid | null;
+    grammar_concept_id?: NullUuid | null;
     paragraph_index: number;
     payload?: {
         [key: string]: unknown;
@@ -7689,7 +7689,7 @@ export type KLearnExercise = {
     explanation?: string;
     explanation_html?: string;
     hint?: string;
-    item_id_fk?: NullUuid;
+    item_id_fk?: NullUuid | null;
     item_type_fk?: string;
     options?: unknown;
     phrase_options?: Array<string>;
