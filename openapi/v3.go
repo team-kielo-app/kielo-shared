@@ -592,6 +592,7 @@ func (r *Registry) collectSchema(v any) {
 // deterministic package-qualified name (see qualifiedSchemaName);
 // structurally identical duplicates collapse to the bare name.
 func (r *Registry) refFor(t reflect.Type) string {
+	// t is a struct, or a named interface registered with RegisterUnion.
 	if r.schemas == nil {
 		r.schemas = map[string]any{}
 	}
@@ -620,7 +621,11 @@ func (r *Registry) refFor(t reflect.Type) string {
 	r.typeNames[t] = name
 	if r.schemas[name] == nil {
 		r.schemas[name] = map[string]any{}
-		r.schemas[name] = structSchema(t, r)
+		if def, ok := registeredUnion(t); ok {
+			r.schemas[name] = unionSchema(def, r)
+		} else {
+			r.schemas[name] = structSchema(t, r)
+		}
 	}
 	if name != bare {
 		if existing, ok := r.schemas[bare]; ok && reflect.DeepEqual(existing, r.schemas[name]) {
@@ -726,6 +731,16 @@ func structSchema(t reflect.Type, r *Registry) any {
 	return out
 }
 
+// isFreeFormInterface reports an interface type that carries no schema of its
+// own: any, or an interface that is not a registered union.
+func isFreeFormInterface(t reflect.Type) bool {
+	if t.Kind() != reflect.Interface {
+		return false
+	}
+	_, union := registeredUnion(t)
+	return !union
+}
+
 func fieldSchema(t reflect.Type, r *Registry) any {
 	for t.Kind() == reflect.Pointer {
 		t = t.Elem()
@@ -762,11 +777,14 @@ func fieldSchema(t reflect.Type, r *Registry) any {
 		// as the JSON "any-value" type (Record<string, unknown>) rather
 		// than getting an extra Record<string, Record<string, unknown>>
 		// nesting from the default Interface handler.
-		if t.Elem().Kind() == reflect.Interface {
+		if isFreeFormInterface(t.Elem()) {
 			return map[string]any{"type": "object", "additionalProperties": true}
 		}
 		return map[string]any{"type": "object", "additionalProperties": fieldSchema(t.Elem(), r)}
 	case reflect.Interface:
+		if _, ok := registeredUnion(t); ok {
+			return map[string]any{"$ref": "#/components/schemas/" + r.refFor(t)}
+		}
 		// Interface{} field — caller wants "any JSON value" at this slot.
 		// Empty schema is the OAS-canonical way to say "no constraint";
 		// hey-api emits `unknown` for that, which is exactly what the
