@@ -212,3 +212,36 @@ func TestNilPointerCanonicalKeyIsAlwaysPresent(t *testing.T) {
 		t.Fatalf("required = %v, want [data]", got)
 	}
 }
+
+type nilPtrCustom struct {
+	A *string `json:"a"`
+}
+
+func (nilPtrCustom) MarshalJSON() ([]byte, error) { return []byte(`{}`), nil }
+
+type nilPtrCustomHolder struct {
+	C nilPtrCustom  `json:"c"`
+	D *nilPtrCustom `json:"d"`
+}
+
+func TestNilPointerNotRequiredInCustomMarshalerTypes(t *testing.T) {
+	reg := NewRegistry("svc", "Svc", "test")
+	reg.Record(http.MethodGet, "/api/v3/things", Route{Response: nilPtrCustomHolder{}})
+	s := specSchemas(t, reg)["nilPtrCustom"]
+	raw, err := json.Marshal(nilPtrCustomHolder{C: nilPtrCustom{}, D: &nilPtrCustom{}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	var wire struct {
+		C map[string]any `json:"c"`
+	}
+	if err := json.Unmarshal(raw, &wire); err != nil {
+		t.Fatal(err)
+	}
+	if _, ok := wire.C["a"]; ok {
+		t.Fatal("custom marshaler wrote a")
+	}
+	if req, ok := s["required"].([]any); ok && len(req) > 0 {
+		t.Errorf("a is absent on the wire but required: %v", req)
+	}
+}

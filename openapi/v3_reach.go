@@ -1,6 +1,22 @@
 package openapi
 
-import "reflect"
+import (
+	"encoding"
+	"encoding/json"
+	"reflect"
+)
+
+var (
+	jsonMarshalerType = reflect.TypeOf((*json.Marshaler)(nil)).Elem()
+	textMarshalerType = reflect.TypeOf((*encoding.TextMarshaler)(nil)).Elem()
+)
+
+// hasCustomEncoding reports whether encoding/json hands t to its own encoder,
+// so the struct fields say nothing about which keys are on the wire.
+func hasCustomEncoding(t reflect.Type) bool {
+	pt := reflect.PointerTo(t)
+	return pt.Implements(jsonMarshalerType) || pt.Implements(textMarshalerType)
+}
 
 // responseReachable returns every struct type a route's success, accepted or
 // error body can put on the wire: the bodies themselves and everything their
@@ -38,7 +54,7 @@ func walkWireTypes(t reflect.Type, seen map[reflect.Type]bool) {
 			}
 		}
 	case reflect.Struct:
-		if seen[t] || wireSchemaForNamedType(t) != nil {
+		if seen[t] || wireSchemaForNamedType(t) != nil || hasCustomEncoding(t) {
 			return
 		}
 		seen[t] = true
