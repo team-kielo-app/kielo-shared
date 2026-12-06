@@ -109,6 +109,10 @@ func AssertBaseline(t testing.TB, path string, findings []Finding) {
 		t.Fatal(err)
 	}
 	if updating() {
+		if os.Getenv("CI") != "" {
+			t.Errorf("spectest: baseline update requested with CI set; rewrite %s locally and commit the diff", path)
+			return
+		}
 		reasons := map[string]string{}
 		for _, e := range base.Entries {
 			reasons[e.key()] = e.Reason

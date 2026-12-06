@@ -3,6 +3,7 @@ package spectest
 import (
 	"fmt"
 	"net/http"
+	"os"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -163,6 +164,7 @@ func TestBaselineRatchet(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "sub", "baseline.json")
 	old := []Finding{finding("GET /a"), finding("GET /b")}
 
+	t.Setenv("CI", "")
 	t.Setenv("SPECTEST_UPDATE", "1")
 	AssertBaseline(t, path, old)
 	t.Setenv("SPECTEST_UPDATE", "")
@@ -189,6 +191,7 @@ func TestBaselineReasonRequiredAndPreservedOnUpdate(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "baseline.json")
 	f := Finding{NameEnvelope, "GET /s", ReasonRequiredKind, ""}
 
+	t.Setenv("CI", "")
 	t.Setenv("SPECTEST_UPDATE", "1")
 	AssertBaseline(t, path, []Finding{f})
 	t.Setenv("SPECTEST_UPDATE", "")
@@ -207,6 +210,7 @@ func TestBaselineReasonRequiredAndPreservedOnUpdate(t *testing.T) {
 	AssertBaseline(r, path, []Finding{f})
 	assert.Empty(t, r.errs)
 
+	t.Setenv("CI", "")
 	t.Setenv("SPECTEST_UPDATE", "1")
 	AssertBaseline(t, path, []Finding{f, finding("GET /z")})
 	b, err = LoadBaseline(path)
@@ -238,10 +242,23 @@ func TestAllowMatchesSegmentBoundaryOnly(t *testing.T) {
 
 func TestUpdateWritesOneEntryPerKey(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "b.json")
+	t.Setenv("CI", "")
 	t.Setenv("SPECTEST_UPDATE", "1")
 	dup := Finding{NameTyped, "GET /x", "untyped-success", "200 has no schema"}
 	AssertBaseline(t, path, []Finding{dup, dup})
 	b, err := LoadBaseline(path)
 	require.NoError(t, err)
 	assert.Len(t, b.Entries, 1)
+}
+
+func TestUpdateRefusedInCI(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "baseline.json")
+	t.Setenv("CI", "true")
+	t.Setenv("SPECTEST_UPDATE", "1")
+	r := &rec{TB: t}
+	AssertBaseline(r, path, []Finding{finding("GET /x")})
+	require.Len(t, r.errs, 1)
+	assert.Contains(t, r.errs[0], "CI")
+	_, err := os.Stat(path)
+	assert.True(t, os.IsNotExist(err))
 }
