@@ -36,7 +36,7 @@ type fzNode struct {
 // false, collections that jsonx rewrites are nil; with empty true they are
 // empty. Collections jsonx must keep nil are nil in both twins.
 func buildTwin(seed int64, empty bool) *fzNode {
-	g := &twinGen{r: rand.New(rand.NewSource(seed)), empty: empty}
+	g := &twinGen{r: rand.New(rand.NewSource(seed)), empty: empty} //nolint:gosec // seeded for reproducible twins, not a security decision
 	return g.node(3)
 }
 

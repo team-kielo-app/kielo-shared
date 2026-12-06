@@ -253,7 +253,7 @@ func TestNormalizeNeverMutatesInput(t *testing.T) {
 	assert.Nil(t, shared.ByName["k"].Tags)
 	assert.Nil(t, shared.Matrix[0])
 	assert.Nil(t, shared.PtrItems[0].Meta)
-	assert.Nil(t, shared.PtrEmbed.PtrEmbedList)
+	assert.Nil(t, shared.PtrEmbedList)
 }
 
 func TestNonNil(t *testing.T) {

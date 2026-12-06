@@ -172,7 +172,7 @@ func normStruct(v reflect.Value) (reflect.Value, bool) {
 				nv.Set(v)
 			}
 			hf := nv.Field(f.index)
-			hf = reflect.NewAt(hf.Type(), unsafe.Pointer(hf.UnsafeAddr())).Elem() //nolint:gosec // our own copy, only to reach an unexported embed
+			hf = reflect.NewAt(hf.Type(), unsafe.Pointer(hf.UnsafeAddr())).Elem()
 			if out, changed := norm(hf, false); changed {
 				hf.Set(out)
 			}
@@ -281,7 +281,7 @@ func reaches(t reflect.Type, seen map[reflect.Type]bool) bool {
 	case reflect.Struct:
 		for i := 0; i < t.NumField(); i++ {
 			sf := t.Field(i)
-			if sf.Tag.Get("json") == "-" || (!sf.IsExported() && !(sf.Anonymous && isStructOrPtr(sf.Type))) {
+			if sf.Tag.Get("json") == "-" || (!sf.IsExported() && (!sf.Anonymous || !isStructOrPtr(sf.Type))) {
 				continue
 			}
 			if reaches(sf.Type, seen) {
