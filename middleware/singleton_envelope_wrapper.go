@@ -44,17 +44,37 @@ import (
 	"bytes"
 	"encoding/json"
 	"errors"
+	"maps"
 	"net"
 	"net/http"
 	"strings"
 
 	"github.com/labstack/echo/v4"
+
+	"github.com/team-kielo-app/kielo-shared/envelope"
 )
+
+var _ = envelope.RegisterWrapper(SingletonEnvelopeWrapper())
+
+// UseSingletonEnvelope mounts SingletonEnvelopeWrapper on g and records the
+// group so openapi.Wrapper documents its routes' bare responses as the
+// Singleton envelope they become on the wire. Prefer it to
+// g.Use(SingletonEnvelopeWrapper()), which the spec generator cannot see.
+// For a group created from an enveloped parent, wrap it in envelope.Inherit.
+func UseSingletonEnvelope(g *echo.Group) {
+	g.Use(SingletonEnvelopeWrapper())
+	envelope.Mark(g)
+}
 
 // SingletonEnvelopeWrapper returns Echo middleware that wraps 2xx JSON
 // bodies in `{"data": ...}` when not already in canonical envelope shape.
 //
 // See package doc for the rationale and contract.
+//
+// noinline keeps the returned closure a single code symbol, which is how
+// envelope.IsMarked recognizes it in a group's middleware chain.
+//
+//go:noinline
 func SingletonEnvelopeWrapper() echo.MiddlewareFunc {
 	return func(next echo.HandlerFunc) echo.HandlerFunc {
 		return func(c echo.Context) error {
@@ -167,13 +187,7 @@ func maybeWrapAsSingleton(body []byte) ([]byte, bool) {
 
 	// Already canonical: Singleton[T] (`data`), CursorPage[T] (`items`),
 	// or canonical error envelope (`error`). Pass through.
-	if _, ok := top["data"]; ok {
-		return nil, false
-	}
-	if _, ok := top["items"]; ok {
-		return nil, false
-	}
-	if _, ok := top["error"]; ok {
+	if envelope.HasCanonicalKey(maps.Keys(top)) {
 		return nil, false
 	}
 

@@ -48,6 +48,8 @@ import (
 	"unicode"
 
 	"github.com/labstack/echo/v4"
+
+	"github.com/team-kielo-app/kielo-shared/envelope"
 )
 
 // Registry collects every v3 route registered through Wrapper. There's
@@ -85,6 +87,7 @@ type routeEntry struct {
 	successStatus   int   // explicit 2xx status; zero keeps the body-derived default
 	errorCodes      []int // additional non-2xx HTTP codes documented
 	errorBodies     map[int]any
+	enveloped       bool // registered on a group behind SingletonEnvelopeWrapper
 }
 
 type paramSpec struct {
@@ -154,8 +157,11 @@ type Route struct {
 	RequestBody any
 
 	// Response is a zero-value of the success response struct.
-	// pagination.CursorPage[T]{} for lists, pagination.Envelope[T]{} for
-	// singletons, T{} for the rare bare-object response.
+	// pagination.CursorPage[T]{} for lists, pagination.Singleton[T]{} for
+	// singletons. On a group behind the singleton envelope wrapper (see
+	// middleware.UseSingletonEnvelope) a bare T{}, slice or map is emitted as
+	// Singleton[T], because that is what the wrapper puts on the wire; a type
+	// with a top-level data, items or error key is emitted as declared.
 	Response any
 
 	// AcceptedResponse documents an additional typed 202 response for routes
@@ -257,7 +263,9 @@ func (w *Wrapper) register(method, path string, h echo.HandlerFunc, route Route,
 
 	w.reg.mu.Lock()
 	defer w.reg.mu.Unlock()
-	w.reg.routes = append(w.reg.routes, newRouteEntry(method, w.prefix+path, route))
+	entry := newRouteEntry(method, w.prefix+path, route)
+	entry.enveloped = envelope.IsMarked(w.group)
+	w.reg.routes = append(w.reg.routes, entry)
 	return er
 }
 
@@ -474,7 +482,7 @@ func (r *Registry) responsesDoc(rt routeEntry) map[string]any {
 			"description": "Success",
 			"content": map[string]any{
 				"application/json": map[string]any{
-					"schema": responseSchema(rt.responseBody, r),
+					"schema": rt.successSchema(rt.responseBody, r),
 				},
 			},
 		}
@@ -517,7 +525,7 @@ func (r *Registry) responsesDoc(rt routeEntry) map[string]any {
 			"description": "Accepted",
 			"content": map[string]any{
 				"application/json": map[string]any{
-					"schema": responseSchema(rt.acceptedBody, r),
+					"schema": rt.successSchema(rt.acceptedBody, r),
 				},
 			},
 		}
@@ -543,6 +551,15 @@ func (r *Registry) responsesDoc(rt routeEntry) map[string]any {
 		}
 	}
 	return resp
+}
+
+// successSchema renders a 2xx body schema, applying the singleton envelope
+// rewrite when the route sits behind SingletonEnvelopeWrapper.
+func (rt routeEntry) successSchema(body any, r *Registry) map[string]any {
+	if rt.enveloped {
+		return envelopedResponseSchema(body, r)
+	}
+	return responseSchema(body, r)
 }
 
 func paramDoc(p paramSpec, required bool) map[string]any {

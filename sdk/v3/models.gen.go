@@ -29,6 +29,48 @@ const (
 	ActiveCampaignOfferPlanYearly  ActiveCampaignOfferPlan = "yearly"
 )
 
+// Defines values for AdminDigestTestResultStatus.
+const (
+	AdminDigestTestResultStatusDuplicate  AdminDigestTestResultStatus = "duplicate"
+	AdminDigestTestResultStatusSent       AdminDigestTestResultStatus = "sent"
+	AdminDigestTestResultStatusSuppressed AdminDigestTestResultStatus = "suppressed"
+)
+
+// Defines values for BaseWordCmsMeaningSource.
+const (
+	BaseWordCmsMeaningSourceCurated   BaseWordCmsMeaningSource = "curated"
+	BaseWordCmsMeaningSourceHeuristic BaseWordCmsMeaningSource = "heuristic"
+	BaseWordCmsMeaningSourceHuman     BaseWordCmsMeaningSource = "human"
+	BaseWordCmsMeaningSourceIngest    BaseWordCmsMeaningSource = "ingest"
+	BaseWordCmsMeaningSourceLlm       BaseWordCmsMeaningSource = "llm"
+	BaseWordCmsMeaningSourceLookup    BaseWordCmsMeaningSource = "lookup"
+)
+
+// Defines values for BaseWordCmsStatus.
+const (
+	BaseWordCmsStatusActive      BaseWordCmsStatus = "active"
+	BaseWordCmsStatusQuarantined BaseWordCmsStatus = "quarantined"
+	BaseWordCmsStatusRetired     BaseWordCmsStatus = "retired"
+)
+
+// Defines values for BaseWordReviewResultMeaningSource.
+const (
+	BaseWordReviewResultMeaningSourceCurated     BaseWordReviewResultMeaningSource = "curated"
+	BaseWordReviewResultMeaningSourceHeuristic   BaseWordReviewResultMeaningSource = "heuristic"
+	BaseWordReviewResultMeaningSourceHuman       BaseWordReviewResultMeaningSource = "human"
+	BaseWordReviewResultMeaningSourceIngest      BaseWordReviewResultMeaningSource = "ingest"
+	BaseWordReviewResultMeaningSourceLessThannil BaseWordReviewResultMeaningSource = "<nil>"
+	BaseWordReviewResultMeaningSourceLlm         BaseWordReviewResultMeaningSource = "llm"
+	BaseWordReviewResultMeaningSourceLookup      BaseWordReviewResultMeaningSource = "lookup"
+)
+
+// Defines values for BaseWordReviewResultStatus.
+const (
+	BaseWordReviewResultStatusActive      BaseWordReviewResultStatus = "active"
+	BaseWordReviewResultStatusQuarantined BaseWordReviewResultStatus = "quarantined"
+	BaseWordReviewResultStatusRetired     BaseWordReviewResultStatus = "retired"
+)
+
 // Defines values for BriefTargetType.
 const (
 	BriefTargetTypeBaseWord       BriefTargetType = "BaseWord"
@@ -93,6 +135,32 @@ const (
 	CommsNotificationJobTargetTypeAudience CommsNotificationJobTargetType = "audience"
 	CommsNotificationJobTargetTypeSegment  CommsNotificationJobTargetType = "segment"
 	CommsNotificationJobTargetTypeUser     CommsNotificationJobTargetType = "user"
+)
+
+// Defines values for CommsNotificationLaneBackoffStatus.
+const (
+	CommsNotificationLaneBackoffStatusClear         CommsNotificationLaneBackoffStatus = "clear"
+	CommsNotificationLaneBackoffStatusHeld          CommsNotificationLaneBackoffStatus = "held"
+	CommsNotificationLaneBackoffStatusLearnerActive CommsNotificationLaneBackoffStatus = "learner_active"
+	CommsNotificationLaneBackoffStatusProbeDue      CommsNotificationLaneBackoffStatus = "probe_due"
+	CommsNotificationLaneBackoffStatusWatching      CommsNotificationLaneBackoffStatus = "watching"
+)
+
+// Defines values for CommsNotificationReasonCountOutcome.
+const (
+	CommsNotificationReasonCountOutcomeInboxOnly  CommsNotificationReasonCountOutcome = "inbox_only"
+	CommsNotificationReasonCountOutcomeSuppressed CommsNotificationReasonCountOutcome = "suppressed"
+)
+
+// Defines values for CommsNotificationTimelineEntryOutcome.
+const (
+	CommsNotificationTimelineEntryOutcomeDelivered  CommsNotificationTimelineEntryOutcome = "delivered"
+	CommsNotificationTimelineEntryOutcomeExpired    CommsNotificationTimelineEntryOutcome = "expired"
+	CommsNotificationTimelineEntryOutcomeFailed     CommsNotificationTimelineEntryOutcome = "failed"
+	CommsNotificationTimelineEntryOutcomeInboxOnly  CommsNotificationTimelineEntryOutcome = "inbox_only"
+	CommsNotificationTimelineEntryOutcomePending    CommsNotificationTimelineEntryOutcome = "pending"
+	CommsNotificationTimelineEntryOutcomeSuppressed CommsNotificationTimelineEntryOutcome = "suppressed"
+	CommsNotificationTimelineEntryOutcomeUnknown    CommsNotificationTimelineEntryOutcome = "unknown"
 )
 
 // Defines values for ConceptHubGenerationJobResponseKielolearnEngineJobType.
@@ -250,6 +318,22 @@ const (
 	ConversationBriefWordKielolearnEngineSourceFocus ConversationBriefWordKielolearnEngineSource = "focus"
 	ConversationBriefWordKielolearnEngineSourceNew   ConversationBriefWordKielolearnEngineSource = "new"
 	ConversationBriefWordKielolearnEngineSourceStudy ConversationBriefWordKielolearnEngineSource = "study"
+)
+
+// Defines values for ConversationEvaluationProgressPhase.
+const (
+	ConversationEvaluationProgressPhaseComplete        ConversationEvaluationProgressPhase = "complete"
+	ConversationEvaluationProgressPhaseDetailBreakdown ConversationEvaluationProgressPhase = "detail_breakdown"
+	ConversationEvaluationProgressPhaseQueued          ConversationEvaluationProgressPhase = "queued"
+	ConversationEvaluationProgressPhaseQuickSummary    ConversationEvaluationProgressPhase = "quick_summary"
+)
+
+// Defines values for ConversationEvaluationSectionStatus.
+const (
+	ConversationEvaluationSectionStatusFailed  ConversationEvaluationSectionStatus = "failed"
+	ConversationEvaluationSectionStatusPending ConversationEvaluationSectionStatus = "pending"
+	ConversationEvaluationSectionStatusReady   ConversationEvaluationSectionStatus = "ready"
+	ConversationEvaluationSectionStatusSkipped ConversationEvaluationSectionStatus = "skipped"
 )
 
 // Defines values for ConversationScenarioBriefWordExampleSpeaker.
@@ -426,10 +510,37 @@ const (
 	ExerciseStateStatusSkipped     ExerciseStateStatus = "skipped"
 )
 
+// Defines values for FeedbackStatus.
+const (
+	FeedbackStatusDismissed FeedbackStatus = "dismissed"
+	FeedbackStatusNew       FeedbackStatus = "new"
+	FeedbackStatusResolved  FeedbackStatus = "resolved"
+	FeedbackStatusReviewed  FeedbackStatus = "reviewed"
+)
+
 // Defines values for FeedbackMessageSenderType.
 const (
 	FeedbackMessageSenderTypeAdmin FeedbackMessageSenderType = "admin"
 	FeedbackMessageSenderTypeUser  FeedbackMessageSenderType = "user"
+)
+
+// Defines values for FeedbackMessageCmsSenderType.
+const (
+	FeedbackMessageCmsSenderTypeAdmin FeedbackMessageCmsSenderType = "admin"
+	FeedbackMessageCmsSenderTypeUser  FeedbackMessageCmsSenderType = "user"
+)
+
+// Defines values for FeedbackReplyDraftStatus.
+const (
+	FeedbackReplyDraftStatusDiscarded FeedbackReplyDraftStatus = "discarded"
+	FeedbackReplyDraftStatusPending   FeedbackReplyDraftStatus = "pending"
+	FeedbackReplyDraftStatusSent      FeedbackReplyDraftStatus = "sent"
+)
+
+// Defines values for FeedbackReplyDraftAuthorKind.
+const (
+	FeedbackReplyDraftAuthorKindApiKey FeedbackReplyDraftAuthorKind = "api_key"
+	FeedbackReplyDraftAuthorKindUser   FeedbackReplyDraftAuthorKind = "user"
 )
 
 // Defines values for FeedbackSubmissionResponseCategory.
@@ -443,10 +554,18 @@ const (
 
 // Defines values for FeedbackSubmissionResponseStatus.
 const (
-	Dismissed FeedbackSubmissionResponseStatus = "dismissed"
-	New       FeedbackSubmissionResponseStatus = "new"
-	Resolved  FeedbackSubmissionResponseStatus = "resolved"
-	Reviewed  FeedbackSubmissionResponseStatus = "reviewed"
+	FeedbackSubmissionResponseStatusDismissed FeedbackSubmissionResponseStatus = "dismissed"
+	FeedbackSubmissionResponseStatusNew       FeedbackSubmissionResponseStatus = "new"
+	FeedbackSubmissionResponseStatusResolved  FeedbackSubmissionResponseStatus = "resolved"
+	FeedbackSubmissionResponseStatusReviewed  FeedbackSubmissionResponseStatus = "reviewed"
+)
+
+// Defines values for FeedbackUpdateRequestStatus.
+const (
+	Dismissed FeedbackUpdateRequestStatus = "dismissed"
+	New       FeedbackUpdateRequestStatus = "new"
+	Resolved  FeedbackUpdateRequestStatus = "resolved"
+	Reviewed  FeedbackUpdateRequestStatus = "reviewed"
 )
 
 // Defines values for FillInTheBlankExerciseItemTypeFk.
@@ -605,11 +724,42 @@ const (
 	TIMEDOUT JoinSessionResponseState = "TIMED_OUT"
 )
 
+// Defines values for LearnerSearchItemAccountClass.
+const (
+	Guest       LearnerSearchItemAccountClass = "guest"
+	ParkedGuest LearnerSearchItemAccountClass = "parked_guest"
+	Real        LearnerSearchItemAccountClass = "real"
+	Staff       LearnerSearchItemAccountClass = "staff"
+	Test        LearnerSearchItemAccountClass = "test"
+)
+
+// Defines values for LearnerSearchItemPlan.
+const (
+	LearnerSearchItemPlanFree   LearnerSearchItemPlan = "free"
+	LearnerSearchItemPlanPaying LearnerSearchItemPlan = "paying"
+)
+
 // Defines values for LearningArcStageStatus.
 const (
 	LearningArcStageStatusCompleted LearningArcStageStatus = "completed"
 	LearningArcStageStatusCurrent   LearningArcStageStatus = "current"
 	LearningArcStageStatusUpcoming  LearningArcStageStatus = "upcoming"
+)
+
+// Defines values for LearningItemV3ItemType.
+const (
+	LearningItemV3ItemTypeBaseWord        LearningItemV3ItemType = "BaseWord"
+	LearningItemV3ItemTypeBaseWord1       LearningItemV3ItemType = "base_word"
+	LearningItemV3ItemTypeGrammarConcept  LearningItemV3ItemType = "GrammarConcept"
+	LearningItemV3ItemTypeGrammarConcept1 LearningItemV3ItemType = "grammar_concept"
+)
+
+// Defines values for LearningItemV3Status.
+const (
+	LearningItemV3StatusIgnored  LearningItemV3Status = "Ignored"
+	LearningItemV3StatusKnown    LearningItemV3Status = "Known"
+	LearningItemV3StatusLearning LearningItemV3Status = "Learning"
+	LearningItemV3StatusUnknown  LearningItemV3Status = "Unknown"
 )
 
 // Defines values for LearningObjectiveObjectiveType.
@@ -777,17 +927,17 @@ const (
 
 // Defines values for NextStepRecommendationCtaId.
 const (
-	ContinueRoadmap      NextStepRecommendationCtaId = "continue_roadmap"
-	OpenArticle          NextStepRecommendationCtaId = "open_article"
-	OpenConceptHub       NextStepRecommendationCtaId = "open_concept_hub"
-	OpenTopic            NextStepRecommendationCtaId = "open_topic"
-	StartArticlePack     NextStepRecommendationCtaId = "start_article_pack"
-	StartClusterPractice NextStepRecommendationCtaId = "start_cluster_practice"
-	StartConversation    NextStepRecommendationCtaId = "start_conversation"
-	StartQuickCheck      NextStepRecommendationCtaId = "start_quick_check"
-	StartWordCluster     NextStepRecommendationCtaId = "start_word_cluster"
-	StudyCollection      NextStepRecommendationCtaId = "study_collection"
-	WatchVideo           NextStepRecommendationCtaId = "watch_video"
+	NextStepRecommendationCtaIdContinueRoadmap      NextStepRecommendationCtaId = "continue_roadmap"
+	NextStepRecommendationCtaIdOpenArticle          NextStepRecommendationCtaId = "open_article"
+	NextStepRecommendationCtaIdOpenConceptHub       NextStepRecommendationCtaId = "open_concept_hub"
+	NextStepRecommendationCtaIdOpenTopic            NextStepRecommendationCtaId = "open_topic"
+	NextStepRecommendationCtaIdStartArticlePack     NextStepRecommendationCtaId = "start_article_pack"
+	NextStepRecommendationCtaIdStartClusterPractice NextStepRecommendationCtaId = "start_cluster_practice"
+	NextStepRecommendationCtaIdStartConversation    NextStepRecommendationCtaId = "start_conversation"
+	NextStepRecommendationCtaIdStartQuickCheck      NextStepRecommendationCtaId = "start_quick_check"
+	NextStepRecommendationCtaIdStartWordCluster     NextStepRecommendationCtaId = "start_word_cluster"
+	NextStepRecommendationCtaIdStudyCollection      NextStepRecommendationCtaId = "study_collection"
+	NextStepRecommendationCtaIdWatchVideo           NextStepRecommendationCtaId = "watch_video"
 )
 
 // Defines values for NextStepRecommendationIntent.
@@ -822,6 +972,21 @@ const (
 	NextStepRecommendationTypeWordCluster     NextStepRecommendationType = "word_cluster"
 )
 
+// Defines values for NextStepRecommendationV3CtaId.
+const (
+	NextStepRecommendationV3CtaIdContinueRoadmap      NextStepRecommendationV3CtaId = "continue_roadmap"
+	NextStepRecommendationV3CtaIdOpenArticle          NextStepRecommendationV3CtaId = "open_article"
+	NextStepRecommendationV3CtaIdOpenConceptHub       NextStepRecommendationV3CtaId = "open_concept_hub"
+	NextStepRecommendationV3CtaIdOpenTopic            NextStepRecommendationV3CtaId = "open_topic"
+	NextStepRecommendationV3CtaIdStartArticlePack     NextStepRecommendationV3CtaId = "start_article_pack"
+	NextStepRecommendationV3CtaIdStartClusterPractice NextStepRecommendationV3CtaId = "start_cluster_practice"
+	NextStepRecommendationV3CtaIdStartConversation    NextStepRecommendationV3CtaId = "start_conversation"
+	NextStepRecommendationV3CtaIdStartQuickCheck      NextStepRecommendationV3CtaId = "start_quick_check"
+	NextStepRecommendationV3CtaIdStartWordCluster     NextStepRecommendationV3CtaId = "start_word_cluster"
+	NextStepRecommendationV3CtaIdStudyCollection      NextStepRecommendationV3CtaId = "study_collection"
+	NextStepRecommendationV3CtaIdWatchVideo           NextStepRecommendationV3CtaId = "watch_video"
+)
+
 // Defines values for NextStepRecommendationV3Intent.
 const (
 	NextStepRecommendationV3IntentBroaden     NextStepRecommendationV3Intent = "broaden"
@@ -837,6 +1002,21 @@ const (
 const (
 	NextStepRecommendationV3ItemTypeBaseWord       NextStepRecommendationV3ItemType = "BaseWord"
 	NextStepRecommendationV3ItemTypeGrammarConcept NextStepRecommendationV3ItemType = "GrammarConcept"
+)
+
+// Defines values for NextStepRecommendationV3Type.
+const (
+	NextStepRecommendationV3TypeArticle         NextStepRecommendationV3Type = "article"
+	NextStepRecommendationV3TypeArticlePack     NextStepRecommendationV3Type = "article_pack"
+	NextStepRecommendationV3TypeConceptHub      NextStepRecommendationV3Type = "concept_hub"
+	NextStepRecommendationV3TypeConversation    NextStepRecommendationV3Type = "conversation"
+	NextStepRecommendationV3TypeCustomDeck      NextStepRecommendationV3Type = "custom_deck"
+	NextStepRecommendationV3TypeKtvVideo        NextStepRecommendationV3Type = "ktv_video"
+	NextStepRecommendationV3TypeMicroDrill      NextStepRecommendationV3Type = "micro_drill"
+	NextStepRecommendationV3TypeRoadmapLesson   NextStepRecommendationV3Type = "roadmap_lesson"
+	NextStepRecommendationV3TypeSavedCollection NextStepRecommendationV3Type = "saved_collection"
+	NextStepRecommendationV3TypeTopic           NextStepRecommendationV3Type = "topic"
+	NextStepRecommendationV3TypeWordCluster     NextStepRecommendationV3Type = "word_cluster"
 )
 
 // Defines values for NextStepsResponseSourceKind.
@@ -859,6 +1039,32 @@ const (
 const (
 	NextTaskReasonNotDone      NextTaskReason = "not_done"
 	NextTaskReasonWeakestTopic NextTaskReason = "weakest_topic"
+)
+
+// Defines values for NotificationLaneBackoffStatus.
+const (
+	NotificationLaneBackoffStatusClear         NotificationLaneBackoffStatus = "clear"
+	NotificationLaneBackoffStatusHeld          NotificationLaneBackoffStatus = "held"
+	NotificationLaneBackoffStatusLearnerActive NotificationLaneBackoffStatus = "learner_active"
+	NotificationLaneBackoffStatusProbeDue      NotificationLaneBackoffStatus = "probe_due"
+	NotificationLaneBackoffStatusWatching      NotificationLaneBackoffStatus = "watching"
+)
+
+// Defines values for NotificationReasonCountOutcome.
+const (
+	InboxOnly  NotificationReasonCountOutcome = "inbox_only"
+	Suppressed NotificationReasonCountOutcome = "suppressed"
+)
+
+// Defines values for NotificationTimelineEntryOutcome.
+const (
+	NotificationTimelineEntryOutcomeDelivered  NotificationTimelineEntryOutcome = "delivered"
+	NotificationTimelineEntryOutcomeExpired    NotificationTimelineEntryOutcome = "expired"
+	NotificationTimelineEntryOutcomeFailed     NotificationTimelineEntryOutcome = "failed"
+	NotificationTimelineEntryOutcomeInboxOnly  NotificationTimelineEntryOutcome = "inbox_only"
+	NotificationTimelineEntryOutcomePending    NotificationTimelineEntryOutcome = "pending"
+	NotificationTimelineEntryOutcomeSuppressed NotificationTimelineEntryOutcome = "suppressed"
+	NotificationTimelineEntryOutcomeUnknown    NotificationTimelineEntryOutcome = "unknown"
 )
 
 // Defines values for PartReadinessTrend.
@@ -1247,6 +1453,32 @@ const (
 	SessionContentRefV3KindWordCluster   SessionContentRefV3Kind = "word_cluster"
 )
 
+// Defines values for SessionContextMatchingExerciseV3ExerciseType.
+const (
+	ContextMatching SessionContextMatchingExerciseV3ExerciseType = "context_matching"
+)
+
+// Defines values for SessionContextMatchingExerciseV3ItemTypeFk.
+const (
+	SessionContextMatchingExerciseV3ItemTypeFkBaseWord       SessionContextMatchingExerciseV3ItemTypeFk = "BaseWord"
+	SessionContextMatchingExerciseV3ItemTypeFkGrammarConcept SessionContextMatchingExerciseV3ItemTypeFk = "GrammarConcept"
+)
+
+// Defines values for SessionContextMatchingExerciseV3OptionKind.
+const (
+	SessionContextMatchingExerciseV3OptionKindScenario SessionContextMatchingExerciseV3OptionKind = "scenario"
+	SessionContextMatchingExerciseV3OptionKindSentence SessionContextMatchingExerciseV3OptionKind = "sentence"
+)
+
+// Defines values for SessionContextMatchingExerciseV3SourceType.
+const (
+	SessionContextMatchingExerciseV3SourceTypeCache      SessionContextMatchingExerciseV3SourceType = "cache"
+	SessionContextMatchingExerciseV3SourceTypeDatabase   SessionContextMatchingExerciseV3SourceType = "database"
+	SessionContextMatchingExerciseV3SourceTypeLlm        SessionContextMatchingExerciseV3SourceType = "llm"
+	SessionContextMatchingExerciseV3SourceTypeRepository SessionContextMatchingExerciseV3SourceType = "repository"
+	SessionContextMatchingExerciseV3SourceTypeRuleBased  SessionContextMatchingExerciseV3SourceType = "rule_based"
+)
+
 // Defines values for SessionExerciseStateV3Status.
 const (
 	SessionExerciseStateV3StatusAnswered    SessionExerciseStateV3Status = "answered"
@@ -1254,6 +1486,153 @@ const (
 	SessionExerciseStateV3StatusNotAnswered SessionExerciseStateV3Status = "not_answered"
 	SessionExerciseStateV3StatusPending     SessionExerciseStateV3Status = "pending"
 	SessionExerciseStateV3StatusSkipped     SessionExerciseStateV3Status = "skipped"
+)
+
+// Defines values for SessionFillInTheBlankExerciseV3ExerciseType.
+const (
+	FillInTheBlank SessionFillInTheBlankExerciseV3ExerciseType = "fill_in_the_blank"
+)
+
+// Defines values for SessionFillInTheBlankExerciseV3ItemTypeFk.
+const (
+	SessionFillInTheBlankExerciseV3ItemTypeFkBaseWord       SessionFillInTheBlankExerciseV3ItemTypeFk = "BaseWord"
+	SessionFillInTheBlankExerciseV3ItemTypeFkGrammarConcept SessionFillInTheBlankExerciseV3ItemTypeFk = "GrammarConcept"
+)
+
+// Defines values for SessionFillInTheBlankExerciseV3SourceType.
+const (
+	SessionFillInTheBlankExerciseV3SourceTypeCache      SessionFillInTheBlankExerciseV3SourceType = "cache"
+	SessionFillInTheBlankExerciseV3SourceTypeDatabase   SessionFillInTheBlankExerciseV3SourceType = "database"
+	SessionFillInTheBlankExerciseV3SourceTypeLlm        SessionFillInTheBlankExerciseV3SourceType = "llm"
+	SessionFillInTheBlankExerciseV3SourceTypeRepository SessionFillInTheBlankExerciseV3SourceType = "repository"
+	SessionFillInTheBlankExerciseV3SourceTypeRuleBased  SessionFillInTheBlankExerciseV3SourceType = "rule_based"
+)
+
+// Defines values for SessionFlashcardExerciseV3ExerciseType.
+const (
+	Flashcard SessionFlashcardExerciseV3ExerciseType = "flashcard"
+)
+
+// Defines values for SessionFlashcardExerciseV3ItemTypeFk.
+const (
+	SessionFlashcardExerciseV3ItemTypeFkBaseWord       SessionFlashcardExerciseV3ItemTypeFk = "BaseWord"
+	SessionFlashcardExerciseV3ItemTypeFkGrammarConcept SessionFlashcardExerciseV3ItemTypeFk = "GrammarConcept"
+)
+
+// Defines values for SessionFlashcardExerciseV3SourceType.
+const (
+	SessionFlashcardExerciseV3SourceTypeCache      SessionFlashcardExerciseV3SourceType = "cache"
+	SessionFlashcardExerciseV3SourceTypeDatabase   SessionFlashcardExerciseV3SourceType = "database"
+	SessionFlashcardExerciseV3SourceTypeLlm        SessionFlashcardExerciseV3SourceType = "llm"
+	SessionFlashcardExerciseV3SourceTypeRepository SessionFlashcardExerciseV3SourceType = "repository"
+	SessionFlashcardExerciseV3SourceTypeRuleBased  SessionFlashcardExerciseV3SourceType = "rule_based"
+)
+
+// Defines values for SessionGenerationProvenanceV3RepairScope.
+const (
+	SessionGenerationProvenanceV3RepairScopeExplanation SessionGenerationProvenanceV3RepairScope = "explanation"
+	SessionGenerationProvenanceV3RepairScopeFull        SessionGenerationProvenanceV3RepairScope = "full"
+	SessionGenerationProvenanceV3RepairScopeNone        SessionGenerationProvenanceV3RepairScope = "none"
+)
+
+// Defines values for SessionIdentifyConceptExerciseV3ExerciseType.
+const (
+	IdentifyTheConcept SessionIdentifyConceptExerciseV3ExerciseType = "identify_the_concept"
+)
+
+// Defines values for SessionIdentifyConceptExerciseV3ItemTypeFk.
+const (
+	SessionIdentifyConceptExerciseV3ItemTypeFkBaseWord       SessionIdentifyConceptExerciseV3ItemTypeFk = "BaseWord"
+	SessionIdentifyConceptExerciseV3ItemTypeFkGrammarConcept SessionIdentifyConceptExerciseV3ItemTypeFk = "GrammarConcept"
+)
+
+// Defines values for SessionIdentifyConceptExerciseV3SourceType.
+const (
+	SessionIdentifyConceptExerciseV3SourceTypeCache      SessionIdentifyConceptExerciseV3SourceType = "cache"
+	SessionIdentifyConceptExerciseV3SourceTypeDatabase   SessionIdentifyConceptExerciseV3SourceType = "database"
+	SessionIdentifyConceptExerciseV3SourceTypeLlm        SessionIdentifyConceptExerciseV3SourceType = "llm"
+	SessionIdentifyConceptExerciseV3SourceTypeRepository SessionIdentifyConceptExerciseV3SourceType = "repository"
+	SessionIdentifyConceptExerciseV3SourceTypeRuleBased  SessionIdentifyConceptExerciseV3SourceType = "rule_based"
+)
+
+// Defines values for SessionLearningObjectiveV3ObjectiveType.
+const (
+	SessionLearningObjectiveV3ObjectiveTypeIntroduce SessionLearningObjectiveV3ObjectiveType = "introduce"
+	SessionLearningObjectiveV3ObjectiveTypeMaster    SessionLearningObjectiveV3ObjectiveType = "master"
+	SessionLearningObjectiveV3ObjectiveTypeReinforce SessionLearningObjectiveV3ObjectiveType = "reinforce"
+	SessionLearningObjectiveV3ObjectiveTypeReview    SessionLearningObjectiveV3ObjectiveType = "review"
+)
+
+// Defines values for SessionLearningObjectiveV3TargetItemType.
+const (
+	SessionLearningObjectiveV3TargetItemTypeBaseWord       SessionLearningObjectiveV3TargetItemType = "BaseWord"
+	SessionLearningObjectiveV3TargetItemTypeGrammarConcept SessionLearningObjectiveV3TargetItemType = "GrammarConcept"
+)
+
+// Defines values for SessionListeningComprehensionExerciseV3ExerciseType.
+const (
+	ListeningComprehension SessionListeningComprehensionExerciseV3ExerciseType = "listening_comprehension"
+)
+
+// Defines values for SessionListeningComprehensionExerciseV3ItemTypeFk.
+const (
+	SessionListeningComprehensionExerciseV3ItemTypeFkBaseWord       SessionListeningComprehensionExerciseV3ItemTypeFk = "BaseWord"
+	SessionListeningComprehensionExerciseV3ItemTypeFkGrammarConcept SessionListeningComprehensionExerciseV3ItemTypeFk = "GrammarConcept"
+)
+
+// Defines values for SessionListeningComprehensionExerciseV3OptionKind.
+const (
+	SessionListeningComprehensionExerciseV3OptionKindMeaning SessionListeningComprehensionExerciseV3OptionKind = "meaning"
+	SessionListeningComprehensionExerciseV3OptionKindWord    SessionListeningComprehensionExerciseV3OptionKind = "word"
+)
+
+// Defines values for SessionListeningComprehensionExerciseV3SourceType.
+const (
+	SessionListeningComprehensionExerciseV3SourceTypeCache      SessionListeningComprehensionExerciseV3SourceType = "cache"
+	SessionListeningComprehensionExerciseV3SourceTypeDatabase   SessionListeningComprehensionExerciseV3SourceType = "database"
+	SessionListeningComprehensionExerciseV3SourceTypeLlm        SessionListeningComprehensionExerciseV3SourceType = "llm"
+	SessionListeningComprehensionExerciseV3SourceTypeRepository SessionListeningComprehensionExerciseV3SourceType = "repository"
+	SessionListeningComprehensionExerciseV3SourceTypeRuleBased  SessionListeningComprehensionExerciseV3SourceType = "rule_based"
+)
+
+// Defines values for SessionMultipleChoiceTranslationExerciseV3ExerciseType.
+const (
+	MultipleChoiceTranslation SessionMultipleChoiceTranslationExerciseV3ExerciseType = "multiple_choice_translation"
+)
+
+// Defines values for SessionMultipleChoiceTranslationExerciseV3ItemTypeFk.
+const (
+	SessionMultipleChoiceTranslationExerciseV3ItemTypeFkBaseWord       SessionMultipleChoiceTranslationExerciseV3ItemTypeFk = "BaseWord"
+	SessionMultipleChoiceTranslationExerciseV3ItemTypeFkGrammarConcept SessionMultipleChoiceTranslationExerciseV3ItemTypeFk = "GrammarConcept"
+)
+
+// Defines values for SessionMultipleChoiceTranslationExerciseV3SourceType.
+const (
+	SessionMultipleChoiceTranslationExerciseV3SourceTypeCache      SessionMultipleChoiceTranslationExerciseV3SourceType = "cache"
+	SessionMultipleChoiceTranslationExerciseV3SourceTypeDatabase   SessionMultipleChoiceTranslationExerciseV3SourceType = "database"
+	SessionMultipleChoiceTranslationExerciseV3SourceTypeLlm        SessionMultipleChoiceTranslationExerciseV3SourceType = "llm"
+	SessionMultipleChoiceTranslationExerciseV3SourceTypeRepository SessionMultipleChoiceTranslationExerciseV3SourceType = "repository"
+	SessionMultipleChoiceTranslationExerciseV3SourceTypeRuleBased  SessionMultipleChoiceTranslationExerciseV3SourceType = "rule_based"
+)
+
+// Defines values for SessionPlaceholderExerciseV3ExerciseType.
+const (
+	SessionPlaceholderExerciseV3ExerciseTypePending SessionPlaceholderExerciseV3ExerciseType = "pending"
+)
+
+// Defines values for SessionPlaceholderExerciseV3ItemTypeFk.
+const (
+	SessionPlaceholderExerciseV3ItemTypeFkBaseWord       SessionPlaceholderExerciseV3ItemTypeFk = "BaseWord"
+	SessionPlaceholderExerciseV3ItemTypeFkGrammarConcept SessionPlaceholderExerciseV3ItemTypeFk = "GrammarConcept"
+)
+
+// Defines values for SessionPlaceholderExerciseV3SourceType.
+const (
+	SessionPlaceholderExerciseV3SourceTypeCache      SessionPlaceholderExerciseV3SourceType = "cache"
+	SessionPlaceholderExerciseV3SourceTypeDatabase   SessionPlaceholderExerciseV3SourceType = "database"
+	SessionPlaceholderExerciseV3SourceTypeLlm        SessionPlaceholderExerciseV3SourceType = "llm"
+	SessionPlaceholderExerciseV3SourceTypeRepository SessionPlaceholderExerciseV3SourceType = "repository"
+	SessionPlaceholderExerciseV3SourceTypeRuleBased  SessionPlaceholderExerciseV3SourceType = "rule_based"
 )
 
 // Defines values for SessionReconcileItemResultStatus.
@@ -1288,6 +1667,26 @@ const (
 	SessionResumeStateV3StatusNotStarted SessionResumeStateV3Status = "not_started"
 )
 
+// Defines values for SessionScenarioChoiceExerciseV3ExerciseType.
+const (
+	ScenarioChoice SessionScenarioChoiceExerciseV3ExerciseType = "scenario_choice"
+)
+
+// Defines values for SessionScenarioChoiceExerciseV3ItemTypeFk.
+const (
+	SessionScenarioChoiceExerciseV3ItemTypeFkBaseWord       SessionScenarioChoiceExerciseV3ItemTypeFk = "BaseWord"
+	SessionScenarioChoiceExerciseV3ItemTypeFkGrammarConcept SessionScenarioChoiceExerciseV3ItemTypeFk = "GrammarConcept"
+)
+
+// Defines values for SessionScenarioChoiceExerciseV3SourceType.
+const (
+	SessionScenarioChoiceExerciseV3SourceTypeCache      SessionScenarioChoiceExerciseV3SourceType = "cache"
+	SessionScenarioChoiceExerciseV3SourceTypeDatabase   SessionScenarioChoiceExerciseV3SourceType = "database"
+	SessionScenarioChoiceExerciseV3SourceTypeLlm        SessionScenarioChoiceExerciseV3SourceType = "llm"
+	SessionScenarioChoiceExerciseV3SourceTypeRepository SessionScenarioChoiceExerciseV3SourceType = "repository"
+	SessionScenarioChoiceExerciseV3SourceTypeRuleBased  SessionScenarioChoiceExerciseV3SourceType = "rule_based"
+)
+
 // Defines values for SessionSectionV3SectionType.
 const (
 	SessionSectionV3SectionTypeIntroduce SessionSectionV3SectionType = "introduce"
@@ -1301,6 +1700,73 @@ const (
 	SessionSectionV3StatusCompleted  SessionSectionV3Status = "completed"
 	SessionSectionV3StatusInProgress SessionSectionV3Status = "in_progress"
 	SessionSectionV3StatusPending    SessionSectionV3Status = "pending"
+)
+
+// Defines values for SessionSentenceConstructionExerciseV3ExerciseType.
+const (
+	SentenceConstruction SessionSentenceConstructionExerciseV3ExerciseType = "sentence_construction"
+)
+
+// Defines values for SessionSentenceConstructionExerciseV3ItemTypeFk.
+const (
+	SessionSentenceConstructionExerciseV3ItemTypeFkBaseWord       SessionSentenceConstructionExerciseV3ItemTypeFk = "BaseWord"
+	SessionSentenceConstructionExerciseV3ItemTypeFkGrammarConcept SessionSentenceConstructionExerciseV3ItemTypeFk = "GrammarConcept"
+)
+
+// Defines values for SessionSentenceConstructionExerciseV3SourceType.
+const (
+	SessionSentenceConstructionExerciseV3SourceTypeCache      SessionSentenceConstructionExerciseV3SourceType = "cache"
+	SessionSentenceConstructionExerciseV3SourceTypeDatabase   SessionSentenceConstructionExerciseV3SourceType = "database"
+	SessionSentenceConstructionExerciseV3SourceTypeLlm        SessionSentenceConstructionExerciseV3SourceType = "llm"
+	SessionSentenceConstructionExerciseV3SourceTypeRepository SessionSentenceConstructionExerciseV3SourceType = "repository"
+	SessionSentenceConstructionExerciseV3SourceTypeRuleBased  SessionSentenceConstructionExerciseV3SourceType = "rule_based"
+)
+
+// Defines values for SessionSpeakLineExerciseV3ExerciseType.
+const (
+	SpeakLine SessionSpeakLineExerciseV3ExerciseType = "speak_line"
+)
+
+// Defines values for SessionSpeakLineExerciseV3ItemTypeFk.
+const (
+	SessionSpeakLineExerciseV3ItemTypeFkBaseWord       SessionSpeakLineExerciseV3ItemTypeFk = "BaseWord"
+	SessionSpeakLineExerciseV3ItemTypeFkGrammarConcept SessionSpeakLineExerciseV3ItemTypeFk = "GrammarConcept"
+)
+
+// Defines values for SessionSpeakLineExerciseV3SourceType.
+const (
+	SessionSpeakLineExerciseV3SourceTypeCache      SessionSpeakLineExerciseV3SourceType = "cache"
+	SessionSpeakLineExerciseV3SourceTypeDatabase   SessionSpeakLineExerciseV3SourceType = "database"
+	SessionSpeakLineExerciseV3SourceTypeLlm        SessionSpeakLineExerciseV3SourceType = "llm"
+	SessionSpeakLineExerciseV3SourceTypeRepository SessionSpeakLineExerciseV3SourceType = "repository"
+	SessionSpeakLineExerciseV3SourceTypeRuleBased  SessionSpeakLineExerciseV3SourceType = "rule_based"
+)
+
+// Defines values for SessionSpellingChallengeExerciseV3ExerciseType.
+const (
+	SpellingChallenge SessionSpellingChallengeExerciseV3ExerciseType = "spelling_challenge"
+)
+
+// Defines values for SessionSpellingChallengeExerciseV3ItemTypeFk.
+const (
+	SessionSpellingChallengeExerciseV3ItemTypeFkBaseWord       SessionSpellingChallengeExerciseV3ItemTypeFk = "BaseWord"
+	SessionSpellingChallengeExerciseV3ItemTypeFkGrammarConcept SessionSpellingChallengeExerciseV3ItemTypeFk = "GrammarConcept"
+)
+
+// Defines values for SessionSpellingChallengeExerciseV3SourceType.
+const (
+	SessionSpellingChallengeExerciseV3SourceTypeCache      SessionSpellingChallengeExerciseV3SourceType = "cache"
+	SessionSpellingChallengeExerciseV3SourceTypeDatabase   SessionSpellingChallengeExerciseV3SourceType = "database"
+	SessionSpellingChallengeExerciseV3SourceTypeLlm        SessionSpellingChallengeExerciseV3SourceType = "llm"
+	SessionSpellingChallengeExerciseV3SourceTypeRepository SessionSpellingChallengeExerciseV3SourceType = "repository"
+	SessionSpellingChallengeExerciseV3SourceTypeRuleBased  SessionSpellingChallengeExerciseV3SourceType = "rule_based"
+)
+
+// Defines values for SessionStageV3Status.
+const (
+	SessionStageV3StatusCompleted SessionStageV3Status = "completed"
+	SessionStageV3StatusCurrent   SessionStageV3Status = "current"
+	SessionStageV3StatusUpcoming  SessionStageV3Status = "upcoming"
 )
 
 // Defines values for SocialChannelLanguage.
@@ -1543,11 +2009,11 @@ const (
 
 // Defines values for SpellingChallengeExerciseSourceType.
 const (
-	Cache      SpellingChallengeExerciseSourceType = "cache"
-	Database   SpellingChallengeExerciseSourceType = "database"
-	Llm        SpellingChallengeExerciseSourceType = "llm"
-	Repository SpellingChallengeExerciseSourceType = "repository"
-	RuleBased  SpellingChallengeExerciseSourceType = "rule_based"
+	SpellingChallengeExerciseSourceTypeCache      SpellingChallengeExerciseSourceType = "cache"
+	SpellingChallengeExerciseSourceTypeDatabase   SpellingChallengeExerciseSourceType = "database"
+	SpellingChallengeExerciseSourceTypeLlm        SpellingChallengeExerciseSourceType = "llm"
+	SpellingChallengeExerciseSourceTypeRepository SpellingChallengeExerciseSourceType = "repository"
+	SpellingChallengeExerciseSourceTypeRuleBased  SpellingChallengeExerciseSourceType = "rule_based"
 )
 
 // Defines values for StoreReviewFiledKind.
@@ -1643,8 +2109,8 @@ const (
 
 // Defines values for SubscriptionInfoTier.
 const (
-	Free      SubscriptionInfoTier = "free"
-	KieloPlus SubscriptionInfoTier = "kielo_plus"
+	SubscriptionInfoTierFree      SubscriptionInfoTier = "free"
+	SubscriptionInfoTierKieloPlus SubscriptionInfoTier = "kielo_plus"
 )
 
 // Defines values for SubscriptionManagementCancel.
@@ -1863,13 +2329,6 @@ const (
 	TrackRoadmapChapterV3StatusLocked    TrackRoadmapChapterV3Status = "locked"
 )
 
-// Defines values for TrackRoadmapEntryV3Kind.
-const (
-	TrackRoadmapEntryV3KindReading TrackRoadmapEntryV3Kind = "reading"
-	TrackRoadmapEntryV3KindScene   TrackRoadmapEntryV3Kind = "scene"
-	TrackRoadmapEntryV3KindText    TrackRoadmapEntryV3Kind = "text"
-)
-
 // Defines values for TrackRoadmapEntryV3State.
 const (
 	TrackRoadmapEntryV3StateActive    TrackRoadmapEntryV3State = "active"
@@ -1914,9 +2373,9 @@ const (
 
 // Defines values for TrackRoadmapLevelV3Status.
 const (
-	TrackRoadmapLevelV3StatusActive    TrackRoadmapLevelV3Status = "active"
-	TrackRoadmapLevelV3StatusCompleted TrackRoadmapLevelV3Status = "completed"
-	TrackRoadmapLevelV3StatusLocked    TrackRoadmapLevelV3Status = "locked"
+	Active    TrackRoadmapLevelV3Status = "active"
+	Completed TrackRoadmapLevelV3Status = "completed"
+	Locked    TrackRoadmapLevelV3Status = "locked"
 )
 
 // Defines values for TransactionKind.
@@ -1933,12 +2392,19 @@ const (
 	Yearly  TransactionPlan = "yearly"
 )
 
+// Defines values for TranscriptResponseStatus.
+const (
+	Evaluating TranscriptResponseStatus = "evaluating"
+	Pending    TranscriptResponseStatus = "pending"
+	Ready      TranscriptResponseStatus = "ready"
+)
+
 // Defines values for UpdateDevicePreferencesRequestSupportLanguageSource.
 const (
-	UpdateDevicePreferencesRequestSupportLanguageSourceAdminOverride    UpdateDevicePreferencesRequestSupportLanguageSource = "admin_override"
-	UpdateDevicePreferencesRequestSupportLanguageSourceAutoDetected     UpdateDevicePreferencesRequestSupportLanguageSource = "auto_detected"
-	UpdateDevicePreferencesRequestSupportLanguageSourceExplicitSettings UpdateDevicePreferencesRequestSupportLanguageSource = "explicit_settings"
-	UpdateDevicePreferencesRequestSupportLanguageSourceOnboardingPicker UpdateDevicePreferencesRequestSupportLanguageSource = "onboarding_picker"
+	AdminOverride    UpdateDevicePreferencesRequestSupportLanguageSource = "admin_override"
+	AutoDetected     UpdateDevicePreferencesRequestSupportLanguageSource = "auto_detected"
+	ExplicitSettings UpdateDevicePreferencesRequestSupportLanguageSource = "explicit_settings"
+	OnboardingPicker UpdateDevicePreferencesRequestSupportLanguageSource = "onboarding_picker"
 )
 
 // Defines values for UpdateProfileRequestLearningReason.
@@ -2002,9 +2468,9 @@ const (
 
 // Defines values for GetConversationFocusKlearnApiV3ConversationFocusGetParamsOriginKind.
 const (
-	Concept GetConversationFocusKlearnApiV3ConversationFocusGetParamsOriginKind = "concept"
-	Lesson  GetConversationFocusKlearnApiV3ConversationFocusGetParamsOriginKind = "lesson"
-	Word    GetConversationFocusKlearnApiV3ConversationFocusGetParamsOriginKind = "word"
+	GetConversationFocusKlearnApiV3ConversationFocusGetParamsOriginKindConcept GetConversationFocusKlearnApiV3ConversationFocusGetParamsOriginKind = "concept"
+	GetConversationFocusKlearnApiV3ConversationFocusGetParamsOriginKindLesson  GetConversationFocusKlearnApiV3ConversationFocusGetParamsOriginKind = "lesson"
+	GetConversationFocusKlearnApiV3ConversationFocusGetParamsOriginKindWord    GetConversationFocusKlearnApiV3ConversationFocusGetParamsOriginKind = "word"
 )
 
 // Defines values for GetSurfaceNextStepsKlearnApiV3NextStepsGetParamsSourceKind.
@@ -2361,7 +2827,7 @@ type ActivateAgentResponse struct {
 type ActiveCampaign struct {
 	ArtUrl     *string                `json:"art_url,omitempty"`
 	Copy       DiscountCampaignCopy   `json:"copy"`
-	EndsAt     *time.Time             `json:"ends_at,omitempty"`
+	EndsAt     *time.Time             `json:"ends_at"`
 	Id         uuid.UUID              `json:"id"`
 	Kind       ActiveCampaignKind     `json:"kind"`
 	Mechanism  *string                `json:"mechanism,omitempty"`
@@ -2417,7 +2883,7 @@ type ActiveCampaignOfferUserService struct {
 type ActiveCampaignUserService struct {
 	ArtUrl     *string                          `json:"art_url,omitempty"`
 	Copy       DiscountCampaignCopy             `json:"copy"`
-	EndsAt     *time.Time                       `json:"ends_at,omitempty"`
+	EndsAt     *time.Time                       `json:"ends_at"`
 	Id         uuid.UUID                        `json:"id"`
 	Kind       string                           `json:"kind"`
 	Mechanism  *string                          `json:"mechanism,omitempty"`
@@ -2489,13 +2955,32 @@ type AdminContentItem struct {
 	ViewCount            int                     `json:"view_count"`
 }
 
+// AdminContentListItem defines model for AdminContentListItem.
+type AdminContentListItem struct {
+	Category             *string                `json:"category"`
+	CreatedAt            *time.Time             `json:"created_at"`
+	Description          *string                `json:"description"`
+	ExternalId           *string                `json:"external_id"`
+	Id                   uuid.UUID              `json:"id"`
+	LearningLanguageCode string                 `json:"learning_language_code"`
+	Metadata             map[string]interface{} `json:"metadata"`
+	PublishedAt          *time.Time             `json:"published_at"`
+	Slug                 *string                `json:"slug,omitempty"`
+	Source               *string                `json:"source"`
+	Status               string                 `json:"status"`
+	ThumbnailUrl         *string                `json:"thumbnail_url"`
+	Title                string                 `json:"title"`
+	Type                 string                 `json:"type"`
+	UpdatedAt            *time.Time             `json:"updated_at"`
+}
+
 // AdminContentListResponse defines model for AdminContentListResponse.
 type AdminContentListResponse struct {
-	Categories *[]string          `json:"categories,omitempty"`
-	Items      []AdminContentItem `json:"items"`
-	Limit      int                `json:"limit"`
-	Offset     int                `json:"offset"`
-	Total      int                `json:"total"`
+	Categories *[]string              `json:"categories,omitempty"`
+	Items      []AdminContentListItem `json:"items"`
+	Limit      int                    `json:"limit"`
+	Offset     int                    `json:"offset"`
+	Total      int                    `json:"total"`
 }
 
 // AdminContentSyncResponse defines model for AdminContentSyncResponse.
@@ -2529,6 +3014,44 @@ type AdminDigestItem struct {
 type AdminDigestSection struct {
 	Items []AdminDigestItem `json:"items"`
 	Label string            `json:"label"`
+}
+
+// AdminDigestSettings defines model for AdminDigestSettings.
+type AdminDigestSettings struct {
+	Eligible      bool       `json:"eligible"`
+	Email         *string    `json:"email,omitempty"`
+	LastSentAt    *time.Time `json:"last_sent_at,omitempty"`
+	SendAllClear  bool       `json:"send_all_clear"`
+	SendHourLocal int        `json:"send_hour_local"`
+	Subscribed    bool       `json:"subscribed"`
+	Timezone      string     `json:"timezone"`
+}
+
+// AdminDigestSettingsRequest defines model for AdminDigestSettingsRequest.
+type AdminDigestSettingsRequest struct {
+	SendAllClear  bool    `json:"send_all_clear"`
+	SendHourLocal *int    `json:"send_hour_local,omitempty"`
+	Subscribed    bool    `json:"subscribed"`
+	Timezone      *string `json:"timezone,omitempty"`
+}
+
+// AdminDigestTestResult defines model for AdminDigestTestResult.
+type AdminDigestTestResult struct {
+	NeedsAction int                         `json:"needs_action"`
+	Recipient   string                      `json:"recipient"`
+	Status      AdminDigestTestResultStatus `json:"status"`
+	Subject     string                      `json:"subject"`
+}
+
+// AdminDigestTestResultStatus defines model for AdminDigestTestResult.Status.
+type AdminDigestTestResultStatus string
+
+// AdminInboxDigest defines model for AdminInboxDigest.
+type AdminInboxDigest struct {
+	GeneratedAt time.Time `json:"generated_at"`
+	OpenCount   int       `json:"open_count"`
+	Subject     string    `json:"subject"`
+	Text        string    `json:"text"`
 }
 
 // AdoptSkip defines model for AdoptSkip.
@@ -3378,6 +3901,28 @@ type ArticleBrand struct {
 	SourceIdentifier         string  `json:"source_identifier"`
 }
 
+// ArticleListItem defines model for ArticleListItem.
+type ArticleListItem struct {
+	ArticleType                  *string             `json:"article_type,omitempty"`
+	Brand                        ArticleBrand        `json:"brand"`
+	ContentEntryId               *uuid.UUID          `json:"content_entry_id,omitempty"`
+	DifficultyScore              *float32            `json:"difficulty_score,omitempty"`
+	EstimatedReadingTimeMinutes  *int                `json:"estimated_reading_time_minutes,omitempty"`
+	FamiliarWordCount            *int                `json:"familiar_word_count,omitempty"`
+	Id                           uuid.UUID           `json:"id"`
+	LearningLanguageCode         *string             `json:"learning_language_code,omitempty"`
+	OriginalTitle                *string             `json:"original_title,omitempty"`
+	PublicationDate              *time.Time          `json:"publication_date,omitempty"`
+	SupportLanguageCode          *string             `json:"support_language_code,omitempty"`
+	Tags                         *[]string           `json:"tags,omitempty"`
+	Thumbnail                    *MediaAssetResponse `json:"thumbnail,omitempty"`
+	Title                        string              `json:"title"`
+	TitleSupportLanguageCode     *string             `json:"title_support_language_code,omitempty"`
+	TitleTranslationFallback     *bool               `json:"title_translation_fallback,omitempty"`
+	TitleTranslationSourceLocale *string             `json:"title_translation_source_locale,omitempty"`
+	TrackedWordCount             *int                `json:"tracked_word_count,omitempty"`
+}
+
 // ArticleParagraph defines model for ArticleParagraph.
 type ArticleParagraph struct {
 	AudioUrl            *string                     `json:"audio_url,omitempty"`
@@ -3837,7 +4382,7 @@ type BaseWordCms struct {
 	LearningLanguageCode  string                    `json:"learning_language_code"`
 	Meaning               *string                   `json:"meaning,omitempty"`
 	MeaningLockedAt       *time.Time                `json:"meaning_locked_at,omitempty"`
-	MeaningSource         *string                   `json:"meaning_source,omitempty"`
+	MeaningSource         *BaseWordCmsMeaningSource `json:"meaning_source,omitempty"`
 	Notes                 *string                   `json:"notes,omitempty"`
 	PartOfSpeech          *string                   `json:"part_of_speech,omitempty"`
 	PronunciationIpa      *string                   `json:"pronunciation_ipa,omitempty"`
@@ -3845,11 +4390,17 @@ type BaseWordCms struct {
 	RetireReason          *string                   `json:"retire_reason,omitempty"`
 	RetiredAt             *time.Time                `json:"retired_at,omitempty"`
 	SecondaryTranslations *interface{}              `json:"secondary_translations,omitempty"`
-	Status                *string                   `json:"status,omitempty"`
+	Status                *BaseWordCmsStatus        `json:"status,omitempty"`
 	Term                  *string                   `json:"term,omitempty"`
 	UserStatus            *string                   `json:"user_status,omitempty"`
 	VectorEmbedding       *string                   `json:"vector_embedding,omitempty"`
 }
+
+// BaseWordCmsMeaningSource defines model for BaseWordCms.MeaningSource.
+type BaseWordCmsMeaningSource string
+
+// BaseWordCmsStatus defines model for BaseWordCms.Status.
+type BaseWordCmsStatus string
 
 // BaseWordContentService defines model for BaseWordContentService.
 type BaseWordContentService struct {
@@ -3932,22 +4483,28 @@ type BaseWordResponse struct {
 
 // BaseWordReviewResult defines model for BaseWordReviewResult.
 type BaseWordReviewResult struct {
-	BaseWordId        uuid.UUID         `json:"base_word_id"`
-	ExampleSentences  []BaseWordExample `json:"example_sentences"`
-	ExercisesRestored int               `json:"exercises_restored"`
-	ExercisesRetired  int               `json:"exercises_retired"`
-	FactEn            *string           `json:"fact_en,omitempty"`
-	FactSourceUrl     *string           `json:"fact_source_url,omitempty"`
-	Meaning           *string           `json:"meaning,omitempty"`
-	MeaningLockedAt   *time.Time        `json:"meaning_locked_at,omitempty"`
-	MeaningSource     *string           `json:"meaning_source,omitempty"`
-	Notes             *string           `json:"notes,omitempty"`
-	PartOfSpeech      *string           `json:"part_of_speech,omitempty"`
-	RetireReason      *string           `json:"retire_reason,omitempty"`
-	RetiredAt         *time.Time        `json:"retired_at,omitempty"`
-	Status            string            `json:"status"`
-	Term              string            `json:"term"`
+	BaseWordId        uuid.UUID                          `json:"base_word_id"`
+	ExampleSentences  []BaseWordExample                  `json:"example_sentences"`
+	ExercisesRestored int                                `json:"exercises_restored"`
+	ExercisesRetired  int                                `json:"exercises_retired"`
+	FactEn            *string                            `json:"fact_en,omitempty"`
+	FactSourceUrl     *string                            `json:"fact_source_url,omitempty"`
+	Meaning           *string                            `json:"meaning,omitempty"`
+	MeaningLockedAt   *time.Time                         `json:"meaning_locked_at,omitempty"`
+	MeaningSource     *BaseWordReviewResultMeaningSource `json:"meaning_source"`
+	Notes             *string                            `json:"notes,omitempty"`
+	PartOfSpeech      *string                            `json:"part_of_speech,omitempty"`
+	RetireReason      *string                            `json:"retire_reason,omitempty"`
+	RetiredAt         *time.Time                         `json:"retired_at,omitempty"`
+	Status            BaseWordReviewResultStatus         `json:"status"`
+	Term              string                             `json:"term"`
 }
+
+// BaseWordReviewResultMeaningSource defines model for BaseWordReviewResult.MeaningSource.
+type BaseWordReviewResultMeaningSource string
+
+// BaseWordReviewResultStatus defines model for BaseWordReviewResult.Status.
+type BaseWordReviewResultStatus string
 
 // BaseWordTTSRequest defines model for BaseWordTTSRequest.
 type BaseWordTTSRequest struct {
@@ -5514,18 +6071,21 @@ type CommsNotificationJobListResponse struct {
 
 // CommsNotificationLaneBackoff defines model for CommsNotificationLaneBackoff.
 type CommsNotificationLaneBackoff struct {
-	CountedSends   int        `json:"counted_sends"`
-	Held           bool       `json:"held"`
-	Label          string     `json:"label"`
-	Lane           string     `json:"lane"`
-	LastPushAt     *time.Time `json:"last_push_at,omitempty"`
-	NextProbeAt    *time.Time `json:"next_probe_at,omitempty"`
-	ProbeDue       bool       `json:"probe_due"`
-	Status         string     `json:"status"`
-	StatusText     string     `json:"status_text"`
-	UnopenedStreak int        `json:"unopened_streak"`
-	Window         int        `json:"window"`
+	CountedSends   int                                `json:"counted_sends"`
+	Held           bool                               `json:"held"`
+	Label          string                             `json:"label"`
+	Lane           string                             `json:"lane"`
+	LastPushAt     *time.Time                         `json:"last_push_at,omitempty"`
+	NextProbeAt    *time.Time                         `json:"next_probe_at,omitempty"`
+	ProbeDue       bool                               `json:"probe_due"`
+	Status         CommsNotificationLaneBackoffStatus `json:"status"`
+	StatusText     string                             `json:"status_text"`
+	UnopenedStreak int                                `json:"unopened_streak"`
+	Window         int                                `json:"window"`
 }
+
+// CommsNotificationLaneBackoffStatus defines model for CommsNotificationLaneBackoff.Status.
+type CommsNotificationLaneBackoffStatus string
 
 // CommsNotificationLanePeriod defines model for CommsNotificationLanePeriod.
 type CommsNotificationLanePeriod struct {
@@ -5588,11 +6148,14 @@ type CommsNotificationPreferencesView struct {
 
 // CommsNotificationReasonCount defines model for CommsNotificationReasonCount.
 type CommsNotificationReasonCount struct {
-	Code    string `json:"code"`
-	Count   int    `json:"count"`
-	Outcome string `json:"outcome"`
-	Text    string `json:"text"`
+	Code    string                              `json:"code"`
+	Count   int                                 `json:"count"`
+	Outcome CommsNotificationReasonCountOutcome `json:"outcome"`
+	Text    string                              `json:"text"`
 }
+
+// CommsNotificationReasonCountOutcome defines model for CommsNotificationReasonCount.Outcome.
+type CommsNotificationReasonCountOutcome string
 
 // CommsNotificationRule defines model for CommsNotificationRule.
 type CommsNotificationRule struct {
@@ -5650,21 +6213,24 @@ type CommsNotificationTimeline struct {
 
 // CommsNotificationTimelineEntry defines model for CommsNotificationTimelineEntry.
 type CommsNotificationTimelineEntry struct {
-	Body              string     `json:"body"`
-	CreatedAt         time.Time  `json:"created_at"`
-	Id                string     `json:"id"`
-	Lane              string     `json:"lane"`
-	LaneLabel         string     `json:"lane_label"`
-	NotificationType  string     `json:"notification_type"`
-	Opened            bool       `json:"opened"`
-	OpenedAt          *time.Time `json:"opened_at,omitempty"`
-	Outcome           string     `json:"outcome"`
-	OutcomeLabel      string     `json:"outcome_label"`
-	ReasonCode        string     `json:"reason_code"`
-	ReasonText        string     `json:"reason_text"`
-	TemplateVariantId string     `json:"template_variant_id"`
-	Title             string     `json:"title"`
+	Body              string                                `json:"body"`
+	CreatedAt         time.Time                             `json:"created_at"`
+	Id                string                                `json:"id"`
+	Lane              string                                `json:"lane"`
+	LaneLabel         string                                `json:"lane_label"`
+	NotificationType  string                                `json:"notification_type"`
+	Opened            bool                                  `json:"opened"`
+	OpenedAt          *time.Time                            `json:"opened_at,omitempty"`
+	Outcome           CommsNotificationTimelineEntryOutcome `json:"outcome"`
+	OutcomeLabel      string                                `json:"outcome_label"`
+	ReasonCode        string                                `json:"reason_code"`
+	ReasonText        string                                `json:"reason_text"`
+	TemplateVariantId string                                `json:"template_variant_id"`
+	Title             string                                `json:"title"`
 }
+
+// CommsNotificationTimelineEntryOutcome defines model for CommsNotificationTimelineEntry.Outcome.
+type CommsNotificationTimelineEntryOutcome string
 
 // CommsOffsetMeta defines model for CommsOffsetMeta.
 type CommsOffsetMeta struct {
@@ -6692,6 +7258,38 @@ type ConversationDrillCorrection struct {
 	YouSaid string  `json:"you_said"`
 }
 
+// ConversationEvaluationProgress defines model for ConversationEvaluationProgress.
+type ConversationEvaluationProgress struct {
+	IsPartial   bool                                `json:"is_partial"`
+	Phase       ConversationEvaluationProgressPhase `json:"phase"`
+	Sections    ConversationEvaluationSections      `json:"sections"`
+	Source      *string                             `json:"source,omitempty"`
+	UpdatedAtMs int                                 `json:"updated_at_ms"`
+}
+
+// ConversationEvaluationProgressPhase defines model for ConversationEvaluationProgress.Phase.
+type ConversationEvaluationProgressPhase string
+
+// ConversationEvaluationSection defines model for ConversationEvaluationSection.
+type ConversationEvaluationSection struct {
+	ErrorCode   *string                             `json:"error_code,omitempty"`
+	Source      *string                             `json:"source,omitempty"`
+	Status      ConversationEvaluationSectionStatus `json:"status"`
+	UpdatedAtMs int                                 `json:"updated_at_ms"`
+}
+
+// ConversationEvaluationSectionStatus defines model for ConversationEvaluationSection.Status.
+type ConversationEvaluationSectionStatus string
+
+// ConversationEvaluationSections defines model for ConversationEvaluationSections.
+type ConversationEvaluationSections struct {
+	Fixes         ConversationEvaluationSection `json:"fixes"`
+	Overview      ConversationEvaluationSection `json:"overview"`
+	Practice      ConversationEvaluationSection `json:"practice"`
+	Pronunciation ConversationEvaluationSection `json:"pronunciation"`
+	Skills        ConversationEvaluationSection `json:"skills"`
+}
+
 // ConversationFocusResponse defines model for ConversationFocusResponse.
 type ConversationFocusResponse struct {
 	Covered       *int      `json:"covered,omitempty"`
@@ -6711,13 +7309,13 @@ type ConversationForOrigin struct {
 	Covered       int      `json:"covered"`
 	CoveredTerms  []string `json:"covered_terms"`
 	ExampleForms  []string `json:"example_forms"`
-	ExampleLine   *string  `json:"example_line,omitempty"`
+	ExampleLine   *string  `json:"example_line"`
 	FocusItemIds  []string `json:"focus_item_ids"`
 	FocusTerms    []string `json:"focus_terms"`
 	OriginId      string   `json:"origin_id"`
 	OriginKind    string   `json:"origin_kind"`
-	ScenarioId    *string  `json:"scenario_id,omitempty"`
-	ScenarioTitle *string  `json:"scenario_title,omitempty"`
+	ScenarioId    *string  `json:"scenario_id"`
+	ScenarioTitle *string  `json:"scenario_title"`
 }
 
 // ConversationHistory defines model for ConversationHistory.
@@ -7844,15 +8442,15 @@ type CursorPageAgentVideo struct {
 	NextPageKey *string         `json:"next_page_key,omitempty"`
 }
 
-// CursorPageArticleVersion defines model for CursorPageArticleVersion.
-type CursorPageArticleVersion struct {
-	Items       []ArticleVersion `json:"items"`
-	Meta        *CursorPageMeta  `json:"meta,omitempty"`
-	NextPageKey *string          `json:"next_page_key,omitempty"`
+// CursorPageArticleListItem defines model for CursorPageArticleListItem.
+type CursorPageArticleListItem struct {
+	Items       []ArticleListItem `json:"items"`
+	Meta        *CursorPageMeta   `json:"meta,omitempty"`
+	NextPageKey *string           `json:"next_page_key,omitempty"`
 }
 
-// CursorPageArticleVersionContentService defines model for CursorPageArticleVersionContentService.
-type CursorPageArticleVersionContentService struct {
+// CursorPageArticleVersion defines model for CursorPageArticleVersion.
+type CursorPageArticleVersion struct {
 	Items       []ArticleVersionContentService `json:"items"`
 	Meta        *CursorPageMeta                `json:"meta,omitempty"`
 	NextPageKey *string                        `json:"next_page_key,omitempty"`
@@ -7889,10 +8487,10 @@ type CursorPageLearningItemV3 struct {
 
 // CursorPageLearningItemV3UserService defines model for CursorPageLearningItemV3UserService.
 type CursorPageLearningItemV3UserService struct {
-	Items       []LearningItemV3 `json:"items"`
-	Meta        *CursorPageMeta  `json:"meta,omitempty"`
-	NextPageKey *string          `json:"next_page_key,omitempty"`
-	Prepared    *Prepared        `json:"prepared,omitempty"`
+	Items       []LearningItemV3UserService `json:"items"`
+	Meta        *CursorPageMeta             `json:"meta,omitempty"`
+	NextPageKey *string                     `json:"next_page_key,omitempty"`
+	Prepared    *Prepared                   `json:"prepared,omitempty"`
 }
 
 // CursorPageMeta defines model for CursorPageMeta.
@@ -9008,6 +9606,14 @@ type ExamPrepCorrection struct {
 	Why      string `json:"why"`
 }
 
+// ExamPrepCriteria defines model for ExamPrepCriteria.
+type ExamPrepCriteria struct {
+	Accuracy         int `json:"accuracy"`
+	FluencyCoherence int `json:"fluency_coherence"`
+	Range            int `json:"range"`
+	TaskFulfilment   int `json:"task_fulfilment"`
+}
+
 // ExamPrepDebriefItem defines model for ExamPrepDebriefItem.
 type ExamPrepDebriefItem struct {
 	Answered          bool                                 `json:"answered"`
@@ -9028,7 +9634,7 @@ type ExamPrepDebriefItemModelAnswerSource string
 
 // ExamPrepDebriefResponse defines model for ExamPrepDebriefResponse.
 type ExamPrepDebriefResponse struct {
-	Criteria     map[string]int        `json:"criteria"`
+	Criteria     ExamPrepCriteria      `json:"criteria"`
 	Estimated    bool                  `json:"estimated"`
 	ExamKey      string                `json:"exam_key"`
 	Grade        int                   `json:"grade"`
@@ -9117,7 +9723,7 @@ type ExamPrepKindCount struct {
 // ExamPrepLongDebriefResponse defines model for ExamPrepLongDebriefResponse.
 type ExamPrepLongDebriefResponse struct {
 	BetterAnswer string                `json:"better_answer"`
-	Criteria     map[string]int        `json:"criteria"`
+	Criteria     ExamPrepCriteria      `json:"criteria"`
 	Estimated    bool                  `json:"estimated"`
 	ExamKey      string                `json:"exam_key"`
 	Grade        int                   `json:"grade"`
@@ -9425,7 +10031,7 @@ type ExamPrepTranscriptTurn struct {
 // ExamPrepWritingDebriefResponse defines model for ExamPrepWritingDebriefResponse.
 type ExamPrepWritingDebriefResponse struct {
 	Corrections  []ExamPrepCorrection  `json:"corrections"`
-	Criteria     map[string]int        `json:"criteria"`
+	Criteria     ExamPrepCriteria      `json:"criteria"`
 	Estimated    bool                  `json:"estimated"`
 	ExamKey      string                `json:"exam_key"`
 	Grade        int                   `json:"grade"`
@@ -9914,7 +10520,7 @@ type Feedback struct {
 	Platform                 *string                 `json:"platform,omitempty"`
 	Rating                   *int                    `json:"rating,omitempty"`
 	ReplyDraft               *FeedbackReplyDraft     `json:"reply_draft,omitempty"`
-	Status                   string                  `json:"status"`
+	Status                   FeedbackStatus          `json:"status"`
 	Unanswered               bool                    `json:"unanswered"`
 	UpdatedAt                time.Time               `json:"updated_at"`
 	UserEmail                *string                 `json:"user_email,omitempty"`
@@ -9922,6 +10528,9 @@ type Feedback struct {
 	UserLearningLanguageCode *string                 `json:"user_learning_language_code,omitempty"`
 	UserName                 *string                 `json:"user_name,omitempty"`
 }
+
+// FeedbackStatus defines model for Feedback.Status.
+type FeedbackStatus string
 
 // FeedbackAwaitingCounts defines model for FeedbackAwaitingCounts.
 type FeedbackAwaitingCounts struct {
@@ -9972,14 +10581,17 @@ type FeedbackMessageSenderType string
 
 // FeedbackMessageCms defines model for FeedbackMessageCms.
 type FeedbackMessageCms struct {
-	Body       string     `json:"body"`
-	CreatedAt  time.Time  `json:"created_at"`
-	FeedbackId uuid.UUID  `json:"feedback_id"`
-	Id         uuid.UUID  `json:"id"`
-	Media      *MediaRef  `json:"media,omitempty"`
-	ReadAt     *time.Time `json:"read_at,omitempty"`
-	SenderType string     `json:"sender_type"`
+	Body       string                       `json:"body"`
+	CreatedAt  time.Time                    `json:"created_at"`
+	FeedbackId uuid.UUID                    `json:"feedback_id"`
+	Id         uuid.UUID                    `json:"id"`
+	Media      *MediaRef                    `json:"media,omitempty"`
+	ReadAt     *time.Time                   `json:"read_at,omitempty"`
+	SenderType FeedbackMessageCmsSenderType `json:"sender_type"`
 }
+
+// FeedbackMessageCmsSenderType defines model for FeedbackMessageCms.SenderType.
+type FeedbackMessageCmsSenderType string
 
 // FeedbackMessageCreateRequest defines model for FeedbackMessageCreateRequest.
 type FeedbackMessageCreateRequest struct {
@@ -10003,8 +10615,8 @@ type FeedbackMessageList struct {
 
 // FeedbackMessageListResponse defines model for FeedbackMessageListResponse.
 type FeedbackMessageListResponse struct {
-	FeedbackUserId *uuid.UUID           `json:"feedback_user_id,omitempty"`
-	Items          []FeedbackMessageCms `json:"items"`
+	FeedbackUserId *uuid.UUID                   `json:"feedback_user_id,omitempty"`
+	Items          []FeedbackMessageUserService `json:"items"`
 }
 
 // FeedbackMessageMedia defines model for FeedbackMessageMedia.
@@ -10015,6 +10627,17 @@ type FeedbackMessageMedia struct {
 	Url         string             `json:"url"`
 	Variants    *map[string]string `json:"variants,omitempty"`
 	Width       *int               `json:"width,omitempty"`
+}
+
+// FeedbackMessageUserService defines model for FeedbackMessageUserService.
+type FeedbackMessageUserService struct {
+	Body       string     `json:"body"`
+	CreatedAt  time.Time  `json:"created_at"`
+	FeedbackId uuid.UUID  `json:"feedback_id"`
+	Id         uuid.UUID  `json:"id"`
+	Media      *MediaRef  `json:"media,omitempty"`
+	ReadAt     *time.Time `json:"read_at,omitempty"`
+	SenderType string     `json:"sender_type"`
 }
 
 // FeedbackReplyDraft defines model for FeedbackReplyDraft.
@@ -10029,9 +10652,12 @@ type FeedbackReplyDraft struct {
 	Locale        *string                  `json:"locale,omitempty"`
 	SentBody      *string                  `json:"sent_body,omitempty"`
 	SentMessageId *uuid.UUID               `json:"sent_message_id,omitempty"`
-	Status        string                   `json:"status"`
+	Status        FeedbackReplyDraftStatus `json:"status"`
 	UpdatedAt     time.Time                `json:"updated_at"`
 }
+
+// FeedbackReplyDraftStatus defines model for FeedbackReplyDraft.Status.
+type FeedbackReplyDraftStatus string
 
 // FeedbackReplyDraftApproveRequest defines model for FeedbackReplyDraftApproveRequest.
 type FeedbackReplyDraftApproveRequest struct {
@@ -10047,10 +10673,13 @@ type FeedbackReplyDraftApproveResponse struct {
 
 // FeedbackReplyDraftAuthor defines model for FeedbackReplyDraftAuthor.
 type FeedbackReplyDraftAuthor struct {
-	Id   *uuid.UUID `json:"id,omitempty"`
-	Kind string     `json:"kind"`
-	Name string     `json:"name"`
+	Id   *uuid.UUID                   `json:"id,omitempty"`
+	Kind FeedbackReplyDraftAuthorKind `json:"kind"`
+	Name string                       `json:"name"`
 }
+
+// FeedbackReplyDraftAuthorKind defines model for FeedbackReplyDraftAuthor.Kind.
+type FeedbackReplyDraftAuthorKind string
 
 // FeedbackReplyDraftPutRequest defines model for FeedbackReplyDraftPutRequest.
 type FeedbackReplyDraftPutRequest struct {
@@ -10093,8 +10722,11 @@ type FeedbackSubmissionResponseStatus string
 
 // FeedbackUpdateRequest defines model for FeedbackUpdateRequest.
 type FeedbackUpdateRequest struct {
-	Status string `json:"status"`
+	Status FeedbackUpdateRequestStatus `json:"status"`
 }
+
+// FeedbackUpdateRequestStatus defines model for FeedbackUpdateRequest.Status.
+type FeedbackUpdateRequestStatus string
 
 // FetchDynamicTranslationsRequest defines model for FetchDynamicTranslationsRequest.
 type FetchDynamicTranslationsRequest struct {
@@ -13099,8 +13731,8 @@ type LearnerFeatureUsage struct {
 
 // LearnerFeedback defines model for LearnerFeedback.
 type LearnerFeedback struct {
-	Items []interface{} `json:"items"`
-	Total int           `json:"total"`
+	Items []Feedback `json:"items"`
+	Total int        `json:"total"`
 }
 
 // LearnerLearning defines model for LearnerLearning.
@@ -13230,20 +13862,31 @@ type LearnerRedemption struct {
 	Via            string     `json:"via"`
 }
 
-// LearnerSearchHit defines model for LearnerSearchHit.
-type LearnerSearchHit struct {
-	AccountClass     string    `json:"account_class"`
-	CreatedAt        time.Time `json:"created_at"`
-	Email            string    `json:"email"`
-	Id               uuid.UUID `json:"id"`
-	LearningLanguage string    `json:"learning_language"`
-	Name             string    `json:"name"`
-	Role             string    `json:"role"`
+// LearnerSearchItem defines model for LearnerSearchItem.
+type LearnerSearchItem struct {
+	AccountClass     LearnerSearchItemAccountClass `json:"account_class"`
+	CreatedAt        time.Time                     `json:"created_at"`
+	Email            string                        `json:"email"`
+	Id               uuid.UUID                     `json:"id"`
+	LastActiveAt     *time.Time                    `json:"last_active_at"`
+	LearningLanguage string                        `json:"learning_language"`
+	Name             string                        `json:"name"`
+	Plan             *LearnerSearchItemPlan        `json:"plan,omitempty"`
+	Role             string                        `json:"role"`
 }
+
+// LearnerSearchItemAccountClass defines model for LearnerSearchItem.AccountClass.
+type LearnerSearchItemAccountClass string
+
+// LearnerSearchItemPlan defines model for LearnerSearchItem.Plan.
+type LearnerSearchItemPlan string
 
 // LearnerSearchResult defines model for LearnerSearchResult.
 type LearnerSearchResult struct {
-	Items []LearnerSearchHit `json:"items"`
+	AsOf           *time.Time          `json:"as_of,omitempty"`
+	Items          []LearnerSearchItem `json:"items"`
+	Total          *int                `json:"total,omitempty"`
+	UnlistedPayers *int                `json:"unlisted_payers,omitempty"`
 }
 
 // LearnerSectionLearnerAchievementSummary defines model for LearnerSectionLearnerAchievementSummary.
@@ -13340,6 +13983,29 @@ type LearningArcStageStatus string
 
 // LearningItemV3 defines model for LearningItemV3.
 type LearningItemV3 struct {
+	CorrectCount int                     `json:"correct_count"`
+	DisplayText  *string                 `json:"display_text,omitempty"`
+	IsSaved      *bool                   `json:"is_saved,omitempty"`
+	ItemDetails  *map[string]interface{} `json:"item_details,omitempty"`
+	ItemId       string                  `json:"item_id"`
+	ItemType     LearningItemV3ItemType  `json:"item_type"`
+	LastSeenAt   *string                 `json:"last_seen_at,omitempty"`
+	LastSeenIn   *string                 `json:"last_seen_in,omitempty"`
+	NextReviewAt *string                 `json:"next_review_at,omitempty"`
+	Proficiency  float32                 `json:"proficiency"`
+	ReviewCount  int                     `json:"review_count"`
+	Status       *LearningItemV3Status   `json:"status,omitempty"`
+	UpdatedAt    *string                 `json:"updated_at,omitempty"`
+}
+
+// LearningItemV3ItemType defines model for LearningItemV3.ItemType.
+type LearningItemV3ItemType string
+
+// LearningItemV3Status defines model for LearningItemV3.Status.
+type LearningItemV3Status string
+
+// LearningItemV3UserService defines model for LearningItemV3UserService.
+type LearningItemV3UserService struct {
 	CorrectCount int                     `json:"correct_count"`
 	DisplayText  *string                 `json:"display_text,omitempty"`
 	IsSaved      *bool                   `json:"is_saved,omitempty"`
@@ -14823,7 +15489,7 @@ type NextStepRecommendationType string
 // NextStepRecommendationV3 defines model for NextStepRecommendationV3.
 type NextStepRecommendationV3 struct {
 	ArticleId       *string                           `json:"article_id,omitempty"`
-	CtaId           *string                           `json:"cta_id,omitempty"`
+	CtaId           *NextStepRecommendationV3CtaId    `json:"cta_id,omitempty"`
 	CtaLabel        *string                           `json:"cta_label,omitempty"`
 	DestinationMode *string                           `json:"destination_mode,omitempty"`
 	ExerciseTypes   []string                          `json:"exercise_types"`
@@ -14837,15 +15503,21 @@ type NextStepRecommendationV3 struct {
 	SessionMode     *string                           `json:"session_mode,omitempty"`
 	Subtitle        *string                           `json:"subtitle,omitempty"`
 	Title           string                            `json:"title"`
-	Type            string                            `json:"type"`
+	Type            NextStepRecommendationV3Type      `json:"type"`
 	Words           *[]string                         `json:"words,omitempty"`
 }
+
+// NextStepRecommendationV3CtaId defines model for NextStepRecommendationV3.CtaId.
+type NextStepRecommendationV3CtaId string
 
 // NextStepRecommendationV3Intent defines model for NextStepRecommendationV3.Intent.
 type NextStepRecommendationV3Intent string
 
 // NextStepRecommendationV3ItemType defines model for NextStepRecommendationV3.ItemType.
 type NextStepRecommendationV3ItemType string
+
+// NextStepRecommendationV3Type defines model for NextStepRecommendationV3.Type.
+type NextStepRecommendationV3Type string
 
 // NextStepsResponse What next, after a surface: the plan for a learner who has just
 // finished a KieloTV video, an article, a conversation scenario or a roadmap
@@ -14981,18 +15653,21 @@ type NotificationJobListResponse struct {
 
 // NotificationLaneBackoff defines model for NotificationLaneBackoff.
 type NotificationLaneBackoff struct {
-	CountedSends   int        `json:"counted_sends"`
-	Held           bool       `json:"held"`
-	Label          string     `json:"label"`
-	Lane           string     `json:"lane"`
-	LastPushAt     *time.Time `json:"last_push_at,omitempty"`
-	NextProbeAt    *time.Time `json:"next_probe_at,omitempty"`
-	ProbeDue       bool       `json:"probe_due"`
-	Status         string     `json:"status"`
-	StatusText     string     `json:"status_text"`
-	UnopenedStreak int        `json:"unopened_streak"`
-	Window         int        `json:"window"`
+	CountedSends   int                           `json:"counted_sends"`
+	Held           bool                          `json:"held"`
+	Label          string                        `json:"label"`
+	Lane           string                        `json:"lane"`
+	LastPushAt     *time.Time                    `json:"last_push_at,omitempty"`
+	NextProbeAt    *time.Time                    `json:"next_probe_at,omitempty"`
+	ProbeDue       bool                          `json:"probe_due"`
+	Status         NotificationLaneBackoffStatus `json:"status"`
+	StatusText     string                        `json:"status_text"`
+	UnopenedStreak int                           `json:"unopened_streak"`
+	Window         int                           `json:"window"`
 }
+
+// NotificationLaneBackoffStatus defines model for NotificationLaneBackoff.Status.
+type NotificationLaneBackoffStatus string
 
 // NotificationLanePeriod defines model for NotificationLanePeriod.
 type NotificationLanePeriod struct {
@@ -15074,11 +15749,14 @@ type NotificationPushPreferences struct {
 
 // NotificationReasonCount defines model for NotificationReasonCount.
 type NotificationReasonCount struct {
-	Code    string `json:"code"`
-	Count   int    `json:"count"`
-	Outcome string `json:"outcome"`
-	Text    string `json:"text"`
+	Code    string                         `json:"code"`
+	Count   int                            `json:"count"`
+	Outcome NotificationReasonCountOutcome `json:"outcome"`
+	Text    string                         `json:"text"`
 }
+
+// NotificationReasonCountOutcome defines model for NotificationReasonCount.Outcome.
+type NotificationReasonCountOutcome string
 
 // NotificationRule defines model for NotificationRule.
 type NotificationRule struct {
@@ -15124,21 +15802,24 @@ type NotificationTimeline struct {
 
 // NotificationTimelineEntry defines model for NotificationTimelineEntry.
 type NotificationTimelineEntry struct {
-	Body              string     `json:"body"`
-	CreatedAt         time.Time  `json:"created_at"`
-	Id                string     `json:"id"`
-	Lane              string     `json:"lane"`
-	LaneLabel         string     `json:"lane_label"`
-	NotificationType  string     `json:"notification_type"`
-	Opened            bool       `json:"opened"`
-	OpenedAt          *time.Time `json:"opened_at,omitempty"`
-	Outcome           string     `json:"outcome"`
-	OutcomeLabel      string     `json:"outcome_label"`
-	ReasonCode        string     `json:"reason_code"`
-	ReasonText        string     `json:"reason_text"`
-	TemplateVariantId string     `json:"template_variant_id"`
-	Title             string     `json:"title"`
+	Body              string                           `json:"body"`
+	CreatedAt         time.Time                        `json:"created_at"`
+	Id                string                           `json:"id"`
+	Lane              string                           `json:"lane"`
+	LaneLabel         string                           `json:"lane_label"`
+	NotificationType  string                           `json:"notification_type"`
+	Opened            bool                             `json:"opened"`
+	OpenedAt          *time.Time                       `json:"opened_at,omitempty"`
+	Outcome           NotificationTimelineEntryOutcome `json:"outcome"`
+	OutcomeLabel      string                           `json:"outcome_label"`
+	ReasonCode        string                           `json:"reason_code"`
+	ReasonText        string                           `json:"reason_text"`
+	TemplateVariantId string                           `json:"template_variant_id"`
+	Title             string                           `json:"title"`
 }
+
+// NotificationTimelineEntryOutcome defines model for NotificationTimelineEntry.Outcome.
+type NotificationTimelineEntryOutcome string
 
 // NotifyUploadCompleteResponse defines model for NotifyUploadCompleteResponse.
 type NotifyUploadCompleteResponse struct {
@@ -18799,6 +19480,7 @@ type SavedCollectionPracticeRequestIntent string
 // SavedItem defines model for SavedItem.
 type SavedItem struct {
 	Id           string                  `json:"id"`
+	ItemDetails  *map[string]interface{} `json:"item_details,omitempty"`
 	ItemId       string                  `json:"item_id"`
 	ItemType     string                  `json:"item_type"`
 	Notes        *string                 `json:"notes,omitempty"`
@@ -19209,6 +19891,12 @@ type SessionCheckpointMetadataV3 struct {
 	SchemaVersion           int        `json:"schema_version"`
 }
 
+// SessionChoiceOptionV3 defines model for SessionChoiceOptionV3.
+type SessionChoiceOptionV3 struct {
+	Id   string `json:"id"`
+	Text string `json:"text"`
+}
+
 // SessionCompletionSummary defines model for SessionCompletionSummary.
 type SessionCompletionSummary struct {
 	FinishedEarly  *bool     `json:"finished_early,omitempty"`
@@ -19231,6 +19919,12 @@ type SessionCompletionSummaryV3 struct {
 	Summary        *string  `json:"summary,omitempty"`
 }
 
+// SessionConceptOptionV3 defines model for SessionConceptOptionV3.
+type SessionConceptOptionV3 struct {
+	Id   string `json:"id"`
+	Name string `json:"name"`
+}
+
 // SessionContentRefV3 defines model for SessionContentRefV3.
 type SessionContentRefV3 struct {
 	ContentId string                  `json:"content_id"`
@@ -19241,6 +19935,52 @@ type SessionContentRefV3 struct {
 
 // SessionContentRefV3Kind defines model for SessionContentRefV3.Kind.
 type SessionContentRefV3Kind string
+
+// SessionContextMatchingExerciseV3 defines model for SessionContextMatchingExerciseV3.
+type SessionContextMatchingExerciseV3 struct {
+	CacheEntryId         *string                                      `json:"cache_entry_id,omitempty"`
+	ContentRef           *SessionContentRefV3                         `json:"content_ref,omitempty"`
+	ContextHint          *string                                      `json:"context_hint,omitempty"`
+	CorrectAnswer        map[string]string                            `json:"correct_answer"`
+	Difficulty           *int                                         `json:"difficulty,omitempty"`
+	ErrorPatternTag      *string                                      `json:"error_pattern_tag,omitempty"`
+	ExerciseId           string                                       `json:"exercise_id"`
+	ExerciseType         SessionContextMatchingExerciseV3ExerciseType `json:"exercise_type"`
+	Explanation          *string                                      `json:"explanation,omitempty"`
+	GenerationJobId      *string                                      `json:"generation_job_id,omitempty"`
+	GenerationModel      *string                                      `json:"generation_model,omitempty"`
+	GenerationProvenance *SessionGenerationProvenanceV3               `json:"generation_provenance,omitempty"`
+	IsPlaceholder        bool                                         `json:"is_placeholder"`
+	ItemIdFk             *string                                      `json:"item_id_fk,omitempty"`
+	ItemTypeFk           *SessionContextMatchingExerciseV3ItemTypeFk  `json:"item_type_fk,omitempty"`
+	ObjectiveId          *string                                      `json:"objective_id,omitempty"`
+	OptionFeedback       *map[string]string                           `json:"option_feedback,omitempty"`
+	OptionKind           SessionContextMatchingExerciseV3OptionKind   `json:"option_kind"`
+	Options              []SessionScenarioOptionV3                    `json:"options"`
+	Prompt               string                                       `json:"prompt"`
+	PromptVersion        *string                                      `json:"prompt_version,omitempty"`
+	QualityScore         *float32                                     `json:"quality_score,omitempty"`
+	ScenarioDescription  string                                       `json:"scenario_description"`
+	ScenarioImageHint    *string                                      `json:"scenario_image_hint,omitempty"`
+	SectionIndex         *int                                         `json:"section_index,omitempty"`
+	SectionKey           *string                                      `json:"section_key,omitempty"`
+	SourceType           *SessionContextMatchingExerciseV3SourceType  `json:"source_type,omitempty"`
+	State                SessionExerciseStateV3                       `json:"state"`
+	TargetItems          []SessionTargetItemV3                        `json:"target_items"`
+	ValidationSignature  *string                                      `json:"validation_signature,omitempty"`
+}
+
+// SessionContextMatchingExerciseV3ExerciseType defines model for SessionContextMatchingExerciseV3.ExerciseType.
+type SessionContextMatchingExerciseV3ExerciseType string
+
+// SessionContextMatchingExerciseV3ItemTypeFk defines model for SessionContextMatchingExerciseV3.ItemTypeFk.
+type SessionContextMatchingExerciseV3ItemTypeFk string
+
+// SessionContextMatchingExerciseV3OptionKind defines model for SessionContextMatchingExerciseV3.OptionKind.
+type SessionContextMatchingExerciseV3OptionKind string
+
+// SessionContextMatchingExerciseV3SourceType defines model for SessionContextMatchingExerciseV3.SourceType.
+type SessionContextMatchingExerciseV3SourceType string
 
 // SessionDecisionLogV3 defines model for SessionDecisionLogV3.
 type SessionDecisionLogV3 struct {
@@ -19301,62 +20041,49 @@ type SessionExerciseStateV3Status string
 
 // SessionExerciseV3 defines model for SessionExerciseV3.
 type SessionExerciseV3 struct {
-	AcceptTypos          *bool                          `json:"accept_typos,omitempty"`
-	AcceptedAnswers      *[]string                      `json:"accepted_answers,omitempty"`
-	AnswerForm           *SessionAnswerFormV3           `json:"answer_form,omitempty"`
-	AnswerHtml           *string                        `json:"answer_html,omitempty"`
-	AnswerIsSupportText  *bool                          `json:"answer_is_support_text,omitempty"`
-	AudioText            *string                        `json:"audio_text,omitempty"`
-	AudioUrl             *string                        `json:"audio_url,omitempty"`
-	CacheEntryId         *string                        `json:"cache_entry_id,omitempty"`
-	ContentRef           *SessionContentRefV3           `json:"content_ref,omitempty"`
-	ContextHint          *string                        `json:"context_hint,omitempty"`
-	CorrectAnswer        *interface{}                   `json:"correct_answer,omitempty"`
-	Difficulty           *int                           `json:"difficulty,omitempty"`
-	ErrorPatternTag      *string                        `json:"error_pattern_tag,omitempty"`
-	Example              *SessionFlashcardExampleV3     `json:"example,omitempty"`
-	ExerciseId           string                         `json:"exercise_id"`
-	ExerciseType         string                         `json:"exercise_type"`
-	Explanation          *string                        `json:"explanation,omitempty"`
-	ExplanationHtml      *string                        `json:"explanation_html,omitempty"`
-	ExplanationIsExample *bool                          `json:"explanation_is_example,omitempty"`
-	Fact                 *string                        `json:"fact,omitempty"`
-	GenerationJobId      *string                        `json:"generation_job_id,omitempty"`
-	GenerationModel      *string                        `json:"generation_model,omitempty"`
-	GenerationProvenance *SessionGenerationProvenanceV3 `json:"generation_provenance,omitempty"`
-	Hint                 *string                        `json:"hint,omitempty"`
-	ImageUrl             *string                        `json:"image_url,omitempty"`
-	IsPlaceholder        bool                           `json:"is_placeholder"`
-	ItemIdFk             *string                        `json:"item_id_fk,omitempty"`
-	ItemTypeFk           *string                        `json:"item_type_fk,omitempty"`
-	LineText             *string                        `json:"line_text,omitempty"`
-	ObjectiveId          *string                        `json:"objective_id,omitempty"`
-	OptionFeedback       *map[string]string             `json:"option_feedback,omitempty"`
-	OptionKind           *string                        `json:"option_kind,omitempty"`
-	Options              *[]interface{}                 `json:"options,omitempty"`
-	PhraseOptions        *[]string                      `json:"phrase_options,omitempty"`
-	PlannedExerciseType  *string                        `json:"planned_exercise_type,omitempty"`
-	Prompt               string                         `json:"prompt"`
-	PromptVersion        *string                        `json:"prompt_version,omitempty"`
-	QualityScore         *float32                       `json:"quality_score,omitempty"`
-	Question             *string                        `json:"question,omitempty"`
-	ReplayLimit          *int                           `json:"replay_limit,omitempty"`
-	ScenarioDescription  *string                        `json:"scenario_description,omitempty"`
-	ScenarioImageHint    *string                        `json:"scenario_image_hint,omitempty"`
-	ScrambledWords       *[]SessionWordScrambleItemV3   `json:"scrambled_words,omitempty"`
-	SectionIndex         *int                           `json:"section_index,omitempty"`
-	SectionKey           *string                        `json:"section_key,omitempty"`
-	Sentence             *string                        `json:"sentence,omitempty"`
-	SentenceWithBlank    *string                        `json:"sentence_with_blank,omitempty"`
-	SourceLanguage       *string                        `json:"source_language,omitempty"`
-	SourceText           *string                        `json:"source_text,omitempty"`
-	SourceType           *string                        `json:"source_type,omitempty"`
-	State                SessionExerciseStateV3         `json:"state"`
-	TargetItems          *[]map[string]string           `json:"target_items,omitempty"`
-	TargetLanguage       *string                        `json:"target_language,omitempty"`
-	TranslationPrompt    *string                        `json:"translation_prompt,omitempty"`
-	ValidationSignature  *string                        `json:"validation_signature,omitempty"`
+	union json.RawMessage
 }
+
+// SessionFillInTheBlankExerciseV3 defines model for SessionFillInTheBlankExerciseV3.
+type SessionFillInTheBlankExerciseV3 struct {
+	AnswerForm           *SessionAnswerFormV3                        `json:"answer_form,omitempty"`
+	CacheEntryId         *string                                     `json:"cache_entry_id,omitempty"`
+	ContentRef           *SessionContentRefV3                        `json:"content_ref,omitempty"`
+	ContextHint          *string                                     `json:"context_hint,omitempty"`
+	CorrectAnswer        string                                      `json:"correct_answer"`
+	Difficulty           *int                                        `json:"difficulty,omitempty"`
+	ErrorPatternTag      *string                                     `json:"error_pattern_tag,omitempty"`
+	ExerciseId           string                                      `json:"exercise_id"`
+	ExerciseType         SessionFillInTheBlankExerciseV3ExerciseType `json:"exercise_type"`
+	Explanation          *string                                     `json:"explanation,omitempty"`
+	GenerationJobId      *string                                     `json:"generation_job_id,omitempty"`
+	GenerationModel      *string                                     `json:"generation_model,omitempty"`
+	GenerationProvenance *SessionGenerationProvenanceV3              `json:"generation_provenance,omitempty"`
+	IsPlaceholder        bool                                        `json:"is_placeholder"`
+	ItemIdFk             *string                                     `json:"item_id_fk,omitempty"`
+	ItemTypeFk           *SessionFillInTheBlankExerciseV3ItemTypeFk  `json:"item_type_fk,omitempty"`
+	ObjectiveId          *string                                     `json:"objective_id,omitempty"`
+	OptionFeedback       *map[string]string                          `json:"option_feedback,omitempty"`
+	Options              *[]string                                   `json:"options,omitempty"`
+	Prompt               string                                      `json:"prompt"`
+	PromptVersion        *string                                     `json:"prompt_version,omitempty"`
+	QualityScore         *float32                                    `json:"quality_score,omitempty"`
+	SectionIndex         *int                                        `json:"section_index,omitempty"`
+	SectionKey           *string                                     `json:"section_key,omitempty"`
+	SentenceWithBlank    string                                      `json:"sentence_with_blank"`
+	SourceType           *SessionFillInTheBlankExerciseV3SourceType  `json:"source_type,omitempty"`
+	State                SessionExerciseStateV3                      `json:"state"`
+	ValidationSignature  *string                                     `json:"validation_signature,omitempty"`
+}
+
+// SessionFillInTheBlankExerciseV3ExerciseType defines model for SessionFillInTheBlankExerciseV3.ExerciseType.
+type SessionFillInTheBlankExerciseV3ExerciseType string
+
+// SessionFillInTheBlankExerciseV3ItemTypeFk defines model for SessionFillInTheBlankExerciseV3.ItemTypeFk.
+type SessionFillInTheBlankExerciseV3ItemTypeFk string
+
+// SessionFillInTheBlankExerciseV3SourceType defines model for SessionFillInTheBlankExerciseV3.SourceType.
+type SessionFillInTheBlankExerciseV3SourceType string
 
 // SessionFlashcardExampleV3 defines model for SessionFlashcardExampleV3.
 type SessionFlashcardExampleV3 struct {
@@ -19364,35 +20091,218 @@ type SessionFlashcardExampleV3 struct {
 	Translation string `json:"translation"`
 }
 
+// SessionFlashcardExerciseV3 defines model for SessionFlashcardExerciseV3.
+type SessionFlashcardExerciseV3 struct {
+	AnswerHtml           *string                                `json:"answer_html,omitempty"`
+	AnswerIsSupportText  bool                                   `json:"answer_is_support_text"`
+	CacheEntryId         *string                                `json:"cache_entry_id,omitempty"`
+	ContentRef           *SessionContentRefV3                   `json:"content_ref,omitempty"`
+	ContextHint          *string                                `json:"context_hint,omitempty"`
+	CorrectAnswer        string                                 `json:"correct_answer"`
+	Difficulty           *int                                   `json:"difficulty,omitempty"`
+	ErrorPatternTag      *string                                `json:"error_pattern_tag,omitempty"`
+	Example              *SessionFlashcardExampleV3             `json:"example,omitempty"`
+	ExerciseId           string                                 `json:"exercise_id"`
+	ExerciseType         SessionFlashcardExerciseV3ExerciseType `json:"exercise_type"`
+	Explanation          *string                                `json:"explanation,omitempty"`
+	ExplanationHtml      *string                                `json:"explanation_html,omitempty"`
+	ExplanationIsExample bool                                   `json:"explanation_is_example"`
+	Fact                 *string                                `json:"fact,omitempty"`
+	GenerationJobId      *string                                `json:"generation_job_id,omitempty"`
+	GenerationModel      *string                                `json:"generation_model,omitempty"`
+	GenerationProvenance *SessionGenerationProvenanceV3         `json:"generation_provenance,omitempty"`
+	ImageUrl             *string                                `json:"image_url,omitempty"`
+	IsPlaceholder        bool                                   `json:"is_placeholder"`
+	ItemIdFk             *string                                `json:"item_id_fk,omitempty"`
+	ItemTypeFk           *SessionFlashcardExerciseV3ItemTypeFk  `json:"item_type_fk,omitempty"`
+	ObjectiveId          *string                                `json:"objective_id,omitempty"`
+	OptionFeedback       *map[string]string                     `json:"option_feedback,omitempty"`
+	Prompt               string                                 `json:"prompt"`
+	PromptVersion        *string                                `json:"prompt_version,omitempty"`
+	QualityScore         *float32                               `json:"quality_score,omitempty"`
+	SectionIndex         *int                                   `json:"section_index,omitempty"`
+	SectionKey           *string                                `json:"section_key,omitempty"`
+	SourceType           *SessionFlashcardExerciseV3SourceType  `json:"source_type,omitempty"`
+	State                SessionExerciseStateV3                 `json:"state"`
+	ValidationSignature  *string                                `json:"validation_signature,omitempty"`
+}
+
+// SessionFlashcardExerciseV3ExerciseType defines model for SessionFlashcardExerciseV3.ExerciseType.
+type SessionFlashcardExerciseV3ExerciseType string
+
+// SessionFlashcardExerciseV3ItemTypeFk defines model for SessionFlashcardExerciseV3.ItemTypeFk.
+type SessionFlashcardExerciseV3ItemTypeFk string
+
+// SessionFlashcardExerciseV3SourceType defines model for SessionFlashcardExerciseV3.SourceType.
+type SessionFlashcardExerciseV3SourceType string
+
 // SessionGenerationProvenanceV3 defines model for SessionGenerationProvenanceV3.
 type SessionGenerationProvenanceV3 struct {
-	InitialModel string  `json:"initial_model"`
-	RepairModel  *string `json:"repair_model,omitempty"`
-	RepairScope  string  `json:"repair_scope"`
+	InitialModel string                                   `json:"initial_model"`
+	RepairModel  *string                                  `json:"repair_model,omitempty"`
+	RepairScope  SessionGenerationProvenanceV3RepairScope `json:"repair_scope"`
 }
+
+// SessionGenerationProvenanceV3RepairScope defines model for SessionGenerationProvenanceV3.RepairScope.
+type SessionGenerationProvenanceV3RepairScope string
+
+// SessionIdentifyConceptExerciseV3 defines model for SessionIdentifyConceptExerciseV3.
+type SessionIdentifyConceptExerciseV3 struct {
+	CacheEntryId         *string                                      `json:"cache_entry_id,omitempty"`
+	ContentRef           *SessionContentRefV3                         `json:"content_ref,omitempty"`
+	ContextHint          *string                                      `json:"context_hint,omitempty"`
+	CorrectAnswer        string                                       `json:"correct_answer"`
+	Difficulty           *int                                         `json:"difficulty,omitempty"`
+	ErrorPatternTag      *string                                      `json:"error_pattern_tag,omitempty"`
+	ExerciseId           string                                       `json:"exercise_id"`
+	ExerciseType         SessionIdentifyConceptExerciseV3ExerciseType `json:"exercise_type"`
+	Explanation          *string                                      `json:"explanation,omitempty"`
+	GenerationJobId      *string                                      `json:"generation_job_id,omitempty"`
+	GenerationModel      *string                                      `json:"generation_model,omitempty"`
+	GenerationProvenance *SessionGenerationProvenanceV3               `json:"generation_provenance,omitempty"`
+	IsPlaceholder        bool                                         `json:"is_placeholder"`
+	ItemIdFk             *string                                      `json:"item_id_fk,omitempty"`
+	ItemTypeFk           *SessionIdentifyConceptExerciseV3ItemTypeFk  `json:"item_type_fk,omitempty"`
+	ObjectiveId          *string                                      `json:"objective_id,omitempty"`
+	OptionFeedback       *map[string]string                           `json:"option_feedback,omitempty"`
+	Options              []SessionConceptOptionV3                     `json:"options"`
+	Prompt               string                                       `json:"prompt"`
+	PromptVersion        *string                                      `json:"prompt_version,omitempty"`
+	QualityScore         *float32                                     `json:"quality_score,omitempty"`
+	SectionIndex         *int                                         `json:"section_index,omitempty"`
+	SectionKey           *string                                      `json:"section_key,omitempty"`
+	Sentence             string                                       `json:"sentence"`
+	SourceType           *SessionIdentifyConceptExerciseV3SourceType  `json:"source_type,omitempty"`
+	State                SessionExerciseStateV3                       `json:"state"`
+	ValidationSignature  *string                                      `json:"validation_signature,omitempty"`
+}
+
+// SessionIdentifyConceptExerciseV3ExerciseType defines model for SessionIdentifyConceptExerciseV3.ExerciseType.
+type SessionIdentifyConceptExerciseV3ExerciseType string
+
+// SessionIdentifyConceptExerciseV3ItemTypeFk defines model for SessionIdentifyConceptExerciseV3.ItemTypeFk.
+type SessionIdentifyConceptExerciseV3ItemTypeFk string
+
+// SessionIdentifyConceptExerciseV3SourceType defines model for SessionIdentifyConceptExerciseV3.SourceType.
+type SessionIdentifyConceptExerciseV3SourceType string
 
 // SessionLearningObjectiveV3 defines model for SessionLearningObjectiveV3.
 type SessionLearningObjectiveV3 struct {
-	DaysOverdue            int      `json:"days_overdue"`
-	DisplayText            string   `json:"display_text"`
-	ErrorPatternTag        *string  `json:"error_pattern_tag,omitempty"`
-	ExerciseSequence       []string `json:"exercise_sequence"`
-	FocusLabel             string   `json:"focus_label"`
-	LearningLanguageCode   string   `json:"learning_language_code"`
-	LocalizedSupportLocale string   `json:"localized_support_locale"`
-	LocalizedSupportText   string   `json:"localized_support_text"`
-	ObjectiveId            string   `json:"objective_id"`
-	ObjectiveType          string   `json:"objective_type"`
-	Proficiency            *float32 `json:"proficiency,omitempty"`
-	Reason                 string   `json:"reason"`
-	RecentErrorCount       int      `json:"recent_error_count"`
-	SelectionSourceLabel   *string  `json:"selection_source_label,omitempty"`
-	Source                 string   `json:"source"`
-	SupportLanguageCode    string   `json:"support_language_code"`
-	SupportText            string   `json:"support_text"`
-	TargetItemId           string   `json:"target_item_id"`
-	TargetItemType         string   `json:"target_item_type"`
+	DaysOverdue            int                                      `json:"days_overdue"`
+	DisplayText            string                                   `json:"display_text"`
+	ErrorPatternTag        *string                                  `json:"error_pattern_tag,omitempty"`
+	ExerciseSequence       []string                                 `json:"exercise_sequence"`
+	FocusLabel             string                                   `json:"focus_label"`
+	LearningLanguageCode   string                                   `json:"learning_language_code"`
+	LocalizedSupportLocale string                                   `json:"localized_support_locale"`
+	LocalizedSupportText   string                                   `json:"localized_support_text"`
+	ObjectiveId            string                                   `json:"objective_id"`
+	ObjectiveType          SessionLearningObjectiveV3ObjectiveType  `json:"objective_type"`
+	Proficiency            *float32                                 `json:"proficiency,omitempty"`
+	Reason                 string                                   `json:"reason"`
+	RecentErrorCount       int                                      `json:"recent_error_count"`
+	SelectionSourceLabel   *string                                  `json:"selection_source_label,omitempty"`
+	Source                 string                                   `json:"source"`
+	SupportLanguageCode    string                                   `json:"support_language_code"`
+	SupportText            string                                   `json:"support_text"`
+	TargetItemId           string                                   `json:"target_item_id"`
+	TargetItemType         SessionLearningObjectiveV3TargetItemType `json:"target_item_type"`
 }
+
+// SessionLearningObjectiveV3ObjectiveType defines model for SessionLearningObjectiveV3.ObjectiveType.
+type SessionLearningObjectiveV3ObjectiveType string
+
+// SessionLearningObjectiveV3TargetItemType defines model for SessionLearningObjectiveV3.TargetItemType.
+type SessionLearningObjectiveV3TargetItemType string
+
+// SessionListeningComprehensionExerciseV3 defines model for SessionListeningComprehensionExerciseV3.
+type SessionListeningComprehensionExerciseV3 struct {
+	AudioText            string                                              `json:"audio_text"`
+	AudioUrl             *string                                             `json:"audio_url,omitempty"`
+	CacheEntryId         *string                                             `json:"cache_entry_id,omitempty"`
+	ContentRef           *SessionContentRefV3                                `json:"content_ref,omitempty"`
+	ContextHint          *string                                             `json:"context_hint,omitempty"`
+	CorrectAnswer        string                                              `json:"correct_answer"`
+	Difficulty           *int                                                `json:"difficulty,omitempty"`
+	ErrorPatternTag      *string                                             `json:"error_pattern_tag,omitempty"`
+	ExerciseId           string                                              `json:"exercise_id"`
+	ExerciseType         SessionListeningComprehensionExerciseV3ExerciseType `json:"exercise_type"`
+	Explanation          *string                                             `json:"explanation,omitempty"`
+	GenerationJobId      *string                                             `json:"generation_job_id,omitempty"`
+	GenerationModel      *string                                             `json:"generation_model,omitempty"`
+	GenerationProvenance *SessionGenerationProvenanceV3                      `json:"generation_provenance,omitempty"`
+	IsPlaceholder        bool                                                `json:"is_placeholder"`
+	ItemIdFk             *string                                             `json:"item_id_fk,omitempty"`
+	ItemTypeFk           *SessionListeningComprehensionExerciseV3ItemTypeFk  `json:"item_type_fk,omitempty"`
+	ObjectiveId          *string                                             `json:"objective_id,omitempty"`
+	OptionFeedback       *map[string]string                                  `json:"option_feedback,omitempty"`
+	OptionKind           SessionListeningComprehensionExerciseV3OptionKind   `json:"option_kind"`
+	Options              []SessionChoiceOptionV3                             `json:"options"`
+	Prompt               string                                              `json:"prompt"`
+	PromptVersion        *string                                             `json:"prompt_version,omitempty"`
+	QualityScore         *float32                                            `json:"quality_score,omitempty"`
+	Question             string                                              `json:"question"`
+	ReplayLimit          int                                                 `json:"replay_limit"`
+	SectionIndex         *int                                                `json:"section_index,omitempty"`
+	SectionKey           *string                                             `json:"section_key,omitempty"`
+	SourceType           *SessionListeningComprehensionExerciseV3SourceType  `json:"source_type,omitempty"`
+	State                SessionExerciseStateV3                              `json:"state"`
+	ValidationSignature  *string                                             `json:"validation_signature,omitempty"`
+}
+
+// SessionListeningComprehensionExerciseV3ExerciseType defines model for SessionListeningComprehensionExerciseV3.ExerciseType.
+type SessionListeningComprehensionExerciseV3ExerciseType string
+
+// SessionListeningComprehensionExerciseV3ItemTypeFk defines model for SessionListeningComprehensionExerciseV3.ItemTypeFk.
+type SessionListeningComprehensionExerciseV3ItemTypeFk string
+
+// SessionListeningComprehensionExerciseV3OptionKind defines model for SessionListeningComprehensionExerciseV3.OptionKind.
+type SessionListeningComprehensionExerciseV3OptionKind string
+
+// SessionListeningComprehensionExerciseV3SourceType defines model for SessionListeningComprehensionExerciseV3.SourceType.
+type SessionListeningComprehensionExerciseV3SourceType string
+
+// SessionMultipleChoiceTranslationExerciseV3 defines model for SessionMultipleChoiceTranslationExerciseV3.
+type SessionMultipleChoiceTranslationExerciseV3 struct {
+	CacheEntryId         *string                                                `json:"cache_entry_id,omitempty"`
+	ContentRef           *SessionContentRefV3                                   `json:"content_ref,omitempty"`
+	ContextHint          *string                                                `json:"context_hint,omitempty"`
+	CorrectAnswer        string                                                 `json:"correct_answer"`
+	Difficulty           *int                                                   `json:"difficulty,omitempty"`
+	ErrorPatternTag      *string                                                `json:"error_pattern_tag,omitempty"`
+	ExerciseId           string                                                 `json:"exercise_id"`
+	ExerciseType         SessionMultipleChoiceTranslationExerciseV3ExerciseType `json:"exercise_type"`
+	Explanation          *string                                                `json:"explanation,omitempty"`
+	GenerationJobId      *string                                                `json:"generation_job_id,omitempty"`
+	GenerationModel      *string                                                `json:"generation_model,omitempty"`
+	GenerationProvenance *SessionGenerationProvenanceV3                         `json:"generation_provenance,omitempty"`
+	IsPlaceholder        bool                                                   `json:"is_placeholder"`
+	ItemIdFk             *string                                                `json:"item_id_fk,omitempty"`
+	ItemTypeFk           *SessionMultipleChoiceTranslationExerciseV3ItemTypeFk  `json:"item_type_fk,omitempty"`
+	ObjectiveId          *string                                                `json:"objective_id,omitempty"`
+	OptionFeedback       *map[string]string                                     `json:"option_feedback,omitempty"`
+	Options              []SessionChoiceOptionV3                                `json:"options"`
+	Prompt               string                                                 `json:"prompt"`
+	PromptVersion        *string                                                `json:"prompt_version,omitempty"`
+	QualityScore         *float32                                               `json:"quality_score,omitempty"`
+	SectionIndex         *int                                                   `json:"section_index,omitempty"`
+	SectionKey           *string                                                `json:"section_key,omitempty"`
+	SourceLanguage       string                                                 `json:"source_language"`
+	SourceText           string                                                 `json:"source_text"`
+	SourceType           *SessionMultipleChoiceTranslationExerciseV3SourceType  `json:"source_type,omitempty"`
+	State                SessionExerciseStateV3                                 `json:"state"`
+	TargetLanguage       string                                                 `json:"target_language"`
+	ValidationSignature  *string                                                `json:"validation_signature,omitempty"`
+}
+
+// SessionMultipleChoiceTranslationExerciseV3ExerciseType defines model for SessionMultipleChoiceTranslationExerciseV3.ExerciseType.
+type SessionMultipleChoiceTranslationExerciseV3ExerciseType string
+
+// SessionMultipleChoiceTranslationExerciseV3ItemTypeFk defines model for SessionMultipleChoiceTranslationExerciseV3.ItemTypeFk.
+type SessionMultipleChoiceTranslationExerciseV3ItemTypeFk string
+
+// SessionMultipleChoiceTranslationExerciseV3SourceType defines model for SessionMultipleChoiceTranslationExerciseV3.SourceType.
+type SessionMultipleChoiceTranslationExerciseV3SourceType string
 
 // SessionOrigin defines model for SessionOrigin.
 type SessionOrigin struct {
@@ -19407,6 +20317,44 @@ type SessionOriginV3 struct {
 	SourceSessionId   *string `json:"source_session_id,omitempty"`
 	SourceSessionMode *string `json:"source_session_mode,omitempty"`
 }
+
+// SessionPlaceholderExerciseV3 defines model for SessionPlaceholderExerciseV3.
+type SessionPlaceholderExerciseV3 struct {
+	CacheEntryId         *string                                  `json:"cache_entry_id,omitempty"`
+	ContentRef           *SessionContentRefV3                     `json:"content_ref,omitempty"`
+	ContextHint          *string                                  `json:"context_hint,omitempty"`
+	Difficulty           *int                                     `json:"difficulty,omitempty"`
+	ErrorPatternTag      *string                                  `json:"error_pattern_tag,omitempty"`
+	ExerciseId           string                                   `json:"exercise_id"`
+	ExerciseType         SessionPlaceholderExerciseV3ExerciseType `json:"exercise_type"`
+	Explanation          *string                                  `json:"explanation,omitempty"`
+	GenerationJobId      *string                                  `json:"generation_job_id,omitempty"`
+	GenerationModel      *string                                  `json:"generation_model,omitempty"`
+	GenerationProvenance *SessionGenerationProvenanceV3           `json:"generation_provenance,omitempty"`
+	IsPlaceholder        bool                                     `json:"is_placeholder"`
+	ItemIdFk             *string                                  `json:"item_id_fk,omitempty"`
+	ItemTypeFk           *SessionPlaceholderExerciseV3ItemTypeFk  `json:"item_type_fk,omitempty"`
+	ObjectiveId          *string                                  `json:"objective_id,omitempty"`
+	OptionFeedback       *map[string]string                       `json:"option_feedback,omitempty"`
+	PlannedExerciseType  *string                                  `json:"planned_exercise_type,omitempty"`
+	Prompt               string                                   `json:"prompt"`
+	PromptVersion        *string                                  `json:"prompt_version,omitempty"`
+	QualityScore         *float32                                 `json:"quality_score,omitempty"`
+	SectionIndex         *int                                     `json:"section_index,omitempty"`
+	SectionKey           *string                                  `json:"section_key,omitempty"`
+	SourceType           *SessionPlaceholderExerciseV3SourceType  `json:"source_type,omitempty"`
+	State                SessionExerciseStateV3                   `json:"state"`
+	ValidationSignature  *string                                  `json:"validation_signature,omitempty"`
+}
+
+// SessionPlaceholderExerciseV3ExerciseType defines model for SessionPlaceholderExerciseV3.ExerciseType.
+type SessionPlaceholderExerciseV3ExerciseType string
+
+// SessionPlaceholderExerciseV3ItemTypeFk defines model for SessionPlaceholderExerciseV3.ItemTypeFk.
+type SessionPlaceholderExerciseV3ItemTypeFk string
+
+// SessionPlaceholderExerciseV3SourceType defines model for SessionPlaceholderExerciseV3.SourceType.
+type SessionPlaceholderExerciseV3SourceType string
 
 // SessionProgressSummary defines model for SessionProgressSummary.
 type SessionProgressSummary struct {
@@ -19498,6 +20446,52 @@ type SessionResumeStateV3 struct {
 // SessionResumeStateV3Status defines model for SessionResumeStateV3.Status.
 type SessionResumeStateV3Status string
 
+// SessionScenarioChoiceExerciseV3 defines model for SessionScenarioChoiceExerciseV3.
+type SessionScenarioChoiceExerciseV3 struct {
+	CacheEntryId         *string                                     `json:"cache_entry_id,omitempty"`
+	ContentRef           *SessionContentRefV3                        `json:"content_ref,omitempty"`
+	ContextHint          *string                                     `json:"context_hint,omitempty"`
+	CorrectAnswer        string                                      `json:"correct_answer"`
+	Difficulty           *int                                        `json:"difficulty,omitempty"`
+	ErrorPatternTag      *string                                     `json:"error_pattern_tag,omitempty"`
+	ExerciseId           string                                      `json:"exercise_id"`
+	ExerciseType         SessionScenarioChoiceExerciseV3ExerciseType `json:"exercise_type"`
+	Explanation          *string                                     `json:"explanation,omitempty"`
+	GenerationJobId      *string                                     `json:"generation_job_id,omitempty"`
+	GenerationModel      *string                                     `json:"generation_model,omitempty"`
+	GenerationProvenance *SessionGenerationProvenanceV3              `json:"generation_provenance,omitempty"`
+	IsPlaceholder        bool                                        `json:"is_placeholder"`
+	ItemIdFk             *string                                     `json:"item_id_fk,omitempty"`
+	ItemTypeFk           *SessionScenarioChoiceExerciseV3ItemTypeFk  `json:"item_type_fk,omitempty"`
+	ObjectiveId          *string                                     `json:"objective_id,omitempty"`
+	OptionFeedback       *map[string]string                          `json:"option_feedback,omitempty"`
+	PhraseOptions        []string                                    `json:"phrase_options"`
+	Prompt               string                                      `json:"prompt"`
+	PromptVersion        *string                                     `json:"prompt_version,omitempty"`
+	QualityScore         *float32                                    `json:"quality_score,omitempty"`
+	ScenarioDescription  string                                      `json:"scenario_description"`
+	SectionIndex         *int                                        `json:"section_index,omitempty"`
+	SectionKey           *string                                     `json:"section_key,omitempty"`
+	SourceType           *SessionScenarioChoiceExerciseV3SourceType  `json:"source_type,omitempty"`
+	State                SessionExerciseStateV3                      `json:"state"`
+	ValidationSignature  *string                                     `json:"validation_signature,omitempty"`
+}
+
+// SessionScenarioChoiceExerciseV3ExerciseType defines model for SessionScenarioChoiceExerciseV3.ExerciseType.
+type SessionScenarioChoiceExerciseV3ExerciseType string
+
+// SessionScenarioChoiceExerciseV3ItemTypeFk defines model for SessionScenarioChoiceExerciseV3.ItemTypeFk.
+type SessionScenarioChoiceExerciseV3ItemTypeFk string
+
+// SessionScenarioChoiceExerciseV3SourceType defines model for SessionScenarioChoiceExerciseV3.SourceType.
+type SessionScenarioChoiceExerciseV3SourceType string
+
+// SessionScenarioOptionV3 defines model for SessionScenarioOptionV3.
+type SessionScenarioOptionV3 struct {
+	Id           string `json:"id"`
+	ScenarioName string `json:"scenario_name"`
+}
+
 // SessionSectionV3 defines model for SessionSectionV3.
 type SessionSectionV3 struct {
 	BonusXp                  int                         `json:"bonus_xp"`
@@ -19521,15 +20515,143 @@ type SessionSectionV3SectionType string
 // SessionSectionV3Status defines model for SessionSectionV3.Status.
 type SessionSectionV3Status string
 
+// SessionSentenceConstructionExerciseV3 defines model for SessionSentenceConstructionExerciseV3.
+type SessionSentenceConstructionExerciseV3 struct {
+	AcceptedAnswers      []string                                          `json:"accepted_answers"`
+	CacheEntryId         *string                                           `json:"cache_entry_id,omitempty"`
+	ContentRef           *SessionContentRefV3                              `json:"content_ref,omitempty"`
+	ContextHint          *string                                           `json:"context_hint,omitempty"`
+	CorrectAnswer        string                                            `json:"correct_answer"`
+	Difficulty           *int                                              `json:"difficulty,omitempty"`
+	ErrorPatternTag      *string                                           `json:"error_pattern_tag,omitempty"`
+	ExerciseId           string                                            `json:"exercise_id"`
+	ExerciseType         SessionSentenceConstructionExerciseV3ExerciseType `json:"exercise_type"`
+	Explanation          *string                                           `json:"explanation,omitempty"`
+	GenerationJobId      *string                                           `json:"generation_job_id,omitempty"`
+	GenerationModel      *string                                           `json:"generation_model,omitempty"`
+	GenerationProvenance *SessionGenerationProvenanceV3                    `json:"generation_provenance,omitempty"`
+	IsPlaceholder        bool                                              `json:"is_placeholder"`
+	ItemIdFk             *string                                           `json:"item_id_fk,omitempty"`
+	ItemTypeFk           *SessionSentenceConstructionExerciseV3ItemTypeFk  `json:"item_type_fk,omitempty"`
+	ObjectiveId          *string                                           `json:"objective_id,omitempty"`
+	OptionFeedback       *map[string]string                                `json:"option_feedback,omitempty"`
+	Prompt               string                                            `json:"prompt"`
+	PromptVersion        *string                                           `json:"prompt_version,omitempty"`
+	QualityScore         *float32                                          `json:"quality_score,omitempty"`
+	ScrambledWords       []SessionWordScrambleItemV3                       `json:"scrambled_words"`
+	SectionIndex         *int                                              `json:"section_index,omitempty"`
+	SectionKey           *string                                           `json:"section_key,omitempty"`
+	SourceType           *SessionSentenceConstructionExerciseV3SourceType  `json:"source_type,omitempty"`
+	State                SessionExerciseStateV3                            `json:"state"`
+	TranslationPrompt    *string                                           `json:"translation_prompt,omitempty"`
+	ValidationSignature  *string                                           `json:"validation_signature,omitempty"`
+}
+
+// SessionSentenceConstructionExerciseV3ExerciseType defines model for SessionSentenceConstructionExerciseV3.ExerciseType.
+type SessionSentenceConstructionExerciseV3ExerciseType string
+
+// SessionSentenceConstructionExerciseV3ItemTypeFk defines model for SessionSentenceConstructionExerciseV3.ItemTypeFk.
+type SessionSentenceConstructionExerciseV3ItemTypeFk string
+
+// SessionSentenceConstructionExerciseV3SourceType defines model for SessionSentenceConstructionExerciseV3.SourceType.
+type SessionSentenceConstructionExerciseV3SourceType string
+
+// SessionSpeakLineExerciseV3 defines model for SessionSpeakLineExerciseV3.
+type SessionSpeakLineExerciseV3 struct {
+	AudioText            string                                 `json:"audio_text"`
+	AudioUrl             *string                                `json:"audio_url,omitempty"`
+	CacheEntryId         *string                                `json:"cache_entry_id,omitempty"`
+	ContentRef           *SessionContentRefV3                   `json:"content_ref,omitempty"`
+	ContextHint          *string                                `json:"context_hint,omitempty"`
+	CorrectAnswer        string                                 `json:"correct_answer"`
+	Difficulty           *int                                   `json:"difficulty,omitempty"`
+	ErrorPatternTag      *string                                `json:"error_pattern_tag,omitempty"`
+	ExerciseId           string                                 `json:"exercise_id"`
+	ExerciseType         SessionSpeakLineExerciseV3ExerciseType `json:"exercise_type"`
+	Explanation          *string                                `json:"explanation,omitempty"`
+	GenerationJobId      *string                                `json:"generation_job_id,omitempty"`
+	GenerationModel      *string                                `json:"generation_model,omitempty"`
+	GenerationProvenance *SessionGenerationProvenanceV3         `json:"generation_provenance,omitempty"`
+	IsPlaceholder        bool                                   `json:"is_placeholder"`
+	ItemIdFk             *string                                `json:"item_id_fk,omitempty"`
+	ItemTypeFk           *SessionSpeakLineExerciseV3ItemTypeFk  `json:"item_type_fk,omitempty"`
+	LineText             string                                 `json:"line_text"`
+	ObjectiveId          *string                                `json:"objective_id,omitempty"`
+	OptionFeedback       *map[string]string                     `json:"option_feedback,omitempty"`
+	Prompt               string                                 `json:"prompt"`
+	PromptVersion        *string                                `json:"prompt_version,omitempty"`
+	QualityScore         *float32                               `json:"quality_score,omitempty"`
+	SectionIndex         *int                                   `json:"section_index,omitempty"`
+	SectionKey           *string                                `json:"section_key,omitempty"`
+	SourceType           *SessionSpeakLineExerciseV3SourceType  `json:"source_type,omitempty"`
+	State                SessionExerciseStateV3                 `json:"state"`
+	TranslationPrompt    string                                 `json:"translation_prompt"`
+	ValidationSignature  *string                                `json:"validation_signature,omitempty"`
+}
+
+// SessionSpeakLineExerciseV3ExerciseType defines model for SessionSpeakLineExerciseV3.ExerciseType.
+type SessionSpeakLineExerciseV3ExerciseType string
+
+// SessionSpeakLineExerciseV3ItemTypeFk defines model for SessionSpeakLineExerciseV3.ItemTypeFk.
+type SessionSpeakLineExerciseV3ItemTypeFk string
+
+// SessionSpeakLineExerciseV3SourceType defines model for SessionSpeakLineExerciseV3.SourceType.
+type SessionSpeakLineExerciseV3SourceType string
+
+// SessionSpellingChallengeExerciseV3 defines model for SessionSpellingChallengeExerciseV3.
+type SessionSpellingChallengeExerciseV3 struct {
+	AcceptTypos          bool                                           `json:"accept_typos"`
+	AudioText            string                                         `json:"audio_text"`
+	AudioUrl             *string                                        `json:"audio_url,omitempty"`
+	CacheEntryId         *string                                        `json:"cache_entry_id,omitempty"`
+	ContentRef           *SessionContentRefV3                           `json:"content_ref,omitempty"`
+	ContextHint          *string                                        `json:"context_hint,omitempty"`
+	CorrectAnswer        string                                         `json:"correct_answer"`
+	Difficulty           *int                                           `json:"difficulty,omitempty"`
+	ErrorPatternTag      *string                                        `json:"error_pattern_tag,omitempty"`
+	ExerciseId           string                                         `json:"exercise_id"`
+	ExerciseType         SessionSpellingChallengeExerciseV3ExerciseType `json:"exercise_type"`
+	Explanation          *string                                        `json:"explanation,omitempty"`
+	GenerationJobId      *string                                        `json:"generation_job_id,omitempty"`
+	GenerationModel      *string                                        `json:"generation_model,omitempty"`
+	GenerationProvenance *SessionGenerationProvenanceV3                 `json:"generation_provenance,omitempty"`
+	Hint                 string                                         `json:"hint"`
+	IsPlaceholder        bool                                           `json:"is_placeholder"`
+	ItemIdFk             *string                                        `json:"item_id_fk,omitempty"`
+	ItemTypeFk           *SessionSpellingChallengeExerciseV3ItemTypeFk  `json:"item_type_fk,omitempty"`
+	ObjectiveId          *string                                        `json:"objective_id,omitempty"`
+	OptionFeedback       *map[string]string                             `json:"option_feedback,omitempty"`
+	Prompt               string                                         `json:"prompt"`
+	PromptVersion        *string                                        `json:"prompt_version,omitempty"`
+	QualityScore         *float32                                       `json:"quality_score,omitempty"`
+	SectionIndex         *int                                           `json:"section_index,omitempty"`
+	SectionKey           *string                                        `json:"section_key,omitempty"`
+	SourceType           *SessionSpellingChallengeExerciseV3SourceType  `json:"source_type,omitempty"`
+	State                SessionExerciseStateV3                         `json:"state"`
+	ValidationSignature  *string                                        `json:"validation_signature,omitempty"`
+}
+
+// SessionSpellingChallengeExerciseV3ExerciseType defines model for SessionSpellingChallengeExerciseV3.ExerciseType.
+type SessionSpellingChallengeExerciseV3ExerciseType string
+
+// SessionSpellingChallengeExerciseV3ItemTypeFk defines model for SessionSpellingChallengeExerciseV3.ItemTypeFk.
+type SessionSpellingChallengeExerciseV3ItemTypeFk string
+
+// SessionSpellingChallengeExerciseV3SourceType defines model for SessionSpellingChallengeExerciseV3.SourceType.
+type SessionSpellingChallengeExerciseV3SourceType string
+
 // SessionStageV3 defines model for SessionStageV3.
 type SessionStageV3 struct {
-	ExerciseIds  []string `json:"exercise_ids"`
-	ObjectiveIds []string `json:"objective_ids"`
-	StageKey     string   `json:"stage_key"`
-	Status       string   `json:"status"`
-	Subtitle     *string  `json:"subtitle,omitempty"`
-	Title        string   `json:"title"`
+	ExerciseIds  []string             `json:"exercise_ids"`
+	ObjectiveIds []string             `json:"objective_ids"`
+	StageKey     string               `json:"stage_key"`
+	Status       SessionStageV3Status `json:"status"`
+	Subtitle     *string              `json:"subtitle,omitempty"`
+	Title        string               `json:"title"`
 }
+
+// SessionStageV3Status defines model for SessionStageV3.Status.
+type SessionStageV3Status string
 
 // SessionSummary defines model for SessionSummary.
 type SessionSummary struct {
@@ -19541,6 +20663,13 @@ type SessionSummary struct {
 	SpeakingRatio     float32 `json:"speaking_ratio"`
 	State             string  `json:"state"`
 	UserMessageCount  int     `json:"user_message_count"`
+}
+
+// SessionTargetItemV3 defines model for SessionTargetItemV3.
+type SessionTargetItemV3 struct {
+	Id          string `json:"id"`
+	SupportText string `json:"support_text"`
+	Text        string `json:"text"`
 }
 
 // SessionThemeV3 defines model for SessionThemeV3.
@@ -19565,6 +20694,11 @@ type SetAccountClassRequest struct {
 
 // SetActiveTrackRequest defines model for SetActiveTrackRequest.
 type SetActiveTrackRequest struct {
+	TrackId uuid.UUID `json:"track_id"`
+}
+
+// SetActiveTrackRequestKielolearnEngine defines model for SetActiveTrackRequestKielolearnEngine.
+type SetActiveTrackRequestKielolearnEngine struct {
 	TrackId uuid.UUID `json:"track_id"`
 }
 
@@ -19745,6 +20879,21 @@ type SingletonAdminContentListResponse struct {
 // SingletonAdminContentSyncResponse defines model for SingletonAdminContentSyncResponse.
 type SingletonAdminContentSyncResponse struct {
 	Data AdminContentSyncResponse `json:"data"`
+}
+
+// SingletonAdminDigestSettings defines model for SingletonAdminDigestSettings.
+type SingletonAdminDigestSettings struct {
+	Data AdminDigestSettings `json:"data"`
+}
+
+// SingletonAdminDigestTestResult defines model for SingletonAdminDigestTestResult.
+type SingletonAdminDigestTestResult struct {
+	Data AdminDigestTestResult `json:"data"`
+}
+
+// SingletonAdminInboxDigest defines model for SingletonAdminInboxDigest.
+type SingletonAdminInboxDigest struct {
+	Data AdminInboxDigest `json:"data"`
 }
 
 // SingletonAllFeatureLimitsResponse defines model for SingletonAllFeatureLimitsResponse.
@@ -20665,6 +21814,11 @@ type SingletonFeedbackMessageCms struct {
 // SingletonFeedbackMessageList defines model for SingletonFeedbackMessageList.
 type SingletonFeedbackMessageList struct {
 	Data FeedbackMessageList `json:"data"`
+}
+
+// SingletonFeedbackMessageUserService defines model for SingletonFeedbackMessageUserService.
+type SingletonFeedbackMessageUserService struct {
+	Data FeedbackMessageUserService `json:"data"`
 }
 
 // SingletonFeedbackReplyDraft defines model for SingletonFeedbackReplyDraft.
@@ -21680,6 +22834,11 @@ type SingletonRestoreAccessResponseUserService struct {
 // SingletonRestoreSubscriptionResponse defines model for SingletonRestoreSubscriptionResponse.
 type SingletonRestoreSubscriptionResponse struct {
 	Data RestoreSubscriptionResponse `json:"data"`
+}
+
+// SingletonResumeSessionResponse defines model for SingletonResumeSessionResponse.
+type SingletonResumeSessionResponse struct {
+	Data ResumeSessionResponse `json:"data"`
 }
 
 // SingletonResumeSubscriptionResponse defines model for SingletonResumeSubscriptionResponse.
@@ -26273,7 +27432,7 @@ type TrackRoadmapEntryV3 struct {
 	Description      *string                    `json:"description,omitempty"`
 	DoneCount        *int                       `json:"done_count,omitempty"`
 	Gloss            *string                    `json:"gloss,omitempty"`
-	Kind             *TrackRoadmapEntryV3Kind   `json:"kind,omitempty"`
+	Kind             *string                    `json:"kind,omitempty"`
 	LessonId         string                     `json:"lesson_id"`
 	Optional         *bool                      `json:"optional,omitempty"`
 	OrderIndex       int                        `json:"order_index"`
@@ -26287,9 +27446,6 @@ type TrackRoadmapEntryV3 struct {
 	TitleOriginal    *string                    `json:"title_original,omitempty"`
 	TotalCount       *int                       `json:"total_count,omitempty"`
 }
-
-// TrackRoadmapEntryV3Kind defines model for TrackRoadmapEntryV3.Kind.
-type TrackRoadmapEntryV3Kind string
 
 // TrackRoadmapEntryV3State defines model for TrackRoadmapEntryV3.State.
 type TrackRoadmapEntryV3State string
@@ -26565,6 +27721,20 @@ type TransactionHistoryResponseUserService struct {
 
 // TranscriptResponse defines model for TranscriptResponse.
 type TranscriptResponse struct {
+	Evaluation         *map[string]interface{}         `json:"evaluation,omitempty"`
+	EvaluationProgress *ConversationEvaluationProgress `json:"evaluation_progress,omitempty"`
+	Events             *[]map[string]interface{}       `json:"events,omitempty"`
+	HasEvaluation      bool                            `json:"has_evaluation"`
+	HasTranscript      bool                            `json:"has_transcript"`
+	Srt                *string                         `json:"srt,omitempty"`
+	Status             TranscriptResponseStatus        `json:"status"`
+}
+
+// TranscriptResponseStatus defines model for TranscriptResponse.Status.
+type TranscriptResponseStatus string
+
+// TranscriptResponseConvo defines model for TranscriptResponseConvo.
+type TranscriptResponseConvo struct {
 	Evaluation         *map[string]interface{}   `json:"evaluation,omitempty"`
 	EvaluationProgress *map[string]interface{}   `json:"evaluation_progress,omitempty"`
 	Events             *[]map[string]interface{} `json:"events,omitempty"`
@@ -26771,7 +27941,7 @@ type TunableField struct {
 
 // UnpauseSessionResponse defines model for UnpauseSessionResponse.
 type UnpauseSessionResponse struct {
-	DailyRemainingSec *int   `json:"daily_remaining_sec,omitempty"`
+	DailyRemainingSec *int   `json:"daily_remaining_sec"`
 	State             string `json:"state"`
 	Unlimited         bool   `json:"unlimited"`
 }
@@ -27561,7 +28731,7 @@ type WebCampaignOffer struct {
 
 // WebCampaignOffers defines model for WebCampaignOffers.
 type WebCampaignOffers struct {
-	EndsAt *time.Time         `json:"ends_at,omitempty"`
+	EndsAt *time.Time         `json:"ends_at"`
 	Kind   string             `json:"kind"`
 	Offers []WebCampaignOffer `json:"offers"`
 	Title  string             `json:"title"`
@@ -27842,6 +29012,14 @@ type WordScrambleItem struct {
 type WritingCheckRequest struct {
 	ItemIds   *[]uuid.UUID `json:"item_ids,omitempty"`
 	Rewrite   *bool        `json:"rewrite,omitempty"`
+	Situation *string      `json:"situation,omitempty"`
+	Text      string       `json:"text"`
+}
+
+// WritingCheckRequestKielolearnEngine defines model for WritingCheckRequestKielolearnEngine.
+type WritingCheckRequestKielolearnEngine struct {
+	ItemIds   *[]uuid.UUID `json:"item_ids,omitempty"`
+	Rewrite   *bool        `json:"rewrite,omitempty"`
 	Situation *string      `json:"situation"`
 	Text      string       `json:"text"`
 }
@@ -27965,6 +29143,11 @@ type WritingTaskKielolearnEngine struct {
 
 // WritingTaskRequest defines model for WritingTaskRequest.
 type WritingTaskRequest struct {
+	ItemIds *[]uuid.UUID `json:"item_ids,omitempty"`
+}
+
+// WritingTaskRequestKielolearnEngine defines model for WritingTaskRequestKielolearnEngine.
+type WritingTaskRequestKielolearnEngine struct {
 	ItemIds *[]uuid.UUID `json:"item_ids,omitempty"`
 }
 
@@ -28601,8 +29784,20 @@ type GetApiV3AdminTtsPrewarmRunsParams struct {
 
 // GetApiV3ArticlesParams defines parameters for GetApiV3Articles.
 type GetApiV3ArticlesParams struct {
+	// Limit Legacy offset-pagination limit. Prefer page_size on new routes.
+	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
+
+	// Offset Legacy offset-pagination offset. Prefer next_page_key on new routes.
+	Offset *int `form:"offset,omitempty" json:"offset,omitempty"`
+
+	// SupportLanguageCode Two-letter ISO 639-1 code for translated UI strings (per ADR-006 §3.83).
+	SupportLanguageCode *string `form:"support_language_code,omitempty" json:"support_language_code,omitempty"`
+
 	// LearningLanguageCode Two-letter ISO 639-1 code for the language being learned (per ADR-006 §3.83).
 	LearningLanguageCode *string `form:"learning_language_code,omitempty" json:"learning_language_code,omitempty"`
+
+	// WithTranslation Admin-tooling toggle: include translation + translation_fallback fields in the response.
+	WithTranslation *bool `form:"with_translation,omitempty" json:"with_translation,omitempty"`
 
 	// PageSize Items per page
 	PageSize *int `form:"page_size,omitempty" json:"page_size,omitempty"`
@@ -28627,18 +29822,6 @@ type GetApiV3ArticlesParams struct {
 
 	// IncludeNonProcessed Include articles still in the processing pipeline
 	IncludeNonProcessed *bool `form:"include_non_processed,omitempty" json:"include_non_processed,omitempty"`
-
-	// Limit Legacy offset-pagination limit. Prefer page_size on new routes.
-	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
-
-	// Offset Legacy offset-pagination offset. Prefer next_page_key on new routes.
-	Offset *int `form:"offset,omitempty" json:"offset,omitempty"`
-
-	// SupportLanguageCode Two-letter ISO 639-1 code for translated UI strings (per ADR-006 §3.83).
-	SupportLanguageCode *string `form:"support_language_code,omitempty" json:"support_language_code,omitempty"`
-
-	// WithTranslation Admin-tooling toggle: include translation + translation_fallback fields in the response.
-	WithTranslation *bool `form:"with_translation,omitempty" json:"with_translation,omitempty"`
 }
 
 // GetApiV3ArticlesParagraphsParagraphIdEditsParams defines parameters for GetApiV3ArticlesParagraphsParagraphIdEdits.
@@ -28874,8 +30057,8 @@ type GetApiV3CommunicationsStatsBreakdownParams struct {
 
 // GetApiV3CommunicationsStatsChartParams defines parameters for GetApiV3CommunicationsStatsChart.
 type GetApiV3CommunicationsStatsChartParams struct {
-	// Hours Lookback window in hours (default 168 / 7 days)
-	Hours *int `form:"hours,omitempty" json:"hours,omitempty"`
+	// Days Lookback window in days (default 7, max 90)
+	Days *int `form:"days,omitempty" json:"days,omitempty"`
 }
 
 // GetApiV3CommunicationsUsersSearchParams defines parameters for GetApiV3CommunicationsUsersSearch.
@@ -29612,65 +30795,65 @@ type GetApiV3KielotvFirstSceneParams struct {
 
 // GetApiV3KielotvRecommendationsParams defines parameters for GetApiV3KielotvRecommendations.
 type GetApiV3KielotvRecommendationsParams struct {
-	// FormatType Filter recommendations by KieloTV format type.
-	FormatType *string `form:"format_type,omitempty" json:"format_type,omitempty"`
+	// NextPageKey Opaque pagination cursor returned by the previous response.
+	NextPageKey *string `form:"next_page_key,omitempty" json:"next_page_key,omitempty"`
 
 	// PageSize Maximum number of items per page. Handler default applies if omitted.
 	PageSize *int `form:"page_size,omitempty" json:"page_size,omitempty"`
 
-	// NextPageKey Opaque pagination cursor returned by the previous response.
-	NextPageKey *string `form:"next_page_key,omitempty" json:"next_page_key,omitempty"`
-
-	// SupportLanguageCode Localization target
+	// SupportLanguageCode Two-letter ISO 639-1 code for translated UI strings (per ADR-006 §3.83).
 	SupportLanguageCode *string `form:"support_language_code,omitempty" json:"support_language_code,omitempty"`
+
+	// FormatType daily-word | conversation | image-carousel
+	FormatType *string `form:"format_type,omitempty" json:"format_type,omitempty"`
 }
 
 // GetApiV3KielotvVideosParams defines parameters for GetApiV3KielotvVideos.
 type GetApiV3KielotvVideosParams struct {
+	// SupportLanguageCode Two-letter ISO 639-1 code for translated UI strings (per ADR-006 §3.83).
+	SupportLanguageCode *string `form:"support_language_code,omitempty" json:"support_language_code,omitempty"`
+
 	// PageSize Maximum number of items per page. Handler default applies if omitted.
 	PageSize *int `form:"page_size,omitempty" json:"page_size,omitempty"`
 
 	// NextPageKey Opaque pagination cursor returned by the previous response.
 	NextPageKey *string `form:"next_page_key,omitempty" json:"next_page_key,omitempty"`
 
-	// FormatType short_clip | long_form | carousel
+	// FormatType daily-word | conversation | image-carousel
 	FormatType *string `form:"format_type,omitempty" json:"format_type,omitempty"`
-
-	// Search Title search query
-	Search *string `form:"search,omitempty" json:"search,omitempty"`
-
-	// SupportLanguageCode Localization target
-	SupportLanguageCode *string `form:"support_language_code,omitempty" json:"support_language_code,omitempty"`
 
 	// MinDuration Minimum video duration in seconds.
 	MinDuration *int `form:"min_duration,omitempty" json:"min_duration,omitempty"`
 
 	// MaxDuration Maximum video duration in seconds.
 	MaxDuration *int `form:"max_duration,omitempty" json:"max_duration,omitempty"`
+
+	// Search Title search query
+	Search *string `form:"search,omitempty" json:"search,omitempty"`
 }
 
 // GetApiV3KielotvVideosVideoIdParams defines parameters for GetApiV3KielotvVideosVideoId.
 type GetApiV3KielotvVideosVideoIdParams struct {
-	// Context lesson = don't consume the KTV daily feature limit
-	Context *string `form:"context,omitempty" json:"context,omitempty"`
-
 	// SupportLanguageCode Two-letter ISO 639-1 code for translated UI strings (per ADR-006 §3.83).
 	SupportLanguageCode *string `form:"support_language_code,omitempty" json:"support_language_code,omitempty"`
+
+	// Context lesson = don't consume the KTV daily feature limit
+	Context *string `form:"context,omitempty" json:"context,omitempty"`
 }
 
 // GetApiV3KielotvVideosVideoIdCaptionsParams defines parameters for GetApiV3KielotvVideosVideoIdCaptions.
 type GetApiV3KielotvVideosVideoIdCaptionsParams struct {
-	// Locale Legacy alias for support_language_code on KieloTV localized assets.
-	Locale *string `form:"locale,omitempty" json:"locale,omitempty"`
-
-	// Include Pass picks to add the learner's words to learn in this video as picks, placed in cues. Without it the response is unchanged.
-	Include *string `form:"include,omitempty" json:"include,omitempty"`
-
 	// SupportLanguageCode Two-letter ISO 639-1 code for translated UI strings (per ADR-006 §3.83).
 	SupportLanguageCode *string `form:"support_language_code,omitempty" json:"support_language_code,omitempty"`
 
+	// Locale Legacy compatibility parameter. Caption variant selector (learning-language code, NOT support language).
+	Locale *string `form:"locale,omitempty" json:"locale,omitempty"`
+
 	// CaptionsAsync 1 = answer within a short wait; cues not translated yet keep their source text and prepared.pending is set, the app asks again.
 	CaptionsAsync *string `form:"captions_async,omitempty" json:"captions_async,omitempty"`
+
+	// Include Pass picks to add the learner's words to learn in this video as picks, placed in cues. Not cached.
+	Include *string `form:"include,omitempty" json:"include,omitempty"`
 }
 
 // GetApiV3KielotvVideosVideoIdLocalesParams defines parameters for GetApiV3KielotvVideosVideoIdLocales.
@@ -29681,11 +30864,11 @@ type GetApiV3KielotvVideosVideoIdLocalesParams struct {
 
 // GetApiV3KielotvVideosVideoIdMindmapParams defines parameters for GetApiV3KielotvVideosVideoIdMindmap.
 type GetApiV3KielotvVideosVideoIdMindmapParams struct {
-	// Locale Legacy alias for support_language_code on KieloTV localized assets.
-	Locale *string `form:"locale,omitempty" json:"locale,omitempty"`
-
 	// SupportLanguageCode Two-letter ISO 639-1 code for translated UI strings (per ADR-006 §3.83).
 	SupportLanguageCode *string `form:"support_language_code,omitempty" json:"support_language_code,omitempty"`
+
+	// Locale Legacy compatibility parameter. Mindmap variant selector (learning-language code, NOT support language).
+	Locale *string `form:"locale,omitempty" json:"locale,omitempty"`
 }
 
 // DeleteApiV3KielotvVideoIdEditParams defines parameters for DeleteApiV3KielotvVideoIdEdit.
@@ -31693,17 +32876,17 @@ type EnrichDictionaryByIdsInternalDictionaryEnrichByIdsPostParams struct {
 
 // GetInternalDictionaryLookupParams defines parameters for GetInternalDictionaryLookup.
 type GetInternalDictionaryLookupParams struct {
-	// Word Word to look up
+	// Word Word to look up in the dictionary.
 	Word string `form:"word" json:"word"`
+
+	// LearningLanguageCode Optional learning-language filter. When omitted, resolves whichever row wins LIMIT 1 (legacy behavior); the active workspace language is read from X-Kielo-Learning-Language if absent here.
+	LearningLanguageCode *string `form:"learning_language_code,omitempty" json:"learning_language_code,omitempty"`
 
 	// ContextSentence Optional context sentence for disambiguation
 	ContextSentence *string `form:"context_sentence,omitempty" json:"context_sentence,omitempty"`
 
 	// SupportLanguageCode Localization target
 	SupportLanguageCode *string `form:"support_language_code,omitempty" json:"support_language_code,omitempty"`
-
-	// LearningLanguageCode Learning language
-	LearningLanguageCode *string `form:"learning_language_code,omitempty" json:"learning_language_code,omitempty"`
 }
 
 // GetInternalDictionaryWordWordIdRelatedParams defines parameters for GetInternalDictionaryWordWordIdRelated.
@@ -32773,6 +33956,9 @@ type PostApiV3AdminDictionaryTokensRefitJSONRequestBody = TokenRefitRequest
 // PostApiV3AdminExercisesVariantsResyncJSONRequestBody defines body for PostApiV3AdminExercisesVariantsResync for application/json ContentType.
 type PostApiV3AdminExercisesVariantsResyncJSONRequestBody = VariantResyncRequest
 
+// PutApiV3AdminInboxDigestSubscriptionJSONRequestBody defines body for PutApiV3AdminInboxDigestSubscription for application/json ContentType.
+type PutApiV3AdminInboxDigestSubscriptionJSONRequestBody = AdminDigestSettingsRequest
+
 // PatchApiV3AdminLearnersUserIdClassJSONRequestBody defines body for PatchApiV3AdminLearnersUserIdClass for application/json ContentType.
 type PatchApiV3AdminLearnersUserIdClassJSONRequestBody = SetLearnerClassRequest
 
@@ -32988,6 +34174,9 @@ type PostApiV3CurriculumTracksJSONRequestBody = CurriculumTrackUpsertRequest
 
 // PutApiV3CurriculumTracksTrackIdJSONRequestBody defines body for PutApiV3CurriculumTracksTrackId for application/json ContentType.
 type PutApiV3CurriculumTracksTrackIdJSONRequestBody = CurriculumTrackUpsertRequest
+
+// PutApiV3CurriculumUserTrackJSONRequestBody defines body for PutApiV3CurriculumUserTrack for application/json ContentType.
+type PutApiV3CurriculumUserTrackJSONRequestBody = SetActiveTrackRequest
 
 // PostApiV3DataQualityIssuesIssueIdWontFixJSONRequestBody defines body for PostApiV3DataQualityIssuesIssueIdWontFix for application/json ContentType.
 type PostApiV3DataQualityIssuesIssueIdWontFixJSONRequestBody = WontFixIssueRequest
@@ -33247,6 +34436,12 @@ type PostApiV3MeArticlesReadJSONRequestBody = MarkArticleAsReadRequest
 // PostApiV3MeCampaignsCampaignIdEventsJSONRequestBody defines body for PostApiV3MeCampaignsCampaignIdEvents for application/json ContentType.
 type PostApiV3MeCampaignsCampaignIdEventsJSONRequestBody = CampaignEventRequest
 
+// PostApiV3MeClaimEmailJSONRequestBody defines body for PostApiV3MeClaimEmail for application/json ContentType.
+type PostApiV3MeClaimEmailJSONRequestBody = ClaimEmailRequest
+
+// PostApiV3MeClaimSocialJSONRequestBody defines body for PostApiV3MeClaimSocial for application/json ContentType.
+type PostApiV3MeClaimSocialJSONRequestBody = LoginSocialRequest
+
 // PutApiV3MeContinueJSONRequestBody defines body for PutApiV3MeContinue for application/json ContentType.
 type PutApiV3MeContinueJSONRequestBody = ContinueRequest
 
@@ -33281,7 +34476,7 @@ type PostApiV3MeItemsItemTypeItemIdReportErrorJSONRequestBody = ReportErrorReque
 type PostApiV3MeLogoutJSONRequestBody = LogoutRequest
 
 // PostApiV3MeMergeGuestJSONRequestBody defines body for PostApiV3MeMergeGuest for application/json ContentType.
-type PostApiV3MeMergeGuestJSONRequestBody = MergeGuestRequestAuthService
+type PostApiV3MeMergeGuestJSONRequestBody = MergeGuestRequest
 
 // PatchApiV3MeNotificationPreferencesJSONRequestBody defines body for PatchApiV3MeNotificationPreferences for application/json ContentType.
 type PatchApiV3MeNotificationPreferencesJSONRequestBody = NotificationPreferences
@@ -33331,8 +34526,14 @@ type DeleteApiV3MeStudyListsStudyListIdItemsJSONRequestBody = RemoveFromStudyLis
 // PostApiV3MeStudyListsStudyListIdItemsJSONRequestBody defines body for PostApiV3MeStudyListsStudyListIdItems for application/json ContentType.
 type PostApiV3MeStudyListsStudyListIdItemsJSONRequestBody = AddToStudyListRequestV3
 
+// PostApiV3MeWritingCheckJSONRequestBody defines body for PostApiV3MeWritingCheck for application/json ContentType.
+type PostApiV3MeWritingCheckJSONRequestBody = WritingCheckRequest
+
+// PostApiV3MeWritingTaskJSONRequestBody defines body for PostApiV3MeWritingTask for application/json ContentType.
+type PostApiV3MeWritingTaskJSONRequestBody = WritingTaskRequest
+
 // PostApiV3MediaUploadUrlJSONRequestBody defines body for PostApiV3MediaUploadUrl for application/json ContentType.
-type PostApiV3MediaUploadUrlJSONRequestBody = GenerateUploadURLRequest
+type PostApiV3MediaUploadUrlJSONRequestBody = GetUploadURLRequest
 
 // PostApiV3NewsArticlesArticleIdParagraphTranslationsJSONRequestBody defines body for PostApiV3NewsArticlesArticleIdParagraphTranslations for application/json ContentType.
 type PostApiV3NewsArticlesArticleIdParagraphTranslationsJSONRequestBody = ArticleParagraphTranslationsRequest
@@ -34127,7 +35328,7 @@ type CreateTrackKlearnApiV3CurriculumAdminTracksPostJSONRequestBody = Curriculum
 type UpdateTrackKlearnApiV3CurriculumAdminTracksTrackIdPutJSONRequestBody = CurriculumTrackUpsertRequestKielolearnEngine
 
 // SetUserActiveTrackKlearnApiV3CurriculumUserTrackPutJSONRequestBody defines body for SetUserActiveTrackKlearnApiV3CurriculumUserTrackPut for application/json ContentType.
-type SetUserActiveTrackKlearnApiV3CurriculumUserTrackPutJSONRequestBody = SetActiveTrackRequest
+type SetUserActiveTrackKlearnApiV3CurriculumUserTrackPutJSONRequestBody = SetActiveTrackRequestKielolearnEngine
 
 // SubmitDeckReviewKlearnApiV3DecksDecksReviewPostJSONRequestBody defines body for SubmitDeckReviewKlearnApiV3DecksDecksReviewPost for application/json ContentType.
 type SubmitDeckReviewKlearnApiV3DecksDecksReviewPostJSONRequestBody = WordDeckReviewRequest
@@ -34226,10 +35427,10 @@ type AddTopicListItemKlearnApiV3TopicListsTopicListIdItemsPostJSONRequestBody = 
 type UpdateUserPersonalizationProfileKlearnApiV3UserUserIdProfilePersonalizationPutJSONRequestBody = UserProfilePersonalizationUpdate
 
 // CheckWritingKlearnApiV3WritingCheckPostJSONRequestBody defines body for CheckWritingKlearnApiV3WritingCheckPost for application/json ContentType.
-type CheckWritingKlearnApiV3WritingCheckPostJSONRequestBody = WritingCheckRequest
+type CheckWritingKlearnApiV3WritingCheckPostJSONRequestBody = WritingCheckRequestKielolearnEngine
 
 // GetWritingTaskKlearnApiV3WritingTaskPostJSONRequestBody defines body for GetWritingTaskKlearnApiV3WritingTaskPost for application/json ContentType.
-type GetWritingTaskKlearnApiV3WritingTaskPostJSONRequestBody = WritingTaskRequest
+type GetWritingTaskKlearnApiV3WritingTaskPostJSONRequestBody = WritingTaskRequestKielolearnEngine
 
 // PostLivekitProfilesJSONRequestBody defines body for PostLivekitProfiles for application/json ContentType.
 type PostLivekitProfilesJSONRequestBody = LiveKitProfileCreateRequest
@@ -34756,6 +35957,222 @@ func (t LearningSessionKielolearnEngine_Exercises_Item) MarshalJSON() ([]byte, e
 }
 
 func (t *LearningSessionKielolearnEngine_Exercises_Item) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsSessionFlashcardExerciseV3 returns the union data inside the SessionExerciseV3 as a SessionFlashcardExerciseV3
+func (t SessionExerciseV3) AsSessionFlashcardExerciseV3() (SessionFlashcardExerciseV3, error) {
+	var body SessionFlashcardExerciseV3
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromSessionFlashcardExerciseV3 overwrites any union data inside the SessionExerciseV3 as the provided SessionFlashcardExerciseV3
+func (t *SessionExerciseV3) FromSessionFlashcardExerciseV3(v SessionFlashcardExerciseV3) error {
+	v.ExerciseType = "flashcard"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// AsSessionFillInTheBlankExerciseV3 returns the union data inside the SessionExerciseV3 as a SessionFillInTheBlankExerciseV3
+func (t SessionExerciseV3) AsSessionFillInTheBlankExerciseV3() (SessionFillInTheBlankExerciseV3, error) {
+	var body SessionFillInTheBlankExerciseV3
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromSessionFillInTheBlankExerciseV3 overwrites any union data inside the SessionExerciseV3 as the provided SessionFillInTheBlankExerciseV3
+func (t *SessionExerciseV3) FromSessionFillInTheBlankExerciseV3(v SessionFillInTheBlankExerciseV3) error {
+	v.ExerciseType = "fill_in_the_blank"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// AsSessionMultipleChoiceTranslationExerciseV3 returns the union data inside the SessionExerciseV3 as a SessionMultipleChoiceTranslationExerciseV3
+func (t SessionExerciseV3) AsSessionMultipleChoiceTranslationExerciseV3() (SessionMultipleChoiceTranslationExerciseV3, error) {
+	var body SessionMultipleChoiceTranslationExerciseV3
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromSessionMultipleChoiceTranslationExerciseV3 overwrites any union data inside the SessionExerciseV3 as the provided SessionMultipleChoiceTranslationExerciseV3
+func (t *SessionExerciseV3) FromSessionMultipleChoiceTranslationExerciseV3(v SessionMultipleChoiceTranslationExerciseV3) error {
+	v.ExerciseType = "multiple_choice_translation"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// AsSessionSentenceConstructionExerciseV3 returns the union data inside the SessionExerciseV3 as a SessionSentenceConstructionExerciseV3
+func (t SessionExerciseV3) AsSessionSentenceConstructionExerciseV3() (SessionSentenceConstructionExerciseV3, error) {
+	var body SessionSentenceConstructionExerciseV3
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromSessionSentenceConstructionExerciseV3 overwrites any union data inside the SessionExerciseV3 as the provided SessionSentenceConstructionExerciseV3
+func (t *SessionExerciseV3) FromSessionSentenceConstructionExerciseV3(v SessionSentenceConstructionExerciseV3) error {
+	v.ExerciseType = "sentence_construction"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// AsSessionIdentifyConceptExerciseV3 returns the union data inside the SessionExerciseV3 as a SessionIdentifyConceptExerciseV3
+func (t SessionExerciseV3) AsSessionIdentifyConceptExerciseV3() (SessionIdentifyConceptExerciseV3, error) {
+	var body SessionIdentifyConceptExerciseV3
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromSessionIdentifyConceptExerciseV3 overwrites any union data inside the SessionExerciseV3 as the provided SessionIdentifyConceptExerciseV3
+func (t *SessionExerciseV3) FromSessionIdentifyConceptExerciseV3(v SessionIdentifyConceptExerciseV3) error {
+	v.ExerciseType = "identify_the_concept"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// AsSessionListeningComprehensionExerciseV3 returns the union data inside the SessionExerciseV3 as a SessionListeningComprehensionExerciseV3
+func (t SessionExerciseV3) AsSessionListeningComprehensionExerciseV3() (SessionListeningComprehensionExerciseV3, error) {
+	var body SessionListeningComprehensionExerciseV3
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromSessionListeningComprehensionExerciseV3 overwrites any union data inside the SessionExerciseV3 as the provided SessionListeningComprehensionExerciseV3
+func (t *SessionExerciseV3) FromSessionListeningComprehensionExerciseV3(v SessionListeningComprehensionExerciseV3) error {
+	v.ExerciseType = "listening_comprehension"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// AsSessionContextMatchingExerciseV3 returns the union data inside the SessionExerciseV3 as a SessionContextMatchingExerciseV3
+func (t SessionExerciseV3) AsSessionContextMatchingExerciseV3() (SessionContextMatchingExerciseV3, error) {
+	var body SessionContextMatchingExerciseV3
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromSessionContextMatchingExerciseV3 overwrites any union data inside the SessionExerciseV3 as the provided SessionContextMatchingExerciseV3
+func (t *SessionExerciseV3) FromSessionContextMatchingExerciseV3(v SessionContextMatchingExerciseV3) error {
+	v.ExerciseType = "context_matching"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// AsSessionSpellingChallengeExerciseV3 returns the union data inside the SessionExerciseV3 as a SessionSpellingChallengeExerciseV3
+func (t SessionExerciseV3) AsSessionSpellingChallengeExerciseV3() (SessionSpellingChallengeExerciseV3, error) {
+	var body SessionSpellingChallengeExerciseV3
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromSessionSpellingChallengeExerciseV3 overwrites any union data inside the SessionExerciseV3 as the provided SessionSpellingChallengeExerciseV3
+func (t *SessionExerciseV3) FromSessionSpellingChallengeExerciseV3(v SessionSpellingChallengeExerciseV3) error {
+	v.ExerciseType = "spelling_challenge"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// AsSessionScenarioChoiceExerciseV3 returns the union data inside the SessionExerciseV3 as a SessionScenarioChoiceExerciseV3
+func (t SessionExerciseV3) AsSessionScenarioChoiceExerciseV3() (SessionScenarioChoiceExerciseV3, error) {
+	var body SessionScenarioChoiceExerciseV3
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromSessionScenarioChoiceExerciseV3 overwrites any union data inside the SessionExerciseV3 as the provided SessionScenarioChoiceExerciseV3
+func (t *SessionExerciseV3) FromSessionScenarioChoiceExerciseV3(v SessionScenarioChoiceExerciseV3) error {
+	v.ExerciseType = "scenario_choice"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// AsSessionSpeakLineExerciseV3 returns the union data inside the SessionExerciseV3 as a SessionSpeakLineExerciseV3
+func (t SessionExerciseV3) AsSessionSpeakLineExerciseV3() (SessionSpeakLineExerciseV3, error) {
+	var body SessionSpeakLineExerciseV3
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromSessionSpeakLineExerciseV3 overwrites any union data inside the SessionExerciseV3 as the provided SessionSpeakLineExerciseV3
+func (t *SessionExerciseV3) FromSessionSpeakLineExerciseV3(v SessionSpeakLineExerciseV3) error {
+	v.ExerciseType = "speak_line"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// AsSessionPlaceholderExerciseV3 returns the union data inside the SessionExerciseV3 as a SessionPlaceholderExerciseV3
+func (t SessionExerciseV3) AsSessionPlaceholderExerciseV3() (SessionPlaceholderExerciseV3, error) {
+	var body SessionPlaceholderExerciseV3
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromSessionPlaceholderExerciseV3 overwrites any union data inside the SessionExerciseV3 as the provided SessionPlaceholderExerciseV3
+func (t *SessionExerciseV3) FromSessionPlaceholderExerciseV3(v SessionPlaceholderExerciseV3) error {
+	v.ExerciseType = "pending"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+func (t SessionExerciseV3) Discriminator() (string, error) {
+	var discriminator struct {
+		Discriminator string `json:"exercise_type"`
+	}
+	err := json.Unmarshal(t.union, &discriminator)
+	return discriminator.Discriminator, err
+}
+
+func (t SessionExerciseV3) ValueByDiscriminator() (interface{}, error) {
+	discriminator, err := t.Discriminator()
+	if err != nil {
+		return nil, err
+	}
+	switch discriminator {
+	case "context_matching":
+		return t.AsSessionContextMatchingExerciseV3()
+	case "fill_in_the_blank":
+		return t.AsSessionFillInTheBlankExerciseV3()
+	case "flashcard":
+		return t.AsSessionFlashcardExerciseV3()
+	case "identify_the_concept":
+		return t.AsSessionIdentifyConceptExerciseV3()
+	case "listening_comprehension":
+		return t.AsSessionListeningComprehensionExerciseV3()
+	case "multiple_choice_translation":
+		return t.AsSessionMultipleChoiceTranslationExerciseV3()
+	case "pending":
+		return t.AsSessionPlaceholderExerciseV3()
+	case "scenario_choice":
+		return t.AsSessionScenarioChoiceExerciseV3()
+	case "sentence_construction":
+		return t.AsSessionSentenceConstructionExerciseV3()
+	case "speak_line":
+		return t.AsSessionSpeakLineExerciseV3()
+	case "spelling_challenge":
+		return t.AsSessionSpellingChallengeExerciseV3()
+	default:
+		return nil, errors.New("unknown discriminator value: " + discriminator)
+	}
+}
+
+func (t SessionExerciseV3) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *SessionExerciseV3) UnmarshalJSON(b []byte) error {
 	err := t.union.UnmarshalJSON(b)
 	return err
 }
