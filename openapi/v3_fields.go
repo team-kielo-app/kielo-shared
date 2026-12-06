@@ -25,13 +25,18 @@ type jsonField struct {
 // example time.Time) makes encoding/json emit one opaque value for the whole
 // outer struct; that is out of scope here and its fields are still flattened.
 func jsonFields(t reflect.Type) []jsonField {
-	type queued struct {
-		typ        reflect.Type
-		index      []int
-		viaPointer bool
-	}
-	current := []queued{}
-	next := []queued{{typ: t}}
+	return resolveFieldConflicts(collectFields(t))
+}
+
+type queuedStruct struct {
+	typ        reflect.Type
+	index      []int
+	viaPointer bool
+}
+
+func collectFields(t reflect.Type) []jsonField {
+	var current []queuedStruct
+	next := []queuedStruct{{typ: t}}
 	visited := map[reflect.Type]bool{}
 	nextCount := map[reflect.Type]int{t: 1}
 	var all []jsonField
@@ -46,52 +51,68 @@ func jsonFields(t reflect.Type) []jsonField {
 			}
 			visited[q.typ] = true
 			for i := 0; i < q.typ.NumField(); i++ {
-				sf := q.typ.Field(i)
-				if sf.Anonymous {
-					ft := sf.Type
-					if ft.Kind() == reflect.Pointer {
-						ft = ft.Elem()
-					}
-					if !sf.IsExported() && ft.Kind() != reflect.Struct {
-						continue
-					}
-				} else if !sf.IsExported() {
+				fields, embed, ok := visitField(q, i)
+				if !ok {
 					continue
 				}
-				name, opts := splitJSONTag(sf.Tag.Get("json"))
-				if sf.Tag.Get("json") == "-" {
-					continue
-				}
-				index := append(append([]int{}, q.index...), i)
-				ft := sf.Type
-				isPtr := ft.Kind() == reflect.Pointer
-				if isPtr {
-					ft = ft.Elem()
-				}
-				if name != "" || !sf.Anonymous || ft.Kind() != reflect.Struct {
-					tagged := name != ""
-					if name == "" {
-						name = sf.Name
-					}
-					jf := jsonField{
-						field: sf, name: name, opts: opts, tagged: tagged,
-						viaPointer: q.viaPointer, index: index,
-					}
-					all = append(all, jf)
+				if embed == nil {
+					all = append(all, fields)
 					if count[q.typ] > 1 {
-						all = append(all, jf)
+						all = append(all, fields)
 					}
 					continue
 				}
-				nextCount[ft]++
-				if nextCount[ft] > 1 {
+				nextCount[embed.typ]++
+				if nextCount[embed.typ] > 1 {
 					continue
 				}
-				next = append(next, queued{typ: ft, index: index, viaPointer: q.viaPointer || isPtr})
+				next = append(next, *embed)
 			}
 		}
 	}
+	return all
+}
 
+func visitField(q queuedStruct, i int) (jsonField, *queuedStruct, bool) {
+	sf := q.typ.Field(i)
+	if !fieldVisible(sf) {
+		return jsonField{}, nil, false
+	}
+	name, opts := splitJSONTag(sf.Tag.Get("json"))
+	if sf.Tag.Get("json") == "-" {
+		return jsonField{}, nil, false
+	}
+	index := append(append([]int{}, q.index...), i)
+	ft := sf.Type
+	isPtr := ft.Kind() == reflect.Pointer
+	if isPtr {
+		ft = ft.Elem()
+	}
+	if name == "" && sf.Anonymous && ft.Kind() == reflect.Struct {
+		return jsonField{}, &queuedStruct{typ: ft, index: index, viaPointer: q.viaPointer || isPtr}, true
+	}
+	tagged := name != ""
+	if name == "" {
+		name = sf.Name
+	}
+	return jsonField{
+		field: sf, name: name, opts: opts, tagged: tagged,
+		viaPointer: q.viaPointer, index: index,
+	}, nil, true
+}
+
+func fieldVisible(sf reflect.StructField) bool {
+	if !sf.Anonymous {
+		return sf.IsExported()
+	}
+	ft := sf.Type
+	if ft.Kind() == reflect.Pointer {
+		ft = ft.Elem()
+	}
+	return sf.IsExported() || ft.Kind() == reflect.Struct
+}
+
+func resolveFieldConflicts(all []jsonField) []jsonField {
 	sort.SliceStable(all, func(a, b int) bool {
 		x, y := all[a], all[b]
 		if x.name != y.name {
