@@ -1884,7 +1884,9 @@ export const deleteApiV3ApiKeysApiKeyId = <ThrowOnError extends boolean = false>
 export const getApiV3AppAssetsSlug = <ThrowOnError extends boolean = false>(options: Options<GetApiV3AppAssetsSlugData, ThrowOnError>) => (options.client ?? client).get<GetApiV3AppAssetsSlugResponses, GetApiV3AppAssetsSlugErrors, ThrowOnError>({ url: '/api/v3/app-assets/{slug}', ...options });
 
 /**
- * List articles
+ * List articles (admin view)
+ *
+ * Admin-side article listing with full metadata.
  */
 export const getApiV3Articles = <ThrowOnError extends boolean = false>(options?: Options<GetApiV3ArticlesData, ThrowOnError>) => (options?.client ?? client).get<GetApiV3ArticlesResponses, GetApiV3ArticlesErrors, ThrowOnError>({ url: '/api/v3/articles', ...options });
 
@@ -5193,14 +5195,28 @@ export const getApiV3LivekitProfiles = <ThrowOnError extends boolean = false>(op
  *
  * api_secret is stored in Secret Manager as LIVEKIT_PROFILE_SECRET_<NAME> and never returned.
  */
-export const postApiV3LivekitProfiles = <ThrowOnError extends boolean = false>(options?: Options<PostApiV3LivekitProfilesData, ThrowOnError>) => (options?.client ?? client).post<PostApiV3LivekitProfilesResponses, PostApiV3LivekitProfilesErrors, ThrowOnError>({ url: '/api/v3/livekit-profiles', ...options });
+export const postApiV3LivekitProfiles = <ThrowOnError extends boolean = false>(options: Options<PostApiV3LivekitProfilesData, ThrowOnError>) => (options.client ?? client).post<PostApiV3LivekitProfilesResponses, PostApiV3LivekitProfilesErrors, ThrowOnError>({
+    url: '/api/v3/livekit-profiles',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
 
 /**
  * Edit a LiveKit project
  *
  * Partial update. An empty or missing api_secret keeps the stored one.
  */
-export const patchApiV3LivekitProfilesProfileId = <ThrowOnError extends boolean = false>(options: Options<PatchApiV3LivekitProfilesProfileIdData, ThrowOnError>) => (options.client ?? client).patch<PatchApiV3LivekitProfilesProfileIdResponses, PatchApiV3LivekitProfilesProfileIdErrors, ThrowOnError>({ url: '/api/v3/livekit-profiles/{profile_id}', ...options });
+export const patchApiV3LivekitProfilesProfileId = <ThrowOnError extends boolean = false>(options: Options<PatchApiV3LivekitProfilesProfileIdData, ThrowOnError>) => (options.client ?? client).patch<PatchApiV3LivekitProfilesProfileIdResponses, PatchApiV3LivekitProfilesProfileIdErrors, ThrowOnError>({
+    url: '/api/v3/livekit-profiles/{profile_id}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
 
 /**
  * Switch new calls to a LiveKit project (calls in progress stay where they are)
@@ -5210,7 +5226,14 @@ export const postApiV3LivekitProfilesProfileIdActivate = <ThrowOnError extends b
 /**
  * Mark a LiveKit project exhausted and move to the next standby
  */
-export const postApiV3LivekitProfilesProfileIdExhaust = <ThrowOnError extends boolean = false>(options: Options<PostApiV3LivekitProfilesProfileIdExhaustData, ThrowOnError>) => (options.client ?? client).post<PostApiV3LivekitProfilesProfileIdExhaustResponses, PostApiV3LivekitProfilesProfileIdExhaustErrors, ThrowOnError>({ url: '/api/v3/livekit-profiles/{profile_id}/exhaust', ...options });
+export const postApiV3LivekitProfilesProfileIdExhaust = <ThrowOnError extends boolean = false>(options: Options<PostApiV3LivekitProfilesProfileIdExhaustData, ThrowOnError>) => (options.client ?? client).post<PostApiV3LivekitProfilesProfileIdExhaustResponses, PostApiV3LivekitProfilesProfileIdExhaustErrors, ThrowOnError>({
+    url: '/api/v3/livekit-profiles/{profile_id}/exhaust',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
 
 /**
  * Check a LiveKit project now (no minutes used)
