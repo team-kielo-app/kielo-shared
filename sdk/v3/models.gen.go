@@ -11112,7 +11112,7 @@ type FeedbackMessage struct {
 	CreatedAt  string                    `json:"created_at"`
 	FeedbackId string                    `json:"feedback_id"`
 	Id         string                    `json:"id"`
-	Media      *FeedbackMessageMedia     `json:"media"`
+	Media      *FeedbackMessageMedia     `json:"media,omitempty"`
 	ReadAt     *string                   `json:"read_at"`
 	SenderType FeedbackMessageSenderType `json:"sender_type"`
 }
@@ -12333,6 +12333,11 @@ type InAppNudgeKielolearnEngine struct {
 
 	// RequiredFeatureType Optional cross-check when anchor_target='tab_quick_feature'. Values: 'news' | 'ktv' | 'juka'. Mobile suppresses render if useLastUsedFeature() doesn't match. Defends against the quick-feature slot-swap race (Arc G1 brittleness defense #1).
 	RequiredFeatureType *string `json:"required_feature_type"`
+}
+
+// InAppNudgeResponse defines model for InAppNudgeResponse.
+type InAppNudgeResponse struct {
+	Data *InAppNudge `json:"data"`
 }
 
 // InAppNudgeStateTransition defines model for InAppNudgeStateTransition.
@@ -23362,11 +23367,6 @@ type SingletonHubStatusResponse struct {
 	Data HubStatusResponse `json:"data"`
 }
 
-// SingletonInAppNudge defines model for SingletonInAppNudge.
-type SingletonInAppNudge struct {
-	Data InAppNudge `json:"data"`
-}
-
 // SingletonIngestResponse defines model for SingletonIngestResponse.
 type SingletonIngestResponse struct {
 	Data IngestResponse `json:"data"`
@@ -23635,6 +23635,11 @@ type SingletonLLMModel struct {
 // SingletonLLMRoute defines model for SingletonLLMRoute.
 type SingletonLLMRoute struct {
 	Data LLMRoute `json:"data"`
+}
+
+// SingletonLandingResponse defines model for SingletonLandingResponse.
+type SingletonLandingResponse struct {
+	Data LandingResponse `json:"data"`
 }
 
 // SingletonLaneRuleAuditResponse defines model for SingletonLaneRuleAuditResponse.
@@ -24208,6 +24213,16 @@ type SingletonPlacementItemsV3 struct {
 // SingletonPlacementTestItemsResponse defines model for SingletonPlacementTestItemsResponse.
 type SingletonPlacementTestItemsResponse struct {
 	Data PlacementTestItemsResponseKielolearnEngine `json:"data"`
+}
+
+// SingletonPost defines model for SingletonPost.
+type SingletonPost struct {
+	Data Post `json:"data"`
+}
+
+// SingletonPostList defines model for SingletonPostList.
+type SingletonPostList struct {
+	Data PostList `json:"data"`
 }
 
 // SingletonPracticeAnswersResult defines model for SingletonPracticeAnswersResult.
