@@ -313,7 +313,7 @@ export type ActivateAgentResponse = {
 export type ActiveCampaign = {
     art_url?: string;
     copy: DiscountCampaignCopy;
-    ends_at?: string;
+    ends_at: string | null;
     id: string;
     kind: 'event' | 'evergreen' | 'new_customer';
     mechanism?: string;
@@ -358,7 +358,7 @@ export type ActiveCampaignOfferUserService = {
 export type ActiveCampaignUserService = {
     art_url?: string;
     copy: DiscountCampaignCopy;
-    ends_at?: string;
+    ends_at: string | null;
     id: string;
     kind: string;
     mechanism?: string;
@@ -413,9 +413,29 @@ export type AdminContentItem = {
     view_count: number;
 };
 
+export type AdminContentListItem = {
+    category: string | null;
+    created_at: string | null;
+    description: string | null;
+    external_id: string | null;
+    id: string;
+    learning_language_code: string;
+    metadata: {
+        [key: string]: unknown;
+    };
+    published_at: string | null;
+    slug?: string;
+    source: string | null;
+    status: string;
+    thumbnail_url: string | null;
+    title: string;
+    type: string;
+    updated_at: string | null;
+};
+
 export type AdminContentListResponse = {
     categories?: Array<string>;
-    items: Array<AdminContentItem>;
+    items: Array<AdminContentListItem>;
     limit: number;
     offset: number;
     total: number;
@@ -448,6 +468,37 @@ export type AdminDigestItem = {
 export type AdminDigestSection = {
     items: Array<AdminDigestItem>;
     label: string;
+};
+
+export type AdminDigestSettings = {
+    eligible: boolean;
+    email?: string;
+    last_sent_at?: string;
+    send_all_clear: boolean;
+    send_hour_local: number;
+    subscribed: boolean;
+    timezone: string;
+};
+
+export type AdminDigestSettingsRequest = {
+    send_all_clear: boolean;
+    send_hour_local?: number;
+    subscribed: boolean;
+    timezone?: string;
+};
+
+export type AdminDigestTestResult = {
+    needs_action: number;
+    recipient: string;
+    status: 'sent' | 'duplicate' | 'suppressed';
+    subject: string;
+};
+
+export type AdminInboxDigest = {
+    generated_at: string;
+    open_count: number;
+    subject: string;
+    text: string;
 };
 
 export type AdoptSkip = {
@@ -1160,6 +1211,27 @@ export type ArticleBrand = {
     source_identifier: string;
 };
 
+export type ArticleListItem = {
+    article_type?: string;
+    brand: ArticleBrand;
+    content_entry_id?: string;
+    difficulty_score?: number;
+    estimated_reading_time_minutes?: number;
+    familiar_word_count?: number;
+    id: string;
+    learning_language_code?: string;
+    original_title?: string;
+    publication_date?: string;
+    support_language_code?: string;
+    tags?: Array<string>;
+    thumbnail?: MediaAssetResponse;
+    title: string;
+    title_support_language_code?: string;
+    title_translation_fallback?: boolean;
+    title_translation_source_locale?: string;
+    tracked_word_count?: number;
+};
+
 export type ArticleParagraph = {
     audio_url?: string;
     content_locale?: string;
@@ -1558,7 +1630,7 @@ export type BaseWordCms = {
     learning_language_code: string;
     meaning?: string;
     meaning_locked_at?: string;
-    meaning_source?: string;
+    meaning_source?: 'human' | 'curated' | 'ingest' | 'llm' | 'lookup' | 'heuristic';
     notes?: string;
     part_of_speech?: string;
     pronunciation_ipa?: string;
@@ -1566,7 +1638,7 @@ export type BaseWordCms = {
     retire_reason?: string;
     retired_at?: string;
     secondary_translations?: unknown;
-    status?: string;
+    status?: 'active' | 'quarantined' | 'retired';
     term?: string;
     user_status?: string;
     vector_embedding?: string;
@@ -1637,12 +1709,12 @@ export type BaseWordReviewResult = {
     fact_source_url?: string;
     meaning?: string;
     meaning_locked_at?: string;
-    meaning_source?: string;
+    meaning_source: 'human' | 'curated' | 'ingest' | 'llm' | 'lookup' | 'heuristic' | null;
     notes?: string;
     part_of_speech?: string;
     retire_reason?: string;
     retired_at?: string;
-    status: string;
+    status: 'active' | 'quarantined' | 'retired';
     term: string;
 };
 
@@ -2959,7 +3031,7 @@ export type CommsNotificationLaneBackoff = {
     last_push_at?: string;
     next_probe_at?: string;
     probe_due: boolean;
-    status: string;
+    status: 'clear' | 'watching' | 'held' | 'probe_due' | 'learner_active';
     status_text: string;
     unopened_streak: number;
     window: number;
@@ -3021,7 +3093,7 @@ export type CommsNotificationPreferencesView = {
 export type CommsNotificationReasonCount = {
     code: string;
     count: number;
-    outcome: string;
+    outcome: 'suppressed' | 'inbox_only';
     text: string;
 };
 
@@ -3086,7 +3158,7 @@ export type CommsNotificationTimelineEntry = {
     notification_type: string;
     opened: boolean;
     opened_at?: string;
-    outcome: string;
+    outcome: 'delivered' | 'inbox_only' | 'suppressed' | 'failed' | 'expired' | 'pending' | 'unknown';
     outcome_label: string;
     reason_code: string;
     reason_text: string;
@@ -3819,17 +3891,40 @@ export type ConversationDiscoveryScenario = {
     title: string;
 };
 
+export type ConversationEvaluationProgress = {
+    is_partial: boolean;
+    phase: 'queued' | 'quick_summary' | 'detail_breakdown' | 'complete';
+    sections: ConversationEvaluationSections;
+    source?: string;
+    updated_at_ms: number;
+};
+
+export type ConversationEvaluationSection = {
+    error_code?: string;
+    source?: string;
+    status: 'pending' | 'ready' | 'failed' | 'skipped';
+    updated_at_ms: number;
+};
+
+export type ConversationEvaluationSections = {
+    fixes: ConversationEvaluationSection;
+    overview: ConversationEvaluationSection;
+    practice: ConversationEvaluationSection;
+    pronunciation: ConversationEvaluationSection;
+    skills: ConversationEvaluationSection;
+};
+
 export type ConversationForOrigin = {
     covered: number;
     covered_terms: Array<string>;
     example_forms: Array<string>;
-    example_line?: string;
+    example_line?: string | null;
     focus_item_ids: Array<string>;
     focus_terms: Array<string>;
     origin_id: string;
     origin_kind: string;
-    scenario_id?: string;
-    scenario_title?: string;
+    scenario_id?: string | null;
+    scenario_title?: string | null;
 };
 
 export type ConversationHistory = {
@@ -4649,13 +4744,13 @@ export type CursorPageAgentVideo = {
     next_page_key?: string;
 };
 
-export type CursorPageArticleVersion = {
-    items: Array<ArticleVersion>;
+export type CursorPageArticleListItem = {
+    items: Array<ArticleListItem>;
     meta?: CursorPageMeta;
     next_page_key?: string;
 };
 
-export type CursorPageArticleVersionContentService = {
+export type CursorPageArticleVersion = {
     items: Array<ArticleVersionContentService>;
     meta?: CursorPageMeta;
     next_page_key?: string;
@@ -4687,7 +4782,7 @@ export type CursorPageLearningItemV3 = {
 };
 
 export type CursorPageLearningItemV3UserService = {
-    items: Array<LearningItemV3>;
+    items: Array<LearningItemV3UserService>;
     meta?: CursorPageMeta;
     next_page_key?: string;
     prepared?: Prepared;
@@ -5565,6 +5660,13 @@ export type ExamPrepCorrection = {
     why: string;
 };
 
+export type ExamPrepCriteria = {
+    accuracy: number;
+    fluency_coherence: number;
+    range: number;
+    task_fulfilment: number;
+};
+
 export type ExamPrepDebriefItem = {
     answered: boolean;
     handled: 'yes' | 'partly' | 'no';
@@ -5577,9 +5679,7 @@ export type ExamPrepDebriefItem = {
 };
 
 export type ExamPrepDebriefResponse = {
-    criteria: {
-        [key: string]: number;
-    };
+    criteria: ExamPrepCriteria;
     estimated: boolean;
     exam_key: string;
     grade: number;
@@ -5660,9 +5760,7 @@ export type ExamPrepKindCount = {
 
 export type ExamPrepLongDebriefResponse = {
     better_answer: string;
-    criteria: {
-        [key: string]: number;
-    };
+    criteria: ExamPrepCriteria;
     estimated: boolean;
     exam_key: string;
     grade: number;
@@ -5916,9 +6014,7 @@ export type ExamPrepTranscriptTurn = {
 
 export type ExamPrepWritingDebriefResponse = {
     corrections: Array<ExamPrepCorrection>;
-    criteria: {
-        [key: string]: number;
-    };
+    criteria: ExamPrepCriteria;
     estimated: boolean;
     exam_key: string;
     grade: number;
@@ -6278,7 +6374,7 @@ export type Feedback = {
     platform?: string;
     rating?: number;
     reply_draft?: FeedbackReplyDraft;
-    status: string;
+    status: 'new' | 'reviewed' | 'resolved' | 'dismissed';
     unanswered: boolean;
     updated_at: string;
     user_email?: string;
@@ -6335,7 +6431,7 @@ export type FeedbackMessageCms = {
     id: string;
     media?: MediaRef;
     read_at?: string;
-    sender_type: string;
+    sender_type: 'user' | 'admin';
 };
 
 export type FeedbackMessageCreateRequest = {
@@ -6357,7 +6453,7 @@ export type FeedbackMessageList = {
 
 export type FeedbackMessageListResponse = {
     feedback_user_id?: string;
-    items: Array<FeedbackMessageCms>;
+    items: Array<FeedbackMessageUserService>;
 };
 
 export type FeedbackMessageMedia = {
@@ -6371,6 +6467,16 @@ export type FeedbackMessageMedia = {
     width?: number;
 };
 
+export type FeedbackMessageUserService = {
+    body: string;
+    created_at: string;
+    feedback_id: string;
+    id: string;
+    media?: MediaRef;
+    read_at?: string;
+    sender_type: string;
+};
+
 export type FeedbackReplyDraft = {
     author: FeedbackReplyDraftAuthor;
     body: string;
@@ -6382,7 +6488,7 @@ export type FeedbackReplyDraft = {
     locale?: string;
     sent_body?: string;
     sent_message_id?: string;
-    status: string;
+    status: 'pending' | 'sent' | 'discarded';
     updated_at: string;
 };
 
@@ -6398,7 +6504,7 @@ export type FeedbackReplyDraftApproveResponse = {
 
 export type FeedbackReplyDraftAuthor = {
     id?: string;
-    kind: string;
+    kind: 'api_key' | 'user';
     name: string;
 };
 
@@ -6435,7 +6541,7 @@ export type FeedbackSubmissionResponse = {
 };
 
 export type FeedbackUpdateRequest = {
-    status: string;
+    status: 'new' | 'reviewed' | 'resolved' | 'dismissed';
 };
 
 export type FetchDynamicTranslationsRequest = {
@@ -8807,7 +8913,7 @@ export type LearnerFeatureUsage = {
 };
 
 export type LearnerFeedback = {
-    items: Array<unknown>;
+    items: Array<Feedback>;
     total: number;
 };
 
@@ -8927,18 +9033,23 @@ export type LearnerRedemption = {
     via: string;
 };
 
-export type LearnerSearchHit = {
-    account_class: string;
+export type LearnerSearchItem = {
+    account_class: 'real' | 'staff' | 'test' | 'guest' | 'parked_guest';
     created_at: string;
     email: string;
     id: string;
+    last_active_at?: string | null;
     learning_language: string;
     name: string;
+    plan?: 'paying' | 'free';
     role: string;
 };
 
 export type LearnerSearchResult = {
-    items: Array<LearnerSearchHit>;
+    as_of?: string;
+    items: Array<LearnerSearchItem>;
+    total?: number;
+    unlisted_payers?: number;
 };
 
 export type LearnerSectionLearnerAchievementSummary = {
@@ -9009,6 +9120,24 @@ export type LearnerUsage = {
 };
 
 export type LearningItemV3 = {
+    correct_count: number;
+    display_text?: string;
+    is_saved?: boolean;
+    item_details?: {
+        [key: string]: unknown;
+    };
+    item_id: string;
+    item_type: 'BaseWord' | 'GrammarConcept' | 'base_word' | 'grammar_concept';
+    last_seen_at?: string;
+    last_seen_in?: string;
+    next_review_at?: string;
+    proficiency: number;
+    review_count: number;
+    status?: 'Known' | 'Learning' | 'Ignored' | 'Unknown';
+    updated_at?: string;
+};
+
+export type LearningItemV3UserService = {
     correct_count: number;
     display_text?: string;
     is_saved?: boolean;
@@ -9821,7 +9950,7 @@ export type NamespaceUpdateRequest = {
 
 export type NextStepRecommendationV3 = {
     article_id?: string;
-    cta_id?: string;
+    cta_id?: 'start_quick_check' | 'start_cluster_practice' | 'open_article' | 'start_word_cluster' | 'open_concept_hub' | 'continue_roadmap' | 'open_topic' | 'start_conversation' | 'study_collection' | 'watch_video' | 'start_article_pack';
     cta_label?: string;
     destination_mode?: string;
     exercise_types: Array<string>;
@@ -9835,7 +9964,7 @@ export type NextStepRecommendationV3 = {
     session_mode?: string;
     subtitle?: string;
     title: string;
-    type: string;
+    type: 'micro_drill' | 'custom_deck' | 'article' | 'word_cluster' | 'concept_hub' | 'roadmap_lesson' | 'topic' | 'conversation' | 'saved_collection' | 'ktv_video' | 'article_pack';
     words?: Array<string>;
 };
 
@@ -9941,7 +10070,7 @@ export type NotificationLaneBackoff = {
     last_push_at?: string;
     next_probe_at?: string;
     probe_due: boolean;
-    status: string;
+    status: 'clear' | 'watching' | 'held' | 'probe_due' | 'learner_active';
     status_text: string;
     unopened_streak: number;
     window: number;
@@ -10020,7 +10149,7 @@ export type NotificationPushPreferences = {
 export type NotificationReasonCount = {
     code: string;
     count: number;
-    outcome: string;
+    outcome: 'suppressed' | 'inbox_only';
     text: string;
 };
 
@@ -10072,7 +10201,7 @@ export type NotificationTimelineEntry = {
     notification_type: string;
     opened: boolean;
     opened_at?: string;
-    outcome: string;
+    outcome: 'delivered' | 'inbox_only' | 'suppressed' | 'failed' | 'expired' | 'pending' | 'unknown';
     outcome_label: string;
     reason_code: string;
     reason_text: string;
@@ -12629,6 +12758,9 @@ export type SaveReferralProgramRequest = {
 
 export type SavedItem = {
     id: string;
+    item_details?: {
+        [key: string]: unknown;
+    };
     item_id: string;
     item_type: string;
     notes?: string;
@@ -12929,6 +13061,11 @@ export type SessionCheckpointMetadataV3 = {
     schema_version: number;
 };
 
+export type SessionChoiceOptionV3 = {
+    id: string;
+    text: string;
+};
+
 export type SessionCompletionSummaryV3 = {
     finished_early: boolean;
     headline: string;
@@ -12939,11 +13076,53 @@ export type SessionCompletionSummaryV3 = {
     summary?: string;
 };
 
+export type SessionConceptOptionV3 = {
+    id: string;
+    name: string;
+};
+
 export type SessionContentRefV3 = {
     content_id: string;
     kind: 'roadmap_lesson' | 'ktv_video' | 'article' | 'conversation' | 'concept_hub' | 'word_cluster' | 'saved_sentence';
     locator?: string;
     version_id?: string;
+};
+
+export type SessionContextMatchingExerciseV3 = {
+    cache_entry_id?: string;
+    content_ref?: SessionContentRefV3;
+    context_hint?: string;
+    correct_answer: {
+        [key: string]: string;
+    };
+    difficulty?: number;
+    error_pattern_tag?: string;
+    exercise_id: string;
+    exercise_type: 'context_matching';
+    explanation?: string;
+    generation_job_id?: string;
+    generation_model?: string;
+    generation_provenance?: SessionGenerationProvenanceV3;
+    is_placeholder: boolean;
+    item_id_fk?: string;
+    item_type_fk?: 'BaseWord' | 'GrammarConcept';
+    objective_id?: string;
+    option_feedback?: {
+        [key: string]: string;
+    };
+    option_kind: 'scenario' | 'sentence';
+    options: Array<SessionScenarioOptionV3>;
+    prompt: string;
+    prompt_version?: string;
+    quality_score?: number;
+    scenario_description: string;
+    scenario_image_hint?: string;
+    section_index?: number;
+    section_key?: string;
+    source_type?: 'llm' | 'cache' | 'rule_based' | 'database' | 'repository';
+    state: SessionExerciseStateV3;
+    target_items: Array<SessionTargetItemV3>;
+    validation_signature?: string;
 };
 
 export type SessionDecisionLogV3 = {
@@ -13004,65 +13183,60 @@ export type SessionExerciseStateV3 = {
     user_answer?: unknown;
 };
 
-export type SessionExerciseV3 = {
-    accept_typos?: boolean;
-    accepted_answers?: Array<string>;
+export type SessionExerciseV3 = ({
+    exercise_type: 'flashcard';
+} & SessionFlashcardExerciseV3) | ({
+    exercise_type: 'fill_in_the_blank';
+} & SessionFillInTheBlankExerciseV3) | ({
+    exercise_type: 'multiple_choice_translation';
+} & SessionMultipleChoiceTranslationExerciseV3) | ({
+    exercise_type: 'sentence_construction';
+} & SessionSentenceConstructionExerciseV3) | ({
+    exercise_type: 'identify_the_concept';
+} & SessionIdentifyConceptExerciseV3) | ({
+    exercise_type: 'listening_comprehension';
+} & SessionListeningComprehensionExerciseV3) | ({
+    exercise_type: 'context_matching';
+} & SessionContextMatchingExerciseV3) | ({
+    exercise_type: 'spelling_challenge';
+} & SessionSpellingChallengeExerciseV3) | ({
+    exercise_type: 'scenario_choice';
+} & SessionScenarioChoiceExerciseV3) | ({
+    exercise_type: 'speak_line';
+} & SessionSpeakLineExerciseV3) | ({
+    exercise_type: 'pending';
+} & SessionPlaceholderExerciseV3);
+
+export type SessionFillInTheBlankExerciseV3 = {
     answer_form?: SessionAnswerFormV3;
-    answer_html?: string;
-    answer_is_support_text?: boolean;
-    audio_text?: string;
-    audio_url?: string;
     cache_entry_id?: string;
     content_ref?: SessionContentRefV3;
     context_hint?: string;
-    correct_answer?: unknown;
+    correct_answer: string;
     difficulty?: number;
     error_pattern_tag?: string;
-    example?: SessionFlashcardExampleV3;
     exercise_id: string;
-    exercise_type: string;
+    exercise_type: 'fill_in_the_blank';
     explanation?: string;
-    explanation_html?: string;
-    explanation_is_example?: boolean;
-    fact?: string;
     generation_job_id?: string;
     generation_model?: string;
     generation_provenance?: SessionGenerationProvenanceV3;
-    hint?: string;
-    image_url?: string;
     is_placeholder: boolean;
     item_id_fk?: string;
-    item_type_fk?: string;
-    line_text?: string;
+    item_type_fk?: 'BaseWord' | 'GrammarConcept';
     objective_id?: string;
     option_feedback?: {
         [key: string]: string;
     };
-    option_kind?: string;
-    options?: Array<unknown>;
-    phrase_options?: Array<string>;
-    planned_exercise_type?: string;
+    options?: Array<string>;
     prompt: string;
     prompt_version?: string;
     quality_score?: number;
-    question?: string;
-    replay_limit?: number;
-    scenario_description?: string;
-    scenario_image_hint?: string;
-    scrambled_words?: Array<SessionWordScrambleItemV3>;
     section_index?: number;
     section_key?: string;
-    sentence?: string;
-    sentence_with_blank?: string;
-    source_language?: string;
-    source_text?: string;
-    source_type?: string;
+    sentence_with_blank: string;
+    source_type?: 'llm' | 'cache' | 'rule_based' | 'database' | 'repository';
     state: SessionExerciseStateV3;
-    target_items?: Array<{
-        [key: string]: string;
-    }>;
-    target_language?: string;
-    translation_prompt?: string;
     validation_signature?: string;
 };
 
@@ -13071,10 +13245,79 @@ export type SessionFlashcardExampleV3 = {
     translation: string;
 };
 
+export type SessionFlashcardExerciseV3 = {
+    answer_html?: string;
+    answer_is_support_text: boolean;
+    cache_entry_id?: string;
+    content_ref?: SessionContentRefV3;
+    context_hint?: string;
+    correct_answer: string;
+    difficulty?: number;
+    error_pattern_tag?: string;
+    example?: SessionFlashcardExampleV3;
+    exercise_id: string;
+    exercise_type: 'flashcard';
+    explanation?: string;
+    explanation_html?: string;
+    explanation_is_example: boolean;
+    fact?: string;
+    generation_job_id?: string;
+    generation_model?: string;
+    generation_provenance?: SessionGenerationProvenanceV3;
+    image_url?: string;
+    is_placeholder: boolean;
+    item_id_fk?: string;
+    item_type_fk?: 'BaseWord' | 'GrammarConcept';
+    objective_id?: string;
+    option_feedback?: {
+        [key: string]: string;
+    };
+    prompt: string;
+    prompt_version?: string;
+    quality_score?: number;
+    section_index?: number;
+    section_key?: string;
+    source_type?: 'llm' | 'cache' | 'rule_based' | 'database' | 'repository';
+    state: SessionExerciseStateV3;
+    validation_signature?: string;
+};
+
 export type SessionGenerationProvenanceV3 = {
     initial_model: string;
     repair_model?: string;
-    repair_scope: string;
+    repair_scope: 'none' | 'explanation' | 'full';
+};
+
+export type SessionIdentifyConceptExerciseV3 = {
+    cache_entry_id?: string;
+    content_ref?: SessionContentRefV3;
+    context_hint?: string;
+    correct_answer: string;
+    difficulty?: number;
+    error_pattern_tag?: string;
+    exercise_id: string;
+    exercise_type: 'identify_the_concept';
+    explanation?: string;
+    generation_job_id?: string;
+    generation_model?: string;
+    generation_provenance?: SessionGenerationProvenanceV3;
+    is_placeholder: boolean;
+    item_id_fk?: string;
+    item_type_fk?: 'BaseWord' | 'GrammarConcept';
+    objective_id?: string;
+    option_feedback?: {
+        [key: string]: string;
+    };
+    options: Array<SessionConceptOptionV3>;
+    prompt: string;
+    prompt_version?: string;
+    quality_score?: number;
+    section_index?: number;
+    section_key?: string;
+    sentence: string;
+    source_type?: 'llm' | 'cache' | 'rule_based' | 'database' | 'repository';
+    state: SessionExerciseStateV3;
+    validation_signature?: string;
 };
 
 export type SessionLearningObjectiveV3 = {
@@ -13087,7 +13330,7 @@ export type SessionLearningObjectiveV3 = {
     localized_support_locale: string;
     localized_support_text: string;
     objective_id: string;
-    objective_type: string;
+    objective_type: 'introduce' | 'reinforce' | 'master' | 'review';
     proficiency?: number;
     reason: string;
     recent_error_count: number;
@@ -13096,13 +13339,113 @@ export type SessionLearningObjectiveV3 = {
     support_language_code: string;
     support_text: string;
     target_item_id: string;
-    target_item_type: string;
+    target_item_type: 'BaseWord' | 'GrammarConcept';
+};
+
+export type SessionListeningComprehensionExerciseV3 = {
+    audio_text: string;
+    audio_url?: string;
+    cache_entry_id?: string;
+    content_ref?: SessionContentRefV3;
+    context_hint?: string;
+    correct_answer: string;
+    difficulty?: number;
+    error_pattern_tag?: string;
+    exercise_id: string;
+    exercise_type: 'listening_comprehension';
+    explanation?: string;
+    generation_job_id?: string;
+    generation_model?: string;
+    generation_provenance?: SessionGenerationProvenanceV3;
+    is_placeholder: boolean;
+    item_id_fk?: string;
+    item_type_fk?: 'BaseWord' | 'GrammarConcept';
+    objective_id?: string;
+    option_feedback?: {
+        [key: string]: string;
+    };
+    option_kind: 'meaning' | 'word';
+    options: Array<SessionChoiceOptionV3>;
+    prompt: string;
+    prompt_version?: string;
+    quality_score?: number;
+    question: string;
+    replay_limit: number;
+    section_index?: number;
+    section_key?: string;
+    source_type?: 'llm' | 'cache' | 'rule_based' | 'database' | 'repository';
+    state: SessionExerciseStateV3;
+    validation_signature?: string;
+};
+
+export type SessionMultipleChoiceTranslationExerciseV3 = {
+    cache_entry_id?: string;
+    content_ref?: SessionContentRefV3;
+    context_hint?: string;
+    correct_answer: string;
+    difficulty?: number;
+    error_pattern_tag?: string;
+    exercise_id: string;
+    exercise_type: 'multiple_choice_translation';
+    explanation?: string;
+    generation_job_id?: string;
+    generation_model?: string;
+    generation_provenance?: SessionGenerationProvenanceV3;
+    is_placeholder: boolean;
+    item_id_fk?: string;
+    item_type_fk?: 'BaseWord' | 'GrammarConcept';
+    objective_id?: string;
+    option_feedback?: {
+        [key: string]: string;
+    };
+    options: Array<SessionChoiceOptionV3>;
+    prompt: string;
+    prompt_version?: string;
+    quality_score?: number;
+    section_index?: number;
+    section_key?: string;
+    source_language: string;
+    source_text: string;
+    source_type?: 'llm' | 'cache' | 'rule_based' | 'database' | 'repository';
+    state: SessionExerciseStateV3;
+    target_language: string;
+    validation_signature?: string;
 };
 
 export type SessionOriginV3 = {
     entry_point?: string;
     source_session_id?: string;
     source_session_mode?: string;
+};
+
+export type SessionPlaceholderExerciseV3 = {
+    cache_entry_id?: string;
+    content_ref?: SessionContentRefV3;
+    context_hint?: string;
+    difficulty?: number;
+    error_pattern_tag?: string;
+    exercise_id: string;
+    exercise_type: 'pending';
+    explanation?: string;
+    generation_job_id?: string;
+    generation_model?: string;
+    generation_provenance?: SessionGenerationProvenanceV3;
+    is_placeholder: boolean;
+    item_id_fk?: string;
+    item_type_fk?: 'BaseWord' | 'GrammarConcept';
+    objective_id?: string;
+    option_feedback?: {
+        [key: string]: string;
+    };
+    planned_exercise_type?: string;
+    prompt: string;
+    prompt_version?: string;
+    quality_score?: number;
+    section_index?: number;
+    section_key?: string;
+    source_type?: 'llm' | 'cache' | 'rule_based' | 'database' | 'repository';
+    state: SessionExerciseStateV3;
+    validation_signature?: string;
 };
 
 export type SessionProgressSummaryV3 = {
@@ -13139,6 +13482,43 @@ export type SessionResumeStateV3 = {
     total_exercises: number;
 };
 
+export type SessionScenarioChoiceExerciseV3 = {
+    cache_entry_id?: string;
+    content_ref?: SessionContentRefV3;
+    context_hint?: string;
+    correct_answer: string;
+    difficulty?: number;
+    error_pattern_tag?: string;
+    exercise_id: string;
+    exercise_type: 'scenario_choice';
+    explanation?: string;
+    generation_job_id?: string;
+    generation_model?: string;
+    generation_provenance?: SessionGenerationProvenanceV3;
+    is_placeholder: boolean;
+    item_id_fk?: string;
+    item_type_fk?: 'BaseWord' | 'GrammarConcept';
+    objective_id?: string;
+    option_feedback?: {
+        [key: string]: string;
+    };
+    phrase_options: Array<string>;
+    prompt: string;
+    prompt_version?: string;
+    quality_score?: number;
+    scenario_description: string;
+    section_index?: number;
+    section_key?: string;
+    source_type?: 'llm' | 'cache' | 'rule_based' | 'database' | 'repository';
+    state: SessionExerciseStateV3;
+    validation_signature?: string;
+};
+
+export type SessionScenarioOptionV3 = {
+    id: string;
+    scenario_name: string;
+};
+
 export type SessionSectionV3 = {
     bonus_xp: number;
     exercises: Array<SessionExerciseV3>;
@@ -13155,11 +13535,112 @@ export type SessionSectionV3 = {
     xp_multiplier: number;
 };
 
+export type SessionSentenceConstructionExerciseV3 = {
+    accepted_answers: Array<string>;
+    cache_entry_id?: string;
+    content_ref?: SessionContentRefV3;
+    context_hint?: string;
+    correct_answer: string;
+    difficulty?: number;
+    error_pattern_tag?: string;
+    exercise_id: string;
+    exercise_type: 'sentence_construction';
+    explanation?: string;
+    generation_job_id?: string;
+    generation_model?: string;
+    generation_provenance?: SessionGenerationProvenanceV3;
+    is_placeholder: boolean;
+    item_id_fk?: string;
+    item_type_fk?: 'BaseWord' | 'GrammarConcept';
+    objective_id?: string;
+    option_feedback?: {
+        [key: string]: string;
+    };
+    prompt: string;
+    prompt_version?: string;
+    quality_score?: number;
+    scrambled_words: Array<SessionWordScrambleItemV3>;
+    section_index?: number;
+    section_key?: string;
+    source_type?: 'llm' | 'cache' | 'rule_based' | 'database' | 'repository';
+    state: SessionExerciseStateV3;
+    translation_prompt?: string;
+    validation_signature?: string;
+};
+
+export type SessionSpeakLineExerciseV3 = {
+    audio_text: string;
+    audio_url?: string;
+    cache_entry_id?: string;
+    content_ref?: SessionContentRefV3;
+    context_hint?: string;
+    correct_answer: string;
+    difficulty?: number;
+    error_pattern_tag?: string;
+    exercise_id: string;
+    exercise_type: 'speak_line';
+    explanation?: string;
+    generation_job_id?: string;
+    generation_model?: string;
+    generation_provenance?: SessionGenerationProvenanceV3;
+    is_placeholder: boolean;
+    item_id_fk?: string;
+    item_type_fk?: 'BaseWord' | 'GrammarConcept';
+    line_text: string;
+    objective_id?: string;
+    option_feedback?: {
+        [key: string]: string;
+    };
+    prompt: string;
+    prompt_version?: string;
+    quality_score?: number;
+    section_index?: number;
+    section_key?: string;
+    source_type?: 'llm' | 'cache' | 'rule_based' | 'database' | 'repository';
+    state: SessionExerciseStateV3;
+    translation_prompt: string;
+    validation_signature?: string;
+};
+
+export type SessionSpellingChallengeExerciseV3 = {
+    accept_typos: boolean;
+    audio_text: string;
+    audio_url?: string;
+    cache_entry_id?: string;
+    content_ref?: SessionContentRefV3;
+    context_hint?: string;
+    correct_answer: string;
+    difficulty?: number;
+    error_pattern_tag?: string;
+    exercise_id: string;
+    exercise_type: 'spelling_challenge';
+    explanation?: string;
+    generation_job_id?: string;
+    generation_model?: string;
+    generation_provenance?: SessionGenerationProvenanceV3;
+    hint: string;
+    is_placeholder: boolean;
+    item_id_fk?: string;
+    item_type_fk?: 'BaseWord' | 'GrammarConcept';
+    objective_id?: string;
+    option_feedback?: {
+        [key: string]: string;
+    };
+    prompt: string;
+    prompt_version?: string;
+    quality_score?: number;
+    section_index?: number;
+    section_key?: string;
+    source_type?: 'llm' | 'cache' | 'rule_based' | 'database' | 'repository';
+    state: SessionExerciseStateV3;
+    validation_signature?: string;
+};
+
 export type SessionStageV3 = {
     exercise_ids: Array<string>;
     objective_ids: Array<string>;
     stage_key: string;
-    status: string;
+    status: 'completed' | 'current' | 'upcoming';
     subtitle?: string;
     title: string;
 };
@@ -13173,6 +13654,12 @@ export type SessionSummary = {
     speaking_ratio: number;
     state: string;
     user_message_count: number;
+};
+
+export type SessionTargetItemV3 = {
+    id: string;
+    support_text: string;
+    text: string;
 };
 
 export type SessionThemeV3 = {
@@ -13190,6 +13677,10 @@ export type SessionWordScrambleItemV3 = {
 
 export type SetAccountClassRequest = {
     account_class?: string;
+};
+
+export type SetActiveTrackRequest = {
+    track_id: string;
 };
 
 export type SetDynamicTranslationStatusRequest = {
@@ -13327,6 +13818,18 @@ export type SingletonAdminContentListResponse = {
 
 export type SingletonAdminContentSyncResponse = {
     data: AdminContentSyncResponse;
+};
+
+export type SingletonAdminDigestSettings = {
+    data: AdminDigestSettings;
+};
+
+export type SingletonAdminDigestTestResult = {
+    data: AdminDigestTestResult;
+};
+
+export type SingletonAdminInboxDigest = {
+    data: AdminInboxDigest;
 };
 
 export type SingletonAllFeatureLimitsResponse = {
@@ -14065,6 +14568,10 @@ export type SingletonFeedbackMessageCms = {
 
 export type SingletonFeedbackMessageList = {
     data: FeedbackMessageList;
+};
+
+export type SingletonFeedbackMessageUserService = {
+    data: FeedbackMessageUserService;
 };
 
 export type SingletonFeedbackReplyDraft = {
@@ -14877,6 +15384,10 @@ export type SingletonRestoreAccessResponseUserService = {
 
 export type SingletonRestoreSubscriptionResponse = {
     data: RestoreSubscriptionResponse;
+};
+
+export type SingletonResumeSessionResponse = {
+    data: ResumeSessionResponse;
 };
 
 export type SingletonResumeSubscriptionResponse = {
@@ -18053,7 +18564,7 @@ export type TrackRoadmapEntryV3 = {
     description?: string;
     done_count?: number;
     gloss?: string;
-    kind?: 'reading' | 'text' | 'scene';
+    kind?: string;
     lesson_id: string;
     optional?: boolean;
     order_index: number;
@@ -18228,6 +18739,20 @@ export type TransactionHistoryResponseUserService = {
 };
 
 export type TranscriptResponse = {
+    evaluation?: {
+        [key: string]: unknown;
+    };
+    evaluation_progress?: ConversationEvaluationProgress;
+    events?: Array<{
+        [key: string]: unknown;
+    }>;
+    has_evaluation: boolean;
+    has_transcript: boolean;
+    srt?: string;
+    status: 'pending' | 'evaluating' | 'ready';
+};
+
+export type TranscriptResponseConvo = {
     evaluation?: {
         [key: string]: unknown;
     };
@@ -18418,7 +18943,7 @@ export type TunableField = {
 };
 
 export type UnpauseSessionResponse = {
-    daily_remaining_sec?: number;
+    daily_remaining_sec: number | null;
     state: string;
     unlimited: boolean;
 };
@@ -19073,7 +19598,7 @@ export type WebCampaignOffer = {
 };
 
 export type WebCampaignOffers = {
-    ends_at?: string;
+    ends_at: string | null;
     kind: string;
     offers: Array<WebCampaignOffer>;
     title: string;
@@ -19254,6 +19779,13 @@ export type WordReadingResponse = {
     language_code: string;
 };
 
+export type WritingCheckRequest = {
+    item_ids?: Array<string>;
+    rewrite?: boolean;
+    situation?: string;
+    text: string;
+};
+
 export type WritingCheckResponse = {
     checks_left_today: number;
     good: string;
@@ -19288,6 +19820,10 @@ export type WritingTask = {
     message: string;
     sentences: number;
     situation: string;
+};
+
+export type WritingTaskRequest = {
+    item_ids?: Array<string>;
 };
 
 export type WritingTaskResponse = {
@@ -20672,12 +21208,10 @@ export type PatchAdminApiV3FeedbackFeaturesFeatureIdCategoryError = PatchAdminAp
 
 export type PatchAdminApiV3FeedbackFeaturesFeatureIdCategoryResponses = {
     /**
-     * No Content
+     * Success (schema upstream-owned)
      */
-    204: void;
+    200: unknown;
 };
-
-export type PatchAdminApiV3FeedbackFeaturesFeatureIdCategoryResponse = PatchAdminApiV3FeedbackFeaturesFeatureIdCategoryResponses[keyof PatchAdminApiV3FeedbackFeaturesFeatureIdCategoryResponses];
 
 export type PutAdminApiV3FeedbackFeaturesFeatureIdCategoryData = {
     body: UpdateFeatureCategoryRequest;
@@ -20795,12 +21329,10 @@ export type PatchAdminApiV3FeedbackFeaturesFeatureIdPrivacyError = PatchAdminApi
 
 export type PatchAdminApiV3FeedbackFeaturesFeatureIdPrivacyResponses = {
     /**
-     * No Content
+     * Success (schema upstream-owned)
      */
-    204: void;
+    200: unknown;
 };
-
-export type PatchAdminApiV3FeedbackFeaturesFeatureIdPrivacyResponse = PatchAdminApiV3FeedbackFeaturesFeatureIdPrivacyResponses[keyof PatchAdminApiV3FeedbackFeaturesFeatureIdPrivacyResponses];
 
 export type PutAdminApiV3FeedbackFeaturesFeatureIdPrivacyData = {
     body: UpdateFeaturePrivacyRequest;
@@ -20871,12 +21403,10 @@ export type PatchAdminApiV3FeedbackFeaturesFeatureIdStatusError = PatchAdminApiV
 
 export type PatchAdminApiV3FeedbackFeaturesFeatureIdStatusResponses = {
     /**
-     * No Content
+     * Success (schema upstream-owned)
      */
-    204: void;
+    200: unknown;
 };
-
-export type PatchAdminApiV3FeedbackFeaturesFeatureIdStatusResponse = PatchAdminApiV3FeedbackFeaturesFeatureIdStatusResponses[keyof PatchAdminApiV3FeedbackFeaturesFeatureIdStatusResponses];
 
 export type PutAdminApiV3FeedbackFeaturesFeatureIdStatusData = {
     body: UpdateFeatureStatusRequest;
@@ -25927,7 +26457,7 @@ export type GetApiV3AchievementsDefinitionsData = {
     path?: never;
     query?: {
         /**
-         * If true (default), only definitions whose flag is active
+         * When true, only return active achievement definitions.
          */
         active_only?: boolean;
     };
@@ -25955,7 +26485,7 @@ export type GetApiV3AchievementsDefinitionsResponses = {
     /**
      * Success
      */
-    200: SingletonAchievementDefinitionList;
+    200: SingletonAchievementDefinitionsResponse;
 };
 
 export type GetApiV3AchievementsDefinitionsResponse = GetApiV3AchievementsDefinitionsResponses[keyof GetApiV3AchievementsDefinitionsResponses];
@@ -26727,6 +27257,150 @@ export type PostApiV3AdminExercisesVariantsResyncResponses = {
 };
 
 export type PostApiV3AdminExercisesVariantsResyncResponse = PostApiV3AdminExercisesVariantsResyncResponses[keyof PostApiV3AdminExercisesVariantsResyncResponses];
+
+export type GetApiV3AdminInboxDigestData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v3/admin/inbox/digest';
+};
+
+export type GetApiV3AdminInboxDigestErrors = {
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    400: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    401: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    500: CanonicalError;
+};
+
+export type GetApiV3AdminInboxDigestError = GetApiV3AdminInboxDigestErrors[keyof GetApiV3AdminInboxDigestErrors];
+
+export type GetApiV3AdminInboxDigestResponses = {
+    /**
+     * Success
+     */
+    200: SingletonAdminInboxDigest;
+};
+
+export type GetApiV3AdminInboxDigestResponse = GetApiV3AdminInboxDigestResponses[keyof GetApiV3AdminInboxDigestResponses];
+
+export type GetApiV3AdminInboxDigestSubscriptionData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v3/admin/inbox/digest/subscription';
+};
+
+export type GetApiV3AdminInboxDigestSubscriptionErrors = {
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    400: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    401: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    500: CanonicalError;
+};
+
+export type GetApiV3AdminInboxDigestSubscriptionError = GetApiV3AdminInboxDigestSubscriptionErrors[keyof GetApiV3AdminInboxDigestSubscriptionErrors];
+
+export type GetApiV3AdminInboxDigestSubscriptionResponses = {
+    /**
+     * Success
+     */
+    200: SingletonAdminDigestSettings;
+};
+
+export type GetApiV3AdminInboxDigestSubscriptionResponse = GetApiV3AdminInboxDigestSubscriptionResponses[keyof GetApiV3AdminInboxDigestSubscriptionResponses];
+
+export type PutApiV3AdminInboxDigestSubscriptionData = {
+    body: AdminDigestSettingsRequest;
+    path?: never;
+    query?: never;
+    url: '/api/v3/admin/inbox/digest/subscription';
+};
+
+export type PutApiV3AdminInboxDigestSubscriptionErrors = {
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    400: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    401: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    403: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    500: CanonicalError;
+};
+
+export type PutApiV3AdminInboxDigestSubscriptionError = PutApiV3AdminInboxDigestSubscriptionErrors[keyof PutApiV3AdminInboxDigestSubscriptionErrors];
+
+export type PutApiV3AdminInboxDigestSubscriptionResponses = {
+    /**
+     * Success
+     */
+    200: SingletonAdminDigestSettings;
+};
+
+export type PutApiV3AdminInboxDigestSubscriptionResponse = PutApiV3AdminInboxDigestSubscriptionResponses[keyof PutApiV3AdminInboxDigestSubscriptionResponses];
+
+export type PostApiV3AdminInboxDigestTestData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v3/admin/inbox/digest/test';
+};
+
+export type PostApiV3AdminInboxDigestTestErrors = {
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    400: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    401: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    403: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    500: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    502: CanonicalError;
+};
+
+export type PostApiV3AdminInboxDigestTestError = PostApiV3AdminInboxDigestTestErrors[keyof PostApiV3AdminInboxDigestTestErrors];
+
+export type PostApiV3AdminInboxDigestTestResponses = {
+    /**
+     * Success
+     */
+    200: SingletonAdminDigestTestResult;
+};
+
+export type PostApiV3AdminInboxDigestTestResponse = PostApiV3AdminInboxDigestTestResponses[keyof PostApiV3AdminInboxDigestTestResponses];
 
 export type GetApiV3AdminLearnersSearchData = {
     body?: never;
@@ -27612,7 +28286,7 @@ export type GetApiV3ArticlesResponses = {
     /**
      * Success
      */
-    200: CursorPageArticleVersionContentService;
+    200: CursorPageArticleVersion;
 };
 
 export type GetApiV3ArticlesResponse = GetApiV3ArticlesResponses[keyof GetApiV3ArticlesResponses];
@@ -30540,12 +31214,10 @@ export type PostApiV3CommunicationsNotificationsAdminBroadcastError = PostApiV3C
 
 export type PostApiV3CommunicationsNotificationsAdminBroadcastResponses = {
     /**
-     * No Content
+     * Accepted
      */
-    204: void;
+    202: unknown;
 };
-
-export type PostApiV3CommunicationsNotificationsAdminBroadcastResponse = PostApiV3CommunicationsNotificationsAdminBroadcastResponses[keyof PostApiV3CommunicationsNotificationsAdminBroadcastResponses];
 
 export type PostApiV3CommunicationsNotificationsBroadcastData = {
     body: CommsSendNotificationRequest;
@@ -31474,9 +32146,9 @@ export type GetApiV3CommunicationsStatsChartData = {
     path?: never;
     query?: {
         /**
-         * Lookback window in hours (default 168 / 7 days)
+         * Lookback window in days (default 7, max 90)
          */
-        hours?: number;
+        days?: number;
     };
     url: '/api/v3/communications/stats/chart';
 };
@@ -33001,7 +33673,7 @@ export type PostApiV3ConversationsSessionsSessionIdDrillsResponses = {
     /**
      * Success
      */
-    200: SingletonConversationLooseResponse;
+    200: SingletonLearningSessionV3;
 };
 
 export type PostApiV3ConversationsSessionsSessionIdDrillsResponse = PostApiV3ConversationsSessionsSessionIdDrillsResponses[keyof PostApiV3ConversationsSessionsSessionIdDrillsResponses];
@@ -33191,7 +33863,7 @@ export type PostApiV3ConversationsSessionsSessionIdResumeResponses = {
     /**
      * Success
      */
-    200: SingletonConversationLooseResponse;
+    200: SingletonResumeSessionResponse;
 };
 
 export type PostApiV3ConversationsSessionsSessionIdResumeResponse = PostApiV3ConversationsSessionsSessionIdResumeResponses[keyof PostApiV3ConversationsSessionsSessionIdResumeResponses];
@@ -34091,7 +34763,7 @@ export type GetApiV3CurriculumUserTrackResponses = {
 export type GetApiV3CurriculumUserTrackResponse = GetApiV3CurriculumUserTrackResponses[keyof GetApiV3CurriculumUserTrackResponses];
 
 export type PutApiV3CurriculumUserTrackData = {
-    body?: never;
+    body: SetActiveTrackRequest;
     path?: never;
     query?: {
         /**
@@ -36581,7 +37253,7 @@ export type GetApiV3FeedResponses = {
     /**
      * Success
      */
-    200: CursorPageArticleVersionContentService;
+    200: CursorPageArticleVersion;
 };
 
 export type GetApiV3FeedResponse = GetApiV3FeedResponses[keyof GetApiV3FeedResponses];
@@ -37002,7 +37674,7 @@ export type DeleteApiV3FeedbackFeaturesFeatureIdVoteResponses = {
     /**
      * Success
      */
-    200: SingletonFeatureVoteResultUserService;
+    200: SingletonFeatureVoteResult;
 };
 
 export type DeleteApiV3FeedbackFeaturesFeatureIdVoteResponse = DeleteApiV3FeedbackFeaturesFeatureIdVoteResponses[keyof DeleteApiV3FeedbackFeaturesFeatureIdVoteResponses];
@@ -38040,21 +38712,21 @@ export type GetApiV3KielotvRecommendationsData = {
     path?: never;
     query?: {
         /**
-         * Filter recommendations by KieloTV format type.
+         * Opaque pagination cursor returned by the previous response.
          */
-        format_type?: string;
+        next_page_key?: string;
         /**
          * Maximum number of items per page. Handler default applies if omitted.
          */
         page_size?: number;
         /**
-         * Opaque pagination cursor returned by the previous response.
-         */
-        next_page_key?: string;
-        /**
-         * Localization target
+         * Two-letter ISO 639-1 code for translated UI strings (per ADR-006 §3.83).
          */
         support_language_code?: string;
+        /**
+         * daily-word | conversation | image-carousel
+         */
+        format_type?: string;
     };
     url: '/api/v3/kielotv/recommendations';
 };
@@ -38080,7 +38752,7 @@ export type GetApiV3KielotvRecommendationsResponses = {
     /**
      * Success
      */
-    200: VideoListPage;
+    200: KieloTvVideoListPage;
 };
 
 export type GetApiV3KielotvRecommendationsResponse = GetApiV3KielotvRecommendationsResponses[keyof GetApiV3KielotvRecommendationsResponses];
@@ -38090,6 +38762,10 @@ export type GetApiV3KielotvVideosData = {
     path?: never;
     query?: {
         /**
+         * Two-letter ISO 639-1 code for translated UI strings (per ADR-006 §3.83).
+         */
+        support_language_code?: string;
+        /**
          * Maximum number of items per page. Handler default applies if omitted.
          */
         page_size?: number;
@@ -38098,17 +38774,9 @@ export type GetApiV3KielotvVideosData = {
          */
         next_page_key?: string;
         /**
-         * short_clip | long_form | carousel
+         * daily-word | conversation | image-carousel
          */
         format_type?: string;
-        /**
-         * Title search query
-         */
-        search?: string;
-        /**
-         * Localization target
-         */
-        support_language_code?: string;
         /**
          * Minimum video duration in seconds.
          */
@@ -38117,6 +38785,10 @@ export type GetApiV3KielotvVideosData = {
          * Maximum video duration in seconds.
          */
         max_duration?: number;
+        /**
+         * Title search query
+         */
+        search?: string;
     };
     url: '/api/v3/kielotv/videos';
 };
@@ -38142,7 +38814,7 @@ export type GetApiV3KielotvVideosResponses = {
     /**
      * Success
      */
-    200: VideoListPage;
+    200: KieloTvVideoListPage;
 };
 
 export type GetApiV3KielotvVideosResponse = GetApiV3KielotvVideosResponses[keyof GetApiV3KielotvVideosResponses];
@@ -38157,13 +38829,13 @@ export type GetApiV3KielotvVideosVideoIdData = {
     };
     query?: {
         /**
-         * lesson = don't consume the KTV daily feature limit
-         */
-        context?: string;
-        /**
          * Two-letter ISO 639-1 code for translated UI strings (per ADR-006 §3.83).
          */
         support_language_code?: string;
+        /**
+         * lesson = don't consume the KTV daily feature limit
+         */
+        context?: string;
     };
     url: '/api/v3/kielotv/videos/{video_id}';
 };
@@ -38189,7 +38861,7 @@ export type GetApiV3KielotvVideosVideoIdResponses = {
     /**
      * Success
      */
-    200: SingletonVideo;
+    200: SingletonKieloTvVideo;
 };
 
 export type GetApiV3KielotvVideosVideoIdResponse = GetApiV3KielotvVideosVideoIdResponses[keyof GetApiV3KielotvVideosVideoIdResponses];
@@ -38204,21 +38876,21 @@ export type GetApiV3KielotvVideosVideoIdCaptionsData = {
     };
     query?: {
         /**
-         * Legacy alias for support_language_code on KieloTV localized assets.
-         */
-        locale?: string;
-        /**
-         * Pass picks to add the learner's words to learn in this video as picks, placed in cues. Without it the response is unchanged.
-         */
-        include?: string;
-        /**
          * Two-letter ISO 639-1 code for translated UI strings (per ADR-006 §3.83).
          */
         support_language_code?: string;
         /**
+         * Legacy compatibility parameter. Caption variant selector (learning-language code, NOT support language).
+         */
+        locale?: string;
+        /**
          * 1 = answer within a short wait; cues not translated yet keep their source text and prepared.pending is set, the app asks again.
          */
         captions_async?: string;
+        /**
+         * Pass picks to add the learner's words to learn in this video as picks, placed in cues. Not cached.
+         */
+        include?: string;
     };
     url: '/api/v3/kielotv/videos/{video_id}/captions';
 };
@@ -38244,7 +38916,7 @@ export type GetApiV3KielotvVideosVideoIdCaptionsResponses = {
     /**
      * Success
      */
-    200: SingletonCaptions;
+    200: SingletonKieloTvCaptions;
 };
 
 export type GetApiV3KielotvVideosVideoIdCaptionsResponse = GetApiV3KielotvVideosVideoIdCaptionsResponses[keyof GetApiV3KielotvVideosVideoIdCaptionsResponses];
@@ -38287,7 +38959,7 @@ export type GetApiV3KielotvVideosVideoIdLocalesResponses = {
     /**
      * Success
      */
-    200: SingletonAvailableLocales;
+    200: SingletonKieloTvAvailableLocales;
 };
 
 export type GetApiV3KielotvVideosVideoIdLocalesResponse = GetApiV3KielotvVideosVideoIdLocalesResponses[keyof GetApiV3KielotvVideosVideoIdLocalesResponses];
@@ -38302,13 +38974,13 @@ export type GetApiV3KielotvVideosVideoIdMindmapData = {
     };
     query?: {
         /**
-         * Legacy alias for support_language_code on KieloTV localized assets.
-         */
-        locale?: string;
-        /**
          * Two-letter ISO 639-1 code for translated UI strings (per ADR-006 §3.83).
          */
         support_language_code?: string;
+        /**
+         * Legacy compatibility parameter. Mindmap variant selector (learning-language code, NOT support language).
+         */
+        locale?: string;
     };
     url: '/api/v3/kielotv/videos/{video_id}/mindmap';
 };
@@ -38334,7 +39006,7 @@ export type GetApiV3KielotvVideosVideoIdMindmapResponses = {
     /**
      * Success
      */
-    200: SingletonMindmap;
+    200: SingletonKieloTvMindmap;
 };
 
 export type GetApiV3KielotvVideosVideoIdMindmapResponse = GetApiV3KielotvVideosVideoIdMindmapResponses[keyof GetApiV3KielotvVideosVideoIdMindmapResponses];
@@ -42187,7 +42859,7 @@ export type GetApiV3LocalizationBundlesNamespaceLangData = {
     body?: never;
     path: {
         /**
-         * Bundle namespace name
+         * Bundle namespace (e.g. mobile.home, mobile.auth)
          */
         namespace: string;
         /**
@@ -42220,7 +42892,7 @@ export type GetApiV3LocalizationBundlesNamespaceLangResponses = {
     /**
      * Success
      */
-    200: SingletonTranslationBundleCms;
+    200: SingletonTranslationBundle;
 };
 
 export type GetApiV3LocalizationBundlesNamespaceLangResponse = GetApiV3LocalizationBundlesNamespaceLangResponses[keyof GetApiV3LocalizationBundlesNamespaceLangResponses];
@@ -43036,7 +43708,7 @@ export type GetApiV3LocalizationLanguagesResponses = {
     /**
      * Success
      */
-    200: SingletonLanguageList;
+    200: SingletonLocalizationLanguageList;
 };
 
 export type GetApiV3LocalizationLanguagesResponse = GetApiV3LocalizationLanguagesResponses[keyof GetApiV3LocalizationLanguagesResponses];
@@ -44225,7 +44897,7 @@ export type GetApiV3MeChangesStreamResponses = {
 export type GetApiV3MeChangesStreamResponse = GetApiV3MeChangesStreamResponses[keyof GetApiV3MeChangesStreamResponses];
 
 export type PostApiV3MeClaimEmailData = {
-    body?: never;
+    body: ClaimEmailRequest;
     path?: never;
     query?: never;
     url: '/api/v3/me/claim/email';
@@ -44252,13 +44924,13 @@ export type PostApiV3MeClaimEmailResponses = {
     /**
      * Success
      */
-    200: SingletonTokenResponse;
+    200: SingletonLoginResponse;
 };
 
 export type PostApiV3MeClaimEmailResponse = PostApiV3MeClaimEmailResponses[keyof PostApiV3MeClaimEmailResponses];
 
 export type PostApiV3MeClaimSocialData = {
-    body?: never;
+    body: LoginSocialRequest;
     path?: never;
     query?: never;
     url: '/api/v3/me/claim/social';
@@ -44285,7 +44957,7 @@ export type PostApiV3MeClaimSocialResponses = {
     /**
      * Success
      */
-    200: SingletonTokenResponse;
+    200: SingletonLoginResponse;
 };
 
 export type PostApiV3MeClaimSocialResponse = PostApiV3MeClaimSocialResponses[keyof PostApiV3MeClaimSocialResponses];
@@ -44658,7 +45330,7 @@ export type GetApiV3MeEmailChangeResponses = {
     /**
      * Success
      */
-    200: SingletonEmailChangeStatusAuthService;
+    200: SingletonEmailChangeStatus;
 };
 
 export type GetApiV3MeEmailChangeResponse = GetApiV3MeEmailChangeResponses[keyof GetApiV3MeEmailChangeResponses];
@@ -44691,7 +45363,7 @@ export type PostApiV3MeEmailChangeResponses = {
     /**
      * Success
      */
-    200: SingletonEmailChangePendingAuthService;
+    200: SingletonEmailChangePending;
 };
 
 export type PostApiV3MeEmailChangeResponse = PostApiV3MeEmailChangeResponses[keyof PostApiV3MeEmailChangeResponses];
@@ -44724,7 +45396,7 @@ export type PostApiV3MeEmailChangeConfirmResponses = {
     /**
      * Success
      */
-    200: SingletonTokenResponse;
+    200: SingletonLoginResponse;
 };
 
 export type PostApiV3MeEmailChangeConfirmResponse = PostApiV3MeEmailChangeConfirmResponses[keyof PostApiV3MeEmailChangeConfirmResponses];
@@ -45293,7 +45965,7 @@ export type PostApiV3MeLogoutResponses = {
 export type PostApiV3MeLogoutResponse = PostApiV3MeLogoutResponses[keyof PostApiV3MeLogoutResponses];
 
 export type PostApiV3MeMergeGuestData = {
-    body: MergeGuestRequestAuthService;
+    body: MergeGuestRequest;
     path?: never;
     query?: never;
     url: '/api/v3/me/merge-guest';
@@ -45318,9 +45990,9 @@ export type PostApiV3MeMergeGuestError = PostApiV3MeMergeGuestErrors[keyof PostA
 
 export type PostApiV3MeMergeGuestResponses = {
     /**
-     * Success
+     * No Content
      */
-    200: SingletonGuestPlusMoveResponse;
+    204: void;
 };
 
 export type PostApiV3MeMergeGuestResponse = PostApiV3MeMergeGuestResponses[keyof PostApiV3MeMergeGuestResponses];
@@ -46131,7 +46803,7 @@ export type GetApiV3MeRecommendationsArticlesResponses = {
     /**
      * Success
      */
-    200: CursorPageArticleVersion;
+    200: CursorPageArticleListItem;
 };
 
 export type GetApiV3MeRecommendationsArticlesResponse = GetApiV3MeRecommendationsArticlesResponses[keyof GetApiV3MeRecommendationsArticlesResponses];
@@ -47061,7 +47733,7 @@ export type PostApiV3MeSignInLinkResponses = {
     /**
      * Success
      */
-    200: SingletonSignInLinkResponseAuthService;
+    200: SingletonSignInLinkResponse;
 };
 
 export type PostApiV3MeSignInLinkResponse = PostApiV3MeSignInLinkResponses[keyof PostApiV3MeSignInLinkResponses];
@@ -47464,13 +48136,13 @@ export type PostApiV3MeTransferCodeResponses = {
     /**
      * Success
      */
-    200: SingletonTransferCodeResponseAuthService;
+    200: SingletonTransferCodeResponse;
 };
 
 export type PostApiV3MeTransferCodeResponse = PostApiV3MeTransferCodeResponses[keyof PostApiV3MeTransferCodeResponses];
 
 export type PostApiV3MeWritingCheckData = {
-    body?: never;
+    body: WritingCheckRequest;
     path?: never;
     query?: never;
     url: '/api/v3/me/writing/check';
@@ -47511,7 +48183,7 @@ export type PostApiV3MeWritingCheckResponses = {
 export type PostApiV3MeWritingCheckResponse = PostApiV3MeWritingCheckResponses[keyof PostApiV3MeWritingCheckResponses];
 
 export type PostApiV3MeWritingTaskData = {
-    body?: never;
+    body: WritingTaskRequest;
     path?: never;
     query?: never;
     url: '/api/v3/me/writing/task';
@@ -47577,7 +48249,7 @@ export type GetApiV3MeWritingTodayResponses = {
 export type GetApiV3MeWritingTodayResponse = GetApiV3MeWritingTodayResponses[keyof GetApiV3MeWritingTodayResponses];
 
 export type PostApiV3MediaUploadUrlData = {
-    body: GenerateUploadUrlRequest;
+    body: GetUploadUrlRequest;
     path?: never;
     query?: never;
     url: '/api/v3/media/upload-url';
@@ -47604,7 +48276,7 @@ export type PostApiV3MediaUploadUrlResponses = {
     /**
      * Success
      */
-    200: SingletonGenerateUploadUrlResponse;
+    200: SingletonGetUploadUrlResponse;
 };
 
 export type PostApiV3MediaUploadUrlResponse = PostApiV3MediaUploadUrlResponses[keyof PostApiV3MediaUploadUrlResponses];
@@ -47642,7 +48314,7 @@ export type GetApiV3MediaMediaIdResponses = {
     /**
      * Success
      */
-    200: SingletonGetMediaResponse;
+    200: SingletonMediaMetadata;
 };
 
 export type GetApiV3MediaMediaIdResponse = GetApiV3MediaMediaIdResponses[keyof GetApiV3MediaMediaIdResponses];
@@ -47764,7 +48436,7 @@ export type GetApiV3NewsArticlesResponses = {
     /**
      * Success
      */
-    200: CursorPageArticleVersion;
+    200: CursorPageArticleListItem;
 };
 
 export type GetApiV3NewsArticlesResponse = GetApiV3NewsArticlesResponses[keyof GetApiV3NewsArticlesResponses];
@@ -49246,7 +49918,7 @@ export type GetApiV3ReadersCollectionsResponses = {
     /**
      * Success
      */
-    200: SingletonCollectionsResponse;
+    200: SingletonReaderCollectionsResponse;
 };
 
 export type GetApiV3ReadersCollectionsResponse = GetApiV3ReadersCollectionsResponses[keyof GetApiV3ReadersCollectionsResponses];
@@ -49289,7 +49961,7 @@ export type GetApiV3ReadersCollectionsSlugResponses = {
     /**
      * Success
      */
-    200: SingletonCollection;
+    200: ReaderCollection;
 };
 
 export type GetApiV3ReadersCollectionsSlugResponse = GetApiV3ReadersCollectionsSlugResponses[keyof GetApiV3ReadersCollectionsSlugResponses];
@@ -49332,7 +50004,7 @@ export type GetApiV3ReadersTextsContentEntryIdResponses = {
     /**
      * Success
      */
-    200: SingletonText;
+    200: SingletonReaderText;
 };
 
 export type GetApiV3ReadersTextsContentEntryIdResponse = GetApiV3ReadersTextsContentEntryIdResponses[keyof GetApiV3ReadersTextsContentEntryIdResponses];
@@ -50184,7 +50856,7 @@ export type GetApiV3RoadmapLessonsLessonIdResponses = {
     /**
      * Success
      */
-    200: SingletonRoadmapAdminLessonResponse;
+    200: SingletonRoadmapLessonDetailV3;
 };
 
 export type GetApiV3RoadmapLessonsLessonIdResponse = GetApiV3RoadmapLessonsLessonIdResponses[keyof GetApiV3RoadmapLessonsLessonIdResponses];
@@ -55084,12 +55756,10 @@ export type DeleteApiV3VoiceAgentsVoiceAgentIdError = DeleteApiV3VoiceAgentsVoic
 
 export type DeleteApiV3VoiceAgentsVoiceAgentIdResponses = {
     /**
-     * No Content
+     * Success (schema upstream-owned)
      */
-    204: void;
+    200: unknown;
 };
-
-export type DeleteApiV3VoiceAgentsVoiceAgentIdResponse = DeleteApiV3VoiceAgentsVoiceAgentIdResponses[keyof DeleteApiV3VoiceAgentsVoiceAgentIdResponses];
 
 export type GetApiV3VoiceAgentsVoiceAgentIdData = {
     body?: never;
@@ -57035,7 +57705,7 @@ export type GetSessionsSessionIdTranscriptResponses = {
     /**
      * Success
      */
-    200: TranscriptResponse;
+    200: TranscriptResponseConvo;
 };
 
 export type GetSessionsSessionIdTranscriptResponse = GetSessionsSessionIdTranscriptResponses[keyof GetSessionsSessionIdTranscriptResponses];
