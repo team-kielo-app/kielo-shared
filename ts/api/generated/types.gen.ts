@@ -10940,6 +10940,17 @@ export type PendingDeletionRow = {
     subject_user_id: string | null;
 };
 
+export type PendingRecording = {
+    candidate_id: string;
+    raw_media_id: string;
+    raw_mime: string;
+    term: string;
+};
+
+export type PendingRecordingList = {
+    items: Array<PendingRecording>;
+};
+
 export type PendingTransactionEntry = {
     amount: number;
     created_at: string;
@@ -11514,6 +11525,33 @@ export type PronunciationAggregateBody = {
     status: string;
 };
 
+export type PronunciationCandidate = {
+    attribution: string;
+    audio_sha256: string;
+    base_word_id: string;
+    created_at: string;
+    duration_ms: number | null;
+    id: string;
+    license: string;
+    license_url: string;
+    loudness_lufs: number | null;
+    media_url: string;
+    provider: string;
+    region: string;
+    score: number | null;
+    scorer_version: string;
+    scores: unknown;
+    snr_db: number | null;
+    source: string;
+    source_key: string;
+    source_url: string;
+    speaker: string;
+    status: string;
+    term: string;
+    updated_at: string;
+    voice: string;
+};
+
 export type PronunciationCandidateBody = {
     attribution: string;
     audio_sha256: string;
@@ -11533,6 +11571,11 @@ export type PronunciationCandidateBody = {
     speaker: string;
     term: string;
     voice: string;
+};
+
+export type PronunciationCandidateList = {
+    items: Array<PronunciationCandidate>;
+    next_after?: string;
 };
 
 export type PronunciationFetchLanguage = {
