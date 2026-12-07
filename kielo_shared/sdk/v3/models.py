@@ -475,6 +475,41 @@ class AdminInboxDigest(BaseModel):
     text: str
 
 
+class AdminSessionRefreshRequest(BaseModel):
+    push_token: str | None = None
+    refresh_token: str | None = None
+
+
+class AdminSessionTokens(BaseModel):
+    access_token: str
+    expires_in: int
+    refresh_token: str | None = None
+    token_type: str
+    user_id: UUID_aliased
+
+
+class AdminSignInEmailRequest(BaseModel):
+    email: str
+    password: str
+
+
+class AdminSignInGitHubConfig(BaseModel):
+    client_id: str
+    redirect_uri: str
+
+
+class AdminSignInGitHubRequest(BaseModel):
+    code: str
+    code_verifier: str
+
+
+class AdminSignInSocialRequest(BaseModel):
+    access_token: str
+    name: str | None = None
+    nonce: str | None = None
+    provider: str
+
+
 class AdoptSkip(BaseModel):
     field: str
     reason: str
@@ -1296,6 +1331,11 @@ class Status1(StrEnum):
     retired = "retired"
 
 
+class BaseWordEmbeddingsBatchResponse(BaseModel):
+    missing: list[str]
+    updated: int
+
+
 class BaseWordExample(BaseModel):
     text: str
     translation: str | None = None
@@ -1838,9 +1878,8 @@ class ClaimContentVersionForProcessingRequest(BaseModel):
     ttl_minutes: int
 
 
-class ClaimEmailRequest(BaseModel):
-    email: str
-    password: str
+class ClaimEmailRequest(AdminSignInEmailRequest):
+    pass
 
 
 class ClaimGuestRequest(BaseModel):
@@ -4610,6 +4649,10 @@ class DictionarySense(BaseModel):
     usage_notes_html: str | None = None
 
 
+class DictionarySensesUpsertResponse(BaseModel):
+    updated: int
+
+
 class DictionarySpokenForm(BaseModel):
     form: str
     kind: str
@@ -6155,14 +6198,12 @@ class GetUploadURLResponse(GenerateUploadURLResponse):
     pass
 
 
-class GitHubLoginConfigResponse(BaseModel):
-    client_id: str
-    redirect_uri: str
+class GitHubLoginConfigResponse(AdminSignInGitHubConfig):
+    pass
 
 
-class GitHubLoginRequest(BaseModel):
-    code: str
-    code_verifier: str
+class GitHubLoginRequest(AdminSignInGitHubRequest):
+    pass
 
 
 class GlobalOverride(BaseModel):
@@ -8897,7 +8938,7 @@ class LocalizationStatusKielolearnEngine(BaseModel):
     status: Status23 = Field(..., title="Status")
 
 
-class LoginRequest(ClaimEmailRequest):
+class LoginRequest(AdminSignInEmailRequest):
     pass
 
 
@@ -8917,9 +8958,8 @@ class LoginSocialRequest(BaseModel):
     provider: str
 
 
-class LogoutRequest(BaseModel):
-    push_token: str | None = None
-    refresh_token: str | None = None
+class LogoutRequest(AdminSessionRefreshRequest):
+    pass
 
 
 class LogoutRequestAuthService(BaseModel):
@@ -11908,7 +11948,7 @@ class RevokeAchievementResponse(BaseModel):
     revoked: bool
 
 
-class RevokeRequest(LogoutRequest):
+class RevokeRequest(AdminSessionRefreshRequest):
     pass
 
 
@@ -13440,6 +13480,14 @@ class SingletonAdminInboxDigest(BaseModel):
     data: AdminInboxDigest
 
 
+class SingletonAdminSessionTokens(BaseModel):
+    data: AdminSessionTokens
+
+
+class SingletonAdminSignInGitHubConfig(BaseModel):
+    data: AdminSignInGitHubConfig
+
+
 class SingletonAgentKey(BaseModel):
     data: AgentKey
 
@@ -13526,6 +13574,10 @@ class SingletonAwardAchievementResponse(BaseModel):
 
 class SingletonAwardAchievementResult(BaseModel):
     data: AwardAchievementResult
+
+
+class SingletonBaseWordEmbeddingsBatchResponse(BaseModel):
+    data: BaseWordEmbeddingsBatchResponse
 
 
 class SingletonBaseWordExamplesResponse(BaseModel):
@@ -13934,6 +13986,10 @@ class SingletonDictionaryBackfillEmptyMeaningsResponse(BaseModel):
 
 class SingletonDictionaryCacheInvalidation(BaseModel):
     data: DictionaryCacheInvalidation
+
+
+class SingletonDictionarySensesUpsertResponse(BaseModel):
+    data: DictionarySensesUpsertResponse
 
 
 class SingletonDynamicTranslation(BaseModel):
@@ -17446,12 +17502,8 @@ class TokenRefitSample(BaseModel):
     to: str
 
 
-class TokenResponse(BaseModel):
-    access_token: str
-    expires_in: int
-    refresh_token: str | None = None
-    token_type: str
-    user_id: UUID_aliased
+class TokenResponse(AdminSessionTokens):
+    pass
 
 
 class TopicListClusterResponse(BaseModel):
@@ -18771,6 +18823,10 @@ class WordDeckWithItemsResponse(BaseModel):
 
 
 class WordForm(DictionaryWordForm):
+    pass
+
+
+class WordFormsUpsertResponse(DictionarySensesUpsertResponse):
     pass
 
 
@@ -23556,6 +23612,10 @@ class SingletonWordDeckItemResponse(BaseModel):
 
 class SingletonWordDeckResponse(BaseModel):
     data: WordDeckResponse
+
+
+class SingletonWordFormsUpsertResponse(BaseModel):
+    data: WordFormsUpsertResponse
 
 
 class SingletonWordReadingResponse(BaseModel):
