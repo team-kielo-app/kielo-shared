@@ -6440,6 +6440,10 @@ class InAppNudgeKielolearnEngine(BaseModel):
     )
 
 
+class InAppNudgeResponse(BaseModel):
+    data: InAppNudge | None
+
+
 class InAppNudgeStateTransition(BaseModel):
     snoozed_until: AwareDatetime | None = None
     transition: str
@@ -13630,10 +13634,6 @@ class SingletonHintResponse(BaseModel):
     data: HintResponse
 
 
-class SingletonInAppNudge(BaseModel):
-    data: InAppNudge
-
-
 class SingletonIngestResponse(BaseModel):
     data: IngestResponse
 
@@ -13772,6 +13772,10 @@ class SingletonLLMModel(BaseModel):
 
 class SingletonLLMRoute(BaseModel):
     data: LLMRoute
+
+
+class SingletonLandingResponse(BaseModel):
+    data: LandingResponse
 
 
 class SingletonLaneRuleAuditResponse(BaseModel):
@@ -14088,6 +14092,10 @@ class SingletonPendingTransactionsResponse(BaseModel):
 
 class SingletonPlacementItemsV3(BaseModel):
     data: PlacementItemsV3
+
+
+class SingletonPost(BaseModel):
+    data: Post
 
 
 class SingletonPracticeAnswersResult(BaseModel):
@@ -19776,7 +19784,7 @@ class FeedbackMessage(BaseModel):
     created_at: str
     feedback_id: str
     id: str
-    media: FeedbackMessageMedia | None
+    media: FeedbackMessageMedia | None = None
     read_at: str | None
     sender_type: SenderType
 
@@ -21934,6 +21942,10 @@ class SingletonPaywallConfigUserService(BaseModel):
 
 class SingletonPlacementTestItemsResponse(BaseModel):
     data: PlacementTestItemsResponseKielolearnEngine
+
+
+class SingletonPostList(BaseModel):
+    data: PostList
 
 
 class SingletonProfileRun(BaseModel):

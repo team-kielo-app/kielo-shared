@@ -5979,7 +5979,7 @@ export const postApiV3MeHeartbeat = <ThrowOnError extends boolean = false>(optio
 /**
  * Get the highest-priority in-app nudge for the current context
  *
- * Returns at most one in-app nudge per (user, context). Server picks the highest-priority eligible nudge and records last_shown_at. Returns null (HTTP 200 with null body) when no nudge applies. Proxies to kielolearn-engine.
+ * Returns at most one in-app nudge per (user, context). Server picks the highest-priority eligible nudge and records last_shown_at. Returns {data: null} (HTTP 200) when no nudge applies. Proxies to kielolearn-engine.
  */
 export const getApiV3MeInAppNudges = <ThrowOnError extends boolean = false>(options: Options<GetApiV3MeInAppNudgesData, ThrowOnError>) => (options.client ?? client).get<GetApiV3MeInAppNudgesResponses, GetApiV3MeInAppNudgesErrors, ThrowOnError>({ url: '/api/v3/me/in-app-nudges', ...options });
 

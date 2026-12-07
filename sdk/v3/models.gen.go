@@ -11112,7 +11112,7 @@ type FeedbackMessage struct {
 	CreatedAt  string                    `json:"created_at"`
 	FeedbackId string                    `json:"feedback_id"`
 	Id         string                    `json:"id"`
-	Media      *FeedbackMessageMedia     `json:"media"`
+	Media      *FeedbackMessageMedia     `json:"media,omitempty"`
 	ReadAt     *string                   `json:"read_at"`
 	SenderType FeedbackMessageSenderType `json:"sender_type"`
 }
@@ -12335,6 +12335,11 @@ type InAppNudgeKielolearnEngine struct {
 	RequiredFeatureType *string `json:"required_feature_type"`
 }
 
+// InAppNudgeResponse defines model for InAppNudgeResponse.
+type InAppNudgeResponse struct {
+	Data *InAppNudge `json:"data"`
+}
+
 // InAppNudgeStateTransition defines model for InAppNudgeStateTransition.
 type InAppNudgeStateTransition struct {
 	SnoozedUntil *time.Time `json:"snoozed_until,omitempty"`
@@ -12732,8 +12737,8 @@ type KLearnArticleInjection struct {
 // KLearnArticleInjectionContentService defines model for KLearnArticleInjectionContentService.
 type KLearnArticleInjectionContentService struct {
 	Action           string                  `json:"action"`
-	BaseWordId       *NullUUID               `json:"base_word_id,omitempty"`
-	GrammarConceptId *NullUUID               `json:"grammar_concept_id,omitempty"`
+	BaseWordId       *NullUUID               `json:"base_word_id"`
+	GrammarConceptId *NullUUID               `json:"grammar_concept_id"`
 	ParagraphIndex   int                     `json:"paragraph_index"`
 	Payload          *map[string]interface{} `json:"payload,omitempty"`
 	SentenceIndex    *int                    `json:"sentence_index,omitempty"`
@@ -12767,7 +12772,7 @@ type KLearnExercise struct {
 	Explanation            *string                `json:"explanation,omitempty"`
 	ExplanationHtml        *string                `json:"explanation_html,omitempty"`
 	Hint                   *string                `json:"hint,omitempty"`
-	ItemIdFk               *NullUUID              `json:"item_id_fk,omitempty"`
+	ItemIdFk               *NullUUID              `json:"item_id_fk"`
 	ItemTypeFk             *string                `json:"item_type_fk,omitempty"`
 	Options                *interface{}           `json:"options,omitempty"`
 	PhraseOptions          *[]string              `json:"phrase_options,omitempty"`
@@ -23366,11 +23371,6 @@ type SingletonHubStatusResponse struct {
 	Data HubStatusResponse `json:"data"`
 }
 
-// SingletonInAppNudge defines model for SingletonInAppNudge.
-type SingletonInAppNudge struct {
-	Data InAppNudge `json:"data"`
-}
-
 // SingletonIngestResponse defines model for SingletonIngestResponse.
 type SingletonIngestResponse struct {
 	Data IngestResponse `json:"data"`
@@ -23639,6 +23639,11 @@ type SingletonLLMModel struct {
 // SingletonLLMRoute defines model for SingletonLLMRoute.
 type SingletonLLMRoute struct {
 	Data LLMRoute `json:"data"`
+}
+
+// SingletonLandingResponse defines model for SingletonLandingResponse.
+type SingletonLandingResponse struct {
+	Data LandingResponse `json:"data"`
 }
 
 // SingletonLaneRuleAuditResponse defines model for SingletonLaneRuleAuditResponse.
@@ -24212,6 +24217,16 @@ type SingletonPlacementItemsV3 struct {
 // SingletonPlacementTestItemsResponse defines model for SingletonPlacementTestItemsResponse.
 type SingletonPlacementTestItemsResponse struct {
 	Data PlacementTestItemsResponseKielolearnEngine `json:"data"`
+}
+
+// SingletonPost defines model for SingletonPost.
+type SingletonPost struct {
+	Data Post `json:"data"`
+}
+
+// SingletonPostList defines model for SingletonPostList.
+type SingletonPostList struct {
+	Data PostList `json:"data"`
 }
 
 // SingletonPracticeAnswersResult defines model for SingletonPracticeAnswersResult.

@@ -6586,7 +6586,7 @@ export type FeedbackMessage = {
     created_at: string;
     feedback_id: string;
     id: string;
-    media: FeedbackMessageMedia | null;
+    media?: FeedbackMessageMedia;
     read_at: string | null;
     sender_type: 'user' | 'admin';
 };
@@ -7396,6 +7396,10 @@ export type InAppNudge = {
     required_feature_type?: string;
 };
 
+export type InAppNudgeResponse = {
+    data: InAppNudge | null;
+};
+
 export type InAppNudgeStateTransition = {
     snoozed_until?: string;
     transition: string;
@@ -7650,8 +7654,8 @@ export type KLearnArticleInjection = {
 
 export type KLearnArticleInjectionContentService = {
     action: string;
-    base_word_id?: NullUuid;
-    grammar_concept_id?: NullUuid;
+    base_word_id?: NullUuid | null;
+    grammar_concept_id?: NullUuid | null;
     paragraph_index: number;
     payload?: {
         [key: string]: unknown;
@@ -7685,7 +7689,7 @@ export type KLearnExercise = {
     explanation?: string;
     explanation_html?: string;
     hint?: string;
-    item_id_fk?: NullUuid;
+    item_id_fk?: NullUuid | null;
     item_type_fk?: string;
     options?: unknown;
     phrase_options?: Array<string>;
@@ -15298,10 +15302,6 @@ export type SingletonHintResponse = {
     data: HintResponse;
 };
 
-export type SingletonInAppNudge = {
-    data: InAppNudge;
-};
-
 export type SingletonIngestResponse = {
     data: IngestResponse;
 };
@@ -15510,6 +15510,10 @@ export type SingletonLlmModel = {
 
 export type SingletonLlmRoute = {
     data: LlmRoute;
+};
+
+export type SingletonLandingResponse = {
+    data: LandingResponse;
 };
 
 export type SingletonLaneRuleAuditResponse = {
@@ -15862,6 +15866,14 @@ export type SingletonPendingTransactionsResponse = {
 
 export type SingletonPlacementItemsV3 = {
     data: PlacementItemsV3;
+};
+
+export type SingletonPost = {
+    data: Post;
+};
+
+export type SingletonPostList = {
+    data: PostList;
 };
 
 export type SingletonPracticeContext = {
@@ -33758,7 +33770,7 @@ export type PostApiV3ConversationScenariosResponses = {
     /**
      * Success
      */
-    200: SingletonConvoScenario;
+    201: SingletonConvoScenario;
 };
 
 export type PostApiV3ConversationScenariosResponse = PostApiV3ConversationScenariosResponses[keyof PostApiV3ConversationScenariosResponses];
@@ -33824,7 +33836,7 @@ export type PostApiV3ConversationScenariosGenerateResponses = {
     /**
      * Success
      */
-    200: SingletonConvoGenerateScenarioResponse;
+    201: SingletonConvoGenerateScenarioResponse;
 };
 
 export type PostApiV3ConversationScenariosGenerateResponse = PostApiV3ConversationScenariosGenerateResponses[keyof PostApiV3ConversationScenariosGenerateResponses];
@@ -38327,7 +38339,7 @@ export type PostApiV3FeedbackFeaturesResponses = {
     /**
      * Success
      */
-    200: SingletonFeatureRequest;
+    201: SingletonFeatureRequest;
 };
 
 export type PostApiV3FeedbackFeaturesResponse = PostApiV3FeedbackFeaturesResponses[keyof PostApiV3FeedbackFeaturesResponses];
@@ -38463,7 +38475,7 @@ export type PostApiV3FeedbackFeaturesFeatureIdCommentsResponses = {
     /**
      * Success
      */
-    200: SingletonFeatureComment;
+    201: SingletonFeatureComment;
 };
 
 export type PostApiV3FeedbackFeaturesFeatureIdCommentsResponse = PostApiV3FeedbackFeaturesFeatureIdCommentsResponses[keyof PostApiV3FeedbackFeaturesFeatureIdCommentsResponses];
@@ -43354,7 +43366,7 @@ export type PostApiV3LivekitProfilesResponses = {
     /**
      * Success
      */
-    200: SingletonConvoLiveKitProfile;
+    201: SingletonConvoLiveKitProfile;
 };
 
 export type PostApiV3LivekitProfilesResponse = PostApiV3LivekitProfilesResponses[keyof PostApiV3LivekitProfilesResponses];
@@ -46387,7 +46399,7 @@ export type PostApiV3MeFeedbackFeedbackIdMessagesResponses = {
     /**
      * Success
      */
-    200: SingletonFeedbackMessage;
+    201: SingletonFeedbackMessage;
 };
 
 export type PostApiV3MeFeedbackFeedbackIdMessagesResponse = PostApiV3MeFeedbackFeedbackIdMessagesResponses[keyof PostApiV3MeFeedbackFeedbackIdMessagesResponses];
@@ -46458,7 +46470,7 @@ export type GetApiV3MeInAppNudgesResponses = {
     /**
      * Success
      */
-    200: SingletonInAppNudge;
+    200: InAppNudgeResponse;
 };
 
 export type GetApiV3MeInAppNudgesResponse = GetApiV3MeInAppNudgesResponses[keyof GetApiV3MeInAppNudgesResponses];
@@ -50278,7 +50290,7 @@ export type GetApiV3PublicSiteLandingResponses = {
     /**
      * Success
      */
-    200: LandingResponse;
+    200: SingletonLandingResponse;
 };
 
 export type GetApiV3PublicSiteLandingResponse = GetApiV3PublicSiteLandingResponses[keyof GetApiV3PublicSiteLandingResponses];
@@ -50320,7 +50332,7 @@ export type GetApiV3PublicSitePostsResponses = {
     /**
      * Success
      */
-    200: PostList;
+    200: SingletonPostList;
 };
 
 export type GetApiV3PublicSitePostsResponse = GetApiV3PublicSitePostsResponses[keyof GetApiV3PublicSitePostsResponses];
@@ -50367,7 +50379,7 @@ export type GetApiV3PublicSitePostsSlugResponses = {
     /**
      * Success
      */
-    200: Post;
+    200: SingletonPost;
 };
 
 export type GetApiV3PublicSitePostsSlugResponse = GetApiV3PublicSitePostsSlugResponses[keyof GetApiV3PublicSitePostsSlugResponses];
@@ -55286,7 +55298,7 @@ export type PostApiV3TelemetryClientErrorResponses = {
     /**
      * Success
      */
-    200: SingletonClientErrorResponse;
+    202: SingletonClientErrorResponse;
 };
 
 export type PostApiV3TelemetryClientErrorResponse = PostApiV3TelemetryClientErrorResponses[keyof PostApiV3TelemetryClientErrorResponses];
@@ -56561,7 +56573,7 @@ export type PostApiV3VoiceAgentsResponses = {
     /**
      * Success
      */
-    200: SingletonConvoVoiceAgent;
+    201: SingletonConvoVoiceAgent;
 };
 
 export type PostApiV3VoiceAgentsResponse = PostApiV3VoiceAgentsResponses[keyof PostApiV3VoiceAgentsResponses];
