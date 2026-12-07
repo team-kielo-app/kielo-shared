@@ -82,7 +82,9 @@ type routeEntry struct {
 	pathParams      []paramSpec
 	queryParams     []paramSpec
 	headerParams    []paramSpec
-	requestBody     any   // value of struct type (zero); nil if no body
+	requestBody     any // value of struct type (zero); nil if no body
+	multipartBody   any // zero struct with `form` tags; nil if not multipart
+	binaryRequest   []string
 	responseBody    any   // zero value of response struct
 	acceptedBody    any   // optional zero value for an additional typed 202 response
 	untypedResponse bool  // true if route returns JSON but the schema is upstream-owned
@@ -160,6 +162,19 @@ type Route struct {
 	// RequestBody is a zero-value of the request struct (e.g.
 	// `models.UpdateProfileRequest{}`). Use nil for GET/DELETE.
 	RequestBody any
+
+	// MultipartBody is a zero-value struct describing a multipart/form-data
+	// request body. Fields are named by `form:"name[,required]"` tags; fields
+	// typed *multipart.FileHeader or []byte render as `type: string,
+	// format: binary`, so the generated client takes a Blob/File. Mutually
+	// exclusive with RequestBody and BinaryRequest.
+	MultipartBody any
+
+	// BinaryRequest lists the content types of a raw binary request body
+	// (e.g. "image/png", "application/octet-stream"); each renders as
+	// `schema: {type: string, format: binary}`. An empty entry means
+	// application/octet-stream.
+	BinaryRequest []string
 
 	// Response is a zero-value of the success response struct.
 	// pagination.CursorPage[T]{} for lists, pagination.Singleton[T]{} for
@@ -311,6 +326,7 @@ func (r *Registry) Record(method, path string, route Route) {
 }
 
 func newRouteEntry(method, path string, route Route) routeEntry {
+	validateRequestBodies(method, path, route)
 	for code := range route.ErrorResponses {
 		if code < 400 || code > 599 {
 			panic(fmt.Sprintf("openapi: %s %s: ErrorResponses code %d is not a 4xx/5xx status", method, path, code))
@@ -331,6 +347,8 @@ func newRouteEntry(method, path string, route Route) routeEntry {
 		queryParams:     toParamSpecs(route.QueryParams),
 		headerParams:    toParamSpecs(route.HeaderParams),
 		requestBody:     route.RequestBody,
+		multipartBody:   route.MultipartBody,
+		binaryRequest:   route.BinaryRequest,
 		responseBody:    route.Response,
 		acceptedBody:    route.AcceptedResponse,
 		untypedResponse: route.UntypedResponse,
@@ -480,15 +498,8 @@ func (r *Registry) operationDoc(rt routeEntry) map[string]any {
 		op["parameters"] = params
 	}
 
-	if rt.requestBody != nil {
-		op["requestBody"] = map[string]any{
-			"required": true,
-			"content": map[string]any{
-				"application/json": map[string]any{
-					"schema": map[string]any{"$ref": schemaRef(rt.requestBody, r)},
-				},
-			},
-		}
+	if body := r.requestBodyDoc(rt); body != nil {
+		op["requestBody"] = body
 	}
 
 	op["responses"] = r.responsesDoc(rt)
