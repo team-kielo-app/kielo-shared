@@ -932,7 +932,7 @@ func (r *Registry) buildSchemas() map[string]any {
 				"properties": map[string]any{
 					"code":     map[string]any{"type": "string"},
 					"message":  map[string]any{"type": "string"},
-					"details":  map[string]any{"type": "object"},
+					"details":  map[string]any{"type": []string{"object", "array"}},
 					"trace_id": map[string]any{"type": "string"},
 				},
 				"required": []string{"code", "message"},
