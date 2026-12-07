@@ -20,14 +20,15 @@ type wsPartialFrame struct {
 func (wsReadyFrame) wsFrame()   {}
 func (wsPartialFrame) wsFrame() {}
 
-func init() {
+var _ = func() bool {
 	RegisterUnion[wsFrame]("type",
 		Variant("ready", wsReadyFrame{}),
 		Variant("partial", wsPartialFrame{}),
 	)
-}
+	return true
+}()
 
-func wsOperation(t *testing.T, route Route) (map[string]any, map[string]any) {
+func wsOperation(t *testing.T, route Route) (responses, schemas map[string]any) {
 	t.Helper()
 	registry := NewRegistry("test-service", "Test Service", "test")
 	registry.Record(http.MethodGet, "/api/v3/stream", route)

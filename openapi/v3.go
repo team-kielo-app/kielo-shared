@@ -501,13 +501,8 @@ func (r *Registry) operationDoc(rt routeEntry) map[string]any {
 // the canonical error envelope every v3 endpoint can return (ADR-004).
 func (r *Registry) responsesDoc(rt routeEntry) map[string]any {
 	resp := map[string]any{}
-	if rt.wsMessages != nil && rt.responseBody == nil && !rt.binaryResponse && !rt.untypedResponse {
-		resp["101"] = map[string]any{
-			"description": "Switching Protocols: WebSocket upgrade. The body is a stream of JSON text frames.",
-			"content": map[string]any{
-				"application/json": map[string]any{"schema": map[string]any{"$ref": schemaRef(rt.wsMessages, r)}},
-			},
-		}
+	if rt.isWebSocket() {
+		r.addWebSocketResponse(resp, rt)
 		r.addErrorResponses(resp, rt)
 		return resp
 	}
@@ -581,6 +576,23 @@ func (r *Registry) responsesDoc(rt routeEntry) map[string]any {
 	}
 	r.addErrorResponses(resp, rt)
 	return resp
+}
+
+// isWebSocket reports whether the route is documented as a WebSocket upgrade:
+// it names frames and declares no body of its own.
+func (rt routeEntry) isWebSocket() bool {
+	return rt.wsMessages != nil && rt.responseBody == nil && !rt.binaryResponse && !rt.untypedResponse
+}
+
+// addWebSocketResponse documents the 101 upgrade of a WebSocket route, its
+// schema naming the server-to-client text frames.
+func (r *Registry) addWebSocketResponse(resp map[string]any, rt routeEntry) {
+	resp["101"] = map[string]any{
+		"description": "Switching Protocols: WebSocket upgrade. The body is a stream of JSON text frames.",
+		"content": map[string]any{
+			"application/json": map[string]any{"schema": map[string]any{"$ref": schemaRef(rt.wsMessages, r)}},
+		},
+	}
 }
 
 // addErrorResponses documents the canonical error envelope every v3 endpoint
