@@ -19227,6 +19227,14 @@ type ReaderCollectionCms struct {
 	TitleEn        string         `json:"title_en"`
 }
 
+// ReaderCollectionPatch defines model for ReaderCollectionPatch.
+type ReaderCollectionPatch struct {
+	Level   *string `json:"level"`
+	Status  *string `json:"status"`
+	Title   *string `json:"title"`
+	TitleEn *string `json:"title_en"`
+}
+
 // ReaderCollectionResponse defines model for ReaderCollectionResponse.
 type ReaderCollectionResponse struct {
 	Collection *ReaderCollectionCms `json:"collection"`
@@ -26405,14 +26413,14 @@ type SingletonTTSReviewActionResponse struct {
 	Data TTSReviewActionResponse `json:"data"`
 }
 
+// SingletonTTSReviewFlagCreated defines model for SingletonTTSReviewFlagCreated.
+type SingletonTTSReviewFlagCreated struct {
+	Data TTSReviewFlagCreated `json:"data"`
+}
+
 // SingletonTTSReviewFlagResponse defines model for SingletonTTSReviewFlagResponse.
 type SingletonTTSReviewFlagResponse struct {
 	Data TTSReviewFlagResponse `json:"data"`
-}
-
-// SingletonTTSReviewFlagResponseKielolearnEngine defines model for SingletonTTSReviewFlagResponseKielolearnEngine.
-type SingletonTTSReviewFlagResponseKielolearnEngine struct {
-	Data TTSReviewFlagResponseKielolearnEngine `json:"data"`
 }
 
 // SingletonTTSReviewResult defines model for SingletonTTSReviewResult.
@@ -29889,6 +29897,12 @@ type TTSReviewClip struct {
 	Text            string     `json:"text"`
 }
 
+// TTSReviewFlagCreated defines model for TTSReviewFlagCreated.
+type TTSReviewFlagCreated struct {
+	Id       string `json:"id"`
+	ReviewId string `json:"review_id"`
+}
+
 // TTSReviewFlagRequest defines model for TTSReviewFlagRequest.
 type TTSReviewFlagRequest struct {
 	AudioJobType string `json:"audio_job_type"`
@@ -29907,12 +29921,6 @@ type TTSReviewFlagRequestKielolearnEngine struct {
 
 // TTSReviewFlagResponse defines model for TTSReviewFlagResponse.
 type TTSReviewFlagResponse struct {
-	Id       string `json:"id"`
-	ReviewId string `json:"review_id"`
-}
-
-// TTSReviewFlagResponseKielolearnEngine defines model for TTSReviewFlagResponseKielolearnEngine.
-type TTSReviewFlagResponseKielolearnEngine struct {
 	ReviewId uuid.UUID `json:"review_id"`
 }
 
@@ -32985,7 +32993,7 @@ type GetApiV3AdminContentQueueParams struct {
 	// Source Only this review source
 	Source *string `form:"source,omitempty" json:"source,omitempty"`
 
-	// Limit At most this many rows (default 50, cap 200)
+	// Limit Legacy count window, not a cursor page: at most this many rows (default 50, cap 200)
 	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
 }
 
@@ -33003,10 +33011,10 @@ type GetApiV3AdminExerciseReviewParams struct {
 	// ExerciseType Only this exercise type
 	ExerciseType *string `form:"exercise_type,omitempty" json:"exercise_type,omitempty"`
 
-	// Limit Page size
+	// Limit Legacy count window: page size
 	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
 
-	// Offset Rows to skip
+	// Offset Legacy count window: rows to skip
 	Offset *int `form:"offset,omitempty" json:"offset,omitempty"`
 }
 
@@ -33087,7 +33095,7 @@ type PostApiV3AdminPronunciationRecordingsMultipartBody struct {
 
 // GetApiV3AdminPronunciationRecordingsWordsParams defines parameters for GetApiV3AdminPronunciationRecordingsWords.
 type GetApiV3AdminPronunciationRecordingsWordsParams struct {
-	// Limit At most this many words
+	// Limit Legacy count window: at most this many words
 	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
 }
 
@@ -33112,8 +33120,8 @@ type GetApiV3AdminReaderCollectionsParams struct {
 	Days *int `form:"days,omitempty" json:"days,omitempty"`
 }
 
-// GetApiV3AdminReaderCollectionsIdParams defines parameters for GetApiV3AdminReaderCollectionsId.
-type GetApiV3AdminReaderCollectionsIdParams struct {
+// GetApiV3AdminReaderCollectionsCollectionIdParams defines parameters for GetApiV3AdminReaderCollectionsCollectionId.
+type GetApiV3AdminReaderCollectionsCollectionIdParams struct {
 	// Days Window of learner signals in days, 1 to 180 (default 30)
 	Days *int `form:"days,omitempty" json:"days,omitempty"`
 }
@@ -33129,7 +33137,7 @@ type GetApiV3AdminReaderStoriesParams struct {
 	// Q Search text
 	Q *string `form:"q,omitempty" json:"q,omitempty"`
 
-	// Limit At most this many stories
+	// Limit Legacy count window: at most this many stories
 	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
 }
 
@@ -33145,8 +33153,8 @@ type GetApiV3AdminTtsReviewParams struct {
 	NextPageKey *string `form:"next_page_key,omitempty" json:"next_page_key,omitempty"`
 }
 
-// PostApiV3AdminTtsReviewIdUploadMultipartBody defines parameters for PostApiV3AdminTtsReviewIdUpload.
-type PostApiV3AdminTtsReviewIdUploadMultipartBody struct {
+// PostApiV3AdminTtsReviewClipIdUploadMultipartBody defines parameters for PostApiV3AdminTtsReviewClipIdUpload.
+type PostApiV3AdminTtsReviewClipIdUploadMultipartBody struct {
 	File File `json:"file"`
 }
 
@@ -35703,8 +35711,8 @@ type GetInternalAgentReaderCollectionsParams struct {
 	Days *int `form:"days,omitempty" json:"days,omitempty"`
 }
 
-// GetInternalAgentReaderCollectionsIdParams defines parameters for GetInternalAgentReaderCollectionsId.
-type GetInternalAgentReaderCollectionsIdParams struct {
+// GetInternalAgentReaderCollectionsCollectionIdParams defines parameters for GetInternalAgentReaderCollectionsCollectionId.
+type GetInternalAgentReaderCollectionsCollectionIdParams struct {
 	// Days Window in days (1-180, default 30)
 	Days *int `form:"days,omitempty" json:"days,omitempty"`
 }
@@ -37375,8 +37383,8 @@ type PostApiV3AdminBulkPreviewJSONRequestBody = BulkRequest
 // PostApiV3AdminDictionaryTokensRefitJSONRequestBody defines body for PostApiV3AdminDictionaryTokensRefit for application/json ContentType.
 type PostApiV3AdminDictionaryTokensRefitJSONRequestBody = TokenRefitRequest
 
-// PostApiV3AdminExerciseReviewIdRejectJSONRequestBody defines body for PostApiV3AdminExerciseReviewIdReject for application/json ContentType.
-type PostApiV3AdminExerciseReviewIdRejectJSONRequestBody = ExerciseRejectRequest
+// PostApiV3AdminExerciseReviewExerciseIdRejectJSONRequestBody defines body for PostApiV3AdminExerciseReviewExerciseIdReject for application/json ContentType.
+type PostApiV3AdminExerciseReviewExerciseIdRejectJSONRequestBody = ExerciseRejectRequest
 
 // PostApiV3AdminExercisesVariantsResyncJSONRequestBody defines body for PostApiV3AdminExercisesVariantsResync for application/json ContentType.
 type PostApiV3AdminExercisesVariantsResyncJSONRequestBody = VariantResyncRequest
@@ -37399,11 +37407,11 @@ type PatchApiV3AdminLearnersUserIdClassJSONRequestBody = SetLearnerClassRequest
 // PutApiV3AdminOperatorSwitchesJSONRequestBody defines body for PutApiV3AdminOperatorSwitches for application/json ContentType.
 type PutApiV3AdminOperatorSwitchesJSONRequestBody = OperatorSwitchRequest
 
-// PostApiV3AdminPronunciationCandidatesIdDecisionJSONRequestBody defines body for PostApiV3AdminPronunciationCandidatesIdDecision for application/json ContentType.
-type PostApiV3AdminPronunciationCandidatesIdDecisionJSONRequestBody = PronunciationReviewDecisionBody
+// PostApiV3AdminPronunciationCandidatesCandidateIdDecisionJSONRequestBody defines body for PostApiV3AdminPronunciationCandidatesCandidateIdDecision for application/json ContentType.
+type PostApiV3AdminPronunciationCandidatesCandidateIdDecisionJSONRequestBody = PronunciationReviewDecisionBody
 
-// PostApiV3AdminPronunciationCandidatesIdJudgementsJSONRequestBody defines body for PostApiV3AdminPronunciationCandidatesIdJudgements for application/json ContentType.
-type PostApiV3AdminPronunciationCandidatesIdJudgementsJSONRequestBody = PronunciationReviewJudgementBody
+// PostApiV3AdminPronunciationCandidatesCandidateIdJudgementsJSONRequestBody defines body for PostApiV3AdminPronunciationCandidatesCandidateIdJudgements for application/json ContentType.
+type PostApiV3AdminPronunciationCandidatesCandidateIdJudgementsJSONRequestBody = PronunciationReviewJudgementBody
 
 // PostApiV3AdminPronunciationRecordingsMultipartRequestBody defines body for PostApiV3AdminPronunciationRecordings for multipart/form-data ContentType.
 type PostApiV3AdminPronunciationRecordingsMultipartRequestBody PostApiV3AdminPronunciationRecordingsMultipartBody
@@ -37411,11 +37419,14 @@ type PostApiV3AdminPronunciationRecordingsMultipartRequestBody PostApiV3AdminPro
 // PutApiV3AdminReaderCollectionsOrderJSONRequestBody defines body for PutApiV3AdminReaderCollectionsOrder for application/json ContentType.
 type PutApiV3AdminReaderCollectionsOrderJSONRequestBody = ReaderOrderRequest
 
-// PostApiV3AdminReaderCollectionsIdStoriesJSONRequestBody defines body for PostApiV3AdminReaderCollectionsIdStories for application/json ContentType.
-type PostApiV3AdminReaderCollectionsIdStoriesJSONRequestBody = ReaderAddRequest
+// PatchApiV3AdminReaderCollectionsCollectionIdJSONRequestBody defines body for PatchApiV3AdminReaderCollectionsCollectionId for application/json ContentType.
+type PatchApiV3AdminReaderCollectionsCollectionIdJSONRequestBody = ReaderCollectionPatch
 
-// PutApiV3AdminReaderCollectionsIdStoriesOrderJSONRequestBody defines body for PutApiV3AdminReaderCollectionsIdStoriesOrder for application/json ContentType.
-type PutApiV3AdminReaderCollectionsIdStoriesOrderJSONRequestBody = ReaderOrderRequest
+// PostApiV3AdminReaderCollectionsCollectionIdStoriesJSONRequestBody defines body for PostApiV3AdminReaderCollectionsCollectionIdStories for application/json ContentType.
+type PostApiV3AdminReaderCollectionsCollectionIdStoriesJSONRequestBody = ReaderAddRequest
+
+// PutApiV3AdminReaderCollectionsCollectionIdStoriesOrderJSONRequestBody defines body for PutApiV3AdminReaderCollectionsCollectionIdStoriesOrder for application/json ContentType.
+type PutApiV3AdminReaderCollectionsCollectionIdStoriesOrderJSONRequestBody = ReaderOrderRequest
 
 // PostApiV3AdminRoadmapPracticeTargetsBackfillJSONRequestBody defines body for PostApiV3AdminRoadmapPracticeTargetsBackfill for application/json ContentType.
 type PostApiV3AdminRoadmapPracticeTargetsBackfillJSONRequestBody = PracticeTargetsBackfillRequest
@@ -37426,11 +37437,11 @@ type PostApiV3AdminTtsReviewFlagJSONRequestBody = TTSReviewFlagRequest
 // PostApiV3AdminTtsReviewRejudgeJSONRequestBody defines body for PostApiV3AdminTtsReviewRejudge for application/json ContentType.
 type PostApiV3AdminTtsReviewRejudgeJSONRequestBody = TTSRejudgeBody
 
-// PostApiV3AdminTtsReviewIdAcceptJSONRequestBody defines body for PostApiV3AdminTtsReviewIdAccept for application/json ContentType.
-type PostApiV3AdminTtsReviewIdAcceptJSONRequestBody = TTSReviewAcceptRequest
+// PostApiV3AdminTtsReviewClipIdAcceptJSONRequestBody defines body for PostApiV3AdminTtsReviewClipIdAccept for application/json ContentType.
+type PostApiV3AdminTtsReviewClipIdAcceptJSONRequestBody = TTSReviewAcceptRequest
 
-// PostApiV3AdminTtsReviewIdUploadMultipartRequestBody defines body for PostApiV3AdminTtsReviewIdUpload for multipart/form-data ContentType.
-type PostApiV3AdminTtsReviewIdUploadMultipartRequestBody PostApiV3AdminTtsReviewIdUploadMultipartBody
+// PostApiV3AdminTtsReviewClipIdUploadMultipartRequestBody defines body for PostApiV3AdminTtsReviewClipIdUpload for multipart/form-data ContentType.
+type PostApiV3AdminTtsReviewClipIdUploadMultipartRequestBody PostApiV3AdminTtsReviewClipIdUploadMultipartBody
 
 // PostApiV3AdminTtsPreviewJSONRequestBody defines body for PostApiV3AdminTtsPreview for application/json ContentType.
 type PostApiV3AdminTtsPreviewJSONRequestBody = TTSPreviewRequest

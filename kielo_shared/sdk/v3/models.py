@@ -11045,6 +11045,13 @@ class ReaderChangeResponse(BaseModel):
     id: UUID_aliased
 
 
+class ReaderCollectionPatch(BaseModel):
+    level: str | None = None
+    status: str | None = None
+    title: str | None = None
+    title_en: str | None = None
+
+
 class ReaderCover(BaseModel):
     created_at: AwareDatetime
     media_id: UUID_aliased
@@ -17151,6 +17158,11 @@ class TTSReviewClip(BaseModel):
     text: str
 
 
+class TTSReviewFlagCreated(BaseModel):
+    id: str
+    review_id: str
+
+
 class TTSReviewFlagRequest(BaseModel):
     audio_job_type: str
     entity_id: str
@@ -17166,11 +17178,6 @@ class TTSReviewFlagRequestKielolearnEngine(BaseModel):
 
 
 class TTSReviewFlagResponse(BaseModel):
-    id: str
-    review_id: str
-
-
-class TTSReviewFlagResponseKielolearnEngine(BaseModel):
     review_id: UUID_aliased = Field(..., title="Review Id")
 
 
@@ -23201,12 +23208,12 @@ class SingletonTTSReviewActionResponse(BaseModel):
     data: TTSReviewActionResponse
 
 
+class SingletonTTSReviewFlagCreated(BaseModel):
+    data: TTSReviewFlagCreated
+
+
 class SingletonTTSReviewFlagResponse(BaseModel):
     data: TTSReviewFlagResponse
-
-
-class SingletonTTSReviewFlagResponseKielolearnEngine(BaseModel):
-    data: TTSReviewFlagResponseKielolearnEngine
 
 
 class SingletonTTSReviewResult(BaseModel):

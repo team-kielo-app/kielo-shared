@@ -12562,6 +12562,13 @@ export type ReaderCollectionCms = {
     title_en: string;
 };
 
+export type ReaderCollectionPatch = {
+    level?: string | null;
+    status?: string | null;
+    title?: string | null;
+    title_en?: string | null;
+};
+
 export type ReaderCollectionResponse = {
     collection: ReaderCollectionCms | null;
     days: number;
@@ -17544,8 +17551,8 @@ export type SingletonTtsReviewActionResponse = {
     data: TtsReviewActionResponse;
 };
 
-export type SingletonTtsReviewFlagResponse = {
-    data: TtsReviewFlagResponse;
+export type SingletonTtsReviewFlagCreated = {
+    data: TtsReviewFlagCreated;
 };
 
 export type SingletonTtsRoute = {
@@ -19908,15 +19915,15 @@ export type TtsReviewClip = {
     text: string;
 };
 
+export type TtsReviewFlagCreated = {
+    id: string;
+    review_id: string;
+};
+
 export type TtsReviewFlagRequest = {
     audio_job_type: string;
     entity_id: string;
     heard: string;
-};
-
-export type TtsReviewFlagResponse = {
-    id: string;
-    review_id: string;
 };
 
 export type TtsReviewPage = {
@@ -29185,7 +29192,7 @@ export type GetApiV3AdminContentQueueData = {
          */
         source?: string;
         /**
-         * At most this many rows (default 50, cap 200)
+         * Legacy count window, not a cursor page: at most this many rows (default 50, cap 200)
          */
         limit?: number;
     };
@@ -29310,11 +29317,11 @@ export type GetApiV3AdminExerciseReviewData = {
          */
         exercise_type?: string;
         /**
-         * Page size
+         * Legacy count window: page size
          */
         limit?: number;
         /**
-         * Rows to skip
+         * Legacy count window: rows to skip
          */
         offset?: number;
     };
@@ -29347,19 +29354,19 @@ export type GetApiV3AdminExerciseReviewResponses = {
 
 export type GetApiV3AdminExerciseReviewResponse = GetApiV3AdminExerciseReviewResponses[keyof GetApiV3AdminExerciseReviewResponses];
 
-export type PostApiV3AdminExerciseReviewIdApproveData = {
+export type PostApiV3AdminExerciseReviewExerciseIdApproveData = {
     body?: never;
     path: {
         /**
          * Exercise id
          */
-        id: string;
+        exercise_id: string;
     };
     query?: never;
-    url: '/api/v3/admin/exercise-review/{id}/approve';
+    url: '/api/v3/admin/exercise-review/{exercise_id}/approve';
 };
 
-export type PostApiV3AdminExerciseReviewIdApproveErrors = {
+export type PostApiV3AdminExerciseReviewExerciseIdApproveErrors = {
     /**
      * Canonical error envelope per ADR-004 §5
      */
@@ -29378,30 +29385,30 @@ export type PostApiV3AdminExerciseReviewIdApproveErrors = {
     500: CanonicalError;
 };
 
-export type PostApiV3AdminExerciseReviewIdApproveError = PostApiV3AdminExerciseReviewIdApproveErrors[keyof PostApiV3AdminExerciseReviewIdApproveErrors];
+export type PostApiV3AdminExerciseReviewExerciseIdApproveError = PostApiV3AdminExerciseReviewExerciseIdApproveErrors[keyof PostApiV3AdminExerciseReviewExerciseIdApproveErrors];
 
-export type PostApiV3AdminExerciseReviewIdApproveResponses = {
+export type PostApiV3AdminExerciseReviewExerciseIdApproveResponses = {
     /**
      * Success
      */
     200: SingletonExerciseReviewDecision;
 };
 
-export type PostApiV3AdminExerciseReviewIdApproveResponse = PostApiV3AdminExerciseReviewIdApproveResponses[keyof PostApiV3AdminExerciseReviewIdApproveResponses];
+export type PostApiV3AdminExerciseReviewExerciseIdApproveResponse = PostApiV3AdminExerciseReviewExerciseIdApproveResponses[keyof PostApiV3AdminExerciseReviewExerciseIdApproveResponses];
 
-export type PostApiV3AdminExerciseReviewIdRejectData = {
+export type PostApiV3AdminExerciseReviewExerciseIdRejectData = {
     body: ExerciseRejectRequest;
     path: {
         /**
          * Exercise id
          */
-        id: string;
+        exercise_id: string;
     };
     query?: never;
-    url: '/api/v3/admin/exercise-review/{id}/reject';
+    url: '/api/v3/admin/exercise-review/{exercise_id}/reject';
 };
 
-export type PostApiV3AdminExerciseReviewIdRejectErrors = {
+export type PostApiV3AdminExerciseReviewExerciseIdRejectErrors = {
     /**
      * Canonical error envelope per ADR-004 §5
      */
@@ -29420,16 +29427,16 @@ export type PostApiV3AdminExerciseReviewIdRejectErrors = {
     500: CanonicalError;
 };
 
-export type PostApiV3AdminExerciseReviewIdRejectError = PostApiV3AdminExerciseReviewIdRejectErrors[keyof PostApiV3AdminExerciseReviewIdRejectErrors];
+export type PostApiV3AdminExerciseReviewExerciseIdRejectError = PostApiV3AdminExerciseReviewExerciseIdRejectErrors[keyof PostApiV3AdminExerciseReviewExerciseIdRejectErrors];
 
-export type PostApiV3AdminExerciseReviewIdRejectResponses = {
+export type PostApiV3AdminExerciseReviewExerciseIdRejectResponses = {
     /**
      * Success
      */
     200: SingletonExerciseReviewDecision;
 };
 
-export type PostApiV3AdminExerciseReviewIdRejectResponse = PostApiV3AdminExerciseReviewIdRejectResponses[keyof PostApiV3AdminExerciseReviewIdRejectResponses];
+export type PostApiV3AdminExerciseReviewExerciseIdRejectResponse = PostApiV3AdminExerciseReviewExerciseIdRejectResponses[keyof PostApiV3AdminExerciseReviewExerciseIdRejectResponses];
 
 export type PostApiV3AdminExercisesVariantsResyncData = {
     body: VariantResyncRequest;
@@ -30211,19 +30218,19 @@ export type PutApiV3AdminOperatorSwitchesResponses = {
 
 export type PutApiV3AdminOperatorSwitchesResponse = PutApiV3AdminOperatorSwitchesResponses[keyof PutApiV3AdminOperatorSwitchesResponses];
 
-export type GetApiV3AdminPronunciationCandidatesIdData = {
+export type GetApiV3AdminPronunciationCandidatesCandidateIdData = {
     body?: never;
     path: {
         /**
          * Pronunciation candidate id
          */
-        id: string;
+        candidate_id: string;
     };
     query?: never;
-    url: '/api/v3/admin/pronunciation/candidates/{id}';
+    url: '/api/v3/admin/pronunciation/candidates/{candidate_id}';
 };
 
-export type GetApiV3AdminPronunciationCandidatesIdErrors = {
+export type GetApiV3AdminPronunciationCandidatesCandidateIdErrors = {
     /**
      * Canonical error envelope per ADR-004 §5
      */
@@ -30242,30 +30249,30 @@ export type GetApiV3AdminPronunciationCandidatesIdErrors = {
     500: CanonicalError;
 };
 
-export type GetApiV3AdminPronunciationCandidatesIdError = GetApiV3AdminPronunciationCandidatesIdErrors[keyof GetApiV3AdminPronunciationCandidatesIdErrors];
+export type GetApiV3AdminPronunciationCandidatesCandidateIdError = GetApiV3AdminPronunciationCandidatesCandidateIdErrors[keyof GetApiV3AdminPronunciationCandidatesCandidateIdErrors];
 
-export type GetApiV3AdminPronunciationCandidatesIdResponses = {
+export type GetApiV3AdminPronunciationCandidatesCandidateIdResponses = {
     /**
      * Success
      */
     200: SingletonPronunciationReviewItem;
 };
 
-export type GetApiV3AdminPronunciationCandidatesIdResponse = GetApiV3AdminPronunciationCandidatesIdResponses[keyof GetApiV3AdminPronunciationCandidatesIdResponses];
+export type GetApiV3AdminPronunciationCandidatesCandidateIdResponse = GetApiV3AdminPronunciationCandidatesCandidateIdResponses[keyof GetApiV3AdminPronunciationCandidatesCandidateIdResponses];
 
-export type PostApiV3AdminPronunciationCandidatesIdDecisionData = {
+export type PostApiV3AdminPronunciationCandidatesCandidateIdDecisionData = {
     body: PronunciationReviewDecisionBody;
     path: {
         /**
          * Pronunciation candidate id
          */
-        id: string;
+        candidate_id: string;
     };
     query?: never;
-    url: '/api/v3/admin/pronunciation/candidates/{id}/decision';
+    url: '/api/v3/admin/pronunciation/candidates/{candidate_id}/decision';
 };
 
-export type PostApiV3AdminPronunciationCandidatesIdDecisionErrors = {
+export type PostApiV3AdminPronunciationCandidatesCandidateIdDecisionErrors = {
     /**
      * Canonical error envelope per ADR-004 §5
      */
@@ -30284,30 +30291,30 @@ export type PostApiV3AdminPronunciationCandidatesIdDecisionErrors = {
     500: CanonicalError;
 };
 
-export type PostApiV3AdminPronunciationCandidatesIdDecisionError = PostApiV3AdminPronunciationCandidatesIdDecisionErrors[keyof PostApiV3AdminPronunciationCandidatesIdDecisionErrors];
+export type PostApiV3AdminPronunciationCandidatesCandidateIdDecisionError = PostApiV3AdminPronunciationCandidatesCandidateIdDecisionErrors[keyof PostApiV3AdminPronunciationCandidatesCandidateIdDecisionErrors];
 
-export type PostApiV3AdminPronunciationCandidatesIdDecisionResponses = {
+export type PostApiV3AdminPronunciationCandidatesCandidateIdDecisionResponses = {
     /**
      * Success
      */
     200: SingletonPronunciationReviewOutcome;
 };
 
-export type PostApiV3AdminPronunciationCandidatesIdDecisionResponse = PostApiV3AdminPronunciationCandidatesIdDecisionResponses[keyof PostApiV3AdminPronunciationCandidatesIdDecisionResponses];
+export type PostApiV3AdminPronunciationCandidatesCandidateIdDecisionResponse = PostApiV3AdminPronunciationCandidatesCandidateIdDecisionResponses[keyof PostApiV3AdminPronunciationCandidatesCandidateIdDecisionResponses];
 
-export type PostApiV3AdminPronunciationCandidatesIdJudgementsData = {
+export type PostApiV3AdminPronunciationCandidatesCandidateIdJudgementsData = {
     body: PronunciationReviewJudgementBody;
     path: {
         /**
          * Pronunciation candidate id
          */
-        id: string;
+        candidate_id: string;
     };
     query?: never;
-    url: '/api/v3/admin/pronunciation/candidates/{id}/judgements';
+    url: '/api/v3/admin/pronunciation/candidates/{candidate_id}/judgements';
 };
 
-export type PostApiV3AdminPronunciationCandidatesIdJudgementsErrors = {
+export type PostApiV3AdminPronunciationCandidatesCandidateIdJudgementsErrors = {
     /**
      * Canonical error envelope per ADR-004 §5
      */
@@ -30326,16 +30333,16 @@ export type PostApiV3AdminPronunciationCandidatesIdJudgementsErrors = {
     500: CanonicalError;
 };
 
-export type PostApiV3AdminPronunciationCandidatesIdJudgementsError = PostApiV3AdminPronunciationCandidatesIdJudgementsErrors[keyof PostApiV3AdminPronunciationCandidatesIdJudgementsErrors];
+export type PostApiV3AdminPronunciationCandidatesCandidateIdJudgementsError = PostApiV3AdminPronunciationCandidatesCandidateIdJudgementsErrors[keyof PostApiV3AdminPronunciationCandidatesCandidateIdJudgementsErrors];
 
-export type PostApiV3AdminPronunciationCandidatesIdJudgementsResponses = {
+export type PostApiV3AdminPronunciationCandidatesCandidateIdJudgementsResponses = {
     /**
      * Success
      */
     201: SingletonPronunciationReviewItem;
 };
 
-export type PostApiV3AdminPronunciationCandidatesIdJudgementsResponse = PostApiV3AdminPronunciationCandidatesIdJudgementsResponses[keyof PostApiV3AdminPronunciationCandidatesIdJudgementsResponses];
+export type PostApiV3AdminPronunciationCandidatesCandidateIdJudgementsResponse = PostApiV3AdminPronunciationCandidatesCandidateIdJudgementsResponses[keyof PostApiV3AdminPronunciationCandidatesCandidateIdJudgementsResponses];
 
 export type PostApiV3AdminPronunciationRecordingsData = {
     body: {
@@ -30389,7 +30396,7 @@ export type GetApiV3AdminPronunciationRecordingsWordsData = {
     path?: never;
     query?: {
         /**
-         * At most this many words
+         * Legacy count window: at most this many words
          */
         limit?: number;
     };
@@ -30547,13 +30554,13 @@ export type PutApiV3AdminReaderCollectionsOrderResponses = {
 
 export type PutApiV3AdminReaderCollectionsOrderResponse = PutApiV3AdminReaderCollectionsOrderResponses[keyof PutApiV3AdminReaderCollectionsOrderResponses];
 
-export type GetApiV3AdminReaderCollectionsIdData = {
+export type GetApiV3AdminReaderCollectionsCollectionIdData = {
     body?: never;
     path: {
         /**
          * Collection id
          */
-        id: string;
+        collection_id: string;
     };
     query?: {
         /**
@@ -30561,10 +30568,10 @@ export type GetApiV3AdminReaderCollectionsIdData = {
          */
         days?: number;
     };
-    url: '/api/v3/admin/reader/collections/{id}';
+    url: '/api/v3/admin/reader/collections/{collection_id}';
 };
 
-export type GetApiV3AdminReaderCollectionsIdErrors = {
+export type GetApiV3AdminReaderCollectionsCollectionIdErrors = {
     /**
      * Canonical error envelope per ADR-004 §5
      */
@@ -30583,30 +30590,72 @@ export type GetApiV3AdminReaderCollectionsIdErrors = {
     500: CanonicalError;
 };
 
-export type GetApiV3AdminReaderCollectionsIdError = GetApiV3AdminReaderCollectionsIdErrors[keyof GetApiV3AdminReaderCollectionsIdErrors];
+export type GetApiV3AdminReaderCollectionsCollectionIdError = GetApiV3AdminReaderCollectionsCollectionIdErrors[keyof GetApiV3AdminReaderCollectionsCollectionIdErrors];
 
-export type GetApiV3AdminReaderCollectionsIdResponses = {
+export type GetApiV3AdminReaderCollectionsCollectionIdResponses = {
     /**
      * Success
      */
     200: SingletonReaderCollectionResponse;
 };
 
-export type GetApiV3AdminReaderCollectionsIdResponse = GetApiV3AdminReaderCollectionsIdResponses[keyof GetApiV3AdminReaderCollectionsIdResponses];
+export type GetApiV3AdminReaderCollectionsCollectionIdResponse = GetApiV3AdminReaderCollectionsCollectionIdResponses[keyof GetApiV3AdminReaderCollectionsCollectionIdResponses];
 
-export type PostApiV3AdminReaderCollectionsIdStoriesData = {
+export type PatchApiV3AdminReaderCollectionsCollectionIdData = {
+    body: ReaderCollectionPatch;
+    path: {
+        /**
+         * Collection id
+         */
+        collection_id: string;
+    };
+    query?: never;
+    url: '/api/v3/admin/reader/collections/{collection_id}';
+};
+
+export type PatchApiV3AdminReaderCollectionsCollectionIdErrors = {
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    400: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    401: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    404: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    500: CanonicalError;
+};
+
+export type PatchApiV3AdminReaderCollectionsCollectionIdError = PatchApiV3AdminReaderCollectionsCollectionIdErrors[keyof PatchApiV3AdminReaderCollectionsCollectionIdErrors];
+
+export type PatchApiV3AdminReaderCollectionsCollectionIdResponses = {
+    /**
+     * Success
+     */
+    200: SingletonReaderChangeResponse;
+};
+
+export type PatchApiV3AdminReaderCollectionsCollectionIdResponse = PatchApiV3AdminReaderCollectionsCollectionIdResponses[keyof PatchApiV3AdminReaderCollectionsCollectionIdResponses];
+
+export type PostApiV3AdminReaderCollectionsCollectionIdStoriesData = {
     body: ReaderAddRequest;
     path: {
         /**
          * Collection id
          */
-        id: string;
+        collection_id: string;
     };
     query?: never;
-    url: '/api/v3/admin/reader/collections/{id}/stories';
+    url: '/api/v3/admin/reader/collections/{collection_id}/stories';
 };
 
-export type PostApiV3AdminReaderCollectionsIdStoriesErrors = {
+export type PostApiV3AdminReaderCollectionsCollectionIdStoriesErrors = {
     /**
      * Canonical error envelope per ADR-004 §5
      */
@@ -30625,30 +30674,30 @@ export type PostApiV3AdminReaderCollectionsIdStoriesErrors = {
     500: CanonicalError;
 };
 
-export type PostApiV3AdminReaderCollectionsIdStoriesError = PostApiV3AdminReaderCollectionsIdStoriesErrors[keyof PostApiV3AdminReaderCollectionsIdStoriesErrors];
+export type PostApiV3AdminReaderCollectionsCollectionIdStoriesError = PostApiV3AdminReaderCollectionsCollectionIdStoriesErrors[keyof PostApiV3AdminReaderCollectionsCollectionIdStoriesErrors];
 
-export type PostApiV3AdminReaderCollectionsIdStoriesResponses = {
+export type PostApiV3AdminReaderCollectionsCollectionIdStoriesResponses = {
     /**
      * Success
      */
     200: SingletonReaderChangeResponse;
 };
 
-export type PostApiV3AdminReaderCollectionsIdStoriesResponse = PostApiV3AdminReaderCollectionsIdStoriesResponses[keyof PostApiV3AdminReaderCollectionsIdStoriesResponses];
+export type PostApiV3AdminReaderCollectionsCollectionIdStoriesResponse = PostApiV3AdminReaderCollectionsCollectionIdStoriesResponses[keyof PostApiV3AdminReaderCollectionsCollectionIdStoriesResponses];
 
-export type PutApiV3AdminReaderCollectionsIdStoriesOrderData = {
+export type PutApiV3AdminReaderCollectionsCollectionIdStoriesOrderData = {
     body: ReaderOrderRequest;
     path: {
         /**
          * Collection id
          */
-        id: string;
+        collection_id: string;
     };
     query?: never;
-    url: '/api/v3/admin/reader/collections/{id}/stories/order';
+    url: '/api/v3/admin/reader/collections/{collection_id}/stories/order';
 };
 
-export type PutApiV3AdminReaderCollectionsIdStoriesOrderErrors = {
+export type PutApiV3AdminReaderCollectionsCollectionIdStoriesOrderErrors = {
     /**
      * Canonical error envelope per ADR-004 §5
      */
@@ -30667,34 +30716,34 @@ export type PutApiV3AdminReaderCollectionsIdStoriesOrderErrors = {
     500: CanonicalError;
 };
 
-export type PutApiV3AdminReaderCollectionsIdStoriesOrderError = PutApiV3AdminReaderCollectionsIdStoriesOrderErrors[keyof PutApiV3AdminReaderCollectionsIdStoriesOrderErrors];
+export type PutApiV3AdminReaderCollectionsCollectionIdStoriesOrderError = PutApiV3AdminReaderCollectionsCollectionIdStoriesOrderErrors[keyof PutApiV3AdminReaderCollectionsCollectionIdStoriesOrderErrors];
 
-export type PutApiV3AdminReaderCollectionsIdStoriesOrderResponses = {
+export type PutApiV3AdminReaderCollectionsCollectionIdStoriesOrderResponses = {
     /**
      * Success
      */
     200: SingletonReaderChangeResponse;
 };
 
-export type PutApiV3AdminReaderCollectionsIdStoriesOrderResponse = PutApiV3AdminReaderCollectionsIdStoriesOrderResponses[keyof PutApiV3AdminReaderCollectionsIdStoriesOrderResponses];
+export type PutApiV3AdminReaderCollectionsCollectionIdStoriesOrderResponse = PutApiV3AdminReaderCollectionsCollectionIdStoriesOrderResponses[keyof PutApiV3AdminReaderCollectionsCollectionIdStoriesOrderResponses];
 
-export type DeleteApiV3AdminReaderCollectionsIdStoriesEntryIdData = {
+export type DeleteApiV3AdminReaderCollectionsCollectionIdStoriesEntryIdData = {
     body?: never;
     path: {
         /**
          * Collection id
          */
-        id: string;
+        collection_id: string;
         /**
          * Story entry id
          */
         entry_id: string;
     };
     query?: never;
-    url: '/api/v3/admin/reader/collections/{id}/stories/{entry_id}';
+    url: '/api/v3/admin/reader/collections/{collection_id}/stories/{entry_id}';
 };
 
-export type DeleteApiV3AdminReaderCollectionsIdStoriesEntryIdErrors = {
+export type DeleteApiV3AdminReaderCollectionsCollectionIdStoriesEntryIdErrors = {
     /**
      * Canonical error envelope per ADR-004 §5
      */
@@ -30713,16 +30762,16 @@ export type DeleteApiV3AdminReaderCollectionsIdStoriesEntryIdErrors = {
     500: CanonicalError;
 };
 
-export type DeleteApiV3AdminReaderCollectionsIdStoriesEntryIdError = DeleteApiV3AdminReaderCollectionsIdStoriesEntryIdErrors[keyof DeleteApiV3AdminReaderCollectionsIdStoriesEntryIdErrors];
+export type DeleteApiV3AdminReaderCollectionsCollectionIdStoriesEntryIdError = DeleteApiV3AdminReaderCollectionsCollectionIdStoriesEntryIdErrors[keyof DeleteApiV3AdminReaderCollectionsCollectionIdStoriesEntryIdErrors];
 
-export type DeleteApiV3AdminReaderCollectionsIdStoriesEntryIdResponses = {
+export type DeleteApiV3AdminReaderCollectionsCollectionIdStoriesEntryIdResponses = {
     /**
      * Success
      */
     200: SingletonReaderChangeResponse;
 };
 
-export type DeleteApiV3AdminReaderCollectionsIdStoriesEntryIdResponse = DeleteApiV3AdminReaderCollectionsIdStoriesEntryIdResponses[keyof DeleteApiV3AdminReaderCollectionsIdStoriesEntryIdResponses];
+export type DeleteApiV3AdminReaderCollectionsCollectionIdStoriesEntryIdResponse = DeleteApiV3AdminReaderCollectionsCollectionIdStoriesEntryIdResponses[keyof DeleteApiV3AdminReaderCollectionsCollectionIdStoriesEntryIdResponses];
 
 export type GetApiV3AdminReaderLibraryData = {
     body?: never;
@@ -30771,7 +30820,7 @@ export type GetApiV3AdminReaderStoriesData = {
          */
         q?: string;
         /**
-         * At most this many stories
+         * Legacy count window: at most this many stories
          */
         limit?: number;
     };
@@ -31040,7 +31089,7 @@ export type PostApiV3AdminTtsReviewFlagResponses = {
     /**
      * Success
      */
-    201: SingletonTtsReviewFlagResponse;
+    201: SingletonTtsReviewFlagCreated;
 };
 
 export type PostApiV3AdminTtsReviewFlagResponse = PostApiV3AdminTtsReviewFlagResponses[keyof PostApiV3AdminTtsReviewFlagResponses];
@@ -31078,19 +31127,19 @@ export type PostApiV3AdminTtsReviewRejudgeResponses = {
 
 export type PostApiV3AdminTtsReviewRejudgeResponse = PostApiV3AdminTtsReviewRejudgeResponses[keyof PostApiV3AdminTtsReviewRejudgeResponses];
 
-export type PostApiV3AdminTtsReviewIdAcceptData = {
+export type PostApiV3AdminTtsReviewClipIdAcceptData = {
     body: TtsReviewAcceptRequest;
     path: {
         /**
          * Flagged clip id
          */
-        id: string;
+        clip_id: string;
     };
     query?: never;
-    url: '/api/v3/admin/tts-review/{id}/accept';
+    url: '/api/v3/admin/tts-review/{clip_id}/accept';
 };
 
-export type PostApiV3AdminTtsReviewIdAcceptErrors = {
+export type PostApiV3AdminTtsReviewClipIdAcceptErrors = {
     /**
      * Canonical error envelope per ADR-004 §5
      */
@@ -31109,30 +31158,30 @@ export type PostApiV3AdminTtsReviewIdAcceptErrors = {
     500: CanonicalError;
 };
 
-export type PostApiV3AdminTtsReviewIdAcceptError = PostApiV3AdminTtsReviewIdAcceptErrors[keyof PostApiV3AdminTtsReviewIdAcceptErrors];
+export type PostApiV3AdminTtsReviewClipIdAcceptError = PostApiV3AdminTtsReviewClipIdAcceptErrors[keyof PostApiV3AdminTtsReviewClipIdAcceptErrors];
 
-export type PostApiV3AdminTtsReviewIdAcceptResponses = {
+export type PostApiV3AdminTtsReviewClipIdAcceptResponses = {
     /**
      * Success
      */
     201: SingletonTtsReviewActionResponse;
 };
 
-export type PostApiV3AdminTtsReviewIdAcceptResponse = PostApiV3AdminTtsReviewIdAcceptResponses[keyof PostApiV3AdminTtsReviewIdAcceptResponses];
+export type PostApiV3AdminTtsReviewClipIdAcceptResponse = PostApiV3AdminTtsReviewClipIdAcceptResponses[keyof PostApiV3AdminTtsReviewClipIdAcceptResponses];
 
-export type PostApiV3AdminTtsReviewIdRetakeData = {
+export type PostApiV3AdminTtsReviewClipIdRetakeData = {
     body?: never;
     path: {
         /**
          * Flagged clip id
          */
-        id: string;
+        clip_id: string;
     };
     query?: never;
-    url: '/api/v3/admin/tts-review/{id}/retake';
+    url: '/api/v3/admin/tts-review/{clip_id}/retake';
 };
 
-export type PostApiV3AdminTtsReviewIdRetakeErrors = {
+export type PostApiV3AdminTtsReviewClipIdRetakeErrors = {
     /**
      * Canonical error envelope per ADR-004 §5
      */
@@ -31159,18 +31208,18 @@ export type PostApiV3AdminTtsReviewIdRetakeErrors = {
     500: CanonicalError;
 };
 
-export type PostApiV3AdminTtsReviewIdRetakeError = PostApiV3AdminTtsReviewIdRetakeErrors[keyof PostApiV3AdminTtsReviewIdRetakeErrors];
+export type PostApiV3AdminTtsReviewClipIdRetakeError = PostApiV3AdminTtsReviewClipIdRetakeErrors[keyof PostApiV3AdminTtsReviewClipIdRetakeErrors];
 
-export type PostApiV3AdminTtsReviewIdRetakeResponses = {
+export type PostApiV3AdminTtsReviewClipIdRetakeResponses = {
     /**
      * Success
      */
     200: SingletonTtsReviewActionResponse;
 };
 
-export type PostApiV3AdminTtsReviewIdRetakeResponse = PostApiV3AdminTtsReviewIdRetakeResponses[keyof PostApiV3AdminTtsReviewIdRetakeResponses];
+export type PostApiV3AdminTtsReviewClipIdRetakeResponse = PostApiV3AdminTtsReviewClipIdRetakeResponses[keyof PostApiV3AdminTtsReviewClipIdRetakeResponses];
 
-export type PostApiV3AdminTtsReviewIdUploadData = {
+export type PostApiV3AdminTtsReviewClipIdUploadData = {
     body: {
         file: Blob | File;
     };
@@ -31178,13 +31227,13 @@ export type PostApiV3AdminTtsReviewIdUploadData = {
         /**
          * Flagged clip id
          */
-        id: string;
+        clip_id: string;
     };
     query?: never;
-    url: '/api/v3/admin/tts-review/{id}/upload';
+    url: '/api/v3/admin/tts-review/{clip_id}/upload';
 };
 
-export type PostApiV3AdminTtsReviewIdUploadErrors = {
+export type PostApiV3AdminTtsReviewClipIdUploadErrors = {
     /**
      * Canonical error envelope per ADR-004 §5
      */
@@ -31211,16 +31260,16 @@ export type PostApiV3AdminTtsReviewIdUploadErrors = {
     500: CanonicalError;
 };
 
-export type PostApiV3AdminTtsReviewIdUploadError = PostApiV3AdminTtsReviewIdUploadErrors[keyof PostApiV3AdminTtsReviewIdUploadErrors];
+export type PostApiV3AdminTtsReviewClipIdUploadError = PostApiV3AdminTtsReviewClipIdUploadErrors[keyof PostApiV3AdminTtsReviewClipIdUploadErrors];
 
-export type PostApiV3AdminTtsReviewIdUploadResponses = {
+export type PostApiV3AdminTtsReviewClipIdUploadResponses = {
     /**
      * Success
      */
     200: SingletonTtsReviewActionResponse;
 };
 
-export type PostApiV3AdminTtsReviewIdUploadResponse = PostApiV3AdminTtsReviewIdUploadResponses[keyof PostApiV3AdminTtsReviewIdUploadResponses];
+export type PostApiV3AdminTtsReviewClipIdUploadResponse = PostApiV3AdminTtsReviewClipIdUploadResponses[keyof PostApiV3AdminTtsReviewClipIdUploadResponses];
 
 export type GetApiV3AdminTtsClipsData = {
     body?: never;
