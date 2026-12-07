@@ -6009,8 +6009,8 @@ class FocusItem(BaseModel):
 
 class FocusItemRequest(BaseModel):
     area: str
-    assignee: str
-    days: int
+    assignee: str | None = None
+    days: int | None = None
     item_id: str
 
 
@@ -11117,8 +11117,8 @@ class ReaderLibraryStory(BaseModel):
 
 
 class ReaderOrderRequest(BaseModel):
-    entry_ids: list[UUID_aliased]
-    ids: list[UUID_aliased]
+    entry_ids: list[UUID_aliased] | None = None
+    ids: list[UUID_aliased] | None = None
 
 
 class ReaderProgress(BaseModel):
@@ -17124,8 +17124,8 @@ class TTSRejudgeResponse(BaseModel):
     standing: int = Field(..., title="Standing")
 
 
-class TTSReviewAcceptRequest(AgentBriefDoneRequest):
-    pass
+class TTSReviewAcceptRequest(BaseModel):
+    note: str | None = None
 
 
 class TTSReviewActionResponse(BaseModel):

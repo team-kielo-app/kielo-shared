@@ -11821,10 +11821,10 @@ type FocusItemDetail struct {
 
 // FocusItemRequest defines model for FocusItemRequest.
 type FocusItemRequest struct {
-	Area     string `json:"area"`
-	Assignee string `json:"assignee"`
-	Days     int    `json:"days"`
-	ItemId   string `json:"item_id"`
+	Area     string  `json:"area"`
+	Assignee *string `json:"assignee,omitempty"`
+	Days     *int    `json:"days,omitempty"`
+	ItemId   string  `json:"item_id"`
 }
 
 // FocusPlan defines model for FocusPlan.
@@ -19346,8 +19346,8 @@ type ReaderLibraryStory struct {
 
 // ReaderOrderRequest defines model for ReaderOrderRequest.
 type ReaderOrderRequest struct {
-	EntryIds []uuid.UUID `json:"entry_ids"`
-	Ids      []uuid.UUID `json:"ids"`
+	EntryIds *[]uuid.UUID `json:"entry_ids,omitempty"`
+	Ids      *[]uuid.UUID `json:"ids,omitempty"`
 }
 
 // ReaderProgress defines model for ReaderProgress.
@@ -29862,7 +29862,7 @@ type TTSRejudgeResult struct {
 
 // TTSReviewAcceptRequest defines model for TTSReviewAcceptRequest.
 type TTSReviewAcceptRequest struct {
-	Note string `json:"note"`
+	Note *string `json:"note,omitempty"`
 }
 
 // TTSReviewActionResponse defines model for TTSReviewActionResponse.

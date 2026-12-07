@@ -7066,8 +7066,8 @@ export type FocusItemDetail = {
 
 export type FocusItemRequest = {
     area: string;
-    assignee: string;
-    days: number;
+    assignee?: string;
+    days?: number;
     item_id: string;
 };
 
@@ -12673,8 +12673,8 @@ export type ReaderLibraryStory = {
 };
 
 export type ReaderOrderRequest = {
-    entry_ids: Array<string>;
-    ids: Array<string>;
+    entry_ids?: Array<string>;
+    ids?: Array<string>;
 };
 
 export type ReaderProgress = {
@@ -19882,7 +19882,7 @@ export type TtsRejudgeResult = {
 };
 
 export type TtsReviewAcceptRequest = {
-    note: string;
+    note?: string;
 };
 
 export type TtsReviewActionResponse = {
