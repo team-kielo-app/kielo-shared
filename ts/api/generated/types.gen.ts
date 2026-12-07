@@ -3695,11 +3695,11 @@ export type ConceptHubGenerationJobV3 = {
 };
 
 export type ConceptHubPreview = {
-    core_content?: ConceptHubPreviewCoreContent;
-    description?: string;
-    follow_up_activities?: ConceptHubPreviewFollowUp;
+    core_content?: ConceptHubPreviewCoreContent | null;
+    description?: string | null;
+    follow_up_activities?: ConceptHubPreviewFollowUp | null;
     grammar_concept_id: string;
-    title?: string;
+    title?: string | null;
 };
 
 export type ConceptHubPreviewArticle = {
@@ -3708,7 +3708,7 @@ export type ConceptHubPreviewArticle = {
     difficulty_score: number;
     estimated_reading_time_minutes: number;
     simplification_level: string;
-    thumbnail_media_id?: string;
+    thumbnail_media_id?: string | null;
     title: string;
 };
 
@@ -3737,7 +3737,7 @@ export type ConceptHubPreviewExerciseDeck = {
     deck_id: string;
     difficulty: number;
     exercise_count: number;
-    theme_thumbnail?: string;
+    theme_thumbnail?: string | null;
     title: string;
 };
 
@@ -3761,9 +3761,9 @@ export type ConceptHubPreviewRelatedConcept = {
 };
 
 export type ConceptHubPreviewSentenceExample = {
-    article_title?: string;
-    text?: string;
-    translation?: string;
+    article_title?: string | null;
+    text?: string | null;
+    translation?: string | null;
 };
 
 export type ConceptHubPreviewSetting = {
@@ -3798,6 +3798,20 @@ export type ConceptHubSentenceExample = {
     article_title?: string;
     text?: string;
     translation?: string;
+};
+
+export type ConceptHubStatusResponse = {
+    concept_id: string;
+    enrichment_job_id: string | null;
+    enrichment_job_status: 'queued' | 'running' | 'preview_ready' | 'publishing' | 'published' | 'failed' | null;
+    enrichment_stage: string | null;
+    enrichment_status: 'none' | 'enriching' | 'enriched' | 'failed' | null;
+    job_id: string | null;
+    job_status: 'queued' | 'running' | 'preview_ready' | 'publishing' | 'published' | 'failed' | null;
+    message: string;
+    preview: ConceptHubPreview | null;
+    stage: string | null;
+    status: 'generating' | 'published';
 };
 
 export type ConceptHubStatusV3 = {
@@ -7249,10 +7263,10 @@ export type GeneratedPromoCodes = {
 
 export type GenerationPreviewItem = {
     base_word_id: string;
-    meaning?: string;
+    meaning?: string | null;
     position: number;
-    similarity_to_centroid?: number;
-    term?: string;
+    similarity_to_centroid?: number | null;
+    term?: string | null;
 };
 
 export type GeneratorQuality = {
@@ -15542,6 +15556,10 @@ export type SingletonConceptHubSentenceExampleList = {
     data: Array<ConceptHubSentenceExample>;
 };
 
+export type SingletonConceptHubStatusResponse = {
+    data: ConceptHubStatusResponse;
+};
+
 export type SingletonConceptHubStatusV3 = {
     data: ConceptHubStatusV3;
 };
@@ -17680,6 +17698,10 @@ export type SingletonTopicListGenerationJobV3 = {
 
 export type SingletonTopicListItemV3 = {
     data: TopicListItemV3;
+};
+
+export type SingletonTopicListStatusResponse = {
+    data: TopicListStatusResponse;
 };
 
 export type SingletonTopicListStatusV3 = {
@@ -20312,12 +20334,12 @@ export type TopicListItemV3 = {
 };
 
 export type TopicListPreview = {
-    category?: string;
-    cefr_level?: string;
-    description?: string;
-    display_name?: string;
-    icon?: string;
-    name?: string;
+    category?: string | null;
+    cefr_level?: string | null;
+    description?: string | null;
+    display_name?: string | null;
+    icon?: string | null;
+    name?: string | null;
     seed_word_id: string;
     words: Array<GenerationPreviewItem>;
 };
@@ -20353,6 +20375,17 @@ export type TopicListResponse = {
     created_at: string;
 };
 
+export type TopicListStatusResponse = {
+    job_id: string | null;
+    job_status: 'queued' | 'running' | 'preview_ready' | 'publishing' | 'published' | 'failed' | null;
+    message: string;
+    preview: TopicListPreview | null;
+    seed_word_id: string;
+    stage: string | null;
+    status: 'found' | 'generating' | 'draft_pending';
+    topic_lists: Array<TopicListTeaser> | null;
+};
+
 export type TopicListStatusV3 = {
     job_id?: string | null;
     job_status?: 'queued' | 'running' | 'preview_ready' | 'publishing' | 'published' | 'failed' | null;
@@ -20366,9 +20399,9 @@ export type TopicListStatusV3 = {
 
 export type TopicListTeaser = {
     category?: string;
-    cefr_level?: string;
-    display_name?: string;
-    icon?: string;
+    cefr_level?: string | null;
+    display_name?: string | null;
+    icon?: string | null;
     id: string;
     name: string;
     sample_words: Array<string>;
@@ -27446,6 +27479,14 @@ export type PostAdminApiV3SubscriptionTransactionsTransactionIdApproveErrors = {
     /**
      * Canonical error envelope per ADR-004 §5
      */
+    404: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    409: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
     500: CanonicalError;
 };
 
@@ -32001,6 +32042,14 @@ export type PostApiV3ArticlesParagraphEditsEditIdRevertErrors = {
     /**
      * Canonical error envelope per ADR-004 §5
      */
+    404: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    409: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
     500: CanonicalError;
 };
 
@@ -32377,6 +32426,14 @@ export type PostApiV3AttributionClaimErrors = {
     /**
      * Canonical error envelope per ADR-004 §5
      */
+    404: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    409: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
     500: CanonicalError;
 };
 
@@ -32510,6 +32567,10 @@ export type PostApiV3AuthInstallHandoffPreviewErrors = {
      * Canonical error envelope per ADR-004 §5
      */
     401: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    404: CanonicalError;
     /**
      * Canonical error envelope per ADR-004 §5
      */
@@ -32884,6 +32945,10 @@ export type GetApiV3AuthSignInLinkPreviewErrors = {
     /**
      * Canonical error envelope per ADR-004 §5
      */
+    404: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
     500: CanonicalError;
 };
 
@@ -33063,6 +33128,14 @@ export type PostApiV3CampaignsIdClicksErrors = {
     /**
      * Canonical error envelope per ADR-004 §5
      */
+    404: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    422: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
     500: CanonicalError;
 };
 
@@ -33202,6 +33275,10 @@ export type PostApiV3CommunicationsDlqAuditIdReplayErrors = {
     /**
      * Canonical error envelope per ADR-004 §5
      */
+    404: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
     500: CanonicalError;
 };
 
@@ -33237,6 +33314,10 @@ export type PatchApiV3CommunicationsDlqAuditIdResolveErrors = {
      * Canonical error envelope per ADR-004 §5
      */
     401: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    404: CanonicalError;
     /**
      * Canonical error envelope per ADR-004 §5
      */
@@ -33458,6 +33539,10 @@ export type PostApiV3CommunicationsEmailTemplatesTemplateIdTestErrors = {
      * Canonical error envelope per ADR-004 §5
      */
     401: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    404: CanonicalError;
     /**
      * Canonical error envelope per ADR-004 §5
      */
@@ -34628,6 +34713,10 @@ export type PostApiV3CommunicationsMarketingEmailCampaignsCampaignIdCancelErrors
     /**
      * Canonical error envelope per ADR-004 §5
      */
+    404: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
     500: CanonicalError;
 };
 
@@ -34663,6 +34752,10 @@ export type PostApiV3CommunicationsMarketingEmailCampaignsCampaignIdProcessError
      * Canonical error envelope per ADR-004 §5
      */
     401: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    404: CanonicalError;
     /**
      * Canonical error envelope per ADR-004 §5
      */
@@ -35754,6 +35847,10 @@ export type PostApiV3CommunicationsRecommendationCampaignsCampaignIdPreviewError
     /**
      * Canonical error envelope per ADR-004 §5
      */
+    404: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
     500: CanonicalError;
 };
 
@@ -35789,6 +35886,10 @@ export type PostApiV3CommunicationsRecommendationCampaignsCampaignIdRunNowErrors
      * Canonical error envelope per ADR-004 §5
      */
     401: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    404: CanonicalError;
     /**
      * Canonical error envelope per ADR-004 §5
      */
@@ -35870,6 +35971,10 @@ export type PostApiV3CommunicationsRecommendationCampaignsCampaignIdValidateErro
      * Canonical error envelope per ADR-004 §5
      */
     401: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    404: CanonicalError;
     /**
      * Canonical error envelope per ADR-004 §5
      */
@@ -35983,6 +36088,10 @@ export type DeleteApiV3CommunicationsScheduleScheduleIdErrors = {
      * Canonical error envelope per ADR-004 §5
      */
     401: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    404: CanonicalError;
     /**
      * Canonical error envelope per ADR-004 §5
      */
@@ -36222,6 +36331,10 @@ export type GetApiV3ConceptHubsByConceptGrammarConceptIdErrors = {
     /**
      * Canonical error envelope per ADR-004 §5
      */
+    422: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
     500: CanonicalError;
 };
 
@@ -36412,6 +36525,10 @@ export type GetApiV3ConceptHubsHubIdErrors = {
     /**
      * Canonical error envelope per ADR-004 §5
      */
+    422: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
     500: CanonicalError;
 };
 
@@ -36422,10 +36539,6 @@ export type GetApiV3ConceptHubsHubIdResponses = {
      * Success
      */
     200: SingletonConceptHub;
-    /**
-     * Accepted
-     */
-    202: SingletonConceptHubStatusV3;
 };
 
 export type GetApiV3ConceptHubsHubIdResponse = GetApiV3ConceptHubsHubIdResponses[keyof GetApiV3ConceptHubsHubIdResponses];
@@ -36456,6 +36569,10 @@ export type PostApiV3ConceptHubsHubIdCoreContentErrors = {
      * Canonical error envelope per ADR-004 §5
      */
     401: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    404: CanonicalError;
     /**
      * Canonical error envelope per ADR-004 §5
      */
@@ -38852,6 +38969,10 @@ export type PutApiV3CurriculumUserTrackErrors = {
      * Canonical error envelope per ADR-004 §5
      */
     401: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    422: CanonicalError;
     /**
      * Canonical error envelope per ADR-004 §5
      */
@@ -41992,6 +42113,10 @@ export type DeleteApiV3FeedbackFeedbackIdReplyDraftErrors = {
     /**
      * Canonical error envelope per ADR-004 §5
      */
+    404: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
     500: CanonicalError;
 };
 
@@ -42110,6 +42235,10 @@ export type PostApiV3FeedbackFeedbackIdReplyDraftApproveErrors = {
     /**
      * Canonical error envelope per ADR-004 §5
      */
+    404: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
     500: CanonicalError;
 };
 
@@ -42216,7 +42345,19 @@ export type PostApiV3HistoryCommunicationIdRetryErrors = {
     /**
      * Canonical error envelope per ADR-004 §5
      */
+    404: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    409: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
     500: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    503: CanonicalError;
 };
 
 export type PostApiV3HistoryCommunicationIdRetryError = PostApiV3HistoryCommunicationIdRetryErrors[keyof PostApiV3HistoryCommunicationIdRetryErrors];
@@ -44237,6 +44378,10 @@ export type GetApiV3KlearnConceptHubsByConceptGrammarConceptIdResponses = {
      * Success
      */
     200: SingletonConceptHubResponse;
+    /**
+     * Accepted
+     */
+    202: SingletonConceptHubStatusResponse;
 };
 
 export type GetApiV3KlearnConceptHubsByConceptGrammarConceptIdResponse = GetApiV3KlearnConceptHubsByConceptGrammarConceptIdResponses[keyof GetApiV3KlearnConceptHubsByConceptGrammarConceptIdResponses];
@@ -44487,6 +44632,10 @@ export type GetApiV3KlearnTopicListsForWordWordIdErrors = {
      */
     401: CanonicalError;
     /**
+     * Error
+     */
+    409: TopicListStatusResponse;
+    /**
      * Canonical error envelope per ADR-004 §5
      */
     500: CanonicalError;
@@ -44499,6 +44648,10 @@ export type GetApiV3KlearnTopicListsForWordWordIdResponses = {
      * Success
      */
     200: SingletonTopicListsForWordResponse;
+    /**
+     * Accepted
+     */
+    202: SingletonTopicListStatusResponse;
 };
 
 export type GetApiV3KlearnTopicListsForWordWordIdResponse = GetApiV3KlearnTopicListsForWordWordIdResponses[keyof GetApiV3KlearnTopicListsForWordWordIdResponses];
@@ -58108,6 +58261,10 @@ export type PostApiV3StoreScreenshotsSetsSetIdSnapshotsErrors = {
     /**
      * Canonical error envelope per ADR-004 §5
      */
+    422: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
     500: CanonicalError;
 };
 
@@ -58752,6 +58909,10 @@ export type PostApiV3SubscriptionsCancelErrors = {
     /**
      * Canonical error envelope per ADR-004 §5
      */
+    404: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
     500: CanonicalError;
 };
 
@@ -58848,6 +59009,10 @@ export type GetApiV3SubscriptionsManageUrlErrors = {
      * Canonical error envelope per ADR-004 §5
      */
     401: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    404: CanonicalError;
     /**
      * Canonical error envelope per ADR-004 §5
      */
@@ -58992,6 +59157,10 @@ export type PostApiV3SubscriptionsResumeErrors = {
     /**
      * Canonical error envelope per ADR-004 §5
      */
+    404: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
     500: CanonicalError;
 };
 
@@ -59022,6 +59191,10 @@ export type GetApiV3SubscriptionsRevenuecatUserErrors = {
      * Canonical error envelope per ADR-004 §5
      */
     401: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    404: CanonicalError;
     /**
      * Canonical error envelope per ADR-004 §5
      */
@@ -59280,6 +59453,10 @@ export type GetApiV3TopicListsForWordBaseWordIdErrors = {
      * Error
      */
     409: TopicListStatusV3;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    422: CanonicalError;
     /**
      * Canonical error envelope per ADR-004 §5
      */
@@ -59703,6 +59880,10 @@ export type PostApiV3TtsBaseWordsErrors = {
      * Canonical error envelope per ADR-004 §5
      */
     401: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    422: CanonicalError;
     /**
      * Canonical error envelope per ADR-004 §5
      */

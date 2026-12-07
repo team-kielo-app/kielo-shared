@@ -203,6 +203,43 @@ const (
 	ConceptHubResponseKielolearnEngineEnrichmentStatusNone      ConceptHubResponseKielolearnEngineEnrichmentStatus = "none"
 )
 
+// Defines values for ConceptHubStatusResponseEnrichmentJobStatus.
+const (
+	ConceptHubStatusResponseEnrichmentJobStatusFailed       ConceptHubStatusResponseEnrichmentJobStatus = "failed"
+	ConceptHubStatusResponseEnrichmentJobStatusLessThannil  ConceptHubStatusResponseEnrichmentJobStatus = "<nil>"
+	ConceptHubStatusResponseEnrichmentJobStatusPreviewReady ConceptHubStatusResponseEnrichmentJobStatus = "preview_ready"
+	ConceptHubStatusResponseEnrichmentJobStatusPublished    ConceptHubStatusResponseEnrichmentJobStatus = "published"
+	ConceptHubStatusResponseEnrichmentJobStatusPublishing   ConceptHubStatusResponseEnrichmentJobStatus = "publishing"
+	ConceptHubStatusResponseEnrichmentJobStatusQueued       ConceptHubStatusResponseEnrichmentJobStatus = "queued"
+	ConceptHubStatusResponseEnrichmentJobStatusRunning      ConceptHubStatusResponseEnrichmentJobStatus = "running"
+)
+
+// Defines values for ConceptHubStatusResponseEnrichmentStatus.
+const (
+	ConceptHubStatusResponseEnrichmentStatusEnriched    ConceptHubStatusResponseEnrichmentStatus = "enriched"
+	ConceptHubStatusResponseEnrichmentStatusEnriching   ConceptHubStatusResponseEnrichmentStatus = "enriching"
+	ConceptHubStatusResponseEnrichmentStatusFailed      ConceptHubStatusResponseEnrichmentStatus = "failed"
+	ConceptHubStatusResponseEnrichmentStatusLessThannil ConceptHubStatusResponseEnrichmentStatus = "<nil>"
+	ConceptHubStatusResponseEnrichmentStatusNone        ConceptHubStatusResponseEnrichmentStatus = "none"
+)
+
+// Defines values for ConceptHubStatusResponseJobStatus.
+const (
+	ConceptHubStatusResponseJobStatusFailed       ConceptHubStatusResponseJobStatus = "failed"
+	ConceptHubStatusResponseJobStatusLessThannil  ConceptHubStatusResponseJobStatus = "<nil>"
+	ConceptHubStatusResponseJobStatusPreviewReady ConceptHubStatusResponseJobStatus = "preview_ready"
+	ConceptHubStatusResponseJobStatusPublished    ConceptHubStatusResponseJobStatus = "published"
+	ConceptHubStatusResponseJobStatusPublishing   ConceptHubStatusResponseJobStatus = "publishing"
+	ConceptHubStatusResponseJobStatusQueued       ConceptHubStatusResponseJobStatus = "queued"
+	ConceptHubStatusResponseJobStatusRunning      ConceptHubStatusResponseJobStatus = "running"
+)
+
+// Defines values for ConceptHubStatusResponseStatus.
+const (
+	ConceptHubStatusResponseStatusGenerating ConceptHubStatusResponseStatus = "generating"
+	ConceptHubStatusResponseStatusPublished  ConceptHubStatusResponseStatus = "published"
+)
+
 // Defines values for ConceptHubStatusV3EnrichmentJobStatus.
 const (
 	ConceptHubStatusV3EnrichmentJobStatusFailed       ConceptHubStatusV3EnrichmentJobStatus = "failed"
@@ -2367,6 +2404,7 @@ const (
 // Defines values for TopicListStatusResponseJobStatus.
 const (
 	TopicListStatusResponseJobStatusFailed       TopicListStatusResponseJobStatus = "failed"
+	TopicListStatusResponseJobStatusLessThannil  TopicListStatusResponseJobStatus = "<nil>"
 	TopicListStatusResponseJobStatusPreviewReady TopicListStatusResponseJobStatus = "preview_ready"
 	TopicListStatusResponseJobStatusPublished    TopicListStatusResponseJobStatus = "published"
 	TopicListStatusResponseJobStatusPublishing   TopicListStatusResponseJobStatus = "publishing"
@@ -2381,22 +2419,39 @@ const (
 	TopicListStatusResponseStatusGenerating   TopicListStatusResponseStatus = "generating"
 )
 
+// Defines values for TopicListStatusResponseKielolearnEngineJobStatus.
+const (
+	TopicListStatusResponseKielolearnEngineJobStatusFailed       TopicListStatusResponseKielolearnEngineJobStatus = "failed"
+	TopicListStatusResponseKielolearnEngineJobStatusPreviewReady TopicListStatusResponseKielolearnEngineJobStatus = "preview_ready"
+	TopicListStatusResponseKielolearnEngineJobStatusPublished    TopicListStatusResponseKielolearnEngineJobStatus = "published"
+	TopicListStatusResponseKielolearnEngineJobStatusPublishing   TopicListStatusResponseKielolearnEngineJobStatus = "publishing"
+	TopicListStatusResponseKielolearnEngineJobStatusQueued       TopicListStatusResponseKielolearnEngineJobStatus = "queued"
+	TopicListStatusResponseKielolearnEngineJobStatusRunning      TopicListStatusResponseKielolearnEngineJobStatus = "running"
+)
+
+// Defines values for TopicListStatusResponseKielolearnEngineStatus.
+const (
+	TopicListStatusResponseKielolearnEngineStatusDraftPending TopicListStatusResponseKielolearnEngineStatus = "draft_pending"
+	TopicListStatusResponseKielolearnEngineStatusFound        TopicListStatusResponseKielolearnEngineStatus = "found"
+	TopicListStatusResponseKielolearnEngineStatusGenerating   TopicListStatusResponseKielolearnEngineStatus = "generating"
+)
+
 // Defines values for TopicListStatusV3JobStatus.
 const (
-	Failed       TopicListStatusV3JobStatus = "failed"
-	LessThannil  TopicListStatusV3JobStatus = "<nil>"
-	PreviewReady TopicListStatusV3JobStatus = "preview_ready"
-	Published    TopicListStatusV3JobStatus = "published"
-	Publishing   TopicListStatusV3JobStatus = "publishing"
-	Queued       TopicListStatusV3JobStatus = "queued"
-	Running      TopicListStatusV3JobStatus = "running"
+	TopicListStatusV3JobStatusFailed       TopicListStatusV3JobStatus = "failed"
+	TopicListStatusV3JobStatusLessThannil  TopicListStatusV3JobStatus = "<nil>"
+	TopicListStatusV3JobStatusPreviewReady TopicListStatusV3JobStatus = "preview_ready"
+	TopicListStatusV3JobStatusPublished    TopicListStatusV3JobStatus = "published"
+	TopicListStatusV3JobStatusPublishing   TopicListStatusV3JobStatus = "publishing"
+	TopicListStatusV3JobStatusQueued       TopicListStatusV3JobStatus = "queued"
+	TopicListStatusV3JobStatusRunning      TopicListStatusV3JobStatus = "running"
 )
 
 // Defines values for TopicListStatusV3Status.
 const (
-	TopicListStatusV3StatusDraftPending TopicListStatusV3Status = "draft_pending"
-	TopicListStatusV3StatusFound        TopicListStatusV3Status = "found"
-	TopicListStatusV3StatusGenerating   TopicListStatusV3Status = "generating"
+	DraftPending TopicListStatusV3Status = "draft_pending"
+	Found        TopicListStatusV3Status = "found"
+	Generating   TopicListStatusV3Status = "generating"
 )
 
 // Defines values for TrackRoadmapChapterStatus.
@@ -6985,11 +7040,11 @@ type ConceptHubGenerationJobV3Status string
 
 // ConceptHubPreview defines model for ConceptHubPreview.
 type ConceptHubPreview struct {
-	CoreContent        *ConceptHubPreviewCoreContent `json:"core_content,omitempty"`
-	Description        *string                       `json:"description,omitempty"`
-	FollowUpActivities *ConceptHubPreviewFollowUp    `json:"follow_up_activities,omitempty"`
+	CoreContent        *ConceptHubPreviewCoreContent `json:"core_content"`
+	Description        *string                       `json:"description"`
+	FollowUpActivities *ConceptHubPreviewFollowUp    `json:"follow_up_activities"`
 	GrammarConceptId   string                        `json:"grammar_concept_id"`
-	Title              *string                       `json:"title,omitempty"`
+	Title              *string                       `json:"title"`
 }
 
 // ConceptHubPreviewArticle defines model for ConceptHubPreviewArticle.
@@ -6999,7 +7054,7 @@ type ConceptHubPreviewArticle struct {
 	DifficultyScore             float32 `json:"difficulty_score"`
 	EstimatedReadingTimeMinutes int     `json:"estimated_reading_time_minutes"`
 	SimplificationLevel         string  `json:"simplification_level"`
-	ThumbnailMediaId            *string `json:"thumbnail_media_id,omitempty"`
+	ThumbnailMediaId            *string `json:"thumbnail_media_id"`
 	Title                       string  `json:"title"`
 }
 
@@ -7027,7 +7082,7 @@ type ConceptHubPreviewExerciseDeck struct {
 	DeckId         string  `json:"deck_id"`
 	Difficulty     int     `json:"difficulty"`
 	ExerciseCount  int     `json:"exercise_count"`
-	ThemeThumbnail *string `json:"theme_thumbnail,omitempty"`
+	ThemeThumbnail *string `json:"theme_thumbnail"`
 	Title          string  `json:"title"`
 }
 
@@ -7064,9 +7119,9 @@ type ConceptHubPreviewRelatedConcept struct {
 
 // ConceptHubPreviewSentenceExample defines model for ConceptHubPreviewSentenceExample.
 type ConceptHubPreviewSentenceExample struct {
-	ArticleTitle *string `json:"article_title,omitempty"`
-	Text         *string `json:"text,omitempty"`
-	Translation  *string `json:"translation,omitempty"`
+	ArticleTitle *string `json:"article_title"`
+	Text         *string `json:"text"`
+	Translation  *string `json:"translation"`
 }
 
 // ConceptHubPreviewSetting defines model for ConceptHubPreviewSetting.
@@ -7132,6 +7187,33 @@ type ConceptHubSentenceExampleKielolearnEngine struct {
 	Text         *string `json:"text"`
 	Translation  *string `json:"translation"`
 }
+
+// ConceptHubStatusResponse defines model for ConceptHubStatusResponse.
+type ConceptHubStatusResponse struct {
+	ConceptId           string                                       `json:"concept_id"`
+	EnrichmentJobId     *string                                      `json:"enrichment_job_id"`
+	EnrichmentJobStatus *ConceptHubStatusResponseEnrichmentJobStatus `json:"enrichment_job_status"`
+	EnrichmentStage     *string                                      `json:"enrichment_stage"`
+	EnrichmentStatus    *ConceptHubStatusResponseEnrichmentStatus    `json:"enrichment_status"`
+	JobId               *string                                      `json:"job_id"`
+	JobStatus           *ConceptHubStatusResponseJobStatus           `json:"job_status"`
+	Message             string                                       `json:"message"`
+	Preview             *ConceptHubPreview                           `json:"preview"`
+	Stage               *string                                      `json:"stage"`
+	Status              ConceptHubStatusResponseStatus               `json:"status"`
+}
+
+// ConceptHubStatusResponseEnrichmentJobStatus defines model for ConceptHubStatusResponse.EnrichmentJobStatus.
+type ConceptHubStatusResponseEnrichmentJobStatus string
+
+// ConceptHubStatusResponseEnrichmentStatus defines model for ConceptHubStatusResponse.EnrichmentStatus.
+type ConceptHubStatusResponseEnrichmentStatus string
+
+// ConceptHubStatusResponseJobStatus defines model for ConceptHubStatusResponse.JobStatus.
+type ConceptHubStatusResponseJobStatus string
+
+// ConceptHubStatusResponseStatus defines model for ConceptHubStatusResponse.Status.
+type ConceptHubStatusResponseStatus string
 
 // ConceptHubStatusV3 defines model for ConceptHubStatusV3.
 type ConceptHubStatusV3 struct {
@@ -12075,10 +12157,10 @@ type GeneratedPromoCodes struct {
 // GenerationPreviewItem defines model for GenerationPreviewItem.
 type GenerationPreviewItem struct {
 	BaseWordId           string   `json:"base_word_id"`
-	Meaning              *string  `json:"meaning,omitempty"`
+	Meaning              *string  `json:"meaning"`
 	Position             int      `json:"position"`
-	SimilarityToCentroid *float32 `json:"similarity_to_centroid,omitempty"`
-	Term                 *string  `json:"term,omitempty"`
+	SimilarityToCentroid *float32 `json:"similarity_to_centroid"`
+	Term                 *string  `json:"term"`
 }
 
 // GeneratorQuality defines model for GeneratorQuality.
@@ -23431,6 +23513,11 @@ type SingletonConceptHubSentenceExampleList struct {
 	Data []ConceptHubSentenceExample `json:"data"`
 }
 
+// SingletonConceptHubStatusResponse defines model for SingletonConceptHubStatusResponse.
+type SingletonConceptHubStatusResponse struct {
+	Data ConceptHubStatusResponse `json:"data"`
+}
+
 // SingletonConceptHubStatusV3 defines model for SingletonConceptHubStatusV3.
 type SingletonConceptHubStatusV3 struct {
 	Data ConceptHubStatusV3 `json:"data"`
@@ -26618,6 +26705,11 @@ type SingletonTopicListItemV3 struct {
 // SingletonTopicListStatusResponse defines model for SingletonTopicListStatusResponse.
 type SingletonTopicListStatusResponse struct {
 	Data TopicListStatusResponse `json:"data"`
+}
+
+// SingletonTopicListStatusResponseKielolearnEngine defines model for SingletonTopicListStatusResponseKielolearnEngine.
+type SingletonTopicListStatusResponseKielolearnEngine struct {
+	Data TopicListStatusResponseKielolearnEngine `json:"data"`
 }
 
 // SingletonTopicListStatusV3 defines model for SingletonTopicListStatusV3.
@@ -30510,12 +30602,12 @@ type TopicListItemV3 struct {
 
 // TopicListPreview defines model for TopicListPreview.
 type TopicListPreview struct {
-	Category    *string                 `json:"category,omitempty"`
-	CefrLevel   *string                 `json:"cefr_level,omitempty"`
-	Description *string                 `json:"description,omitempty"`
-	DisplayName *string                 `json:"display_name,omitempty"`
-	Icon        *string                 `json:"icon,omitempty"`
-	Name        *string                 `json:"name,omitempty"`
+	Category    *string                 `json:"category"`
+	CefrLevel   *string                 `json:"cefr_level"`
+	Description *string                 `json:"description"`
+	DisplayName *string                 `json:"display_name"`
+	Icon        *string                 `json:"icon"`
+	Name        *string                 `json:"name"`
 	SeedWordId  string                  `json:"seed_word_id"`
 	Words       []GenerationPreviewItem `json:"words"`
 }
@@ -30581,14 +30673,14 @@ type TopicListResponseKielolearnEngine struct {
 
 // TopicListStatusResponse defines model for TopicListStatusResponse.
 type TopicListStatusResponse struct {
-	JobId      *uuid.UUID                         `json:"job_id"`
-	JobStatus  *TopicListStatusResponseJobStatus  `json:"job_status"`
-	Message    string                             `json:"message"`
-	Preview    *TopicListPreviewKielolearnEngine  `json:"preview"`
-	SeedWordId uuid.UUID                          `json:"seed_word_id"`
-	Stage      *string                            `json:"stage"`
-	Status     TopicListStatusResponseStatus      `json:"status"`
-	TopicLists *[]TopicListTeaserKielolearnEngine `json:"topic_lists"`
+	JobId      *string                           `json:"job_id"`
+	JobStatus  *TopicListStatusResponseJobStatus `json:"job_status"`
+	Message    string                            `json:"message"`
+	Preview    *TopicListPreview                 `json:"preview"`
+	SeedWordId string                            `json:"seed_word_id"`
+	Stage      *string                           `json:"stage"`
+	Status     TopicListStatusResponseStatus     `json:"status"`
+	TopicLists *[]TopicListTeaser                `json:"topic_lists"`
 }
 
 // TopicListStatusResponseJobStatus defines model for TopicListStatusResponse.JobStatus.
@@ -30596,6 +30688,24 @@ type TopicListStatusResponseJobStatus string
 
 // TopicListStatusResponseStatus defines model for TopicListStatusResponse.Status.
 type TopicListStatusResponseStatus string
+
+// TopicListStatusResponseKielolearnEngine defines model for TopicListStatusResponseKielolearnEngine.
+type TopicListStatusResponseKielolearnEngine struct {
+	JobId      *uuid.UUID                                        `json:"job_id"`
+	JobStatus  *TopicListStatusResponseKielolearnEngineJobStatus `json:"job_status"`
+	Message    string                                            `json:"message"`
+	Preview    *TopicListPreviewKielolearnEngine                 `json:"preview"`
+	SeedWordId uuid.UUID                                         `json:"seed_word_id"`
+	Stage      *string                                           `json:"stage"`
+	Status     TopicListStatusResponseKielolearnEngineStatus     `json:"status"`
+	TopicLists *[]TopicListTeaserKielolearnEngine                `json:"topic_lists"`
+}
+
+// TopicListStatusResponseKielolearnEngineJobStatus defines model for TopicListStatusResponseKielolearnEngine.JobStatus.
+type TopicListStatusResponseKielolearnEngineJobStatus string
+
+// TopicListStatusResponseKielolearnEngineStatus defines model for TopicListStatusResponseKielolearnEngine.Status.
+type TopicListStatusResponseKielolearnEngineStatus string
 
 // TopicListStatusV3 defines model for TopicListStatusV3.
 type TopicListStatusV3 struct {
@@ -30618,9 +30728,9 @@ type TopicListStatusV3Status string
 // TopicListTeaser defines model for TopicListTeaser.
 type TopicListTeaser struct {
 	Category    *string   `json:"category,omitempty"`
-	CefrLevel   *string   `json:"cefr_level,omitempty"`
-	DisplayName *string   `json:"display_name,omitempty"`
-	Icon        *string   `json:"icon,omitempty"`
+	CefrLevel   *string   `json:"cefr_level"`
+	DisplayName *string   `json:"display_name"`
+	Icon        *string   `json:"icon"`
 	Id          uuid.UUID `json:"id"`
 	Name        string    `json:"name"`
 	SampleWords []string  `json:"sample_words"`
