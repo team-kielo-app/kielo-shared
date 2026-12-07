@@ -11,6 +11,7 @@ const (
 	NameTyped     = "typed-response"
 	NameEnvelope  = "envelope"
 	NameErrorDecl = "error-responses"
+	NameNulls     = "nulls-on-wire"
 )
 
 // Finding is one violation. Check and Op identify it in the baseline; Kind and

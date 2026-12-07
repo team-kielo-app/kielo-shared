@@ -581,7 +581,7 @@ export const postAdminApiV3OfferCohortsIdPause = <ThrowOnError extends boolean =
 /**
  * Offer versus holdout results of a cohort
  *
- * Per round, and pooled per percent_off over the rounds that are over. Per arm: n, converted (a paid charge in the round's window plus 7 days), conversion_rate_pct and revenue_usd per learner; the offer arm also has shown, clicked and purchased. lift is offer minus holdout conversion in percentage points with a 95% interval, plus the revenue-per-learner difference. verdict is too_early until each arm has 100 learners and the two have 5 conversions, then offer_better, holdout_better or no_difference by whether the interval excludes 0. A round still in its window or its 7-day tail is open and is left out of the pooled numbers. Counts only, never learner ids.
+ * Per round, and pooled per percent_off over the rounds that are over. A drawn learner's window starts the first time the app asks for their campaigns (within 14 days of the draw); only learners whose window began are counted, in both arms. Per arm: n (those learners), drawn (everyone put in the arm), not_exposed (drawn but never opened the app in time), converted (a paid charge in the round's window plus 7 days), conversion_rate_pct and revenue_usd per learner; the offer arm also has shown, clicked and purchased. lift is offer minus holdout conversion in percentage points with a 95% interval, plus the revenue-per-learner difference. verdict is too_early until each arm has 100 learners and the two have 5 conversions, then offer_better, holdout_better or no_difference by whether the interval excludes 0. A round still in its window or its 7-day tail is open and is left out of the pooled numbers. Counts only, never learner ids.
  */
 export const getAdminApiV3OfferCohortsIdResults = <ThrowOnError extends boolean = false>(options: Options<GetAdminApiV3OfferCohortsIdResultsData, ThrowOnError>) => (options.client ?? client).get<GetAdminApiV3OfferCohortsIdResultsResponses, GetAdminApiV3OfferCohortsIdResultsErrors, ThrowOnError>({ url: '/admin/api/v3/offer-cohorts/{id}/results', ...options });
 
@@ -1884,7 +1884,9 @@ export const deleteApiV3ApiKeysApiKeyId = <ThrowOnError extends boolean = false>
 export const getApiV3AppAssetsSlug = <ThrowOnError extends boolean = false>(options: Options<GetApiV3AppAssetsSlugData, ThrowOnError>) => (options.client ?? client).get<GetApiV3AppAssetsSlugResponses, GetApiV3AppAssetsSlugErrors, ThrowOnError>({ url: '/api/v3/app-assets/{slug}', ...options });
 
 /**
- * List articles
+ * List articles (admin view)
+ *
+ * Admin-side article listing with full metadata.
  */
 export const getApiV3Articles = <ThrowOnError extends boolean = false>(options?: Options<GetApiV3ArticlesData, ThrowOnError>) => (options?.client ?? client).get<GetApiV3ArticlesResponses, GetApiV3ArticlesErrors, ThrowOnError>({ url: '/api/v3/articles', ...options });
 
@@ -5193,14 +5195,28 @@ export const getApiV3LivekitProfiles = <ThrowOnError extends boolean = false>(op
  *
  * api_secret is stored in Secret Manager as LIVEKIT_PROFILE_SECRET_<NAME> and never returned.
  */
-export const postApiV3LivekitProfiles = <ThrowOnError extends boolean = false>(options?: Options<PostApiV3LivekitProfilesData, ThrowOnError>) => (options?.client ?? client).post<PostApiV3LivekitProfilesResponses, PostApiV3LivekitProfilesErrors, ThrowOnError>({ url: '/api/v3/livekit-profiles', ...options });
+export const postApiV3LivekitProfiles = <ThrowOnError extends boolean = false>(options: Options<PostApiV3LivekitProfilesData, ThrowOnError>) => (options.client ?? client).post<PostApiV3LivekitProfilesResponses, PostApiV3LivekitProfilesErrors, ThrowOnError>({
+    url: '/api/v3/livekit-profiles',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
 
 /**
  * Edit a LiveKit project
  *
  * Partial update. An empty or missing api_secret keeps the stored one.
  */
-export const patchApiV3LivekitProfilesProfileId = <ThrowOnError extends boolean = false>(options: Options<PatchApiV3LivekitProfilesProfileIdData, ThrowOnError>) => (options.client ?? client).patch<PatchApiV3LivekitProfilesProfileIdResponses, PatchApiV3LivekitProfilesProfileIdErrors, ThrowOnError>({ url: '/api/v3/livekit-profiles/{profile_id}', ...options });
+export const patchApiV3LivekitProfilesProfileId = <ThrowOnError extends boolean = false>(options: Options<PatchApiV3LivekitProfilesProfileIdData, ThrowOnError>) => (options.client ?? client).patch<PatchApiV3LivekitProfilesProfileIdResponses, PatchApiV3LivekitProfilesProfileIdErrors, ThrowOnError>({
+    url: '/api/v3/livekit-profiles/{profile_id}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
 
 /**
  * Switch new calls to a LiveKit project (calls in progress stay where they are)
@@ -5210,7 +5226,14 @@ export const postApiV3LivekitProfilesProfileIdActivate = <ThrowOnError extends b
 /**
  * Mark a LiveKit project exhausted and move to the next standby
  */
-export const postApiV3LivekitProfilesProfileIdExhaust = <ThrowOnError extends boolean = false>(options: Options<PostApiV3LivekitProfilesProfileIdExhaustData, ThrowOnError>) => (options.client ?? client).post<PostApiV3LivekitProfilesProfileIdExhaustResponses, PostApiV3LivekitProfilesProfileIdExhaustErrors, ThrowOnError>({ url: '/api/v3/livekit-profiles/{profile_id}/exhaust', ...options });
+export const postApiV3LivekitProfilesProfileIdExhaust = <ThrowOnError extends boolean = false>(options: Options<PostApiV3LivekitProfilesProfileIdExhaustData, ThrowOnError>) => (options.client ?? client).post<PostApiV3LivekitProfilesProfileIdExhaustResponses, PostApiV3LivekitProfilesProfileIdExhaustErrors, ThrowOnError>({
+    url: '/api/v3/livekit-profiles/{profile_id}/exhaust',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
 
 /**
  * Check a LiveKit project now (no minutes used)
@@ -5956,7 +5979,7 @@ export const postApiV3MeHeartbeat = <ThrowOnError extends boolean = false>(optio
 /**
  * Get the highest-priority in-app nudge for the current context
  *
- * Returns at most one in-app nudge per (user, context). Server picks the highest-priority eligible nudge and records last_shown_at. Returns null (HTTP 200 with null body) when no nudge applies. Proxies to kielolearn-engine.
+ * Returns at most one in-app nudge per (user, context). Server picks the highest-priority eligible nudge and records last_shown_at. Returns {data: null} (HTTP 200) when no nudge applies. Proxies to kielolearn-engine.
  */
 export const getApiV3MeInAppNudges = <ThrowOnError extends boolean = false>(options: Options<GetApiV3MeInAppNudgesData, ThrowOnError>) => (options.client ?? client).get<GetApiV3MeInAppNudgesResponses, GetApiV3MeInAppNudgesErrors, ThrowOnError>({ url: '/api/v3/me/in-app-nudges', ...options });
 

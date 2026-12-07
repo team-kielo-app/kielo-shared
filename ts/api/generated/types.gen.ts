@@ -457,6 +457,11 @@ export type AdminDigestEmail = {
     summary: string;
 };
 
+export type AdminDigestEmailResponse = {
+    recipient: string;
+    status: string;
+};
+
 export type AdminDigestItem = {
     age: string;
     count: number;
@@ -1245,6 +1250,13 @@ export type ArticleParagraph = {
     translation_fallback?: boolean;
     word_occurrences?: Array<ArticleVersionOccurrence>;
     words?: Array<string>;
+};
+
+export type ArticleParagraphCms = {
+    highlights: number;
+    paragraph_id: string;
+    paragraph_index: number;
+    text: string;
 };
 
 export type ArticleParagraphTranslationItem = {
@@ -4097,12 +4109,124 @@ export type ConvoCreateVoiceAgentRequest = {
     voice_id: string;
 };
 
+export type ConvoDeleteVoiceAgentResponse = {
+    message: string;
+};
+
 export type ConvoGenerateScenarioRequest = {
     cefr_level: string;
     conversation_length: string;
     description: string;
     learning_language_code: string;
     topic: string;
+};
+
+export type ConvoGenerateScenarioResponse = {
+    message: string;
+    scenario?: ConvoScenario;
+};
+
+export type ConvoLiveKitEvent = {
+    action: string;
+    actor: string;
+    created_at: string;
+    detail: string;
+    id: number;
+    profile_id: string | null;
+};
+
+export type ConvoLiveKitExhaustRequest = {
+    reason?: string;
+    until?: string;
+};
+
+export type ConvoLiveKitPool = {
+    active_profile_id: string | null;
+    month_start: string;
+    profiles: Array<ConvoLiveKitProfileUsage>;
+    recent_events: Array<ConvoLiveKitEvent>;
+    serving_profile_id: string | null;
+    totals: ConvoLiveKitPoolTotals;
+};
+
+export type ConvoLiveKitPoolTotals = {
+    calls: number;
+    limit_minutes: number;
+    participant_minutes: number;
+    pct: number;
+};
+
+export type ConvoLiveKitProbeState = {
+    at: string;
+    detail: string;
+    result: string;
+    status: number;
+};
+
+export type ConvoLiveKitProfile = {
+    api_key: string | null;
+    created_at: string;
+    enabled: boolean;
+    exhausted_until: string | null;
+    id: string;
+    monthly_participant_minute_limit: number;
+    name: string;
+    notes: string | null;
+    priority: number;
+    secret_ref: string | null;
+    serving: boolean;
+    status: string;
+    updated_at: string;
+    url: string;
+};
+
+export type ConvoLiveKitProfileCreateRequest = {
+    api_key?: string;
+    api_secret?: string;
+    enabled: boolean;
+    monthly_participant_minute_limit: number;
+    name: string;
+    notes?: string;
+    priority: number;
+    secret_ref?: string;
+    url: string;
+};
+
+export type ConvoLiveKitProfileUpdateRequest = {
+    api_key?: string;
+    api_secret?: string;
+    enabled?: boolean;
+    monthly_participant_minute_limit?: number;
+    name?: string;
+    notes?: string;
+    priority?: number;
+    secret_ref?: string;
+    url?: string;
+};
+
+export type ConvoLiveKitProfileUsage = {
+    api_key: string | null;
+    created_at: string;
+    enabled: boolean;
+    exhausted_until: string | null;
+    id: string;
+    last_probe: ConvoLiveKitProbeState | null;
+    monthly_participant_minute_limit: number;
+    name: string;
+    notes: string | null;
+    priority: number;
+    secret_ref: string | null;
+    serving: boolean;
+    status: string;
+    updated_at: string;
+    url: string;
+    usage: ConvoLiveKitUsage;
+};
+
+export type ConvoLiveKitUsage = {
+    calls: number;
+    participant_minutes: number;
+    pct: number;
 };
 
 export type ConvoScenario = {
@@ -5591,6 +5715,29 @@ export type ExamItemGenerateRequest = {
     step: string;
 };
 
+export type ExamItemGenerateResponse = {
+    audio_whisper?: {
+        [key: string]: unknown;
+    };
+    duration_seconds?: number;
+    flags?: Array<string>;
+    id: string;
+    llm_calls?: number;
+    models?: {
+        [key: string]: string;
+    };
+    notes?: Array<string>;
+    scores?: {
+        [key: string]: number;
+    };
+    stored?: boolean;
+    tts_takes: number;
+    verdict?: string;
+    whisper?: {
+        [key: string]: unknown;
+    };
+};
+
 export type ExamItemListResponse = {
     items: Array<ExamItem>;
 };
@@ -6180,6 +6327,18 @@ export type ExperimentWrite = {
     traffic_pct?: number | null;
 };
 
+export type FsmLogResponse = {
+    count: number;
+    items: Array<{
+        [key: string]: unknown;
+    }>;
+    session_id: string;
+};
+
+export type FeatureCategoryUpdateResult = {
+    category: string | null;
+};
+
 export type FeatureCheckAndIncrementResponse = {
     allowed: boolean;
     already_accessed: boolean;
@@ -6280,6 +6439,10 @@ export type FeatureLimitWithUsage = {
     used: number;
 };
 
+export type FeaturePrivacyUpdateResult = {
+    is_private: boolean;
+};
+
 export type FeatureRequest = {
     author_id: string;
     author_learning_language_code?: string;
@@ -6351,6 +6514,10 @@ export type FeatureRequestsAdminResponse = {
     total: number;
 };
 
+export type FeatureStatusUpdateResult = {
+    status: string;
+};
+
 export type FeatureVoteResult = {
     has_voted: boolean;
     vote_count: number;
@@ -6419,7 +6586,7 @@ export type FeedbackMessage = {
     created_at: string;
     feedback_id: string;
     id: string;
-    media: FeedbackMessageMedia | null;
+    media?: FeedbackMessageMedia;
     read_at: string | null;
     sender_type: 'user' | 'admin';
 };
@@ -7229,6 +7396,10 @@ export type InAppNudge = {
     required_feature_type?: string;
 };
 
+export type InAppNudgeResponse = {
+    data: InAppNudge | null;
+};
+
 export type InAppNudgeStateTransition = {
     snoozed_until?: string;
     transition: string;
@@ -7258,6 +7429,17 @@ export type InboxLocalizeItem = {
 export type InboxLocalizeRequest = {
     items: Array<InboxLocalizeItem>;
     target_language_code: string;
+};
+
+export type InboxLocalizeResponse = {
+    items: Array<InboxLocalizeResult>;
+};
+
+export type InboxLocalizeResult = {
+    body: string;
+    id: string;
+    language_code: string;
+    title: string;
 };
 
 export type Inflection = {
@@ -7472,8 +7654,8 @@ export type KLearnArticleInjection = {
 
 export type KLearnArticleInjectionContentService = {
     action: string;
-    base_word_id?: NullUuid;
-    grammar_concept_id?: NullUuid;
+    base_word_id?: NullUuid | null;
+    grammar_concept_id?: NullUuid | null;
     paragraph_index: number;
     payload?: {
         [key: string]: unknown;
@@ -7507,7 +7689,7 @@ export type KLearnExercise = {
     explanation?: string;
     explanation_html?: string;
     hint?: string;
-    item_id_fk?: NullUuid;
+    item_id_fk?: NullUuid | null;
     item_type_fk?: string;
     options?: unknown;
     phrase_options?: Array<string>;
@@ -8474,6 +8656,56 @@ export type KieloTvVideoUpsertRequest = {
     thumbnail_url?: string;
     title: string;
     video_url?: string;
+};
+
+export type KlearnActiveLearningItem = {
+    cefr_level?: string;
+    display_text?: string;
+    item_id: string;
+    item_type: string;
+};
+
+export type KlearnActiveLearningItemsResponse = {
+    items: Array<KlearnActiveLearningItem>;
+    user_id: string;
+};
+
+export type KlearnDiscoveryItem = {
+    cefr_level?: string;
+    description: string;
+    grammar_concept_id: string;
+    id: string;
+    thumbnail_media_id?: string;
+    thumbnail_url?: string;
+    title: string;
+    user_proficiency_score?: number;
+};
+
+export type KlearnDiscoveryItemsResponse = {
+    items: Array<KlearnDiscoveryItem>;
+};
+
+export type KlearnItemStatus = {
+    id: string;
+    status: string;
+};
+
+export type KlearnReviewableItem = {
+    current_kielo_status?: string;
+    display_text: string;
+    item_id: string;
+    item_type: string;
+    last_reviewed_at?: string;
+    next_review_at: string;
+    source: string;
+};
+
+export type KlearnReviewableItemsResponse = {
+    items: Array<KlearnReviewableItem>;
+};
+
+export type KlearnStatusBatchResponse = {
+    statuses: Array<KlearnItemStatus>;
 };
 
 export type LlmCandidateActionRequest = {
@@ -9639,6 +9871,14 @@ export type MarketingTestResponse = {
     subject?: string;
 };
 
+export type MarketingTickResponse = {
+    activated: number;
+    busy: boolean;
+    completed: number;
+    processed: number;
+    sent_today: number;
+};
+
 export type MediaAsset = {
     access_class?: string;
     created_at: string;
@@ -10250,7 +10490,9 @@ export type OfferCohortActionRequest = {
 export type OfferCohortArm = {
     conversion_rate_pct: number;
     converted: number;
+    drawn: number;
     n: number;
+    not_exposed: number;
     revenue_per_learner_usd: number;
     revenue_usd: number;
 };
@@ -10283,7 +10525,9 @@ export type OfferCohortOfferArm = {
     clicked: number;
     conversion_rate_pct: number;
     converted: number;
+    drawn: number;
     n: number;
+    not_exposed: number;
     purchased: number;
     revenue_per_learner_usd: number;
     revenue_usd: number;
@@ -10467,10 +10711,53 @@ export type Paragraph = {
     words?: Array<string>;
 };
 
+export type ParagraphEditRecord = {
+    action: string;
+    actor: string;
+    after: string;
+    before: string;
+    change_set_id?: string;
+    content_version_id: string;
+    details: unknown;
+    edit_id: string;
+    edited_at: string;
+    learning_language_code: string;
+    paragraph_id: string;
+    reason: string;
+    reverts_edit_id?: string;
+};
+
 export type ParagraphEditRequest = {
     expected_text?: string | null;
     reason: string;
     text?: string | null;
+};
+
+export type ParagraphEditResult = {
+    after: string;
+    before: string;
+    body_updated: boolean;
+    content_version_id: string;
+    edit_id: string;
+    highlights_dropped: number;
+    highlights_kept: number;
+    highlights_moved: number;
+    highlights_restored: number;
+    pack_exercises_retired: Array<string>;
+    paragraph_id: string;
+    paragraph_index: number;
+    reverts_edit_id?: string;
+    tokens_cleared: number;
+};
+
+export type ParagraphHistoryResponse = {
+    edits: Array<ParagraphEditRecord>;
+    paragraph_id: string;
+};
+
+export type ParagraphListResponse = {
+    content_version_id: string;
+    paragraphs: Array<ArticleParagraphCms>;
 };
 
 export type ParagraphRevertRequest = {
@@ -10491,6 +10778,15 @@ export type ParagraphTokensUpsertEntry = {
 export type ParagraphTokensUpsertRequest = {
     learning_language_code: string;
     paragraphs: Array<ParagraphTokensUpsertEntry>;
+};
+
+export type ParagraphTokensUpsertResponse = {
+    headword_kept: number;
+    lemmatized: number;
+    paragraphs_found: number;
+    paragraphs_received: number;
+    tokens_written: number;
+    with_base_word: number;
 };
 
 export type ParagraphTranslationItem = {
@@ -11523,6 +11819,15 @@ export type QuickAddToStudyListRequest = {
     base_word_id: string;
 };
 
+export type RateLimitResponse = {
+    org: RateLimitSlot;
+    user: RateLimitSlot;
+};
+
+export type RateLimitSlot = {
+    remaining_sec: unknown;
+};
+
 export type ReadArticleIds = {
     ids: Array<string>;
     reads: Array<ArticleReadTime>;
@@ -11540,8 +11845,38 @@ export type ReaderCollection = {
     title_en: string;
 };
 
+export type ReaderCollectionCms = {
+    cover_url?: string;
+    created_at: string;
+    description_en: string;
+    finish_rate?: number;
+    finished: number;
+    id: string;
+    level: string;
+    live_stories: number;
+    needs_look: number;
+    opens: number;
+    position: number;
+    slug: string;
+    status: string;
+    stories: number;
+    stories_in_order?: Array<ReaderStory>;
+    title: string;
+    title_en: string;
+};
+
+export type ReaderCollectionResponse = {
+    collection: ReaderCollectionCms | null;
+    days: number;
+};
+
 export type ReaderCollectionsResponse = {
     collections: Array<ReaderCollection>;
+};
+
+export type ReaderCollectionsResponseCms = {
+    collections: Array<ReaderCollectionCms>;
+    days: number;
 };
 
 export type ReaderCover = {
@@ -11559,6 +11894,13 @@ export type ReaderCover = {
     variants?: {
         [key: string]: MediaAssetVariant;
     };
+};
+
+export type ReaderFunnel = {
+    finish_rate?: number;
+    finished: number;
+    opens: number;
+    stories: number;
 };
 
 export type ReaderGlossaryEntry = {
@@ -11580,6 +11922,52 @@ export type ReaderItem = {
     title_en: string;
 };
 
+export type ReaderLibrary = {
+    first_chapters: ReaderFunnel;
+    later_chapters: ReaderFunnel;
+    need_look: number;
+    not_live: number;
+    off_shelf: number;
+    stopped_at_taste: number;
+    stories: Array<ReaderLibraryStory>;
+    stories_behind_gate: number;
+    without_cover: number;
+};
+
+export type ReaderLibraryResponse = {
+    days: number;
+    library: ReaderLibrary | null;
+};
+
+export type ReaderLibraryStory = {
+    attention?: string;
+    attention_note?: string;
+    avg_score?: number;
+    chapter?: number;
+    cover_url?: string;
+    entry_id: string;
+    finish_rate?: number;
+    finished: number;
+    gated: boolean;
+    has_cover: boolean;
+    level: string;
+    live: boolean;
+    minutes?: number;
+    on_shelf: boolean;
+    opens: number;
+    position?: number;
+    processing_status: string;
+    published_at?: string;
+    scored: number;
+    shelf_id?: string;
+    shelf_live: boolean;
+    shelf_slug?: string;
+    shelf_title?: string;
+    shelves: number;
+    status: string;
+    title: string;
+};
+
 export type ReaderProgress = {
     content_entry_id: string;
     finished_at: string;
@@ -11598,6 +11986,30 @@ export type ReaderQuestion = {
     q: string;
     q_en?: string;
     why_en?: string;
+};
+
+export type ReaderStory = {
+    attention?: string;
+    attention_note?: string;
+    avg_score?: number;
+    chapter?: number;
+    entry_id: string;
+    finish_rate?: number;
+    finished: number;
+    gated: boolean;
+    live: boolean;
+    opens: number;
+    position?: number;
+    published_at?: string;
+    scored: number;
+    shelves: number;
+    status: string;
+    title: string;
+};
+
+export type ReaderStoryResponse = {
+    days: number;
+    story: ReaderStory | null;
 };
 
 export type ReaderText = {
@@ -14366,6 +14778,26 @@ export type SingletonConversationScenariosResponse = {
     data: ConversationScenariosResponse;
 };
 
+export type SingletonConvoDeleteVoiceAgentResponse = {
+    data: ConvoDeleteVoiceAgentResponse;
+};
+
+export type SingletonConvoGenerateScenarioResponse = {
+    data: ConvoGenerateScenarioResponse;
+};
+
+export type SingletonConvoLiveKitPool = {
+    data: ConvoLiveKitPool;
+};
+
+export type SingletonConvoLiveKitProbeState = {
+    data: ConvoLiveKitProbeState;
+};
+
+export type SingletonConvoLiveKitProfile = {
+    data: ConvoLiveKitProfile;
+};
+
 export type SingletonConvoScenario = {
     data: ConvoScenario;
 };
@@ -14578,6 +15010,10 @@ export type SingletonExamItem = {
     data: ExamItem;
 };
 
+export type SingletonExamItemGenerateResponse = {
+    data: ExamItemGenerateResponse;
+};
+
 export type SingletonExamPrepAttemptsResponse = {
     data: ExamPrepAttemptsResponse;
 };
@@ -14642,6 +15078,10 @@ export type SingletonExperimentResults = {
     data: ExperimentResults;
 };
 
+export type SingletonFeatureCategoryUpdateResult = {
+    data: FeatureCategoryUpdateResult;
+};
+
 export type SingletonFeatureCheckAndIncrementResponse = {
     data: FeatureCheckAndIncrementResponse;
 };
@@ -14678,6 +15118,10 @@ export type SingletonFeatureLimitResult = {
     data: FeatureLimitResult;
 };
 
+export type SingletonFeaturePrivacyUpdateResult = {
+    data: FeaturePrivacyUpdateResult;
+};
+
 export type SingletonFeatureRequest = {
     data: FeatureRequest;
 };
@@ -14696,6 +15140,10 @@ export type SingletonFeatureRequestUserService = {
 
 export type SingletonFeatureRequestsAdminResponse = {
     data: FeatureRequestsAdminResponse;
+};
+
+export type SingletonFeatureStatusUpdateResult = {
+    data: FeatureStatusUpdateResult;
 };
 
 export type SingletonFeatureVoteResult = {
@@ -14854,10 +15302,6 @@ export type SingletonHintResponse = {
     data: HintResponse;
 };
 
-export type SingletonInAppNudge = {
-    data: InAppNudge;
-};
-
 export type SingletonIngestResponse = {
     data: IngestResponse;
 };
@@ -14872,6 +15316,12 @@ export type SingletonInvalidateCacheResponse = {
 
 export type SingletonIssueRow = {
     data: IssueRow;
+};
+
+export type SingletonItemProficiencies = {
+    data: {
+        [key: string]: number;
+    };
 };
 
 export type SingletonJoinResp = {
@@ -15046,6 +15496,10 @@ export type SingletonKieloTvVideoList = {
     data: Array<KieloTvVideoCms>;
 };
 
+export type SingletonKlearnStatusBatchResponse = {
+    data: KlearnStatusBatchResponse;
+};
+
 export type SingletonLlmEvalRun = {
     data: LlmEvalRun;
 };
@@ -15056,6 +15510,10 @@ export type SingletonLlmModel = {
 
 export type SingletonLlmRoute = {
     data: LlmRoute;
+};
+
+export type SingletonLandingResponse = {
+    data: LandingResponse;
 };
 
 export type SingletonLaneRuleAuditResponse = {
@@ -15338,6 +15796,22 @@ export type SingletonOperatorSwitchLocalization = {
     data: OperatorSwitchLocalization;
 };
 
+export type SingletonParagraphEditResult = {
+    data: ParagraphEditResult;
+};
+
+export type SingletonParagraphHistoryResponse = {
+    data: ParagraphHistoryResponse;
+};
+
+export type SingletonParagraphListResponse = {
+    data: ParagraphListResponse;
+};
+
+export type SingletonParagraphTokensUpsertResponse = {
+    data: ParagraphTokensUpsertResponse;
+};
+
 export type SingletonParagraphTranslationResponse = {
     data: ParagraphTranslationResponse;
 };
@@ -15392,6 +15866,14 @@ export type SingletonPendingTransactionsResponse = {
 
 export type SingletonPlacementItemsV3 = {
     data: PlacementItemsV3;
+};
+
+export type SingletonPost = {
+    data: Post;
+};
+
+export type SingletonPostList = {
+    data: PostList;
 };
 
 export type SingletonPracticeContext = {
@@ -15514,12 +15996,28 @@ export type SingletonQueueStatusResponse = {
     data: QueueStatusResponse;
 };
 
+export type SingletonRateLimitResponse = {
+    data: RateLimitResponse;
+};
+
 export type SingletonReadArticleIds = {
     data: ReadArticleIds;
 };
 
+export type SingletonReaderCollectionResponse = {
+    data: ReaderCollectionResponse;
+};
+
 export type SingletonReaderCollectionsResponse = {
     data: ReaderCollectionsResponse;
+};
+
+export type SingletonReaderCollectionsResponseCms = {
+    data: ReaderCollectionsResponseCms;
+};
+
+export type SingletonReaderLibraryResponse = {
+    data: ReaderLibraryResponse;
 };
 
 export type SingletonReaderProgress = {
@@ -15528,6 +16026,10 @@ export type SingletonReaderProgress = {
 
 export type SingletonReaderProgressResponse = {
     data: ReaderProgressResponse;
+};
+
+export type SingletonReaderStoryResponse = {
+    data: ReaderStoryResponse;
 };
 
 export type SingletonReaderText = {
@@ -21557,10 +22059,12 @@ export type PatchAdminApiV3FeedbackFeaturesFeatureIdCategoryError = PatchAdminAp
 
 export type PatchAdminApiV3FeedbackFeaturesFeatureIdCategoryResponses = {
     /**
-     * Success (schema upstream-owned)
+     * Success
      */
-    200: unknown;
+    200: SingletonFeatureCategoryUpdateResult;
 };
+
+export type PatchAdminApiV3FeedbackFeaturesFeatureIdCategoryResponse = PatchAdminApiV3FeedbackFeaturesFeatureIdCategoryResponses[keyof PatchAdminApiV3FeedbackFeaturesFeatureIdCategoryResponses];
 
 export type PutAdminApiV3FeedbackFeaturesFeatureIdCategoryData = {
     body: UpdateFeatureCategoryRequest;
@@ -21678,10 +22182,12 @@ export type PatchAdminApiV3FeedbackFeaturesFeatureIdPrivacyError = PatchAdminApi
 
 export type PatchAdminApiV3FeedbackFeaturesFeatureIdPrivacyResponses = {
     /**
-     * Success (schema upstream-owned)
+     * Success
      */
-    200: unknown;
+    200: SingletonFeaturePrivacyUpdateResult;
 };
+
+export type PatchAdminApiV3FeedbackFeaturesFeatureIdPrivacyResponse = PatchAdminApiV3FeedbackFeaturesFeatureIdPrivacyResponses[keyof PatchAdminApiV3FeedbackFeaturesFeatureIdPrivacyResponses];
 
 export type PutAdminApiV3FeedbackFeaturesFeatureIdPrivacyData = {
     body: UpdateFeaturePrivacyRequest;
@@ -21752,10 +22258,12 @@ export type PatchAdminApiV3FeedbackFeaturesFeatureIdStatusError = PatchAdminApiV
 
 export type PatchAdminApiV3FeedbackFeaturesFeatureIdStatusResponses = {
     /**
-     * Success (schema upstream-owned)
+     * Success
      */
-    200: unknown;
+    200: SingletonFeatureStatusUpdateResult;
 };
+
+export type PatchAdminApiV3FeedbackFeaturesFeatureIdStatusResponse = PatchAdminApiV3FeedbackFeaturesFeatureIdStatusResponses[keyof PatchAdminApiV3FeedbackFeaturesFeatureIdStatusResponses];
 
 export type PutAdminApiV3FeedbackFeaturesFeatureIdStatusData = {
     body: UpdateFeatureStatusRequest;
@@ -28559,42 +29067,6 @@ export type GetApiV3ArticlesData = {
     path?: never;
     query?: {
         /**
-         * Two-letter ISO 639-1 code for the language being learned (per ADR-006 §3.83).
-         */
-        learning_language_code?: string;
-        /**
-         * Items per page
-         */
-        page_size?: number;
-        /**
-         * Cursor from the previous page
-         */
-        next_page_key?: string;
-        /**
-         * Full-text search term
-         */
-        search?: string;
-        /**
-         * Comma-separated tag filter
-         */
-        tags?: string;
-        /**
-         * Comma-separated brand UUIDs
-         */
-        filter_brand_ids?: string;
-        /**
-         * Minimum difficulty (inclusive)
-         */
-        min_difficulty?: number;
-        /**
-         * Maximum difficulty (inclusive)
-         */
-        max_difficulty?: number;
-        /**
-         * Include articles still in the processing pipeline
-         */
-        include_non_processed?: boolean;
-        /**
          * Legacy offset-pagination limit. Prefer page_size on new routes.
          */
         limit?: number;
@@ -28606,6 +29078,10 @@ export type GetApiV3ArticlesData = {
          * Two-letter ISO 639-1 code for translated UI strings (per ADR-006 §3.83).
          */
         support_language_code?: string;
+        /**
+         * Two-letter ISO 639-1 code for the language being learned (per ADR-006 §3.83).
+         */
+        learning_language_code?: string;
         /**
          * Admin-tooling toggle: include translation + translation_fallback fields in the response.
          */
@@ -28635,7 +29111,7 @@ export type GetApiV3ArticlesResponses = {
     /**
      * Success
      */
-    200: CursorPageArticleVersion;
+    200: SingletonContentEntrySummaryList;
 };
 
 export type GetApiV3ArticlesResponse = GetApiV3ArticlesResponses[keyof GetApiV3ArticlesResponses];
@@ -28671,10 +29147,12 @@ export type PostApiV3ArticlesParagraphEditsEditIdRevertError = PostApiV3Articles
 
 export type PostApiV3ArticlesParagraphEditsEditIdRevertResponses = {
     /**
-     * Success (schema upstream-owned)
+     * Success
      */
-    200: unknown;
+    200: SingletonParagraphEditResult;
 };
+
+export type PostApiV3ArticlesParagraphEditsEditIdRevertResponse = PostApiV3ArticlesParagraphEditsEditIdRevertResponses[keyof PostApiV3ArticlesParagraphEditsEditIdRevertResponses];
 
 export type GetApiV3ArticlesParagraphsParagraphIdEditsData = {
     body?: never;
@@ -28712,10 +29190,12 @@ export type GetApiV3ArticlesParagraphsParagraphIdEditsError = GetApiV3ArticlesPa
 
 export type GetApiV3ArticlesParagraphsParagraphIdEditsResponses = {
     /**
-     * Success (schema upstream-owned)
+     * Success
      */
-    200: unknown;
+    200: SingletonParagraphHistoryResponse;
 };
+
+export type GetApiV3ArticlesParagraphsParagraphIdEditsResponse = GetApiV3ArticlesParagraphsParagraphIdEditsResponses[keyof GetApiV3ArticlesParagraphsParagraphIdEditsResponses];
 
 export type GetApiV3ArticlesSnippetsData = {
     body?: never;
@@ -28786,10 +29266,12 @@ export type GetApiV3ArticlesVersionsVersionIdParagraphsError = GetApiV3ArticlesV
 
 export type GetApiV3ArticlesVersionsVersionIdParagraphsResponses = {
     /**
-     * Success (schema upstream-owned)
+     * Success
      */
-    200: unknown;
+    200: SingletonParagraphListResponse;
 };
+
+export type GetApiV3ArticlesVersionsVersionIdParagraphsResponse = GetApiV3ArticlesVersionsVersionIdParagraphsResponses[keyof GetApiV3ArticlesVersionsVersionIdParagraphsResponses];
 
 export type PatchApiV3ArticlesVersionsVersionIdParagraphsParagraphIdData = {
     body: ParagraphEditRequest;
@@ -28826,10 +29308,12 @@ export type PatchApiV3ArticlesVersionsVersionIdParagraphsParagraphIdError = Patc
 
 export type PatchApiV3ArticlesVersionsVersionIdParagraphsParagraphIdResponses = {
     /**
-     * Success (schema upstream-owned)
+     * Success
      */
-    200: unknown;
+    200: SingletonParagraphEditResult;
 };
+
+export type PatchApiV3ArticlesVersionsVersionIdParagraphsParagraphIdResponse = PatchApiV3ArticlesVersionsVersionIdParagraphsParagraphIdResponses[keyof PatchApiV3ArticlesVersionsVersionIdParagraphsParagraphIdResponses];
 
 export type GetApiV3ArticlesArticleIdData = {
     body?: never;
@@ -33286,7 +33770,7 @@ export type PostApiV3ConversationScenariosResponses = {
     /**
      * Success
      */
-    200: SingletonConvoScenario;
+    201: SingletonConvoScenario;
 };
 
 export type PostApiV3ConversationScenariosResponse = PostApiV3ConversationScenariosResponses[keyof PostApiV3ConversationScenariosResponses];
@@ -33350,10 +33834,12 @@ export type PostApiV3ConversationScenariosGenerateError = PostApiV3ConversationS
 
 export type PostApiV3ConversationScenariosGenerateResponses = {
     /**
-     * Success (schema upstream-owned)
+     * Success
      */
-    200: unknown;
+    201: SingletonConvoGenerateScenarioResponse;
 };
+
+export type PostApiV3ConversationScenariosGenerateResponse = PostApiV3ConversationScenariosGenerateResponses[keyof PostApiV3ConversationScenariosGenerateResponses];
 
 export type DeleteApiV3ConversationScenariosScenarioIdData = {
     body?: never;
@@ -36136,10 +36622,12 @@ export type PostApiV3EventsAdminEmailError = PostApiV3EventsAdminEmailErrors[key
 
 export type PostApiV3EventsAdminEmailResponses = {
     /**
-     * Success (schema upstream-owned)
+     * Success
      */
-    200: unknown;
+    200: AdminDigestEmailResponse;
 };
+
+export type PostApiV3EventsAdminEmailResponse = PostApiV3EventsAdminEmailResponses[keyof PostApiV3EventsAdminEmailResponses];
 
 export type PostApiV3EventsBehavioralData = {
     body: BehavioralEventRequest;
@@ -36236,10 +36724,12 @@ export type PostApiV3EventsInboxLocalizeError = PostApiV3EventsInboxLocalizeErro
 
 export type PostApiV3EventsInboxLocalizeResponses = {
     /**
-     * Success (schema upstream-owned)
+     * Success
      */
-    200: unknown;
+    200: InboxLocalizeResponse;
 };
+
+export type PostApiV3EventsInboxLocalizeResponse = PostApiV3EventsInboxLocalizeResponses[keyof PostApiV3EventsInboxLocalizeResponses];
 
 export type PostApiV3EventsNotificationsData = {
     body?: never;
@@ -37849,7 +38339,7 @@ export type PostApiV3FeedbackFeaturesResponses = {
     /**
      * Success
      */
-    200: SingletonFeatureRequest;
+    201: SingletonFeatureRequest;
 };
 
 export type PostApiV3FeedbackFeaturesResponse = PostApiV3FeedbackFeaturesResponses[keyof PostApiV3FeedbackFeaturesResponses];
@@ -37985,7 +38475,7 @@ export type PostApiV3FeedbackFeaturesFeatureIdCommentsResponses = {
     /**
      * Success
      */
-    200: SingletonFeatureComment;
+    201: SingletonFeatureComment;
 };
 
 export type PostApiV3FeedbackFeaturesFeatureIdCommentsResponse = PostApiV3FeedbackFeaturesFeatureIdCommentsResponses[keyof PostApiV3FeedbackFeaturesFeatureIdCommentsResponses];
@@ -42841,13 +43331,15 @@ export type GetApiV3LivekitProfilesError = GetApiV3LivekitProfilesErrors[keyof G
 
 export type GetApiV3LivekitProfilesResponses = {
     /**
-     * Success (schema upstream-owned)
+     * Success
      */
-    200: unknown;
+    200: SingletonConvoLiveKitPool;
 };
 
+export type GetApiV3LivekitProfilesResponse = GetApiV3LivekitProfilesResponses[keyof GetApiV3LivekitProfilesResponses];
+
 export type PostApiV3LivekitProfilesData = {
-    body?: never;
+    body: ConvoLiveKitProfileCreateRequest;
     path?: never;
     query?: never;
     url: '/api/v3/livekit-profiles';
@@ -42872,13 +43364,15 @@ export type PostApiV3LivekitProfilesError = PostApiV3LivekitProfilesErrors[keyof
 
 export type PostApiV3LivekitProfilesResponses = {
     /**
-     * Success (schema upstream-owned)
+     * Success
      */
-    200: unknown;
+    201: SingletonConvoLiveKitProfile;
 };
 
+export type PostApiV3LivekitProfilesResponse = PostApiV3LivekitProfilesResponses[keyof PostApiV3LivekitProfilesResponses];
+
 export type PatchApiV3LivekitProfilesProfileIdData = {
-    body?: never;
+    body: ConvoLiveKitProfileUpdateRequest;
     path: {
         /**
          * UUID of the LiveKit profile
@@ -42908,10 +43402,12 @@ export type PatchApiV3LivekitProfilesProfileIdError = PatchApiV3LivekitProfilesP
 
 export type PatchApiV3LivekitProfilesProfileIdResponses = {
     /**
-     * Success (schema upstream-owned)
+     * Success
      */
-    200: unknown;
+    200: SingletonConvoLiveKitProfile;
 };
+
+export type PatchApiV3LivekitProfilesProfileIdResponse = PatchApiV3LivekitProfilesProfileIdResponses[keyof PatchApiV3LivekitProfilesProfileIdResponses];
 
 export type PostApiV3LivekitProfilesProfileIdActivateData = {
     body?: never;
@@ -42944,13 +43440,15 @@ export type PostApiV3LivekitProfilesProfileIdActivateError = PostApiV3LivekitPro
 
 export type PostApiV3LivekitProfilesProfileIdActivateResponses = {
     /**
-     * Success (schema upstream-owned)
+     * Success
      */
-    200: unknown;
+    200: SingletonConvoLiveKitProfile;
 };
 
+export type PostApiV3LivekitProfilesProfileIdActivateResponse = PostApiV3LivekitProfilesProfileIdActivateResponses[keyof PostApiV3LivekitProfilesProfileIdActivateResponses];
+
 export type PostApiV3LivekitProfilesProfileIdExhaustData = {
-    body?: never;
+    body: ConvoLiveKitExhaustRequest;
     path: {
         /**
          * UUID of the LiveKit profile
@@ -42980,10 +43478,12 @@ export type PostApiV3LivekitProfilesProfileIdExhaustError = PostApiV3LivekitProf
 
 export type PostApiV3LivekitProfilesProfileIdExhaustResponses = {
     /**
-     * Success (schema upstream-owned)
+     * Success
      */
-    200: unknown;
+    200: SingletonConvoLiveKitProfile;
 };
+
+export type PostApiV3LivekitProfilesProfileIdExhaustResponse = PostApiV3LivekitProfilesProfileIdExhaustResponses[keyof PostApiV3LivekitProfilesProfileIdExhaustResponses];
 
 export type PostApiV3LivekitProfilesProfileIdProbeData = {
     body?: never;
@@ -43016,10 +43516,12 @@ export type PostApiV3LivekitProfilesProfileIdProbeError = PostApiV3LivekitProfil
 
 export type PostApiV3LivekitProfilesProfileIdProbeResponses = {
     /**
-     * Success (schema upstream-owned)
+     * Success
      */
-    200: unknown;
+    200: SingletonConvoLiveKitProbeState;
 };
+
+export type PostApiV3LivekitProfilesProfileIdProbeResponse = PostApiV3LivekitProfilesProfileIdProbeResponses[keyof PostApiV3LivekitProfilesProfileIdProbeResponses];
 
 export type PostApiV3LivekitProfilesProfileIdResetData = {
     body?: never;
@@ -43052,10 +43554,12 @@ export type PostApiV3LivekitProfilesProfileIdResetError = PostApiV3LivekitProfil
 
 export type PostApiV3LivekitProfilesProfileIdResetResponses = {
     /**
-     * Success (schema upstream-owned)
+     * Success
      */
-    200: unknown;
+    200: SingletonConvoLiveKitProfile;
 };
+
+export type PostApiV3LivekitProfilesProfileIdResetResponse = PostApiV3LivekitProfilesProfileIdResetResponses[keyof PostApiV3LivekitProfilesProfileIdResetResponses];
 
 export type GetApiV3LocalizationAuditData = {
     body?: never;
@@ -45895,7 +46399,7 @@ export type PostApiV3MeFeedbackFeedbackIdMessagesResponses = {
     /**
      * Success
      */
-    200: SingletonFeedbackMessage;
+    201: SingletonFeedbackMessage;
 };
 
 export type PostApiV3MeFeedbackFeedbackIdMessagesResponse = PostApiV3MeFeedbackFeedbackIdMessagesResponses[keyof PostApiV3MeFeedbackFeedbackIdMessagesResponses];
@@ -45966,7 +46470,7 @@ export type GetApiV3MeInAppNudgesResponses = {
     /**
      * Success
      */
-    200: SingletonInAppNudge;
+    200: InAppNudgeResponse;
 };
 
 export type GetApiV3MeInAppNudgesResponse = GetApiV3MeInAppNudgesResponses[keyof GetApiV3MeInAppNudgesResponses];
@@ -49786,7 +50290,7 @@ export type GetApiV3PublicSiteLandingResponses = {
     /**
      * Success
      */
-    200: LandingResponse;
+    200: SingletonLandingResponse;
 };
 
 export type GetApiV3PublicSiteLandingResponse = GetApiV3PublicSiteLandingResponses[keyof GetApiV3PublicSiteLandingResponses];
@@ -49828,7 +50332,7 @@ export type GetApiV3PublicSitePostsResponses = {
     /**
      * Success
      */
-    200: PostList;
+    200: SingletonPostList;
 };
 
 export type GetApiV3PublicSitePostsResponse = GetApiV3PublicSitePostsResponses[keyof GetApiV3PublicSitePostsResponses];
@@ -49875,7 +50379,7 @@ export type GetApiV3PublicSitePostsSlugResponses = {
     /**
      * Success
      */
-    200: Post;
+    200: SingletonPost;
 };
 
 export type GetApiV3PublicSitePostsSlugResponse = GetApiV3PublicSitePostsSlugResponses[keyof GetApiV3PublicSitePostsSlugResponses];
@@ -54794,7 +55298,7 @@ export type PostApiV3TelemetryClientErrorResponses = {
     /**
      * Success
      */
-    200: SingletonClientErrorResponse;
+    202: SingletonClientErrorResponse;
 };
 
 export type PostApiV3TelemetryClientErrorResponse = PostApiV3TelemetryClientErrorResponses[keyof PostApiV3TelemetryClientErrorResponses];
@@ -56069,7 +56573,7 @@ export type PostApiV3VoiceAgentsResponses = {
     /**
      * Success
      */
-    200: SingletonConvoVoiceAgent;
+    201: SingletonConvoVoiceAgent;
 };
 
 export type PostApiV3VoiceAgentsResponse = PostApiV3VoiceAgentsResponses[keyof PostApiV3VoiceAgentsResponses];
@@ -56105,10 +56609,12 @@ export type DeleteApiV3VoiceAgentsVoiceAgentIdError = DeleteApiV3VoiceAgentsVoic
 
 export type DeleteApiV3VoiceAgentsVoiceAgentIdResponses = {
     /**
-     * Success (schema upstream-owned)
+     * Success
      */
-    200: unknown;
+    200: SingletonConvoDeleteVoiceAgentResponse;
 };
+
+export type DeleteApiV3VoiceAgentsVoiceAgentIdResponse = DeleteApiV3VoiceAgentsVoiceAgentIdResponses[keyof DeleteApiV3VoiceAgentsVoiceAgentIdResponses];
 
 export type GetApiV3VoiceAgentsVoiceAgentIdData = {
     body?: never;
@@ -56976,10 +57482,12 @@ export type GetRateLimitError = GetRateLimitErrors[keyof GetRateLimitErrors];
 
 export type GetRateLimitResponses = {
     /**
-     * Success (schema upstream-owned)
+     * Success
      */
-    200: unknown;
+    200: SingletonRateLimitResponse;
 };
+
+export type GetRateLimitResponse = GetRateLimitResponses[keyof GetRateLimitResponses];
 
 export type PostRefreshData = {
     body?: never;
@@ -57788,10 +58296,12 @@ export type GetSessionsSessionIdFsmLogError = GetSessionsSessionIdFsmLogErrors[k
 
 export type GetSessionsSessionIdFsmLogResponses = {
     /**
-     * Success (schema upstream-owned)
+     * Success
      */
-    200: unknown;
+    200: FsmLogResponse;
 };
+
+export type GetSessionsSessionIdFsmLogResponse = GetSessionsSessionIdFsmLogResponses[keyof GetSessionsSessionIdFsmLogResponses];
 
 export type PostSessionsSessionIdHeartbeatData = {
     body?: never;
