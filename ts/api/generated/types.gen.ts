@@ -3742,13 +3742,13 @@ export type ContentDiff = {
 export type ContentEntrySummary = {
     content_type: string;
     created_at: string;
-    created_by?: string;
-    description?: string;
+    created_by?: string | null;
+    description?: string | null;
     id: string;
-    learning_language_code?: string;
+    learning_language_code?: string | null;
     locale?: string;
-    media_id?: string;
-    published_at?: string;
+    media_id?: string | null;
+    published_at?: string | null;
     slug: string;
     source_locale?: string;
     status: string;
@@ -3759,7 +3759,7 @@ export type ContentEntrySummary = {
         [key: string]: unknown;
     };
     updated_at: string;
-    updated_by?: string;
+    updated_by?: string | null;
 };
 
 export type ContentExamplePairV3 = {
@@ -8574,7 +8574,7 @@ export type KieloTvToolboxProcessRequest = {
 };
 
 export type KieloTvTranslationStatus = {
-    state: string;
+    state?: string;
     translator_source?: string;
 };
 
@@ -20207,9 +20207,9 @@ export type UserProfile = {
     name?: string;
     newsletter_consent?: boolean;
     /**
-     * When setup finished. Sent as null when the account still owes setup, and always present on servers that know the field, so an absent key means an older server. (Plain string, not a [string, null] type array: the Go SDK generator cannot resolve type arrays.)
+     * When setup finished. Sent as null when the account still owes setup, and always present on servers that know the field, so an absent key means an older server.
      */
-    onboarding_completed_at: string;
+    onboarding_completed_at: string | null;
     onboarding_first_experience?: string;
     onboarding_variant?: string;
     reminder_hour?: number;
@@ -44734,7 +44734,7 @@ export type PostApiV3LocalizationLanguagesResponses = {
     /**
      * Success
      */
-    200: SingletonLanguage;
+    201: SingletonLanguage;
 };
 
 export type PostApiV3LocalizationLanguagesResponse = PostApiV3LocalizationLanguagesResponses[keyof PostApiV3LocalizationLanguagesResponses];

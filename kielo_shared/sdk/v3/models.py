@@ -7322,7 +7322,7 @@ class KieloTVToolboxProcessRequest(BaseModel):
 
 
 class KieloTVTranslationStatus(BaseModel):
-    state: str
+    state: str | None = None
     translator_source: str | None = None
 
 
@@ -17337,9 +17337,8 @@ class TranslationStateResponse(AppFeedbackUpdateStatusRequest):
     pass
 
 
-class TranslationStatus(BaseModel):
-    state: str | None = None
-    translator_source: str | None = None
+class TranslationStatus(KieloTVTranslationStatus):
+    pass
 
 
 class Trigger(BaseModel):
@@ -18306,6 +18305,58 @@ class SrcKielolearnengineServicesExamPrepLongOptionOut(BaseModel):
 
 class UnpauseResponse(UnpauseSessionResponse):
     pass
+
+
+class PronunciationCandidate(BaseModel):
+    attribution: str
+    audio_sha256: str
+    base_word_id: UUID_aliased
+    created_at: AwareDatetime
+    duration_ms: int | None
+    id: UUID_aliased
+    license: str
+    license_url: str
+    loudness_lufs: float | None
+    media_url: str
+    provider: str
+    region: str
+    score: float | None
+    scorer_version: str
+    scores: Any
+    snr_db: float | None
+    source: str
+    source_key: str
+    source_url: str
+    speaker: str
+    status: str
+    term: str
+    updated_at: AwareDatetime
+    voice: str
+
+
+class PendingRecording(BaseModel):
+    candidate_id: UUID_aliased
+    raw_media_id: str
+    raw_mime: str
+    term: str
+
+
+class QualityItem(BaseModel):
+    family: str = Field(..., title="Family")
+    generator: str = Field(..., title="Generator")
+    published: int = Field(..., title="Published")
+    rejected: int = Field(..., title="Rejected")
+    held: int = Field(..., title="Held")
+    unjudged: int = Field(..., title="Unjudged")
+    rejected_rate: float = Field(..., title="Rejected Rate")
+    held_rate: float = Field(..., title="Held Rate")
+    slo_rate: float = Field(..., title="Slo Rate")
+
+
+class BuilderDay(BaseModel):
+    day: str = Field(..., title="Day")
+    built: int = Field(..., title="Built")
+    used: int = Field(..., title="Used")
 
 
 class AICapabilitiesRequest(BaseModel):
@@ -23556,9 +23607,9 @@ class UserProfile(BaseModel):
     longest_streak_days: int
     name: str | None = None
     newsletter_consent: bool | None = None
-    onboarding_completed_at: AwareDatetime = Field(
+    onboarding_completed_at: AwareDatetime | None = Field(
         ...,
-        description="When setup finished. Sent as null when the account still owes setup, and always present on servers that know the field, so an absent key means an older server. (Plain string, not a [string, null] type array: the Go SDK generator cannot resolve type arrays.)",
+        description="When setup finished. Sent as null when the account still owes setup, and always present on servers that know the field, so an absent key means an older server.",
     )
     onboarding_first_experience: str | None = None
     onboarding_variant: str | None = None
@@ -23658,6 +23709,27 @@ class SrcKielolearnengineCoreSchemasEventsDiscoveryItemsResponse(BaseModel):
     items: list[SrcKielolearnengineCoreSchemasEventsItemSummary] = Field(
         ..., title="Items"
     )
+
+
+class PronunciationCandidateList(BaseModel):
+    items: list[PronunciationCandidate]
+    next_after: UUID_aliased | None = None
+
+
+class PendingRecordingList(BaseModel):
+    items: list[PendingRecording]
+
+
+class QualityResponse(BaseModel):
+    items: list[QualityItem] = Field(..., title="Items")
+
+
+class BuilderUseItem(BaseModel):
+    builder: str = Field(..., title="Builder")
+    label: str = Field(..., title="Label")
+    floor: float = Field(..., title="Floor")
+    switch: str = Field(..., title="Switch")
+    days: list[BuilderDay] = Field(..., title="Days")
 
 
 class ActiveCampaignListUserService(BaseModel):
@@ -25141,6 +25213,10 @@ class WritingCheckResponse(BaseModel):
 
 class SrcKielolearnengineServicesExamPrepAttemptsReadinessResponse(BaseModel):
     exams: list[ExamReadiness] = Field(..., title="Exams")
+
+
+class BuilderUseResponse(BaseModel):
+    items: list[BuilderUseItem] = Field(..., title="Items")
 
 
 class ArticleParagraph(BaseModel):
