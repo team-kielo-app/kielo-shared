@@ -1454,6 +1454,26 @@ const (
 	Intermediate RoadmapLessonUpsertRequestKielolearnEngineDifficultyLevel = "intermediate"
 )
 
+// Defines values for RoadmapSpeechStreamErrorV3Type.
+const (
+	Error RoadmapSpeechStreamErrorV3Type = "error"
+)
+
+// Defines values for RoadmapSpeechStreamPartialV3Type.
+const (
+	RoadmapSpeechStreamPartialV3TypePartial RoadmapSpeechStreamPartialV3Type = "partial"
+)
+
+// Defines values for RoadmapSpeechStreamReadyV3Type.
+const (
+	RoadmapSpeechStreamReadyV3TypeReady RoadmapSpeechStreamReadyV3Type = "ready"
+)
+
+// Defines values for RoadmapSpeechStreamResultV3Type.
+const (
+	Result RoadmapSpeechStreamResultV3Type = "result"
+)
+
 // Defines values for RunStatus.
 const (
 	RunStatusExpired   RunStatus = "expired"
@@ -4304,6 +4324,24 @@ type AttemptsResponse struct {
 	SetId    string       `json:"set_id"`
 }
 
+// AttentionItem defines model for AttentionItem.
+type AttentionItem struct {
+	Area         string     `json:"area"`
+	Count        int        `json:"count"`
+	Label        string     `json:"label"`
+	Level        string     `json:"level"`
+	OldestAt     *time.Time `json:"oldest_at,omitempty"`
+	OverdueCount int        `json:"overdue_count"`
+	Route        string     `json:"route"`
+}
+
+// AttentionSummary defines model for AttentionSummary.
+type AttentionSummary struct {
+	AsOf    time.Time       `json:"as_of"`
+	Items   []AttentionItem `json:"items"`
+	Partial *[]string       `json:"partial,omitempty"`
+}
+
 // Attribution defines model for Attribution.
 type Attribution struct {
 	ClaimedAt    time.Time  `json:"claimed_at"`
@@ -4797,9 +4835,9 @@ type Brand struct {
 
 // BriefTarget defines model for BriefTarget.
 type BriefTarget struct {
-	Concept *string          `json:"concept"`
-	Text    string           `json:"text"`
-	Type    *BriefTargetType `json:"type,omitempty"`
+	Concept *string         `json:"concept"`
+	Text    string          `json:"text"`
+	Type    BriefTargetType `json:"type"`
 }
 
 // BriefTargetType defines model for BriefTarget.Type.
@@ -4871,6 +4909,36 @@ type BuilderUseResponse struct {
 	Items []BuilderUseItem `json:"items"`
 }
 
+// BulkApplyResult defines model for BulkApplyResult.
+type BulkApplyResult struct {
+	Action               string          `json:"action"`
+	Applicable           int             `json:"applicable"`
+	Blocked              BulkBlocked     `json:"blocked"`
+	ChangeSet            AgentChangeSet  `json:"change_set"`
+	Count                int             `json:"count"`
+	LearnersExposedTotal int             `json:"learners_exposed_total"`
+	Link                 string          `json:"link"`
+	MaxItems             int             `json:"max_items"`
+	Op                   string          `json:"op"`
+	OverCap              bool            `json:"over_cap"`
+	Rows                 int             `json:"rows"`
+	Sample               []BulkSampleRow `json:"sample"`
+	Target               string          `json:"target"`
+}
+
+// BulkBlocked defines model for BulkBlocked.
+type BulkBlocked struct {
+	Count   int                 `json:"count"`
+	Reasons []BulkBlockedReason `json:"reasons"`
+}
+
+// BulkBlockedReason defines model for BulkBlockedReason.
+type BulkBlockedReason struct {
+	Count    int      `json:"count"`
+	Examples []string `json:"examples"`
+	Reason   string   `json:"reason"`
+}
+
 // BulkCreateAuditLogsRequest defines model for BulkCreateAuditLogsRequest.
 type BulkCreateAuditLogsRequest struct {
 	Entries []CreateAuditLogRequest `json:"entries"`
@@ -4885,6 +4953,54 @@ type BulkCreateTranslationKeysRequest struct {
 // BulkCreateTranslationKeysResponse defines model for BulkCreateTranslationKeysResponse.
 type BulkCreateTranslationKeysResponse struct {
 	Items []TranslationKeyLocalization `json:"items"`
+}
+
+// BulkPreview defines model for BulkPreview.
+type BulkPreview struct {
+	Action               string          `json:"action"`
+	Applicable           int             `json:"applicable"`
+	Blocked              BulkBlocked     `json:"blocked"`
+	Count                int             `json:"count"`
+	LearnersExposedTotal int             `json:"learners_exposed_total"`
+	MaxItems             int             `json:"max_items"`
+	Op                   string          `json:"op"`
+	OverCap              bool            `json:"over_cap"`
+	Rows                 int             `json:"rows"`
+	Sample               []BulkSampleRow `json:"sample"`
+	Target               string          `json:"target"`
+}
+
+// BulkRequest defines model for BulkRequest.
+type BulkRequest struct {
+	Action               string   `json:"action"`
+	LearningLanguageCode string   `json:"learning_language_code"`
+	Reason               string   `json:"reason"`
+	RetireReason         *string  `json:"retire_reason,omitempty"`
+	Rule                 BulkRule `json:"rule"`
+	Target               string   `json:"target"`
+}
+
+// BulkRule defines model for BulkRule.
+type BulkRule struct {
+	ExerciseType          string   `json:"exercise_type"`
+	GeneratorId           *string  `json:"generator_id,omitempty"`
+	HasLevel              *bool    `json:"has_level,omitempty"`
+	HoldReason            *string  `json:"hold_reason,omitempty"`
+	JudgeQualityBelow     *float32 `json:"judge_quality_below,omitempty"`
+	Level                 *string  `json:"level,omitempty"`
+	MaxLearnersExposed30d *int     `json:"max_learners_exposed_30d,omitempty"`
+	MeaningSource         *string  `json:"meaning_source,omitempty"`
+	OlderThanDays         *int     `json:"older_than_days,omitempty"`
+	TermRegex             *string  `json:"term_regex,omitempty"`
+}
+
+// BulkSampleRow defines model for BulkSampleRow.
+type BulkSampleRow struct {
+	Id                 string `json:"id"`
+	LearnersExposed30d int    `json:"learners_exposed_30d"`
+	Level              string `json:"level"`
+	Status             string `json:"status"`
+	Title              string `json:"title"`
 }
 
 // BulkUpdateKeySourceTextRequest defines model for BulkUpdateKeySourceTextRequest.
@@ -7111,6 +7227,41 @@ type ContentExamplePairV3 struct {
 	Translation *string `json:"translation,omitempty"`
 }
 
+// ContentQueue defines model for ContentQueue.
+type ContentQueue struct {
+	AgeSeconds     int                `json:"age_seconds"`
+	ComputedAt     time.Time          `json:"computed_at"`
+	CountsBySource map[string]int     `json:"counts_by_source"`
+	Items          []ContentQueueItem `json:"items"`
+	Language       string             `json:"language"`
+	Partial        []string           `json:"partial"`
+	ScoreFormula   string             `json:"score_formula"`
+	SourceErrors   []InboxSourceError `json:"source_errors"`
+	Stale          bool               `json:"stale"`
+}
+
+// ContentQueueItem defines model for ContentQueueItem.
+type ContentQueueItem struct {
+	ClaimExpiresAt     *time.Time `json:"claim_expires_at,omitempty"`
+	ClaimedBy          *string    `json:"claimed_by,omitempty"`
+	CoverageGap        float32    `json:"coverage_gap"`
+	CreatedAt          *time.Time `json:"created_at"`
+	FlagNote           string     `json:"flag_note"`
+	Flagged            bool       `json:"flagged"`
+	Id                 string     `json:"id"`
+	Kind               string     `json:"kind"`
+	LastReviewedAt     *time.Time `json:"last_reviewed_at"`
+	LearnersExposed30d int        `json:"learners_exposed_30d"`
+	Level              string     `json:"level"`
+	Link               string     `json:"link"`
+	Reason             string     `json:"reason"`
+	ReviewArea         *string    `json:"review_area,omitempty"`
+	Score              float32    `json:"score"`
+	Source             string     `json:"source"`
+	Title              string     `json:"title"`
+	Uncertainty        float32    `json:"uncertainty"`
+}
+
 // ContentRef A stable pointer at the piece of content the learner met an item in.
 //
 // The canonical string form is “kind:content_id[@version_id][#locator]“. It exists so a
@@ -7919,7 +8070,7 @@ type Correction struct {
 	Fixed    *string `json:"fixed,omitempty"`
 	Original *string `json:"original,omitempty"`
 	Priority *bool   `json:"priority,omitempty"`
-	Type     *string `json:"type,omitempty"`
+	Type     string  `json:"type"`
 	Why      *string `json:"why,omitempty"`
 }
 
@@ -7934,6 +8085,54 @@ type CountResponse struct {
 // CountResponseKielolearnEngine defines model for CountResponseKielolearnEngine.
 type CountResponseKielolearnEngine struct {
 	Count int `json:"count"`
+}
+
+// CoverageExposure defines model for CoverageExposure.
+type CoverageExposure struct {
+	Learners int `json:"learners"`
+	Serves   int `json:"serves"`
+}
+
+// CoverageGap defines model for CoverageGap.
+type CoverageGap struct {
+	LearnersInBand int    `json:"learners_in_band"`
+	Level          string `json:"level"`
+	Note           string `json:"note"`
+	Supply         int    `json:"supply"`
+	Type           string `json:"type"`
+}
+
+// CoverageLearners defines model for CoverageLearners.
+type CoverageLearners struct {
+	ActiveByBand   map[string]int            `json:"active_by_band"`
+	ByBand         map[string]int            `json:"by_band"`
+	ByBandStage    map[string]map[string]int `json:"by_band_stage"`
+	Measured       int                       `json:"measured"`
+	MeasuredByBand map[string]int            `json:"measured_by_band"`
+	Stated         int                       `json:"stated"`
+}
+
+// CoverageResponse defines model for CoverageResponse.
+type CoverageResponse struct {
+	AgeSeconds          int                         `json:"age_seconds"`
+	ComputedAt          time.Time                   `json:"computed_at"`
+	Exposure30d         map[string]CoverageExposure `json:"exposure_30d"`
+	Gaps                []CoverageGap               `json:"gaps"`
+	GeneratorQuality    []GeneratorQuality          `json:"generator_quality"`
+	GeneratorWindowDays int                         `json:"generator_window_days"`
+	Language            string                      `json:"language"`
+	Learners            CoverageLearners            `json:"learners"`
+	Levels              []string                    `json:"levels"`
+	Partial             []string                    `json:"partial"`
+	Stale               bool                        `json:"stale"`
+	Supply              CoverageSupply              `json:"supply"`
+	Thresholds          map[string]float32          `json:"thresholds"`
+}
+
+// CoverageSupply defines model for CoverageSupply.
+type CoverageSupply struct {
+	ByType           map[string]map[string]int `json:"ByType"`
+	ExercisesBySkill map[string]map[string]int `json:"ExercisesBySkill"`
 }
 
 // CreateAuditLogRequest defines model for CreateAuditLogRequest.
@@ -10695,6 +10894,27 @@ type ExerciseGenerationProvenance struct {
 // ExerciseGenerationProvenanceRepairScope defines model for ExerciseGenerationProvenance.RepairScope.
 type ExerciseGenerationProvenanceRepairScope string
 
+// ExerciseRejectRequest defines model for ExerciseRejectRequest.
+type ExerciseRejectRequest struct {
+	Note string `json:"note"`
+}
+
+// ExerciseReviewDecision defines model for ExerciseReviewDecision.
+type ExerciseReviewDecision struct {
+	Decision string    `json:"decision"`
+	Id       uuid.UUID `json:"id"`
+}
+
+// ExerciseReviewListResponse defines model for ExerciseReviewListResponse.
+type ExerciseReviewListResponse struct {
+	Counts           HeldCounts        `json:"counts"`
+	Items            []HeldExercise    `json:"items"`
+	Limit            int               `json:"limit"`
+	Offset           int               `json:"offset"`
+	PausedGenerators []PausedGenerator `json:"paused_generators"`
+	Total            int               `json:"total"`
+}
+
 // ExerciseState defines model for ExerciseState.
 type ExerciseState struct {
 	IsCorrect   *bool                `json:"is_correct"`
@@ -11527,6 +11747,153 @@ type FlashcardExerciseItemTypeFk string
 // FlashcardExerciseSourceType defines model for FlashcardExercise.SourceType.
 type FlashcardExerciseSourceType string
 
+// Focus defines model for Focus.
+type Focus struct {
+	AreaItems    *[]FocusItem       `json:"area_items,omitempty"`
+	Areas        []FocusArea        `json:"areas"`
+	ComputedAt   time.Time          `json:"computed_at"`
+	Language     string             `json:"language"`
+	Next         []FocusItem        `json:"next"`
+	SourceErrors []InboxSourceError `json:"source_errors"`
+}
+
+// FocusArea defines model for FocusArea.
+type FocusArea struct {
+	Area                    string     `json:"area"`
+	DaysSinceHumanLook      *int       `json:"days_since_human_look"`
+	Debt                    float32    `json:"debt"`
+	ItemsWaiting            int        `json:"items_waiting"`
+	LastHumanLookAt         *time.Time `json:"last_human_look_at"`
+	Neglected               bool       `json:"neglected"`
+	NeglectedRules          []string   `json:"neglected_rules"`
+	ReachBasis              string     `json:"reach_basis"`
+	RecordSignal            string     `json:"record_signal"`
+	TopReachedByAgent       int        `json:"top_reached_by_agent"`
+	TopReachedByMark        int        `json:"top_reached_by_mark"`
+	TopReachedByRecord      int        `json:"top_reached_by_record"`
+	TopReachedReviewed      int        `json:"top_reached_reviewed"`
+	TopReachedReviewedShare *float32   `json:"top_reached_reviewed_share"`
+	TopReachedTotal         int        `json:"top_reached_total"`
+}
+
+// FocusAssignResponse defines model for FocusAssignResponse.
+type FocusAssignResponse struct {
+	AssignedTo string `json:"assigned_to"`
+}
+
+// FocusExample defines model for FocusExample.
+type FocusExample struct {
+	Text        string `json:"text"`
+	Translation string `json:"translation"`
+}
+
+// FocusItem defines model for FocusItem.
+type FocusItem struct {
+	AssignedTo         string     `json:"assigned_to"`
+	ClaimExpiresAt     *time.Time `json:"claim_expires_at,omitempty"`
+	ClaimedBy          *string    `json:"claimed_by,omitempty"`
+	CoverageGap        float32    `json:"coverage_gap"`
+	CreatedAt          *time.Time `json:"created_at"`
+	FlagNote           string     `json:"flag_note"`
+	Flagged            bool       `json:"flagged"`
+	Id                 string     `json:"id"`
+	Kind               string     `json:"kind"`
+	LastReviewedAt     *time.Time `json:"last_reviewed_at"`
+	LearnersExposed30d int        `json:"learners_exposed_30d"`
+	Level              string     `json:"level"`
+	Link               string     `json:"link"`
+	Reason             string     `json:"reason"`
+	ReviewArea         *string    `json:"review_area,omitempty"`
+	Score              float32    `json:"score"`
+	Source             string     `json:"source"`
+	Title              string     `json:"title"`
+	Uncertainty        float32    `json:"uncertainty"`
+}
+
+// FocusItemDetail defines model for FocusItemDetail.
+type FocusItemDetail struct {
+	Area        string                  `json:"area"`
+	ItemId      string                  `json:"item_id"`
+	Translation *FocusTranslationDetail `json:"translation,omitempty"`
+	Video       *FocusVideoDetail       `json:"video,omitempty"`
+	Word        *FocusWordDetail        `json:"word,omitempty"`
+}
+
+// FocusItemRequest defines model for FocusItemRequest.
+type FocusItemRequest struct {
+	Area     string  `json:"area"`
+	Assignee *string `json:"assignee,omitempty"`
+	Days     *int    `json:"days,omitempty"`
+	ItemId   string  `json:"item_id"`
+}
+
+// FocusPlan defines model for FocusPlan.
+type FocusPlan struct {
+	Areas     []FocusPlanArea `json:"areas"`
+	Language  string          `json:"language"`
+	WeekEnd   time.Time       `json:"week_end"`
+	WeekStart time.Time       `json:"week_start"`
+}
+
+// FocusPlanArea defines model for FocusPlanArea.
+type FocusPlanArea struct {
+	Area         string     `json:"area"`
+	Done         int        `json:"done"`
+	UpdatedAt    *time.Time `json:"updated_at"`
+	UpdatedBy    *string    `json:"updated_by"`
+	WeeklyTarget int        `json:"weekly_target"`
+}
+
+// FocusPlanRequest defines model for FocusPlanRequest.
+type FocusPlanRequest struct {
+	Targets map[string]int `json:"targets"`
+}
+
+// FocusSnoozeResponse defines model for FocusSnoozeResponse.
+type FocusSnoozeResponse struct {
+	SnoozedUntil time.Time `json:"snoozed_until"`
+}
+
+// FocusTranslationDetail defines model for FocusTranslationDetail.
+type FocusTranslationDetail struct {
+	Fields       []FocusTranslationField `json:"fields"`
+	Label        string                  `json:"label"`
+	Locale       string                  `json:"locale"`
+	SourceLocale string                  `json:"source_locale"`
+}
+
+// FocusTranslationField defines model for FocusTranslationField.
+type FocusTranslationField struct {
+	Context string `json:"context"`
+	Field   string `json:"field"`
+	Source  string `json:"source"`
+	Status  string `json:"status"`
+	Target  string `json:"target"`
+}
+
+// FocusVideoDetail defines model for FocusVideoDetail.
+type FocusVideoDetail struct {
+	Captions     []string   `json:"captions"`
+	PlaybackUrl  *string    `json:"playback_url"`
+	PublishedAt  *time.Time `json:"published_at"`
+	Status       string     `json:"status"`
+	ThumbnailUrl *string    `json:"thumbnail_url"`
+	Title        string     `json:"title"`
+}
+
+// FocusWordDetail defines model for FocusWordDetail.
+type FocusWordDetail struct {
+	AudioUrl      *string       `json:"audio_url"`
+	CefrLevel     string        `json:"cefr_level"`
+	Example       *FocusExample `json:"example"`
+	Ipa           string        `json:"ipa"`
+	MeaningSource string        `json:"meaning_source"`
+	Meanings      []string      `json:"meanings"`
+	PartOfSpeech  string        `json:"part_of_speech"`
+	Term          string        `json:"term"`
+	WrittenBy     string        `json:"written_by"`
+}
+
 // FollowUpActivities defines model for FollowUpActivities.
 type FollowUpActivities struct {
 	AiConversations    []AIConversation                        `json:"ai_conversations"`
@@ -11660,6 +12027,22 @@ type GenerationPreviewItem struct {
 	Position             int      `json:"position"`
 	SimilarityToCentroid *float32 `json:"similarity_to_centroid,omitempty"`
 	Term                 *string  `json:"term,omitempty"`
+}
+
+// GeneratorQuality defines model for GeneratorQuality.
+type GeneratorQuality struct {
+	Generator  string                   `json:"generator"`
+	Level      string                   `json:"level"`
+	Made       int                      `json:"made"`
+	Retired    int                      `json:"retired"`
+	RetiredPct float32                  `json:"retired_pct"`
+	TopReasons []GeneratorQualityReason `json:"top_reasons"`
+}
+
+// GeneratorQualityReason defines model for GeneratorQualityReason.
+type GeneratorQualityReason struct {
+	Count  int    `json:"count"`
+	Reason string `json:"reason"`
 }
 
 // GetMediaResponse defines model for GetMediaResponse.
@@ -12189,6 +12572,41 @@ type HandSound struct {
 	Url      string `json:"url"`
 }
 
+// HeldCounts defines model for HeldCounts.
+type HeldCounts struct {
+	ByReason []HeldReasonCount `json:"by_reason"`
+	Held     int               `json:"held"`
+	Language string            `json:"language"`
+	Newest   *time.Time        `json:"newest,omitempty"`
+	Oldest   *time.Time        `json:"oldest,omitempty"`
+}
+
+// HeldExercise defines model for HeldExercise.
+type HeldExercise struct {
+	Content      interface{} `json:"content"`
+	ExerciseType string      `json:"exercise_type"`
+	GateVersion  string      `json:"gate_version"`
+	GeneratorId  string      `json:"generator_id"`
+	HeldAt       *time.Time  `json:"held_at"`
+	HoldLabel    string      `json:"hold_label"`
+	HoldReason   string      `json:"hold_reason"`
+	Id           uuid.UUID   `json:"id"`
+	ItemId       uuid.UUID   `json:"item_id"`
+	ItemTerm     string      `json:"item_term"`
+	ItemType     string      `json:"item_type"`
+	JudgeVersion string      `json:"judge_version"`
+	Language     string      `json:"language"`
+	Notes        interface{} `json:"notes"`
+	TimesServed  int         `json:"times_served"`
+}
+
+// HeldReasonCount defines model for HeldReasonCount.
+type HeldReasonCount struct {
+	Count  int    `json:"count"`
+	Label  string `json:"label"`
+	Reason string `json:"reason"`
+}
+
 // HintCard defines model for HintCard.
 type HintCard struct {
 	Explanation          *string   `json:"explanation,omitempty"`
@@ -12406,6 +12824,49 @@ type Inbox struct {
 	Link       string              `json:"link"`
 }
 
+// InboxCounts defines model for InboxCounts.
+type InboxCounts struct {
+	Badge     int            `json:"badge"`
+	DoneToday int            `json:"done_today"`
+	Mine      int            `json:"mine"`
+	Open      int            `json:"open"`
+	Severity  map[string]int `json:"severity"`
+	Snoozed   int            `json:"snoozed"`
+}
+
+// InboxHandover defines model for InboxHandover.
+type InboxHandover struct {
+	ExpiresAt     time.Time `json:"expires_at"`
+	Language      string    `json:"language"`
+	Phone         string    `json:"phone"`
+	Platform      string    `json:"platform"`
+	PostId        string    `json:"post_id"`
+	PostTitle     string    `json:"post_title"`
+	Reason        string    `json:"reason"`
+	Resolution    string    `json:"resolution"`
+	ScreenshotUrl *string   `json:"screenshot_url"`
+	Since         time.Time `json:"since"`
+}
+
+// InboxItem defines model for InboxItem.
+type InboxItem struct {
+	AssignedToMe bool           `json:"assigned_to_me"`
+	Assignee     *uuid.UUID     `json:"assignee,omitempty"`
+	Count        int            `json:"count"`
+	CreatedAt    time.Time      `json:"created_at"`
+	Detail       string         `json:"detail"`
+	DoneAt       *time.Time     `json:"done_at,omitempty"`
+	Handover     *InboxHandover `json:"handover,omitempty"`
+	Key          string         `json:"key"`
+	Kind         string         `json:"kind"`
+	Link         string         `json:"link"`
+	Severity     string         `json:"severity"`
+	SnoozedUntil *time.Time     `json:"snoozed_until,omitempty"`
+	Status       string         `json:"status"`
+	Title        string         `json:"title"`
+	Waiting      string         `json:"waiting"`
+}
+
 // InboxLocalizeItem defines model for InboxLocalizeItem.
 type InboxLocalizeItem struct {
 	Body               string                  `json:"body"`
@@ -12435,6 +12896,21 @@ type InboxLocalizeResult struct {
 	Id           string `json:"id"`
 	LanguageCode string `json:"language_code"`
 	Title        string `json:"title"`
+}
+
+// InboxResponse defines model for InboxResponse.
+type InboxResponse struct {
+	Counts       InboxCounts        `json:"counts"`
+	GeneratedAt  time.Time          `json:"generated_at"`
+	Items        []InboxItem        `json:"items"`
+	SignalsAsOf  time.Time          `json:"signals_as_of"`
+	SourceErrors []InboxSourceError `json:"source_errors"`
+}
+
+// InboxSourceError defines model for InboxSourceError.
+type InboxSourceError struct {
+	Message string `json:"message"`
+	Source  string `json:"source"`
 }
 
 // Inflection defines model for Inflection.
@@ -14232,6 +14708,40 @@ type Language struct {
 	UpdatedAt  time.Time `json:"updated_at"`
 }
 
+// LanguageActivity defines model for LanguageActivity.
+type LanguageActivity struct {
+	ActiveLearners30d int `json:"active_learners_30d"`
+	ActiveLearners7d  int `json:"active_learners_7d"`
+	Exercises30d      int `json:"exercises_30d"`
+	Exercises7d       int `json:"exercises_7d"`
+	Published30d      int `json:"published_30d"`
+	Published7d       int `json:"published_7d"`
+}
+
+// LanguageBacklog defines model for LanguageBacklog.
+type LanguageBacklog struct {
+	DraftsWaiting       int `json:"drafts_waiting"`
+	Total               int `json:"total"`
+	TranslationsPending int `json:"translations_pending"`
+	WordsQuarantined    int `json:"words_quarantined"`
+}
+
+// LanguageContent defines model for LanguageContent.
+type LanguageContent struct {
+	ArticlesDraft    int `json:"articles_draft"`
+	ArticlesLive     int `json:"articles_live"`
+	GrammarConcepts  int `json:"grammar_concepts"`
+	LessonsLive      int `json:"lessons_live"`
+	LessonsTotal     int `json:"lessons_total"`
+	ScenariosDraft   int `json:"scenarios_draft"`
+	ScenariosLive    int `json:"scenarios_live"`
+	VideosDraft      int `json:"videos_draft"`
+	VideosLive       int `json:"videos_live"`
+	WordsActive      int `json:"words_active"`
+	WordsQuarantined int `json:"words_quarantined"`
+	WordsRetired     int `json:"words_retired"`
+}
+
 // LanguageCoverage defines model for LanguageCoverage.
 type LanguageCoverage struct {
 	ApprovalPercent float32 `json:"approval_percent"`
@@ -14262,6 +14772,52 @@ type LanguageCreateRequest struct {
 	NativeName *string `json:"native_name,omitempty"`
 }
 
+// LanguageGaps defines model for LanguageGaps.
+type LanguageGaps struct {
+	ScenarioTranslations  []SupportGap `json:"scenario_translations"`
+	ScenariosLive         int          `json:"scenarios_live"`
+	VideosWithoutCaptions int          `json:"videos_without_captions"`
+	WordsWithoutMeaning   int          `json:"words_without_meaning"`
+	WordsWithoutSenses    int          `json:"words_without_senses"`
+}
+
+// LanguageLearners defines model for LanguageLearners.
+type LanguageLearners struct {
+	Guests int `json:"guests"`
+	New30d int `json:"new_30d"`
+	Other  int `json:"other"`
+	Real   int `json:"real"`
+}
+
+// LanguageLexicon defines model for LanguageLexicon.
+type LanguageLexicon struct {
+	BudgetUsdDaily      *float32            `json:"budget_usd_daily"`
+	BudgetUsdToday      float32             `json:"budget_usd_today"`
+	CandidatesQueued    int                 `json:"candidates_queued"`
+	GrowthOn            bool                `json:"growth_on"`
+	Held                int                 `json:"held"`
+	HeldReasons         []LexiconHoldReason `json:"held_reasons"`
+	MintedToday         int                 `json:"minted_today"`
+	Published7d         int                 `json:"published_7d"`
+	WithAllTranslations int                 `json:"with_all_translations"`
+	WithAudio           int                 `json:"with_audio"`
+	WithExamples        int                 `json:"with_examples"`
+	Words               int                 `json:"words"`
+}
+
+// LanguageOverview defines model for LanguageOverview.
+type LanguageOverview struct {
+	Activity      *LanguageActivity `json:"activity"`
+	Backlog       *LanguageBacklog  `json:"backlog"`
+	Code          string            `json:"code"`
+	Content       *LanguageContent  `json:"content"`
+	Gaps          *LanguageGaps     `json:"gaps"`
+	Learners      *LanguageLearners `json:"learners"`
+	Lexicon       *LanguageLexicon  `json:"lexicon"`
+	Name          string            `json:"name"`
+	SectionErrors map[string]string `json:"section_errors"`
+}
+
 // LanguageReadiness defines model for LanguageReadiness.
 type LanguageReadiness struct {
 	Code          string            `json:"code"`
@@ -14289,6 +14845,16 @@ type LanguageUpdateRequest struct {
 	IsDefault  *bool   `json:"is_default,omitempty"`
 	Name       *string `json:"name,omitempty"`
 	NativeName *string `json:"native_name,omitempty"`
+}
+
+// LanguagesOverview defines model for LanguagesOverview.
+type LanguagesOverview struct {
+	AsOf               time.Time                  `json:"as_of"`
+	GeneratedAt        time.Time                  `json:"generated_at"`
+	Languages          []LanguageOverview         `json:"languages"`
+	Partial            *[]string                  `json:"partial,omitempty"`
+	SupportLanguages   []string                   `json:"support_languages"`
+	TranslationBacklog *TranslationBacklogSummary `json:"translation_backlog"`
 }
 
 // LeafDiff defines model for LeafDiff.
@@ -15200,6 +15766,12 @@ type LexiconGrowthRequest struct {
 	Languages *[]string `json:"languages"`
 	MaxWords  *int      `json:"max_words"`
 	Write     *bool     `json:"write,omitempty"`
+}
+
+// LexiconHoldReason defines model for LexiconHoldReason.
+type LexiconHoldReason struct {
+	Count  int    `json:"count"`
+	Reason string `json:"reason"`
 }
 
 // Lift defines model for Lift.
@@ -17187,6 +17759,15 @@ type PauseSessionResponse struct {
 	State        string `json:"state"`
 }
 
+// PausedGenerator defines model for PausedGenerator.
+type PausedGenerator struct {
+	GeneratorId string    `json:"generator_id"`
+	Language    string    `json:"language"`
+	PausedAt    time.Time `json:"paused_at"`
+	Reason      string    `json:"reason"`
+	SwitchKey   string    `json:"switch_key"`
+}
+
 // PaymentHistory defines model for PaymentHistory.
 type PaymentHistory struct {
 	Amount      float32   `json:"amount"`
@@ -18076,6 +18657,28 @@ type PronunciationCandidateList struct {
 	NextAfter *uuid.UUID               `json:"next_after,omitempty"`
 }
 
+// PronunciationDecision defines model for PronunciationDecision.
+type PronunciationDecision struct {
+	Action     string                `json:"action"`
+	Active     *uuid.UUID            `json:"active,omitempty"`
+	Applied    bool                  `json:"applied"`
+	BaseWordId uuid.UUID             `json:"base_word_id"`
+	Chosen     *uuid.UUID            `json:"chosen,omitempty"`
+	Ranking    []PronunciationRanked `json:"ranking"`
+	Reason     string                `json:"reason"`
+	Region     string                `json:"region"`
+}
+
+// PronunciationDimensionView defines model for PronunciationDimensionView.
+type PronunciationDimensionView struct {
+	Contested bool    `json:"contested"`
+	Dimension string  `json:"dimension"`
+	High      float32 `json:"high"`
+	Judges    int     `json:"judges"`
+	Low       float32 `json:"low"`
+	Value     float32 `json:"value"`
+}
+
 // PronunciationFetchLanguage defines model for PronunciationFetchLanguage.
 type PronunciationFetchLanguage struct {
 	Enabled   bool       `json:"enabled"`
@@ -18137,6 +18740,20 @@ type PronunciationJudgementInput struct {
 	Value      float32     `json:"value"`
 }
 
+// PronunciationJudgementView defines model for PronunciationJudgementView.
+type PronunciationJudgementView struct {
+	Confidence          float32   `json:"confidence"`
+	CreatedAt           time.Time `json:"created_at"`
+	Dimension           string    `json:"dimension"`
+	JudgeKey            string    `json:"judge_key"`
+	JudgeKind           string    `json:"judge_kind"`
+	JudgeLabel          string    `json:"judge_label"`
+	Note                string    `json:"note"`
+	Reliability         float32   `json:"reliability"`
+	ReliabilityMeasured bool      `json:"reliability_measured"`
+	Value               float32   `json:"value"`
+}
+
 // PronunciationJudgementsBody defines model for PronunciationJudgementsBody.
 type PronunciationJudgementsBody struct {
 	Judgements []PronunciationJudgementInput `json:"judgements"`
@@ -18147,6 +18764,16 @@ type PronunciationKnownWordsBody struct {
 	Terms []string `json:"terms"`
 }
 
+// PronunciationRanked defines model for PronunciationRanked.
+type PronunciationRanked struct {
+	CandidateId uuid.UUID `json:"candidate_id"`
+	Confidence  float32   `json:"confidence"`
+	ContestedOn *[]string `json:"contested_on,omitempty"`
+	Excluded    *string   `json:"excluded,omitempty"`
+	Fitness     float32   `json:"fitness"`
+	Status      string    `json:"status"`
+}
+
 // PronunciationRecordingAudioBody defines model for PronunciationRecordingAudioBody.
 type PronunciationRecordingAudioBody struct {
 	AudioSha256  string   `json:"audio_sha256"`
@@ -18154,6 +18781,90 @@ type PronunciationRecordingAudioBody struct {
 	LoudnessLufs *float32 `json:"loudness_lufs"`
 	MediaUrl     string   `json:"media_url"`
 	SnrDb        *float32 `json:"snr_db"`
+}
+
+// PronunciationRecordingResponse defines model for PronunciationRecordingResponse.
+type PronunciationRecordingResponse struct {
+	BaseWordId  uuid.UUID `json:"base_word_id"`
+	CandidateId uuid.UUID `json:"candidate_id"`
+	Status      string    `json:"status"`
+	Term        string    `json:"term"`
+}
+
+// PronunciationReviewCounts defines model for PronunciationReviewCounts.
+type PronunciationReviewCounts struct {
+	Approved      int `json:"approved"`
+	Contested     int `json:"contested"`
+	ContestedLive int `json:"contested_live"`
+	NeedsReview   int `json:"needs_review"`
+}
+
+// PronunciationReviewDecisionBody defines model for PronunciationReviewDecisionBody.
+type PronunciationReviewDecisionBody struct {
+	Decision string `json:"decision"`
+}
+
+// PronunciationReviewItem defines model for PronunciationReviewItem.
+type PronunciationReviewItem struct {
+	Attribution         string                       `json:"attribution"`
+	AttributionRequired bool                         `json:"attribution_required"`
+	AudioSha256         string                       `json:"audio_sha256"`
+	BaseWordId          uuid.UUID                    `json:"base_word_id"`
+	Confidence          float32                      `json:"confidence"`
+	ContestedOn         []string                     `json:"contested_on"`
+	ContestedWhy        []string                     `json:"contested_why"`
+	CreatedAt           time.Time                    `json:"created_at"`
+	Dimensions          []PronunciationDimensionView `json:"dimensions"`
+	DurationMs          *int                         `json:"duration_ms"`
+	Excluded            string                       `json:"excluded"`
+	Fitness             float32                      `json:"fitness"`
+	Id                  uuid.UUID                    `json:"id"`
+	Judgements          []PronunciationJudgementView `json:"judgements"`
+	License             string                       `json:"license"`
+	LicenseUrl          string                       `json:"license_url"`
+	LiveMediaUrl        string                       `json:"live_media_url"`
+	LoudnessLufs        *float32                     `json:"loudness_lufs"`
+	MediaUrl            string                       `json:"media_url"`
+	Provider            string                       `json:"provider"`
+	Region              string                       `json:"region"`
+	Score               *float32                     `json:"score"`
+	ScorerVersion       string                       `json:"scorer_version"`
+	Scores              interface{}                  `json:"scores"`
+	SnrDb               *float32                     `json:"snr_db"`
+	Source              string                       `json:"source"`
+	SourceKey           string                       `json:"source_key"`
+	SourceUrl           string                       `json:"source_url"`
+	Speaker             string                       `json:"speaker"`
+	Status              string                       `json:"status"`
+	Term                string                       `json:"term"`
+	UpdatedAt           time.Time                    `json:"updated_at"`
+	Voice               string                       `json:"voice"`
+}
+
+// PronunciationReviewJudgement defines model for PronunciationReviewJudgement.
+type PronunciationReviewJudgement struct {
+	Confidence float32 `json:"confidence"`
+	Dimension  string  `json:"dimension"`
+	Note       string  `json:"note"`
+	Value      float32 `json:"value"`
+}
+
+// PronunciationReviewJudgementBody defines model for PronunciationReviewJudgementBody.
+type PronunciationReviewJudgementBody struct {
+	Judgements []PronunciationReviewJudgement `json:"judgements"`
+}
+
+// PronunciationReviewOutcome defines model for PronunciationReviewOutcome.
+type PronunciationReviewOutcome struct {
+	Item      PronunciationReviewItem `json:"item"`
+	Selection *PronunciationDecision  `json:"selection,omitempty"`
+}
+
+// PronunciationReviewPage defines model for PronunciationReviewPage.
+type PronunciationReviewPage struct {
+	Counts    PronunciationReviewCounts `json:"counts"`
+	Items     []PronunciationReviewItem `json:"items"`
+	NextAfter *uuid.UUID                `json:"next_after,omitempty"`
 }
 
 // PronunciationSelectionRequest defines model for PronunciationSelectionRequest.
@@ -18471,6 +19182,17 @@ type ReadArticleIDs struct {
 	Reads []ArticleReadTime `json:"reads"`
 }
 
+// ReaderAddRequest defines model for ReaderAddRequest.
+type ReaderAddRequest struct {
+	EntryId  uuid.UUID `json:"entry_id"`
+	Position *int      `json:"position"`
+}
+
+// ReaderChangeResponse defines model for ReaderChangeResponse.
+type ReaderChangeResponse struct {
+	Id uuid.UUID `json:"id"`
+}
+
 // ReaderCollection defines model for ReaderCollection.
 type ReaderCollection struct {
 	Cover         *ReaderCover `json:"cover,omitempty"`
@@ -18614,6 +19336,12 @@ type ReaderLibraryStory struct {
 	Title            string     `json:"title"`
 }
 
+// ReaderOrderRequest defines model for ReaderOrderRequest.
+type ReaderOrderRequest struct {
+	EntryIds *[]uuid.UUID `json:"entry_ids,omitempty"`
+	Ids      *[]uuid.UUID `json:"ids,omitempty"`
+}
+
 // ReaderProgress defines model for ReaderProgress.
 type ReaderProgress struct {
 	ContentEntryId       uuid.UUID `json:"content_entry_id"`
@@ -18635,6 +19363,11 @@ type ReaderQuestion struct {
 	Q       string      `json:"q"`
 	QEn     *string     `json:"q_en,omitempty"`
 	WhyEn   *string     `json:"why_en,omitempty"`
+}
+
+// ReaderStoriesResponse defines model for ReaderStoriesResponse.
+type ReaderStoriesResponse struct {
+	Stories []ReaderStory `json:"stories"`
 }
 
 // ReaderStory defines model for ReaderStory.
@@ -18997,6 +19730,21 @@ type RecommendationLaunchParamsV3 struct {
 
 // RecommendationLaunchParamsV3ItemType defines model for RecommendationLaunchParamsV3.ItemType.
 type RecommendationLaunchParamsV3ItemType string
+
+// RecordingQueue defines model for RecordingQueue.
+type RecordingQueue struct {
+	Items     []RecordingWord `json:"items"`
+	Remaining int             `json:"remaining"`
+}
+
+// RecordingWord defines model for RecordingWord.
+type RecordingWord struct {
+	BaseWordId uuid.UUID `json:"base_word_id"`
+	CefrLevel  string    `json:"cefr_level"`
+	Learners   int       `json:"learners"`
+	Meaning    string    `json:"meaning"`
+	Term       string    `json:"term"`
+}
 
 // RecoveryClaimResponse defines model for RecoveryClaimResponse.
 type RecoveryClaimResponse struct {
@@ -19393,14 +20141,6 @@ type ReplaceWebIngestPlanRequest struct {
 	Timezone  string   `json:"timezone"`
 }
 
-// ReportErrorRequest defines model for ReportErrorRequest.
-type ReportErrorRequest struct {
-	Description string `json:"description"`
-	ErrorType   string `json:"error_type"`
-	ItemId      string `json:"item_id"`
-	ItemType    string `json:"item_type"`
-}
-
 // ReportPurchaseRequest defines model for ReportPurchaseRequest.
 type ReportPurchaseRequest struct {
 	Amount        float32 `json:"amount"`
@@ -19654,7 +20394,7 @@ type RevokeAchievementResponse struct {
 // RevokeRequest defines model for RevokeRequest.
 type RevokeRequest struct {
 	PushToken    *string `json:"push_token,omitempty"`
-	RefreshToken string  `json:"refresh_token"`
+	RefreshToken *string `json:"refresh_token,omitempty"`
 }
 
 // RevokeSubscriptionResponse defines model for RevokeSubscriptionResponse.
@@ -20325,6 +21065,68 @@ type RoadmapSpeechSegment struct {
 type RoadmapSpeechSegmentV3 struct {
 	EndTime      float32 `json:"end_time"`
 	LanguageCode *string `json:"language_code,omitempty"`
+	SegmentIndex int     `json:"segment_index"`
+	StartTime    float32 `json:"start_time"`
+	Text         string  `json:"text"`
+}
+
+// RoadmapSpeechStreamErrorV3 defines model for RoadmapSpeechStreamErrorV3.
+type RoadmapSpeechStreamErrorV3 struct {
+	Detail string                         `json:"detail"`
+	Status int                            `json:"status"`
+	Type   RoadmapSpeechStreamErrorV3Type `json:"type"`
+}
+
+// RoadmapSpeechStreamErrorV3Type defines model for RoadmapSpeechStreamErrorV3.Type.
+type RoadmapSpeechStreamErrorV3Type string
+
+// RoadmapSpeechStreamEvaluationV3 defines model for RoadmapSpeechStreamEvaluationV3.
+type RoadmapSpeechStreamEvaluationV3 struct {
+	ExpectedText        string                         `json:"expected_text"`
+	LanguageProbability float32                        `json:"language_probability"`
+	LessonId            string                         `json:"lesson_id"`
+	Passed              bool                           `json:"passed"`
+	RecognizedText      string                         `json:"recognized_text"`
+	Segments            []RoadmapSpeechStreamSegmentV3 `json:"segments"`
+	SimilarityScore     float32                        `json:"similarity_score"`
+	StepIndex           int                            `json:"step_index"`
+}
+
+// RoadmapSpeechStreamFrameV3 defines model for RoadmapSpeechStreamFrameV3.
+type RoadmapSpeechStreamFrameV3 struct {
+	union json.RawMessage
+}
+
+// RoadmapSpeechStreamPartialV3 defines model for RoadmapSpeechStreamPartialV3.
+type RoadmapSpeechStreamPartialV3 struct {
+	Text string                           `json:"text"`
+	Type RoadmapSpeechStreamPartialV3Type `json:"type"`
+}
+
+// RoadmapSpeechStreamPartialV3Type defines model for RoadmapSpeechStreamPartialV3.Type.
+type RoadmapSpeechStreamPartialV3Type string
+
+// RoadmapSpeechStreamReadyV3 defines model for RoadmapSpeechStreamReadyV3.
+type RoadmapSpeechStreamReadyV3 struct {
+	Type RoadmapSpeechStreamReadyV3Type `json:"type"`
+}
+
+// RoadmapSpeechStreamReadyV3Type defines model for RoadmapSpeechStreamReadyV3.Type.
+type RoadmapSpeechStreamReadyV3Type string
+
+// RoadmapSpeechStreamResultV3 defines model for RoadmapSpeechStreamResultV3.
+type RoadmapSpeechStreamResultV3 struct {
+	Data RoadmapSpeechStreamEvaluationV3 `json:"data"`
+	Type RoadmapSpeechStreamResultV3Type `json:"type"`
+}
+
+// RoadmapSpeechStreamResultV3Type defines model for RoadmapSpeechStreamResultV3.Type.
+type RoadmapSpeechStreamResultV3Type string
+
+// RoadmapSpeechStreamSegmentV3 defines model for RoadmapSpeechStreamSegmentV3.
+type RoadmapSpeechStreamSegmentV3 struct {
+	EndTime      float32 `json:"end_time"`
+	LanguageCode *string `json:"language_code"`
 	SegmentIndex int     `json:"segment_index"`
 	StartTime    float32 `json:"start_time"`
 	Text         string  `json:"text"`
@@ -22170,6 +22972,16 @@ type SingletonBudgetReservation struct {
 	Data BudgetReservation `json:"data"`
 }
 
+// SingletonBulkApplyResult defines model for SingletonBulkApplyResult.
+type SingletonBulkApplyResult struct {
+	Data BulkApplyResult `json:"data"`
+}
+
+// SingletonBulkPreview defines model for SingletonBulkPreview.
+type SingletonBulkPreview struct {
+	Data BulkPreview `json:"data"`
+}
+
 // SingletonBulkUpsertDynamicTranslationsResponse defines model for SingletonBulkUpsertDynamicTranslationsResponse.
 type SingletonBulkUpsertDynamicTranslationsResponse struct {
 	Data BulkUpsertDynamicTranslationsResponse `json:"data"`
@@ -22700,6 +23512,11 @@ type SingletonCountResponseKielolearnEngine struct {
 	Data CountResponseKielolearnEngine `json:"data"`
 }
 
+// SingletonCoverageResponse defines model for SingletonCoverageResponse.
+type SingletonCoverageResponse struct {
+	Data CoverageResponse `json:"data"`
+}
+
 // SingletonCreateAuthUserResponse defines model for SingletonCreateAuthUserResponse.
 type SingletonCreateAuthUserResponse struct {
 	Data CreateAuthUserResponse `json:"data"`
@@ -23130,6 +23947,11 @@ type SingletonExamPrepWritingDebriefResponse struct {
 	Data ExamPrepWritingDebriefResponse `json:"data"`
 }
 
+// SingletonExerciseReviewDecision defines model for SingletonExerciseReviewDecision.
+type SingletonExerciseReviewDecision struct {
+	Data ExerciseReviewDecision `json:"data"`
+}
+
 // SingletonExerciseVariantBackfillResponse defines model for SingletonExerciseVariantBackfillResponse.
 type SingletonExerciseVariantBackfillResponse struct {
 	Data ExerciseVariantBackfillResponse `json:"data"`
@@ -23313,6 +24135,31 @@ type SingletonFirstSentenceSpeechResponse struct {
 // SingletonFirstSentenceSpeechV3 defines model for SingletonFirstSentenceSpeechV3.
 type SingletonFirstSentenceSpeechV3 struct {
 	Data FirstSentenceSpeechV3 `json:"data"`
+}
+
+// SingletonFocus defines model for SingletonFocus.
+type SingletonFocus struct {
+	Data Focus `json:"data"`
+}
+
+// SingletonFocusAssignResponse defines model for SingletonFocusAssignResponse.
+type SingletonFocusAssignResponse struct {
+	Data FocusAssignResponse `json:"data"`
+}
+
+// SingletonFocusItemDetail defines model for SingletonFocusItemDetail.
+type SingletonFocusItemDetail struct {
+	Data FocusItemDetail `json:"data"`
+}
+
+// SingletonFocusPlan defines model for SingletonFocusPlan.
+type SingletonFocusPlan struct {
+	Data FocusPlan `json:"data"`
+}
+
+// SingletonFocusSnoozeResponse defines model for SingletonFocusSnoozeResponse.
+type SingletonFocusSnoozeResponse struct {
+	Data FocusSnoozeResponse `json:"data"`
 }
 
 // SingletonForgotPasswordResponse defines model for SingletonForgotPasswordResponse.
@@ -23768,6 +24615,11 @@ type SingletonLanguageReadinessList struct {
 // SingletonLanguageReadinessV3List defines model for SingletonLanguageReadinessV3List.
 type SingletonLanguageReadinessV3List struct {
 	Data []LanguageReadinessV3 `json:"data"`
+}
+
+// SingletonLanguagesOverview defines model for SingletonLanguagesOverview.
+type SingletonLanguagesOverview struct {
+	Data LanguagesOverview `json:"data"`
 }
 
 // SingletonLearnerBilling defines model for SingletonLearnerBilling.
@@ -24403,6 +25255,21 @@ type SingletonPronunciationFetchSettingsResponse struct {
 	Data PronunciationFetchSettingsResponse `json:"data"`
 }
 
+// SingletonPronunciationRecordingResponse defines model for SingletonPronunciationRecordingResponse.
+type SingletonPronunciationRecordingResponse struct {
+	Data PronunciationRecordingResponse `json:"data"`
+}
+
+// SingletonPronunciationReviewItem defines model for SingletonPronunciationReviewItem.
+type SingletonPronunciationReviewItem struct {
+	Data PronunciationReviewItem `json:"data"`
+}
+
+// SingletonPronunciationReviewOutcome defines model for SingletonPronunciationReviewOutcome.
+type SingletonPronunciationReviewOutcome struct {
+	Data PronunciationReviewOutcome `json:"data"`
+}
+
 // SingletonPurchaseLookupResult defines model for SingletonPurchaseLookupResult.
 type SingletonPurchaseLookupResult struct {
 	Data PurchaseLookupResult `json:"data"`
@@ -24463,6 +25330,11 @@ type SingletonReadArticleIDs struct {
 	Data ReadArticleIDs `json:"data"`
 }
 
+// SingletonReaderChangeResponse defines model for SingletonReaderChangeResponse.
+type SingletonReaderChangeResponse struct {
+	Data ReaderChangeResponse `json:"data"`
+}
+
 // SingletonReaderCollectionResponse defines model for SingletonReaderCollectionResponse.
 type SingletonReaderCollectionResponse struct {
 	Data ReaderCollectionResponse `json:"data"`
@@ -24491,6 +25363,11 @@ type SingletonReaderProgress struct {
 // SingletonReaderProgressResponse defines model for SingletonReaderProgressResponse.
 type SingletonReaderProgressResponse struct {
 	Data ReaderProgressResponse `json:"data"`
+}
+
+// SingletonReaderStoriesResponse defines model for SingletonReaderStoriesResponse.
+type SingletonReaderStoriesResponse struct {
+	Data ReaderStoriesResponse `json:"data"`
 }
 
 // SingletonReaderStoryResponse defines model for SingletonReaderStoryResponse.
@@ -25523,6 +26400,16 @@ type SingletonTTSRegenerateResponse struct {
 	Data TTSRegenerateResponse `json:"data"`
 }
 
+// SingletonTTSReviewActionResponse defines model for SingletonTTSReviewActionResponse.
+type SingletonTTSReviewActionResponse struct {
+	Data TTSReviewActionResponse `json:"data"`
+}
+
+// SingletonTTSReviewFlagCreated defines model for SingletonTTSReviewFlagCreated.
+type SingletonTTSReviewFlagCreated struct {
+	Data TTSReviewFlagCreated `json:"data"`
+}
+
 // SingletonTTSReviewFlagResponse defines model for SingletonTTSReviewFlagResponse.
 type SingletonTTSReviewFlagResponse struct {
 	Data TTSReviewFlagResponse `json:"data"`
@@ -25572,6 +26459,11 @@ type SingletonText struct {
 // SingletonTextPicksResponse defines model for SingletonTextPicksResponse.
 type SingletonTextPicksResponse struct {
 	Data TextPicksResponse `json:"data"`
+}
+
+// SingletonTodaySummary defines model for SingletonTodaySummary.
+type SingletonTodaySummary struct {
+	Data TodaySummary `json:"data"`
 }
 
 // SingletonTodayWords defines model for SingletonTodayWords.
@@ -28255,6 +29147,12 @@ type SuggestedConceptHub struct {
 	Title            string              `json:"title"`
 }
 
+// SupportGap defines model for SupportGap.
+type SupportGap struct {
+	ScenariosMissing int    `json:"scenarios_missing"`
+	SupportLanguage  string `json:"support_language"`
+}
+
 // SupportGloss defines model for SupportGloss.
 type SupportGloss struct {
 	Gloss  string `json:"gloss"`
@@ -28911,6 +29809,12 @@ type TTSRegenerateResponse struct {
 	Synthesized         []TTSSynthesizedClip `json:"synthesized"`
 }
 
+// TTSRejudgeBody defines model for TTSRejudgeBody.
+type TTSRejudgeBody struct {
+	Apply bool `json:"apply"`
+	Limit int  `json:"limit"`
+}
+
 // TTSRejudgeItem defines model for TTSRejudgeItem.
 type TTSRejudgeItem struct {
 	ClipType string `json:"clip_type"`
@@ -28938,8 +29842,68 @@ type TTSRejudgeResponse struct {
 	Standing int              `json:"standing"`
 }
 
-// TTSReviewFlagRequest Send one live clip to the review screen, with what it sounds like.
+// TTSRejudgeResult defines model for TTSRejudgeResult.
+type TTSRejudgeResult struct {
+	Cleared  int                    `json:"cleared"`
+	DryRun   bool                   `json:"dry_run"`
+	Items    []TtsEngineRejudgeItem `json:"items"`
+	Language string                 `json:"language"`
+	Passing  int                    `json:"passing"`
+	Standing int                    `json:"standing"`
+}
+
+// TTSReviewAcceptRequest defines model for TTSReviewAcceptRequest.
+type TTSReviewAcceptRequest struct {
+	Note *string `json:"note,omitempty"`
+}
+
+// TTSReviewActionResponse defines model for TTSReviewActionResponse.
+type TTSReviewActionResponse struct {
+	ClipLeftList bool    `json:"clip_left_list"`
+	Message      string  `json:"message"`
+	Outcome      string  `json:"outcome"`
+	ReviewMark   *string `json:"review_mark,omitempty"`
+}
+
+// TTSReviewClip defines model for TTSReviewClip.
+type TTSReviewClip struct {
+	BlockedReason   string     `json:"blocked_reason"`
+	CanRetake       bool       `json:"can_retake"`
+	CanUpload       bool       `json:"can_upload"`
+	ClipKind        string     `json:"clip_kind"`
+	ClipType        string     `json:"clip_type"`
+	FlagNote        string     `json:"flag_note"`
+	FlaggedAt       time.Time  `json:"flagged_at"`
+	FlaggedAudioUrl *string    `json:"flagged_audio_url"`
+	FlaggedByAdmin  bool       `json:"flagged_by_admin"`
+	Heard           string     `json:"heard"`
+	Id              string     `json:"id"`
+	Learners30d     int        `json:"learners_30d"`
+	LiveAudioUrl    *string    `json:"live_audio_url"`
+	RetakeAt        *time.Time `json:"retake_at"`
+	RetakeOutcome   string     `json:"retake_outcome"`
+	RetakeState     string     `json:"retake_state"`
+	SameTake        bool       `json:"same_take"`
+	TargetLabel     string     `json:"target_label"`
+	TargetLink      string     `json:"target_link"`
+	Text            string     `json:"text"`
+}
+
+// TTSReviewFlagCreated defines model for TTSReviewFlagCreated.
+type TTSReviewFlagCreated struct {
+	Id       string `json:"id"`
+	ReviewId string `json:"review_id"`
+}
+
+// TTSReviewFlagRequest defines model for TTSReviewFlagRequest.
 type TTSReviewFlagRequest struct {
+	AudioJobType string `json:"audio_job_type"`
+	EntityId     string `json:"entity_id"`
+	Heard        string `json:"heard"`
+}
+
+// TTSReviewFlagRequestKielolearnEngine Send one live clip to the review screen, with what it sounds like.
+type TTSReviewFlagRequestKielolearnEngine struct {
 	AudioJobType string    `json:"audio_job_type"`
 	EntityId     uuid.UUID `json:"entity_id"`
 	Heard        *string   `json:"heard,omitempty"`
@@ -28950,6 +29914,13 @@ type TTSReviewFlagRequest struct {
 // TTSReviewFlagResponse defines model for TTSReviewFlagResponse.
 type TTSReviewFlagResponse struct {
 	ReviewId uuid.UUID `json:"review_id"`
+}
+
+// TTSReviewPage defines model for TTSReviewPage.
+type TTSReviewPage struct {
+	Items       []TTSReviewClip `json:"items"`
+	NextPageKey *string         `json:"next_page_key"`
+	Total       int             `json:"total"`
 }
 
 // TTSReviewResult What happened to the clip: replaced is the only outcome that changed it.
@@ -29212,6 +30183,67 @@ type TimeSeriesPoint struct {
 	Date   string `json:"date"`
 	Failed int    `json:"failed"`
 	Sent   int    `json:"sent"`
+}
+
+// TodayBacklog defines model for TodayBacklog.
+type TodayBacklog struct {
+	Translations  TodayBacklogTrend `json:"translations"`
+	WordsToReview TodayBacklogTrend `json:"words_to_review"`
+}
+
+// TodayBacklogTrend defines model for TodayBacklogTrend.
+type TodayBacklogTrend struct {
+	Arrived TodayWindow `json:"arrived"`
+	Over30d int         `json:"over_30d"`
+}
+
+// TodayContent defines model for TodayContent.
+type TodayContent struct {
+	ArticlesPublished TodayWindow `json:"articles_published"`
+	ExercisesAdded    TodayWindow `json:"exercises_added"`
+	ExercisesRetired  TodayWindow `json:"exercises_retired"`
+	VideosPublished   TodayWindow `json:"videos_published"`
+	WordsAdded        TodayWindow `json:"words_added"`
+	WordsRetired      TodayWindow `json:"words_retired"`
+}
+
+// TodayIngest defines model for TodayIngest.
+type TodayIngest struct {
+	Articles int `json:"articles"`
+	Failed   int `json:"failed"`
+	Runs     int `json:"runs"`
+}
+
+// TodayLearnerDay defines model for TodayLearnerDay.
+type TodayLearnerDay struct {
+	Active  int    `json:"active"`
+	Day     string `json:"day"`
+	New     int    `json:"new"`
+	Partial *bool  `json:"partial,omitempty"`
+}
+
+// TodayLearners defines model for TodayLearners.
+type TodayLearners struct {
+	New    TodayWindow       `json:"new"`
+	Series []TodayLearnerDay `json:"series"`
+}
+
+// TodaySummary defines model for TodaySummary.
+type TodaySummary struct {
+	AsOf        time.Time      `json:"as_of"`
+	Backlog     *TodayBacklog  `json:"backlog"`
+	Content     *TodayContent  `json:"content"`
+	GeneratedAt time.Time      `json:"generated_at"`
+	Ingest      *TodayIngest   `json:"ingest"`
+	Language    string         `json:"language"`
+	Learners    *TodayLearners `json:"learners"`
+	Partial     *[]string      `json:"partial,omitempty"`
+}
+
+// TodayWindow defines model for TodayWindow.
+type TodayWindow struct {
+	Last24h int `json:"last_24h"`
+	Prev24h int `json:"prev_24h"`
 }
 
 // TodayWord defines model for TodayWord.
@@ -30009,6 +31041,11 @@ type Translation struct {
 	TranslatorSource *string    `json:"translator_source,omitempty"`
 	UpdatedAt        time.Time  `json:"updated_at"`
 	Value            string     `json:"value"`
+}
+
+// TranslationBacklogSummary defines model for TranslationBacklogSummary.
+type TranslationBacklogSummary struct {
+	Total int `json:"total"`
 }
 
 // TranslationBundle defines model for TranslationBundle.
@@ -31509,6 +32546,16 @@ type SrcKielolearnengineServicesExamPrepLongOptionOut struct {
 	TextEn *string `json:"text_en,omitempty"`
 }
 
+// TtsEngineRejudgeItem defines model for ttsEngineRejudgeItem.
+type TtsEngineRejudgeItem struct {
+	ClipType string `json:"clip_type"`
+	Distance int    `json:"distance"`
+	EntityId string `json:"entity_id"`
+	Heard    string `json:"heard"`
+	Id       string `json:"id"`
+	Text     string `json:"text"`
+}
+
 // UnpauseResponse defines model for unpauseResponse.
 type UnpauseResponse struct {
 	DailyRemainingSec *int   `json:"daily_remaining_sec"`
@@ -31933,6 +32980,57 @@ type GetApiV3AdminAiModelsFamilyHistoryParams struct {
 	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
 }
 
+// GetApiV3AdminContentQueueParams defines parameters for GetApiV3AdminContentQueue.
+type GetApiV3AdminContentQueueParams struct {
+	// Source Only this review source
+	Source *string `form:"source,omitempty" json:"source,omitempty"`
+
+	// Limit Legacy count window, not a cursor page: at most this many rows (default 50, cap 200)
+	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
+}
+
+// GetApiV3AdminCoverageParams defines parameters for GetApiV3AdminCoverage.
+type GetApiV3AdminCoverageParams struct {
+	// GeneratorWindowDays Days of generator quality to read, 1 to 365 (default 30)
+	GeneratorWindowDays *int `form:"generator_window_days,omitempty" json:"generator_window_days,omitempty"`
+}
+
+// GetApiV3AdminExerciseReviewParams defines parameters for GetApiV3AdminExerciseReview.
+type GetApiV3AdminExerciseReviewParams struct {
+	// Reason Only exercises held for this reason
+	Reason *string `form:"reason,omitempty" json:"reason,omitempty"`
+
+	// ExerciseType Only this exercise type
+	ExerciseType *string `form:"exercise_type,omitempty" json:"exercise_type,omitempty"`
+
+	// Limit Legacy count window: page size
+	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
+
+	// Offset Legacy count window: rows to skip
+	Offset *int `form:"offset,omitempty" json:"offset,omitempty"`
+}
+
+// GetApiV3AdminFocusParams defines parameters for GetApiV3AdminFocus.
+type GetApiV3AdminFocusParams struct {
+	// Area Only this review area
+	Area *string `form:"area,omitempty" json:"area,omitempty"`
+
+	// Locales Comma-separated locales to count
+	Locales *string `form:"locales,omitempty" json:"locales,omitempty"`
+
+	// Exclude Comma-separated area:id keys to leave out (repeatable)
+	Exclude *string `form:"exclude,omitempty" json:"exclude,omitempty"`
+}
+
+// DeleteApiV3AdminFocusSnoozeParams defines parameters for DeleteApiV3AdminFocusSnooze.
+type DeleteApiV3AdminFocusSnoozeParams struct {
+	// Area Review area
+	Area string `form:"area" json:"area"`
+
+	// ItemId Item id within the area
+	ItemId string `form:"item_id" json:"item_id"`
+}
+
 // GetApiV3AdminLearnersSearchParams defines parameters for GetApiV3AdminLearnersSearch.
 type GetApiV3AdminLearnersSearchParams struct {
 	// Q Email, name or user id prefix
@@ -31976,6 +33074,80 @@ type DeleteApiV3AdminOperatorSwitchesParams struct {
 
 	// ScopeValue Language code or platform
 	ScopeValue string `form:"scope_value" json:"scope_value"`
+}
+
+// PostApiV3AdminPronunciationRecordingsMultipartBody defines parameters for PostApiV3AdminPronunciationRecordings.
+type PostApiV3AdminPronunciationRecordingsMultipartBody struct {
+	BaseWordId string  `json:"base_word_id"`
+	Credit     *bool   `json:"credit,omitempty"`
+	File       File    `json:"file"`
+	Region     *string `json:"region,omitempty"`
+	Speaker    string  `json:"speaker"`
+}
+
+// GetApiV3AdminPronunciationRecordingsWordsParams defines parameters for GetApiV3AdminPronunciationRecordingsWords.
+type GetApiV3AdminPronunciationRecordingsWordsParams struct {
+	// Limit Legacy count window: at most this many words
+	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
+}
+
+// GetApiV3AdminPronunciationReviewParams defines parameters for GetApiV3AdminPronunciationReview.
+type GetApiV3AdminPronunciationReviewParams struct {
+	// Queue Review queue
+	Queue *string `form:"queue,omitempty" json:"queue,omitempty"`
+
+	// Region Region code, or all
+	Region *string `form:"region,omitempty" json:"region,omitempty"`
+
+	// After Candidate id to continue after
+	After *string `form:"after,omitempty" json:"after,omitempty"`
+
+	// PageSize Page size
+	PageSize *int `form:"page_size,omitempty" json:"page_size,omitempty"`
+}
+
+// GetApiV3AdminReaderCollectionsParams defines parameters for GetApiV3AdminReaderCollections.
+type GetApiV3AdminReaderCollectionsParams struct {
+	// Days Window of learner signals in days, 1 to 180 (default 30)
+	Days *int `form:"days,omitempty" json:"days,omitempty"`
+}
+
+// GetApiV3AdminReaderCollectionsCollectionIdParams defines parameters for GetApiV3AdminReaderCollectionsCollectionId.
+type GetApiV3AdminReaderCollectionsCollectionIdParams struct {
+	// Days Window of learner signals in days, 1 to 180 (default 30)
+	Days *int `form:"days,omitempty" json:"days,omitempty"`
+}
+
+// GetApiV3AdminReaderLibraryParams defines parameters for GetApiV3AdminReaderLibrary.
+type GetApiV3AdminReaderLibraryParams struct {
+	// Days Window of learner signals in days, 1 to 180 (default 30)
+	Days *int `form:"days,omitempty" json:"days,omitempty"`
+}
+
+// GetApiV3AdminReaderStoriesParams defines parameters for GetApiV3AdminReaderStories.
+type GetApiV3AdminReaderStoriesParams struct {
+	// Q Search text
+	Q *string `form:"q,omitempty" json:"q,omitempty"`
+
+	// Limit Legacy count window: at most this many stories
+	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
+}
+
+// GetApiV3AdminTtsReviewParams defines parameters for GetApiV3AdminTtsReview.
+type GetApiV3AdminTtsReviewParams struct {
+	// Id Only this clip
+	Id *string `form:"id,omitempty" json:"id,omitempty"`
+
+	// PageSize Page size
+	PageSize *int `form:"page_size,omitempty" json:"page_size,omitempty"`
+
+	// NextPageKey Key from the previous page
+	NextPageKey *string `form:"next_page_key,omitempty" json:"next_page_key,omitempty"`
+}
+
+// PostApiV3AdminTtsReviewClipIdUploadMultipartBody defines parameters for PostApiV3AdminTtsReviewClipIdUpload.
+type PostApiV3AdminTtsReviewClipIdUploadMultipartBody struct {
+	File File `json:"file"`
 }
 
 // GetApiV3AdminTtsClipsParams defines parameters for GetApiV3AdminTtsClips.
@@ -34531,8 +35703,8 @@ type GetInternalAgentReaderCollectionsParams struct {
 	Days *int `form:"days,omitempty" json:"days,omitempty"`
 }
 
-// GetInternalAgentReaderCollectionsIdParams defines parameters for GetInternalAgentReaderCollectionsId.
-type GetInternalAgentReaderCollectionsIdParams struct {
+// GetInternalAgentReaderCollectionsCollectionIdParams defines parameters for GetInternalAgentReaderCollectionsCollectionId.
+type GetInternalAgentReaderCollectionsCollectionIdParams struct {
 	// Days Window in days (1-180, default 30)
 	Days *int `form:"days,omitempty" json:"days,omitempty"`
 }
@@ -36194,11 +37366,29 @@ type PostApiV3AdminAiModelsFamilyEvalRunsJSONRequestBody = AIEvalRunRequest
 // PostApiV3AdminAiModelsFamilyRevertJSONRequestBody defines body for PostApiV3AdminAiModelsFamilyRevert for application/json ContentType.
 type PostApiV3AdminAiModelsFamilyRevertJSONRequestBody = AIRevertRequest
 
+// PostApiV3AdminBulkApplyJSONRequestBody defines body for PostApiV3AdminBulkApply for application/json ContentType.
+type PostApiV3AdminBulkApplyJSONRequestBody = BulkRequest
+
+// PostApiV3AdminBulkPreviewJSONRequestBody defines body for PostApiV3AdminBulkPreview for application/json ContentType.
+type PostApiV3AdminBulkPreviewJSONRequestBody = BulkRequest
+
 // PostApiV3AdminDictionaryTokensRefitJSONRequestBody defines body for PostApiV3AdminDictionaryTokensRefit for application/json ContentType.
 type PostApiV3AdminDictionaryTokensRefitJSONRequestBody = TokenRefitRequest
 
+// PostApiV3AdminExerciseReviewExerciseIdRejectJSONRequestBody defines body for PostApiV3AdminExerciseReviewExerciseIdReject for application/json ContentType.
+type PostApiV3AdminExerciseReviewExerciseIdRejectJSONRequestBody = ExerciseRejectRequest
+
 // PostApiV3AdminExercisesVariantsResyncJSONRequestBody defines body for PostApiV3AdminExercisesVariantsResync for application/json ContentType.
 type PostApiV3AdminExercisesVariantsResyncJSONRequestBody = VariantResyncRequest
+
+// PostApiV3AdminFocusAssignJSONRequestBody defines body for PostApiV3AdminFocusAssign for application/json ContentType.
+type PostApiV3AdminFocusAssignJSONRequestBody = FocusItemRequest
+
+// PutApiV3AdminFocusPlanJSONRequestBody defines body for PutApiV3AdminFocusPlan for application/json ContentType.
+type PutApiV3AdminFocusPlanJSONRequestBody = FocusPlanRequest
+
+// PostApiV3AdminFocusSnoozeJSONRequestBody defines body for PostApiV3AdminFocusSnooze for application/json ContentType.
+type PostApiV3AdminFocusSnoozeJSONRequestBody = FocusItemRequest
 
 // PutApiV3AdminInboxDigestSubscriptionJSONRequestBody defines body for PutApiV3AdminInboxDigestSubscription for application/json ContentType.
 type PutApiV3AdminInboxDigestSubscriptionJSONRequestBody = AdminDigestSettingsRequest
@@ -36209,8 +37399,38 @@ type PatchApiV3AdminLearnersUserIdClassJSONRequestBody = SetLearnerClassRequest
 // PutApiV3AdminOperatorSwitchesJSONRequestBody defines body for PutApiV3AdminOperatorSwitches for application/json ContentType.
 type PutApiV3AdminOperatorSwitchesJSONRequestBody = OperatorSwitchRequest
 
+// PostApiV3AdminPronunciationCandidatesCandidateIdDecisionJSONRequestBody defines body for PostApiV3AdminPronunciationCandidatesCandidateIdDecision for application/json ContentType.
+type PostApiV3AdminPronunciationCandidatesCandidateIdDecisionJSONRequestBody = PronunciationReviewDecisionBody
+
+// PostApiV3AdminPronunciationCandidatesCandidateIdJudgementsJSONRequestBody defines body for PostApiV3AdminPronunciationCandidatesCandidateIdJudgements for application/json ContentType.
+type PostApiV3AdminPronunciationCandidatesCandidateIdJudgementsJSONRequestBody = PronunciationReviewJudgementBody
+
+// PostApiV3AdminPronunciationRecordingsMultipartRequestBody defines body for PostApiV3AdminPronunciationRecordings for multipart/form-data ContentType.
+type PostApiV3AdminPronunciationRecordingsMultipartRequestBody PostApiV3AdminPronunciationRecordingsMultipartBody
+
+// PutApiV3AdminReaderCollectionsOrderJSONRequestBody defines body for PutApiV3AdminReaderCollectionsOrder for application/json ContentType.
+type PutApiV3AdminReaderCollectionsOrderJSONRequestBody = ReaderOrderRequest
+
+// PostApiV3AdminReaderCollectionsCollectionIdStoriesJSONRequestBody defines body for PostApiV3AdminReaderCollectionsCollectionIdStories for application/json ContentType.
+type PostApiV3AdminReaderCollectionsCollectionIdStoriesJSONRequestBody = ReaderAddRequest
+
+// PutApiV3AdminReaderCollectionsCollectionIdStoriesOrderJSONRequestBody defines body for PutApiV3AdminReaderCollectionsCollectionIdStoriesOrder for application/json ContentType.
+type PutApiV3AdminReaderCollectionsCollectionIdStoriesOrderJSONRequestBody = ReaderOrderRequest
+
 // PostApiV3AdminRoadmapPracticeTargetsBackfillJSONRequestBody defines body for PostApiV3AdminRoadmapPracticeTargetsBackfill for application/json ContentType.
 type PostApiV3AdminRoadmapPracticeTargetsBackfillJSONRequestBody = PracticeTargetsBackfillRequest
+
+// PostApiV3AdminTtsReviewFlagJSONRequestBody defines body for PostApiV3AdminTtsReviewFlag for application/json ContentType.
+type PostApiV3AdminTtsReviewFlagJSONRequestBody = TTSReviewFlagRequest
+
+// PostApiV3AdminTtsReviewRejudgeJSONRequestBody defines body for PostApiV3AdminTtsReviewRejudge for application/json ContentType.
+type PostApiV3AdminTtsReviewRejudgeJSONRequestBody = TTSRejudgeBody
+
+// PostApiV3AdminTtsReviewClipIdAcceptJSONRequestBody defines body for PostApiV3AdminTtsReviewClipIdAccept for application/json ContentType.
+type PostApiV3AdminTtsReviewClipIdAcceptJSONRequestBody = TTSReviewAcceptRequest
+
+// PostApiV3AdminTtsReviewClipIdUploadMultipartRequestBody defines body for PostApiV3AdminTtsReviewClipIdUpload for multipart/form-data ContentType.
+type PostApiV3AdminTtsReviewClipIdUploadMultipartRequestBody PostApiV3AdminTtsReviewClipIdUploadMultipartBody
 
 // PostApiV3AdminTtsPreviewJSONRequestBody defines body for PostApiV3AdminTtsPreview for application/json ContentType.
 type PostApiV3AdminTtsPreviewJSONRequestBody = TTSPreviewRequest
@@ -36721,9 +37941,6 @@ type PostApiV3MeInAppNudgesNudgeIdStateJSONRequestBody = InAppNudgeStateTransiti
 
 // PatchApiV3MeItemsItemTypeItemIdLearningStatusJSONRequestBody defines body for PatchApiV3MeItemsItemTypeItemIdLearningStatus for application/json ContentType.
 type PatchApiV3MeItemsItemTypeItemIdLearningStatusJSONRequestBody = UpdateLearningStatusRequest
-
-// PostApiV3MeItemsItemTypeItemIdReportErrorJSONRequestBody defines body for PostApiV3MeItemsItemTypeItemIdReportError for application/json ContentType.
-type PostApiV3MeItemsItemTypeItemIdReportErrorJSONRequestBody = ReportErrorRequest
 
 // PostApiV3MeLogoutJSONRequestBody defines body for PostApiV3MeLogout for application/json ContentType.
 type PostApiV3MeLogoutJSONRequestBody = LogoutRequest
@@ -37446,7 +38663,7 @@ type PostTtsPreviewInternalTtsAdminPreviewPostJSONRequestBody = TTSAdminPreviewR
 type PostTtsRegenerateInternalTtsAdminRegeneratePostJSONRequestBody = TTSAdminRegenerateRequest
 
 // PostTtsReviewFlagInternalTtsAdminReviewFlagPostJSONRequestBody defines body for PostTtsReviewFlagInternalTtsAdminReviewFlagPost for application/json ContentType.
-type PostTtsReviewFlagInternalTtsAdminReviewFlagPostJSONRequestBody = TTSReviewFlagRequest
+type PostTtsReviewFlagInternalTtsAdminReviewFlagPostJSONRequestBody = TTSReviewFlagRequestKielolearnEngine
 
 // PostTtsReviewRejudgeInternalTtsAdminReviewRejudgePostJSONRequestBody defines body for PostTtsReviewRejudgeInternalTtsAdminReviewRejudgePost for application/json ContentType.
 type PostTtsReviewRejudgeInternalTtsAdminReviewRejudgePostJSONRequestBody = TTSRejudgeRequest
@@ -38251,6 +39468,103 @@ func (t LearningSessionKielolearnEngine_Exercises_Item) MarshalJSON() ([]byte, e
 }
 
 func (t *LearningSessionKielolearnEngine_Exercises_Item) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsRoadmapSpeechStreamReadyV3 returns the union data inside the RoadmapSpeechStreamFrameV3 as a RoadmapSpeechStreamReadyV3
+func (t RoadmapSpeechStreamFrameV3) AsRoadmapSpeechStreamReadyV3() (RoadmapSpeechStreamReadyV3, error) {
+	var body RoadmapSpeechStreamReadyV3
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromRoadmapSpeechStreamReadyV3 overwrites any union data inside the RoadmapSpeechStreamFrameV3 as the provided RoadmapSpeechStreamReadyV3
+func (t *RoadmapSpeechStreamFrameV3) FromRoadmapSpeechStreamReadyV3(v RoadmapSpeechStreamReadyV3) error {
+	v.Type = "ready"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// AsRoadmapSpeechStreamPartialV3 returns the union data inside the RoadmapSpeechStreamFrameV3 as a RoadmapSpeechStreamPartialV3
+func (t RoadmapSpeechStreamFrameV3) AsRoadmapSpeechStreamPartialV3() (RoadmapSpeechStreamPartialV3, error) {
+	var body RoadmapSpeechStreamPartialV3
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromRoadmapSpeechStreamPartialV3 overwrites any union data inside the RoadmapSpeechStreamFrameV3 as the provided RoadmapSpeechStreamPartialV3
+func (t *RoadmapSpeechStreamFrameV3) FromRoadmapSpeechStreamPartialV3(v RoadmapSpeechStreamPartialV3) error {
+	v.Type = "partial"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// AsRoadmapSpeechStreamResultV3 returns the union data inside the RoadmapSpeechStreamFrameV3 as a RoadmapSpeechStreamResultV3
+func (t RoadmapSpeechStreamFrameV3) AsRoadmapSpeechStreamResultV3() (RoadmapSpeechStreamResultV3, error) {
+	var body RoadmapSpeechStreamResultV3
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromRoadmapSpeechStreamResultV3 overwrites any union data inside the RoadmapSpeechStreamFrameV3 as the provided RoadmapSpeechStreamResultV3
+func (t *RoadmapSpeechStreamFrameV3) FromRoadmapSpeechStreamResultV3(v RoadmapSpeechStreamResultV3) error {
+	v.Type = "result"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// AsRoadmapSpeechStreamErrorV3 returns the union data inside the RoadmapSpeechStreamFrameV3 as a RoadmapSpeechStreamErrorV3
+func (t RoadmapSpeechStreamFrameV3) AsRoadmapSpeechStreamErrorV3() (RoadmapSpeechStreamErrorV3, error) {
+	var body RoadmapSpeechStreamErrorV3
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromRoadmapSpeechStreamErrorV3 overwrites any union data inside the RoadmapSpeechStreamFrameV3 as the provided RoadmapSpeechStreamErrorV3
+func (t *RoadmapSpeechStreamFrameV3) FromRoadmapSpeechStreamErrorV3(v RoadmapSpeechStreamErrorV3) error {
+	v.Type = "error"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+func (t RoadmapSpeechStreamFrameV3) Discriminator() (string, error) {
+	var discriminator struct {
+		Discriminator string `json:"type"`
+	}
+	err := json.Unmarshal(t.union, &discriminator)
+	return discriminator.Discriminator, err
+}
+
+func (t RoadmapSpeechStreamFrameV3) ValueByDiscriminator() (interface{}, error) {
+	discriminator, err := t.Discriminator()
+	if err != nil {
+		return nil, err
+	}
+	switch discriminator {
+	case "error":
+		return t.AsRoadmapSpeechStreamErrorV3()
+	case "partial":
+		return t.AsRoadmapSpeechStreamPartialV3()
+	case "ready":
+		return t.AsRoadmapSpeechStreamReadyV3()
+	case "result":
+		return t.AsRoadmapSpeechStreamResultV3()
+	default:
+		return nil, errors.New("unknown discriminator value: " + discriminator)
+	}
+}
+
+func (t RoadmapSpeechStreamFrameV3) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *RoadmapSpeechStreamFrameV3) UnmarshalJSON(b []byte) error {
 	err := t.union.UnmarshalJSON(b)
 	return err
 }
