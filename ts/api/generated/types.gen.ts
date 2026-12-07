@@ -12562,13 +12562,6 @@ export type ReaderCollectionCms = {
     title_en: string;
 };
 
-export type ReaderCollectionPatch = {
-    level?: string | null;
-    status?: string | null;
-    title?: string | null;
-    title_en?: string | null;
-};
-
 export type ReaderCollectionResponse = {
     collection: ReaderCollectionCms | null;
     days: number;
@@ -30600,48 +30593,6 @@ export type GetApiV3AdminReaderCollectionsCollectionIdResponses = {
 };
 
 export type GetApiV3AdminReaderCollectionsCollectionIdResponse = GetApiV3AdminReaderCollectionsCollectionIdResponses[keyof GetApiV3AdminReaderCollectionsCollectionIdResponses];
-
-export type PatchApiV3AdminReaderCollectionsCollectionIdData = {
-    body: ReaderCollectionPatch;
-    path: {
-        /**
-         * Collection id
-         */
-        collection_id: string;
-    };
-    query?: never;
-    url: '/api/v3/admin/reader/collections/{collection_id}';
-};
-
-export type PatchApiV3AdminReaderCollectionsCollectionIdErrors = {
-    /**
-     * Canonical error envelope per ADR-004 §5
-     */
-    400: CanonicalError;
-    /**
-     * Canonical error envelope per ADR-004 §5
-     */
-    401: CanonicalError;
-    /**
-     * Canonical error envelope per ADR-004 §5
-     */
-    404: CanonicalError;
-    /**
-     * Canonical error envelope per ADR-004 §5
-     */
-    500: CanonicalError;
-};
-
-export type PatchApiV3AdminReaderCollectionsCollectionIdError = PatchApiV3AdminReaderCollectionsCollectionIdErrors[keyof PatchApiV3AdminReaderCollectionsCollectionIdErrors];
-
-export type PatchApiV3AdminReaderCollectionsCollectionIdResponses = {
-    /**
-     * Success
-     */
-    200: SingletonReaderChangeResponse;
-};
-
-export type PatchApiV3AdminReaderCollectionsCollectionIdResponse = PatchApiV3AdminReaderCollectionsCollectionIdResponses[keyof PatchApiV3AdminReaderCollectionsCollectionIdResponses];
 
 export type PostApiV3AdminReaderCollectionsCollectionIdStoriesData = {
     body: ReaderAddRequest;

@@ -19227,14 +19227,6 @@ type ReaderCollectionCms struct {
 	TitleEn        string         `json:"title_en"`
 }
 
-// ReaderCollectionPatch defines model for ReaderCollectionPatch.
-type ReaderCollectionPatch struct {
-	Level   *string `json:"level"`
-	Status  *string `json:"status"`
-	Title   *string `json:"title"`
-	TitleEn *string `json:"title_en"`
-}
-
 // ReaderCollectionResponse defines model for ReaderCollectionResponse.
 type ReaderCollectionResponse struct {
 	Collection *ReaderCollectionCms `json:"collection"`
@@ -37418,9 +37410,6 @@ type PostApiV3AdminPronunciationRecordingsMultipartRequestBody PostApiV3AdminPro
 
 // PutApiV3AdminReaderCollectionsOrderJSONRequestBody defines body for PutApiV3AdminReaderCollectionsOrder for application/json ContentType.
 type PutApiV3AdminReaderCollectionsOrderJSONRequestBody = ReaderOrderRequest
-
-// PatchApiV3AdminReaderCollectionsCollectionIdJSONRequestBody defines body for PatchApiV3AdminReaderCollectionsCollectionId for application/json ContentType.
-type PatchApiV3AdminReaderCollectionsCollectionIdJSONRequestBody = ReaderCollectionPatch
 
 // PostApiV3AdminReaderCollectionsCollectionIdStoriesJSONRequestBody defines body for PostApiV3AdminReaderCollectionsCollectionIdStories for application/json ContentType.
 type PostApiV3AdminReaderCollectionsCollectionIdStoriesJSONRequestBody = ReaderAddRequest

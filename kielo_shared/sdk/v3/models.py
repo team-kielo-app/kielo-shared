@@ -11045,13 +11045,6 @@ class ReaderChangeResponse(BaseModel):
     id: UUID_aliased
 
 
-class ReaderCollectionPatch(BaseModel):
-    level: str | None = None
-    status: str | None = None
-    title: str | None = None
-    title_en: str | None = None
-
-
 class ReaderCover(BaseModel):
     created_at: AwareDatetime
     media_id: UUID_aliased
