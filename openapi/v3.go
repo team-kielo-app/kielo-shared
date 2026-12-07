@@ -88,6 +88,7 @@ type routeEntry struct {
 	untypedResponse bool  // true if route returns JSON but the schema is upstream-owned
 	binaryResponse  bool  // true if route streams binary (application/octet-stream)
 	successStatus   int   // explicit 2xx status; zero keeps the body-derived default
+	alsoSuccess     []int // further 2xx statuses the handler returns with the same body
 	errorCodes      []int // additional non-2xx HTTP codes documented
 	errorBodies     map[int]any
 	enveloped       bool // registered on a group behind SingletonEnvelopeWrapper
@@ -195,6 +196,13 @@ type Route struct {
 	// response shape (200 with a body, 204 without one).
 	SuccessStatus int
 
+	// AlsoSuccessStatuses lists further 2xx codes the handler returns with the
+	// same body as the primary success, e.g. a register that answers 201 for a
+	// new account and 200 for one that already exists. The primary stays
+	// SuccessStatus (or the body-derived default); a code equal to it is
+	// ignored and a code outside 200-299 panics at registration.
+	AlsoSuccessStatuses []int
+
 	// ErrorCodes are HTTP codes (besides 200/201/204 implied by the
 	// method) that the handler can return. The canonical error envelope
 	// is auto-documented for each.
@@ -297,6 +305,11 @@ func newRouteEntry(method, path string, route Route) routeEntry {
 			panic(fmt.Sprintf("openapi: %s %s: ErrorResponses code %d is not a 4xx/5xx status", method, path, code))
 		}
 	}
+	for _, code := range route.AlsoSuccessStatuses {
+		if code < 200 || code > 299 {
+			panic(fmt.Sprintf("openapi: %s %s: AlsoSuccessStatuses code %d is not a 2xx status", method, path, code))
+		}
+	}
 	return routeEntry{
 		method:          method,
 		path:            path,
@@ -312,6 +325,7 @@ func newRouteEntry(method, path string, route Route) routeEntry {
 		untypedResponse: route.UntypedResponse,
 		binaryResponse:  route.BinaryResponse,
 		successStatus:   route.SuccessStatus,
+		alsoSuccess:     route.AlsoSuccessStatuses,
 		errorCodes:      route.ErrorCodes,
 		errorBodies:     route.ErrorResponses,
 	}
@@ -533,6 +547,11 @@ func (r *Registry) responsesDoc(rt routeEntry) map[string]any {
 					"schema": rt.successSchema(rt.acceptedBody, r),
 				},
 			},
+		}
+	}
+	for _, code := range rt.alsoSuccess {
+		if key := fmt.Sprintf("%d", code); resp[key] == nil {
+			resp[key] = resp[successKey]
 		}
 	}
 	// Always document the canonical error envelope — every v3 endpoint
