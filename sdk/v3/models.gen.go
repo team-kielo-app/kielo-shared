@@ -4850,6 +4850,27 @@ type BudgetReservation struct {
 	UsedToday       int     `json:"used_today"`
 }
 
+// BuilderDay defines model for BuilderDay.
+type BuilderDay struct {
+	Built int    `json:"built"`
+	Day   string `json:"day"`
+	Used  int    `json:"used"`
+}
+
+// BuilderUseItem defines model for BuilderUseItem.
+type BuilderUseItem struct {
+	Builder string       `json:"builder"`
+	Days    []BuilderDay `json:"days"`
+	Floor   float32      `json:"floor"`
+	Label   string       `json:"label"`
+	Switch  string       `json:"switch"`
+}
+
+// BuilderUseResponse defines model for BuilderUseResponse.
+type BuilderUseResponse struct {
+	Items []BuilderUseItem `json:"items"`
+}
+
 // BulkCreateAuditLogsRequest defines model for BulkCreateAuditLogsRequest.
 type BulkCreateAuditLogsRequest struct {
 	Entries []CreateAuditLogRequest `json:"entries"`
@@ -7066,13 +7087,13 @@ type ContentDiscoveryResponse struct {
 type ContentEntrySummary struct {
 	ContentType          string                  `json:"content_type"`
 	CreatedAt            time.Time               `json:"created_at"`
-	CreatedBy            *uuid.UUID              `json:"created_by,omitempty"`
-	Description          *string                 `json:"description,omitempty"`
+	CreatedBy            *uuid.UUID              `json:"created_by"`
+	Description          *string                 `json:"description"`
 	Id                   uuid.UUID               `json:"id"`
-	LearningLanguageCode *string                 `json:"learning_language_code,omitempty"`
+	LearningLanguageCode *string                 `json:"learning_language_code"`
 	Locale               *string                 `json:"locale,omitempty"`
-	MediaId              *uuid.UUID              `json:"media_id,omitempty"`
-	PublishedAt          *time.Time              `json:"published_at,omitempty"`
+	MediaId              *uuid.UUID              `json:"media_id"`
+	PublishedAt          *time.Time              `json:"published_at"`
 	Slug                 string                  `json:"slug"`
 	SourceLocale         *string                 `json:"source_locale,omitempty"`
 	Status               string                  `json:"status"`
@@ -7081,7 +7102,7 @@ type ContentEntrySummary struct {
 	TranslationFallback  *bool                   `json:"translation_fallback,omitempty"`
 	TranslationStatus    *map[string]interface{} `json:"translation_status,omitempty"`
 	UpdatedAt            time.Time               `json:"updated_at"`
-	UpdatedBy            *uuid.UUID              `json:"updated_by,omitempty"`
+	UpdatedBy            *uuid.UUID              `json:"updated_by"`
 }
 
 // ContentExamplePairV3 defines model for ContentExamplePairV3.
@@ -13732,7 +13753,7 @@ type KieloTVToolboxProcessRequest struct {
 
 // KieloTVTranslationStatus defines model for KieloTVTranslationStatus.
 type KieloTVTranslationStatus struct {
-	State            string  `json:"state"`
+	State            *string `json:"state,omitempty"`
 	TranslatorSource *string `json:"translator_source,omitempty"`
 }
 
@@ -17237,6 +17258,19 @@ type PendingDeletionRow struct {
 	SubjectUserId     *string    `json:"subject_user_id"`
 }
 
+// PendingRecording defines model for PendingRecording.
+type PendingRecording struct {
+	CandidateId uuid.UUID `json:"candidate_id"`
+	RawMediaId  string    `json:"raw_media_id"`
+	RawMime     string    `json:"raw_mime"`
+	Term        string    `json:"term"`
+}
+
+// PendingRecordingList defines model for PendingRecordingList.
+type PendingRecordingList struct {
+	Items []PendingRecording `json:"items"`
+}
+
 // PendingTransactionEntry defines model for PendingTransactionEntry.
 type PendingTransactionEntry struct {
 	Amount        float32   `json:"amount"`
@@ -17998,6 +18032,34 @@ type PronunciationAggregateBody struct {
 	Status        string      `json:"status"`
 }
 
+// PronunciationCandidate defines model for PronunciationCandidate.
+type PronunciationCandidate struct {
+	Attribution   string      `json:"attribution"`
+	AudioSha256   string      `json:"audio_sha256"`
+	BaseWordId    uuid.UUID   `json:"base_word_id"`
+	CreatedAt     time.Time   `json:"created_at"`
+	DurationMs    *int        `json:"duration_ms"`
+	Id            uuid.UUID   `json:"id"`
+	License       string      `json:"license"`
+	LicenseUrl    string      `json:"license_url"`
+	LoudnessLufs  *float32    `json:"loudness_lufs"`
+	MediaUrl      string      `json:"media_url"`
+	Provider      string      `json:"provider"`
+	Region        string      `json:"region"`
+	Score         *float32    `json:"score"`
+	ScorerVersion string      `json:"scorer_version"`
+	Scores        interface{} `json:"scores"`
+	SnrDb         *float32    `json:"snr_db"`
+	Source        string      `json:"source"`
+	SourceKey     string      `json:"source_key"`
+	SourceUrl     string      `json:"source_url"`
+	Speaker       string      `json:"speaker"`
+	Status        string      `json:"status"`
+	Term          string      `json:"term"`
+	UpdatedAt     time.Time   `json:"updated_at"`
+	Voice         string      `json:"voice"`
+}
+
 // PronunciationCandidateBody defines model for PronunciationCandidateBody.
 type PronunciationCandidateBody struct {
 	Attribution  string                    `json:"attribution"`
@@ -18018,6 +18080,12 @@ type PronunciationCandidateBody struct {
 	Speaker      string                    `json:"speaker"`
 	Term         string                    `json:"term"`
 	Voice        string                    `json:"voice"`
+}
+
+// PronunciationCandidateList defines model for PronunciationCandidateList.
+type PronunciationCandidateList struct {
+	Items     []PronunciationCandidate `json:"items"`
+	NextAfter *uuid.UUID               `json:"next_after,omitempty"`
 }
 
 // PronunciationFetchLanguage defines model for PronunciationFetchLanguage.
@@ -18319,6 +18387,24 @@ type PutContinueRequest struct {
 	Progress    float32     `json:"progress"`
 	Subtitle    *string     `json:"subtitle"`
 	Title       string      `json:"title"`
+}
+
+// QualityItem defines model for QualityItem.
+type QualityItem struct {
+	Family       string  `json:"family"`
+	Generator    string  `json:"generator"`
+	Held         int     `json:"held"`
+	HeldRate     float32 `json:"held_rate"`
+	Published    int     `json:"published"`
+	Rejected     int     `json:"rejected"`
+	RejectedRate float32 `json:"rejected_rate"`
+	SloRate      float32 `json:"slo_rate"`
+	Unjudged     int     `json:"unjudged"`
+}
+
+// QualityResponse defines model for QualityResponse.
+type QualityResponse struct {
+	Items []QualityItem `json:"items"`
 }
 
 // QuarantineReviewRequest defines model for QuarantineReviewRequest.
@@ -30588,13 +30674,13 @@ type UserProfile struct {
 	Name                 *string                    `json:"name,omitempty"`
 	NewsletterConsent    *bool                      `json:"newsletter_consent,omitempty"`
 
-	// OnboardingCompletedAt When setup finished. Sent as null when the account still owes setup, and always present on servers that know the field, so an absent key means an older server. (Plain string, not a [string, null] type array: the Go SDK generator cannot resolve type arrays.)
-	OnboardingCompletedAt     time.Time `json:"onboarding_completed_at"`
-	OnboardingFirstExperience *string   `json:"onboarding_first_experience,omitempty"`
-	OnboardingVariant         *string   `json:"onboarding_variant,omitempty"`
-	ReminderHour              *int      `json:"reminder_hour,omitempty"`
-	StreakGraceUsedOn         *string   `json:"streak_grace_used_on,omitempty"`
-	SupportLanguageCode       *string   `json:"support_language_code,omitempty"`
+	// OnboardingCompletedAt When setup finished. Sent as null when the account still owes setup, and always present on servers that know the field, so an absent key means an older server.
+	OnboardingCompletedAt     *time.Time `json:"onboarding_completed_at"`
+	OnboardingFirstExperience *string    `json:"onboarding_first_experience,omitempty"`
+	OnboardingVariant         *string    `json:"onboarding_variant,omitempty"`
+	ReminderHour              *int       `json:"reminder_hour,omitempty"`
+	StreakGraceUsedOn         *string    `json:"streak_grace_used_on,omitempty"`
+	SupportLanguageCode       *string    `json:"support_language_code,omitempty"`
 
 	// SupportLanguageSource Sweep VVV: write-source classifier for users.users.support_language_code. 8 canonical values.
 	SupportLanguageSource *UserProfileSupportLanguageSource `json:"support_language_source,omitempty"`
