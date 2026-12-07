@@ -60611,6 +60611,10 @@ export type PostApiV3UsersUserIdSubscriptionGrantErrors = {
     /**
      * Canonical error envelope per ADR-004 §5
      */
+    404: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
     500: CanonicalError;
 };
 
