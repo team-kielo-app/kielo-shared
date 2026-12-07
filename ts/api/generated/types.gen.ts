@@ -9721,11 +9721,6 @@ export type LogoutRequestAuthService = {
     push_token?: string;
 };
 
-export type LogoutResponse = {
-    message: string;
-    success: boolean;
-};
-
 export type LookupCacheInvalidateRequest = {
     base_word_ids: Array<string>;
 };
@@ -10447,11 +10442,6 @@ export type NotificationTimelineEntry = {
     reason_text: string;
     template_variant_id: string;
     title: string;
-};
-
-export type NotifyUploadCompleteResponse = {
-    message: string;
-    success: boolean;
 };
 
 export type NullString = {
@@ -12423,11 +12413,6 @@ export type RegisterPushTokenRequest = {
     platform: string;
     support_language_code?: string;
     token: string;
-};
-
-export type RegisterPushTokenResponse = {
-    message: string;
-    success: boolean;
 };
 
 export type RegisterRequest = {
@@ -15628,10 +15613,6 @@ export type SingletonLoginResponse = {
     data: LoginResponse;
 };
 
-export type SingletonLogoutResponse = {
-    data: LogoutResponse;
-};
-
 export type SingletonLookupCacheInvalidation = {
     data: LookupCacheInvalidation;
 };
@@ -15762,10 +15743,6 @@ export type SingletonNotificationRule = {
 
 export type SingletonNotificationTimeline = {
     data: NotificationTimeline;
-};
-
-export type SingletonNotifyUploadCompleteResponse = {
-    data: NotifyUploadCompleteResponse;
 };
 
 export type SingletonOfferCohort = {
@@ -16114,10 +16091,6 @@ export type SingletonRefreshTokenResponse = {
 
 export type SingletonRegenerateLanguageBundlesResponse = {
     data: RegenerateLanguageBundlesResponse;
-};
-
-export type SingletonRegisterPushTokenResponse = {
-    data: RegisterPushTokenResponse;
 };
 
 export type SingletonRegisterResponse = {
@@ -20885,7 +20858,7 @@ export type PostAdminApiV3AudiencesResponses = {
     /**
      * Success
      */
-    200: SingletonAudience;
+    201: SingletonAudience;
 };
 
 export type PostAdminApiV3AudiencesResponse = PostAdminApiV3AudiencesResponses[keyof PostAdminApiV3AudiencesResponses];
@@ -21168,7 +21141,7 @@ export type PostAdminApiV3DiscountCampaignsResponses = {
     /**
      * Success
      */
-    200: SingletonDiscountCampaign;
+    201: SingletonDiscountCampaign;
 };
 
 export type PostAdminApiV3DiscountCampaignsResponse = PostAdminApiV3DiscountCampaignsResponses[keyof PostAdminApiV3DiscountCampaignsResponses];
@@ -21286,7 +21259,7 @@ export type PostAdminApiV3DiscountCampaignsCampaignIdDuplicateResponses = {
     /**
      * Success
      */
-    200: SingletonDiscountCampaign;
+    201: SingletonDiscountCampaign;
 };
 
 export type PostAdminApiV3DiscountCampaignsCampaignIdDuplicateResponse = PostAdminApiV3DiscountCampaignsCampaignIdDuplicateResponses[keyof PostAdminApiV3DiscountCampaignsCampaignIdDuplicateResponses];
@@ -21588,7 +21561,7 @@ export type PostAdminApiV3ExperimentsResponses = {
     /**
      * Success
      */
-    200: SingletonExperiment;
+    201: SingletonExperiment;
 };
 
 export type PostAdminApiV3ExperimentsResponse = PostAdminApiV3ExperimentsResponses[keyof PostAdminApiV3ExperimentsResponses];
@@ -22900,7 +22873,7 @@ export type PostAdminApiV3OfferCohortsResponses = {
     /**
      * Success
      */
-    200: SingletonOfferCohort;
+    201: SingletonOfferCohort;
 };
 
 export type PostAdminApiV3OfferCohortsResponse = PostAdminApiV3OfferCohortsResponses[keyof PostAdminApiV3OfferCohortsResponses];
@@ -23526,7 +23499,7 @@ export type PostAdminApiV3PartnersResponses = {
     /**
      * Success
      */
-    200: SingletonPartner;
+    201: SingletonPartner;
 };
 
 export type PostAdminApiV3PartnersResponse = PostAdminApiV3PartnersResponses[keyof PostAdminApiV3PartnersResponses];
@@ -23682,7 +23655,7 @@ export type PostAdminApiV3PartnersPartnerIdCodesResponses = {
     /**
      * Success
      */
-    200: SingletonPartnerCode;
+    201: SingletonPartnerCode;
 };
 
 export type PostAdminApiV3PartnersPartnerIdCodesResponse = PostAdminApiV3PartnersPartnerIdCodesResponses[keyof PostAdminApiV3PartnersPartnerIdCodesResponses];
@@ -23765,7 +23738,7 @@ export type PostAdminApiV3PromoCampaignsResponses = {
     /**
      * Success
      */
-    200: SingletonPromoCampaign;
+    201: SingletonPromoCampaign;
 };
 
 export type PostAdminApiV3PromoCampaignsResponse = PostAdminApiV3PromoCampaignsResponses[keyof PostAdminApiV3PromoCampaignsResponses];
@@ -23934,7 +23907,7 @@ export type PostAdminApiV3PromoCampaignsCampaignIdCodesResponses = {
     /**
      * Success
      */
-    200: SingletonGeneratedPromoCodes;
+    201: SingletonGeneratedPromoCodes;
 };
 
 export type PostAdminApiV3PromoCampaignsCampaignIdCodesResponse = PostAdminApiV3PromoCampaignsCampaignIdCodesResponses[keyof PostAdminApiV3PromoCampaignsCampaignIdCodesResponses];
@@ -26490,7 +26463,7 @@ export type PostAdminApiV3TrackedLinksResponses = {
     /**
      * Success
      */
-    200: SingletonTrackedLink;
+    201: SingletonTrackedLink;
 };
 
 export type PostAdminApiV3TrackedLinksResponse = PostAdminApiV3TrackedLinksResponses[keyof PostAdminApiV3TrackedLinksResponses];
@@ -29049,7 +29022,7 @@ export type PostApiV3ApiKeysResponses = {
     /**
      * Success
      */
-    200: SingletonApiKeyCreateResult;
+    201: SingletonApiKeyCreateResult;
 };
 
 export type PostApiV3ApiKeysResponse = PostApiV3ApiKeysResponses[keyof PostApiV3ApiKeysResponses];
@@ -32010,7 +31983,7 @@ export type PostApiV3CommunicationsNotificationRulesResponses = {
     /**
      * Success
      */
-    200: SingletonCommsNotificationRule;
+    201: SingletonCommsNotificationRule;
 };
 
 export type PostApiV3CommunicationsNotificationRulesResponse = PostApiV3CommunicationsNotificationRulesResponses[keyof PostApiV3CommunicationsNotificationRulesResponses];
@@ -39802,6 +39775,10 @@ export type GetApiV3KielotvFirstSceneResponses = {
      * Success
      */
     200: SingletonFirstSceneVideo;
+    /**
+     * Success
+     */
+    204: SingletonFirstSceneVideo;
 };
 
 export type GetApiV3KielotvFirstSceneResponse = GetApiV3KielotvFirstSceneResponses[keyof GetApiV3KielotvFirstSceneResponses];
@@ -44368,6 +44345,10 @@ export type PostApiV3LocalizationDynamicTranslationsResponses = {
      * Success
      */
     200: SingletonDynamicTranslation;
+    /**
+     * Success
+     */
+    201: SingletonDynamicTranslation;
 };
 
 export type PostApiV3LocalizationDynamicTranslationsResponse = PostApiV3LocalizationDynamicTranslationsResponses[keyof PostApiV3LocalizationDynamicTranslationsResponses];
@@ -44627,7 +44608,7 @@ export type PostApiV3LocalizationGlossaryResponses = {
     /**
      * Success
      */
-    200: SingletonGlossaryTerm;
+    201: SingletonGlossaryTerm;
 };
 
 export type PostApiV3LocalizationGlossaryResponse = PostApiV3LocalizationGlossaryResponses[keyof PostApiV3LocalizationGlossaryResponses];
@@ -44798,7 +44779,7 @@ export type PostApiV3LocalizationKeysResponses = {
     /**
      * Success
      */
-    200: SingletonTranslationKey;
+    201: SingletonTranslationKey;
 };
 
 export type PostApiV3LocalizationKeysResponse = PostApiV3LocalizationKeysResponses[keyof PostApiV3LocalizationKeysResponses];
@@ -45179,7 +45160,7 @@ export type PostApiV3LocalizationNamespacesResponses = {
     /**
      * Success
      */
-    200: SingletonNamespace;
+    201: SingletonNamespace;
 };
 
 export type PostApiV3LocalizationNamespacesResponse = PostApiV3LocalizationNamespacesResponses[keyof PostApiV3LocalizationNamespacesResponses];
@@ -45346,7 +45327,7 @@ export type PostApiV3LocalizationTranslationsResponses = {
     /**
      * Success
      */
-    200: SingletonTranslation;
+    201: SingletonTranslation;
 };
 
 export type PostApiV3LocalizationTranslationsResponse = PostApiV3LocalizationTranslationsResponses[keyof PostApiV3LocalizationTranslationsResponses];
@@ -47218,9 +47199,9 @@ export type PostApiV3MeLogoutError = PostApiV3MeLogoutErrors[keyof PostApiV3MeLo
 
 export type PostApiV3MeLogoutResponses = {
     /**
-     * Success
+     * No Content
      */
-    200: SingletonLogoutResponse;
+    204: void;
 };
 
 export type PostApiV3MeLogoutResponse = PostApiV3MeLogoutResponses[keyof PostApiV3MeLogoutResponses];
@@ -47695,6 +47676,10 @@ export type PostApiV3MePracticeSessionsResponses = {
      * Success
      */
     200: SingletonLearningSessionV3;
+    /**
+     * Success
+     */
+    204: SingletonLearningSessionV3;
 };
 
 export type PostApiV3MePracticeSessionsResponse = PostApiV3MePracticeSessionsResponses[keyof PostApiV3MePracticeSessionsResponses];
@@ -47875,9 +47860,9 @@ export type PostApiV3MePushTokenError = PostApiV3MePushTokenErrors[keyof PostApi
 
 export type PostApiV3MePushTokenResponses = {
     /**
-     * Success
+     * No Content
      */
-    200: SingletonRegisterPushTokenResponse;
+    204: void;
 };
 
 export type PostApiV3MePushTokenResponse = PostApiV3MePushTokenResponses[keyof PostApiV3MePushTokenResponses];
@@ -49685,9 +49670,9 @@ export type PostApiV3MediaMediaIdUploadCompleteError = PostApiV3MediaMediaIdUplo
 
 export type PostApiV3MediaMediaIdUploadCompleteResponses = {
     /**
-     * Success
+     * No Content
      */
-    200: SingletonNotifyUploadCompleteResponse;
+    204: void;
 };
 
 export type PostApiV3MediaMediaIdUploadCompleteResponse = PostApiV3MediaMediaIdUploadCompleteResponses[keyof PostApiV3MediaMediaIdUploadCompleteResponses];
@@ -50554,6 +50539,10 @@ export type GetApiV3OnboardingFirstSceneResponses = {
      * Success
      */
     200: SingletonOnboardingFirstScene;
+    /**
+     * Success
+     */
+    204: SingletonOnboardingFirstScene;
 };
 
 export type GetApiV3OnboardingFirstSceneResponse = GetApiV3OnboardingFirstSceneResponses[keyof GetApiV3OnboardingFirstSceneResponses];

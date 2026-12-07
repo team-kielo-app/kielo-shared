@@ -8581,10 +8581,6 @@ class LogoutRequestAuthService(BaseModel):
     push_token: str | None = None
 
 
-class LogoutResponse(CancelSubscriptionResponse):
-    pass
-
-
 class LongDebriefRequest(BaseModel):
     mock_id: UUID_aliased | None = Field(None, title="Mock Id")
     option_id: constr(max_length=8) | None = Field(None, title="Option Id")
@@ -9231,10 +9227,6 @@ class NotificationSegmentList(BaseModel):
 
 
 class NotificationTimelineEntry(CommsNotificationTimelineEntry):
-    pass
-
-
-class NotifyUploadCompleteResponse(CancelSubscriptionResponse):
     pass
 
 
@@ -11073,10 +11065,6 @@ class RegisterPushTokenRequest(BaseModel):
     platform: str
     support_language_code: str | None = None
     token: str
-
-
-class RegisterPushTokenResponse(CancelSubscriptionResponse):
-    pass
 
 
 class RegisterRequest(BaseModel):
@@ -13889,10 +13877,6 @@ class SingletonLoginResponse(BaseModel):
     data: LoginResponse
 
 
-class SingletonLogoutResponse(BaseModel):
-    data: LogoutResponse
-
-
 class SingletonLongSpeechResponse(BaseModel):
     data: LongSpeechResponse
 
@@ -14007,10 +13991,6 @@ class SingletonNotificationDedupeClaimResponse(BaseModel):
 
 class SingletonNotificationRule(BaseModel):
     data: NotificationRule
-
-
-class SingletonNotifyUploadCompleteResponse(BaseModel):
-    data: NotifyUploadCompleteResponse
 
 
 class SingletonOfferCohort(BaseModel):
@@ -14275,10 +14255,6 @@ class SingletonRefreshTokenResponse(BaseModel):
 
 class SingletonRegenerateLanguageBundlesResponse(BaseModel):
     data: RegenerateLanguageBundlesResponse
-
-
-class SingletonRegisterPushTokenResponse(BaseModel):
-    data: RegisterPushTokenResponse
 
 
 class SingletonRegisterResponse(BaseModel):

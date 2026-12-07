@@ -15444,12 +15444,6 @@ type LogoutRequestAuthService struct {
 	PushToken *string `json:"push_token,omitempty"`
 }
 
-// LogoutResponse defines model for LogoutResponse.
-type LogoutResponse struct {
-	Message string `json:"message"`
-	Success bool   `json:"success"`
-}
-
 // LongDebriefRequest defines model for LongDebriefRequest.
 type LongDebriefRequest struct {
 	MockId     *uuid.UUID `json:"mock_id"`
@@ -16571,12 +16565,6 @@ type NotificationTimelineEntry struct {
 
 // NotificationTimelineEntryOutcome defines model for NotificationTimelineEntry.Outcome.
 type NotificationTimelineEntryOutcome string
-
-// NotifyUploadCompleteResponse defines model for NotifyUploadCompleteResponse.
-type NotifyUploadCompleteResponse struct {
-	Message string `json:"message"`
-	Success bool   `json:"success"`
-}
 
 // NullString defines model for NullString.
 type NullString struct {
@@ -19268,12 +19256,6 @@ type RegisterPushTokenRequest struct {
 	Platform            string  `json:"platform"`
 	SupportLanguageCode *string `json:"support_language_code,omitempty"`
 	Token               string  `json:"token"`
-}
-
-// RegisterPushTokenResponse defines model for RegisterPushTokenResponse.
-type RegisterPushTokenResponse struct {
-	Message string `json:"message"`
-	Success bool   `json:"success"`
 }
 
 // RegisterRequest defines model for RegisterRequest.
@@ -23933,11 +23915,6 @@ type SingletonLoginResponse struct {
 	Data LoginResponse `json:"data"`
 }
 
-// SingletonLogoutResponse defines model for SingletonLogoutResponse.
-type SingletonLogoutResponse struct {
-	Data LogoutResponse `json:"data"`
-}
-
 // SingletonLongDebriefResponse defines model for SingletonLongDebriefResponse.
 type SingletonLongDebriefResponse struct {
 	Data LongDebriefResponse `json:"data"`
@@ -24169,11 +24146,6 @@ type SingletonNotificationRule struct {
 // SingletonNotificationTimeline defines model for SingletonNotificationTimeline.
 type SingletonNotificationTimeline struct {
 	Data NotificationTimeline `json:"data"`
-}
-
-// SingletonNotifyUploadCompleteResponse defines model for SingletonNotifyUploadCompleteResponse.
-type SingletonNotifyUploadCompleteResponse struct {
-	Data NotifyUploadCompleteResponse `json:"data"`
 }
 
 // SingletonOfferCohort defines model for SingletonOfferCohort.
@@ -24634,11 +24606,6 @@ type SingletonRefreshTokenResponse struct {
 // SingletonRegenerateLanguageBundlesResponse defines model for SingletonRegenerateLanguageBundlesResponse.
 type SingletonRegenerateLanguageBundlesResponse struct {
 	Data RegenerateLanguageBundlesResponse `json:"data"`
-}
-
-// SingletonRegisterPushTokenResponse defines model for SingletonRegisterPushTokenResponse.
-type SingletonRegisterPushTokenResponse struct {
-	Data RegisterPushTokenResponse `json:"data"`
 }
 
 // SingletonRegisterResponse defines model for SingletonRegisterResponse.
