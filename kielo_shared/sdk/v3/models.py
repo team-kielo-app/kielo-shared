@@ -1601,7 +1601,7 @@ class CancelSubscriptionResponse(BaseModel):
 
 class Error(BaseModel):
     code: str
-    details: dict[str, Any] | None = None
+    details: dict[str, Any] | list[Any] | None = None
     message: str
     trace_id: str | None = None
 
@@ -4182,8 +4182,11 @@ class DataQualityIssuesResponse(BaseModel):
     total: int = Field(..., title="Total")
 
 
-class DataQualityProxyError(Error):
-    pass
+class DataQualityProxyError(BaseModel):
+    code: str
+    details: dict[str, Any] | None = None
+    message: str
+    trace_id: str | None = None
 
 
 class DataQualityRepairOutcome(BaseModel):
