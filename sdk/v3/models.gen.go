@@ -5039,12 +5039,23 @@ type CancelSubscriptionResponse struct {
 // CanonicalError defines model for CanonicalError.
 type CanonicalError struct {
 	Error *struct {
-		Code    string                  `json:"code"`
-		Details *map[string]interface{} `json:"details,omitempty"`
-		Message string                  `json:"message"`
-		TraceId *string                 `json:"trace_id,omitempty"`
+		Code    string                        `json:"code"`
+		Details *CanonicalError_Error_Details `json:"details,omitempty"`
+		Message string                        `json:"message"`
+		TraceId *string                       `json:"trace_id,omitempty"`
 	} `json:"error,omitempty"`
 	Message *string `json:"message,omitempty"`
+}
+
+// CanonicalErrorErrorDetails0 defines model for .
+type CanonicalErrorErrorDetails0 = map[string]interface{}
+
+// CanonicalErrorErrorDetails1 defines model for .
+type CanonicalErrorErrorDetails1 = []interface{}
+
+// CanonicalError_Error_Details defines model for CanonicalError.Error.Details.
+type CanonicalError_Error_Details struct {
+	union json.RawMessage
 }
 
 // CaptionPickWord defines model for CaptionPickWord.
@@ -37717,6 +37728,44 @@ func (t AiConversationFlow_Steps_Item) MarshalJSON() ([]byte, error) {
 }
 
 func (t *AiConversationFlow_Steps_Item) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsCanonicalErrorErrorDetails0 returns the union data inside the CanonicalError_Error_Details as a CanonicalErrorErrorDetails0
+func (t CanonicalError_Error_Details) AsCanonicalErrorErrorDetails0() (CanonicalErrorErrorDetails0, error) {
+	var body CanonicalErrorErrorDetails0
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromCanonicalErrorErrorDetails0 overwrites any union data inside the CanonicalError_Error_Details as the provided CanonicalErrorErrorDetails0
+func (t *CanonicalError_Error_Details) FromCanonicalErrorErrorDetails0(v CanonicalErrorErrorDetails0) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// AsCanonicalErrorErrorDetails1 returns the union data inside the CanonicalError_Error_Details as a CanonicalErrorErrorDetails1
+func (t CanonicalError_Error_Details) AsCanonicalErrorErrorDetails1() (CanonicalErrorErrorDetails1, error) {
+	var body CanonicalErrorErrorDetails1
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromCanonicalErrorErrorDetails1 overwrites any union data inside the CanonicalError_Error_Details as the provided CanonicalErrorErrorDetails1
+func (t *CanonicalError_Error_Details) FromCanonicalErrorErrorDetails1(v CanonicalErrorErrorDetails1) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+func (t CanonicalError_Error_Details) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *CanonicalError_Error_Details) UnmarshalJSON(b []byte) error {
 	err := t.union.UnmarshalJSON(b)
 	return err
 }

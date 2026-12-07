@@ -2063,7 +2063,7 @@ export type CanonicalError = {
         code: string;
         details?: {
             [key: string]: unknown;
-        };
+        } | Array<unknown>;
         message: string;
         trace_id?: string;
     };
