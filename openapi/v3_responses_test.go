@@ -45,3 +45,40 @@ func TestMarshalJSONDocumentsTypedAcceptedResponseAlongsidePrimarySuccess(t *tes
 		}
 	}
 }
+
+func TestAlsoSuccessStatusesShareThePrimaryBody(t *testing.T) {
+	type tokenResponse struct {
+		Token string `json:"token"`
+	}
+	registry := NewRegistry("test-service", "Test Service", "test")
+	registry.Record(http.MethodPost, "/register", Route{
+		Response:            tokenResponse{},
+		SuccessStatus:       http.StatusCreated,
+		AlsoSuccessStatuses: []int{http.StatusOK, http.StatusCreated},
+	})
+	encoded, err := registry.MarshalJSON()
+	if err != nil {
+		t.Fatalf("marshal registry: %v", err)
+	}
+	var document map[string]any
+	if err := json.Unmarshal(encoded, &document); err != nil {
+		t.Fatalf("decode registry: %v", err)
+	}
+	operation := document["paths"].(map[string]any)["/register"].(map[string]any)["post"].(map[string]any)
+	responses := operation["responses"].(map[string]any)
+	for _, status := range []string{"200", "201"} {
+		response, ok := responses[status].(map[string]any)
+		if !ok || response["content"] == nil {
+			t.Fatalf("response %s missing the typed body: %#v", status, responses)
+		}
+	}
+}
+
+func TestAlsoSuccessStatusesRejectNon2xxCodes(t *testing.T) {
+	defer func() {
+		if recover() == nil {
+			t.Fatal("a non-2xx AlsoSuccessStatuses code must panic")
+		}
+	}()
+	NewRegistry("svc", "Svc", "test").Record(http.MethodGet, "/x", Route{AlsoSuccessStatuses: []int{404}})
+}

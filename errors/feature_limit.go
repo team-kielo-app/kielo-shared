@@ -26,11 +26,20 @@ package errors
 // Semantics: emitted when a free-tier user hits a per-feature daily
 // quota (e.g. 3 conversations per day) or per-feature lifetime cap
 // (e.g. 20 generated concept-hubs). The user-service computes the
-// cap state and returns 402 Payment Required + this code; producers
-// at other services pass it through verbatim (per the Sweep ZZZZ
-// vocabulary-stability discipline). Mobile renders a localized
-// "you've reached your daily limit" message + a paywall CTA.
+// cap state; producers at other services pass it through verbatim
+// (per the Sweep ZZZZ vocabulary-stability discipline). Mobile renders a
+// localized "you've reached your daily limit" message + a paywall CTA.
 //
-// Status: 402 Payment Required (Sweep ADR-004 §5 status mapping —
-// this is the canonical paywall trigger).
+// Status on the wire today, per producer (the code is the contract, the
+// status is not one value):
+//
+//   - 429 Too Many Requests: kielo-user-service (feature check, feedback),
+//     kielo-content-service (articles, kielotv, klearn) and the BFF, which
+//     relays its upstream's status.
+//   - 403 Forbidden: kielo-convo, when a conversation is refused at join
+//     or at the daily cap.
+//
+// No producer sends 402 with this code. kielo-convo's resume answers
+// 402 Payment Required with QUOTA_EXHAUSTED instead, a different code.
+// Clients switch on error.code, never on the status.
 const CodeFeatureLimitReached Code = "FEATURE_LIMIT_REACHED"

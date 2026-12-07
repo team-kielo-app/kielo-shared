@@ -82,12 +82,16 @@ type routeEntry struct {
 	pathParams      []paramSpec
 	queryParams     []paramSpec
 	headerParams    []paramSpec
-	requestBody     any   // value of struct type (zero); nil if no body
+	requestBody     any // value of struct type (zero); nil if no body
+	multipartBody   any // zero struct with `form` tags; nil if not multipart
+	binaryRequest   []string
 	responseBody    any   // zero value of response struct
 	acceptedBody    any   // optional zero value for an additional typed 202 response
 	untypedResponse bool  // true if route returns JSON but the schema is upstream-owned
 	binaryResponse  bool  // true if route streams binary (application/octet-stream)
+	wsMessages      any   // server-to-client frame type of a WebSocket route
 	successStatus   int   // explicit 2xx status; zero keeps the body-derived default
+	alsoSuccess     []int // further 2xx statuses the handler returns with the same body
 	errorCodes      []int // additional non-2xx HTTP codes documented
 	errorBodies     map[int]any
 	enveloped       bool // registered on a group behind SingletonEnvelopeWrapper
@@ -159,6 +163,19 @@ type Route struct {
 	// `models.UpdateProfileRequest{}`). Use nil for GET/DELETE.
 	RequestBody any
 
+	// MultipartBody is a zero-value struct describing a multipart/form-data
+	// request body. Fields are named by `form:"name[,required]"` tags; fields
+	// typed *multipart.FileHeader or []byte render as `type: string,
+	// format: binary`, so the generated client takes a Blob/File. Mutually
+	// exclusive with RequestBody and BinaryRequest.
+	MultipartBody any
+
+	// BinaryRequest lists the content types of a raw binary request body
+	// (e.g. "image/png", "application/octet-stream"); each renders as
+	// `schema: {type: string, format: binary}`. An empty entry means
+	// application/octet-stream.
+	BinaryRequest []string
+
 	// Response is a zero-value of the success response struct.
 	// pagination.CursorPage[T]{} for lists, pagination.Singleton[T]{} for
 	// singletons. On a group behind the singleton envelope wrapper (see
@@ -191,9 +208,26 @@ type Route struct {
 	// generated client doesn't crash on non-JSON bytes.
 	BinaryResponse bool
 
+	// WebSocketMessages marks a route that upgrades to a WebSocket and names
+	// the server-to-client frames: a zero struct, or a pointer to a union
+	// interface registered with RegisterUnion ((*Frame)(nil)). The handshake
+	// answers 101 Switching Protocols with no body, so the spec emits only a
+	// "101" response whose application/json schema describes each text frame
+	// (OpenAPI has no WebSocket construct); no 2xx is declared. Put the
+	// client-to-server frames in Description. Ignored when Response, Binary
+	// or Untyped is set.
+	WebSocketMessages any
+
 	// SuccessStatus overrides the default success code inferred from the
 	// response shape (200 with a body, 204 without one).
 	SuccessStatus int
+
+	// AlsoSuccessStatuses lists further 2xx codes the handler returns with the
+	// same body as the primary success, e.g. a register that answers 201 for a
+	// new account and 200 for one that already exists. The primary stays
+	// SuccessStatus (or the body-derived default); a code equal to it is
+	// ignored and a code outside 200-299 panics at registration.
+	AlsoSuccessStatuses []int
 
 	// ErrorCodes are HTTP codes (besides 200/201/204 implied by the
 	// method) that the handler can return. The canonical error envelope
@@ -292,9 +326,15 @@ func (r *Registry) Record(method, path string, route Route) {
 }
 
 func newRouteEntry(method, path string, route Route) routeEntry {
+	validateRequestBodies(method, path, route)
 	for code := range route.ErrorResponses {
 		if code < 400 || code > 599 {
 			panic(fmt.Sprintf("openapi: %s %s: ErrorResponses code %d is not a 4xx/5xx status", method, path, code))
+		}
+	}
+	for _, code := range route.AlsoSuccessStatuses {
+		if code < 200 || code > 299 {
+			panic(fmt.Sprintf("openapi: %s %s: AlsoSuccessStatuses code %d is not a 2xx status", method, path, code))
 		}
 	}
 	return routeEntry{
@@ -307,11 +347,15 @@ func newRouteEntry(method, path string, route Route) routeEntry {
 		queryParams:     toParamSpecs(route.QueryParams),
 		headerParams:    toParamSpecs(route.HeaderParams),
 		requestBody:     route.RequestBody,
+		multipartBody:   route.MultipartBody,
+		binaryRequest:   route.BinaryRequest,
 		responseBody:    route.Response,
 		acceptedBody:    route.AcceptedResponse,
 		untypedResponse: route.UntypedResponse,
 		binaryResponse:  route.BinaryResponse,
+		wsMessages:      route.WebSocketMessages,
 		successStatus:   route.SuccessStatus,
+		alsoSuccess:     route.AlsoSuccessStatuses,
 		errorCodes:      route.ErrorCodes,
 		errorBodies:     route.ErrorResponses,
 	}
@@ -383,6 +427,9 @@ func (r *Registry) MarshalJSON() ([]byte, error) {
 		if rt.acceptedBody != nil {
 			r.collectSchema(rt.acceptedBody)
 		}
+		if rt.wsMessages != nil {
+			r.collectSchema(rt.wsMessages)
+		}
 		for _, body := range rt.errorBodies {
 			r.collectSchema(body)
 		}
@@ -451,15 +498,8 @@ func (r *Registry) operationDoc(rt routeEntry) map[string]any {
 		op["parameters"] = params
 	}
 
-	if rt.requestBody != nil {
-		op["requestBody"] = map[string]any{
-			"required": true,
-			"content": map[string]any{
-				"application/json": map[string]any{
-					"schema": map[string]any{"$ref": schemaRef(rt.requestBody, r)},
-				},
-			},
-		}
+	if body := r.requestBodyDoc(rt); body != nil {
+		op["requestBody"] = body
 	}
 
 	op["responses"] = r.responsesDoc(rt)
@@ -472,6 +512,11 @@ func (r *Registry) operationDoc(rt routeEntry) map[string]any {
 // the canonical error envelope every v3 endpoint can return (ADR-004).
 func (r *Registry) responsesDoc(rt routeEntry) map[string]any {
 	resp := map[string]any{}
+	if rt.isWebSocket() {
+		r.addWebSocketResponse(resp, rt)
+		r.addErrorResponses(resp, rt)
+		return resp
+	}
 	successCode := rt.successStatus
 	if successCode == 0 {
 		if rt.responseBody != nil || rt.binaryResponse || rt.untypedResponse {
@@ -535,8 +580,35 @@ func (r *Registry) responsesDoc(rt routeEntry) map[string]any {
 			},
 		}
 	}
-	// Always document the canonical error envelope — every v3 endpoint
-	// can return it (per ADR-004). Specific endpoints add more codes.
+	for _, code := range rt.alsoSuccess {
+		if key := fmt.Sprintf("%d", code); resp[key] == nil {
+			resp[key] = resp[successKey]
+		}
+	}
+	r.addErrorResponses(resp, rt)
+	return resp
+}
+
+// isWebSocket reports whether the route is documented as a WebSocket upgrade:
+// it names frames and declares no body of its own.
+func (rt routeEntry) isWebSocket() bool {
+	return rt.wsMessages != nil && rt.responseBody == nil && !rt.binaryResponse && !rt.untypedResponse
+}
+
+// addWebSocketResponse documents the 101 upgrade of a WebSocket route, its
+// schema naming the server-to-client text frames.
+func (r *Registry) addWebSocketResponse(resp map[string]any, rt routeEntry) {
+	resp["101"] = map[string]any{
+		"description": "Switching Protocols: WebSocket upgrade. The body is a stream of JSON text frames.",
+		"content": map[string]any{
+			"application/json": map[string]any{"schema": map[string]any{"$ref": schemaRef(rt.wsMessages, r)}},
+		},
+	}
+}
+
+// addErrorResponses documents the canonical error envelope every v3 endpoint
+// can return (ADR-004), plus the route's own error codes and typed error bodies.
+func (r *Registry) addErrorResponses(resp map[string]any, rt routeEntry) {
 	resp["400"] = map[string]any{"$ref": "#/components/responses/BadRequest"}
 	resp["401"] = map[string]any{"$ref": "#/components/responses/Unauthorized"}
 	resp["500"] = map[string]any{"$ref": "#/components/responses/InternalError"}
@@ -555,7 +627,6 @@ func (r *Registry) responsesDoc(rt routeEntry) map[string]any {
 			},
 		}
 	}
-	return resp
 }
 
 // successSchema renders a 2xx body schema, applying the singleton envelope
@@ -599,6 +670,10 @@ func (r *Registry) collectSchema(v any) {
 		for t.Kind() == reflect.Pointer {
 			t = t.Elem()
 		}
+	}
+	if _, ok := registeredUnion(t); ok {
+		r.refFor(t)
+		return
 	}
 	if t.Kind() != reflect.Struct {
 		return
@@ -913,7 +988,7 @@ func (r *Registry) buildSchemas() map[string]any {
 				"properties": map[string]any{
 					"code":     map[string]any{"type": "string"},
 					"message":  map[string]any{"type": "string"},
-					"details":  map[string]any{"type": "object"},
+					"details":  map[string]any{"type": []string{"object", "array"}},
 					"trace_id": map[string]any{"type": "string"},
 				},
 				"required": []string{"code", "message"},
@@ -949,7 +1024,7 @@ func schemaRef(v any, r *Registry) string {
 	for t.Kind() == reflect.Pointer {
 		t = t.Elem()
 	}
-	if t.Name() != "" && t.Kind() == reflect.Struct {
+	if _, ok := registeredUnion(t); ok || (t.Name() != "" && t.Kind() == reflect.Struct) {
 		return "#/components/schemas/" + r.refFor(t)
 	}
 	if t.Name() != "" {
