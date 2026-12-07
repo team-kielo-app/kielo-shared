@@ -1492,6 +1492,24 @@ class BudgetReservation(BaseModel):
     used_today: int
 
 
+class BuilderDay(BaseModel):
+    built: int = Field(..., title="Built")
+    day: str = Field(..., title="Day")
+    used: int = Field(..., title="Used")
+
+
+class BuilderUseItem(BaseModel):
+    builder: str = Field(..., title="Builder")
+    days: list[BuilderDay] = Field(..., title="Days")
+    floor: float = Field(..., title="Floor")
+    label: str = Field(..., title="Label")
+    switch: str = Field(..., title="Switch")
+
+
+class BuilderUseResponse(BaseModel):
+    items: list[BuilderUseItem] = Field(..., title="Items")
+
+
 class BulkUpdateKeySourceTextRequest(BaseModel):
     updates: dict[str, str]
 
@@ -9708,6 +9726,17 @@ class PendingDeletionRow(BaseModel):
     subject_user_id: str | None
 
 
+class PendingRecording(BaseModel):
+    candidate_id: UUID_aliased
+    raw_media_id: str
+    raw_mime: str
+    term: str
+
+
+class PendingRecordingList(BaseModel):
+    items: list[PendingRecording]
+
+
 class PendingTransactionEntry(BaseModel):
     amount: float
     created_at: AwareDatetime
@@ -10288,6 +10317,38 @@ class PronunciationAggregateBody(BaseModel):
     status: str
 
 
+class PronunciationCandidate(BaseModel):
+    attribution: str
+    audio_sha256: str
+    base_word_id: UUID_aliased
+    created_at: AwareDatetime
+    duration_ms: int | None
+    id: UUID_aliased
+    license: str
+    license_url: str
+    loudness_lufs: float | None
+    media_url: str
+    provider: str
+    region: str
+    score: float | None
+    scorer_version: str
+    scores: Any
+    snr_db: float | None
+    source: str
+    source_key: str
+    source_url: str
+    speaker: str
+    status: str
+    term: str
+    updated_at: AwareDatetime
+    voice: str
+
+
+class PronunciationCandidateList(BaseModel):
+    items: list[PronunciationCandidate]
+    next_after: UUID_aliased | None = None
+
+
 class PronunciationFetchLanguage(BaseModel):
     enabled: bool
     hour_utc: int
@@ -10483,6 +10544,22 @@ class PutContinueRequest(BaseModel):
     progress: float
     subtitle: str | None = None
     title: str
+
+
+class QualityItem(BaseModel):
+    family: str = Field(..., title="Family")
+    generator: str = Field(..., title="Generator")
+    held: int = Field(..., title="Held")
+    held_rate: float = Field(..., title="Held Rate")
+    published: int = Field(..., title="Published")
+    rejected: int = Field(..., title="Rejected")
+    rejected_rate: float = Field(..., title="Rejected Rate")
+    slo_rate: float = Field(..., title="Slo Rate")
+    unjudged: int = Field(..., title="Unjudged")
+
+
+class QualityResponse(BaseModel):
+    items: list[QualityItem] = Field(..., title="Items")
 
 
 class QuarantineReviewRequest(BaseModel):
@@ -18283,58 +18360,6 @@ class UnpauseResponse(UnpauseSessionResponse):
     pass
 
 
-class PronunciationCandidate(BaseModel):
-    attribution: str
-    audio_sha256: str
-    base_word_id: UUID_aliased
-    created_at: AwareDatetime
-    duration_ms: int | None
-    id: UUID_aliased
-    license: str
-    license_url: str
-    loudness_lufs: float | None
-    media_url: str
-    provider: str
-    region: str
-    score: float | None
-    scorer_version: str
-    scores: Any
-    snr_db: float | None
-    source: str
-    source_key: str
-    source_url: str
-    speaker: str
-    status: str
-    term: str
-    updated_at: AwareDatetime
-    voice: str
-
-
-class PendingRecording(BaseModel):
-    candidate_id: UUID_aliased
-    raw_media_id: str
-    raw_mime: str
-    term: str
-
-
-class QualityItem(BaseModel):
-    family: str = Field(..., title="Family")
-    generator: str = Field(..., title="Generator")
-    published: int = Field(..., title="Published")
-    rejected: int = Field(..., title="Rejected")
-    held: int = Field(..., title="Held")
-    unjudged: int = Field(..., title="Unjudged")
-    rejected_rate: float = Field(..., title="Rejected Rate")
-    held_rate: float = Field(..., title="Held Rate")
-    slo_rate: float = Field(..., title="Slo Rate")
-
-
-class BuilderDay(BaseModel):
-    day: str = Field(..., title="Day")
-    built: int = Field(..., title="Built")
-    used: int = Field(..., title="Used")
-
-
 class AICapabilitiesRequest(BaseModel):
     providers: list[AICapabilityProvider]
     reason: str
@@ -23687,27 +23712,6 @@ class SrcKielolearnengineCoreSchemasEventsDiscoveryItemsResponse(BaseModel):
     )
 
 
-class PronunciationCandidateList(BaseModel):
-    items: list[PronunciationCandidate]
-    next_after: UUID_aliased | None = None
-
-
-class PendingRecordingList(BaseModel):
-    items: list[PendingRecording]
-
-
-class QualityResponse(BaseModel):
-    items: list[QualityItem] = Field(..., title="Items")
-
-
-class BuilderUseItem(BaseModel):
-    builder: str = Field(..., title="Builder")
-    label: str = Field(..., title="Label")
-    floor: float = Field(..., title="Floor")
-    switch: str = Field(..., title="Switch")
-    days: list[BuilderDay] = Field(..., title="Days")
-
-
 class ActiveCampaignListUserService(BaseModel):
     campaigns: list[ActiveCampaignUserService]
 
@@ -25189,10 +25193,6 @@ class WritingCheckResponse(BaseModel):
 
 class SrcKielolearnengineServicesExamPrepAttemptsReadinessResponse(BaseModel):
     exams: list[ExamReadiness] = Field(..., title="Exams")
-
-
-class BuilderUseResponse(BaseModel):
-    items: list[BuilderUseItem] = Field(..., title="Items")
 
 
 class ArticleParagraph(BaseModel):
