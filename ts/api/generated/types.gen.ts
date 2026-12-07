@@ -506,6 +506,41 @@ export type AdminInboxDigest = {
     text: string;
 };
 
+export type AdminSessionRefreshRequest = {
+    push_token?: string;
+    refresh_token?: string;
+};
+
+export type AdminSessionTokens = {
+    access_token: string;
+    expires_in: number;
+    refresh_token?: string;
+    token_type: string;
+    user_id: string;
+};
+
+export type AdminSignInEmailRequest = {
+    email: string;
+    password: string;
+};
+
+export type AdminSignInGitHubConfig = {
+    client_id: string;
+    redirect_uri: string;
+};
+
+export type AdminSignInGitHubRequest = {
+    code: string;
+    code_verifier: string;
+};
+
+export type AdminSignInSocialRequest = {
+    access_token: string;
+    name?: string;
+    nonce?: string;
+    provider: string;
+};
+
 export type AdoptSkip = {
     field: string;
     reason: string;
@@ -1712,6 +1747,11 @@ export type BaseWordDetailV3 = {
     term?: string;
     updated_at: string;
     user_status?: string;
+};
+
+export type BaseWordEmbeddingsBatchResponse = {
+    missing: Array<string>;
+    updated: number;
 };
 
 export type BaseWordExample = {
@@ -5548,6 +5588,10 @@ export type DictionarySense = {
     translation?: string;
     usage_notes?: string;
     usage_notes_html?: string;
+};
+
+export type DictionarySensesUpsertResponse = {
+    updated: number;
 };
 
 export type DictionarySpokenForm = {
@@ -15042,6 +15086,14 @@ export type SingletonAdminInboxDigest = {
     data: AdminInboxDigest;
 };
 
+export type SingletonAdminSessionTokens = {
+    data: AdminSessionTokens;
+};
+
+export type SingletonAdminSignInGitHubConfig = {
+    data: AdminSignInGitHubConfig;
+};
+
 export type SingletonAgentBriefList = {
     data: Array<AgentBrief>;
 };
@@ -15176,6 +15228,10 @@ export type SingletonBaseWordContentService = {
 
 export type SingletonBaseWordDetailV3 = {
     data: BaseWordDetailV3;
+};
+
+export type SingletonBaseWordEmbeddingsBatchResponse = {
+    data: BaseWordEmbeddingsBatchResponse;
 };
 
 export type SingletonBaseWordExamplesResponse = {
@@ -15734,6 +15790,10 @@ export type SingletonDictionaryLookupResponseCms = {
 
 export type SingletonDictionaryLookupResponseContentService = {
     data: DictionaryLookupResponseContentService;
+};
+
+export type SingletonDictionarySensesUpsertResponse = {
+    data: DictionarySensesUpsertResponse;
 };
 
 export type SingletonDiscountCampaign = {
@@ -17930,6 +17990,10 @@ export type SingletonWebIngestTargetList = {
 
 export type SingletonWordClusterSessionPreparingV3 = {
     data: WordClusterSessionPreparingV3;
+};
+
+export type SingletonWordFormsUpsertResponse = {
+    data: WordFormsUpsertResponse;
 };
 
 export type SingletonWordReadingResponse = {
@@ -21577,6 +21641,10 @@ export type WordForm = {
     paradigm_slot?: string;
 };
 
+export type WordFormsUpsertResponse = {
+    updated: number;
+};
+
 export type WordReadingArticle = {
     article_type: string;
     content_entry_id: string;
@@ -22415,6 +22483,14 @@ export type PostAdminApiV3DiscountCampaignsCampaignIdStoreSyncApplyErrors = {
     /**
      * Canonical error envelope per ADR-004 §5
      */
+    404: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    422: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
     500: CanonicalError;
 };
 
@@ -22453,6 +22529,10 @@ export type PostAdminApiV3DiscountCampaignsCampaignIdStoreSyncPreviewErrors = {
     /**
      * Canonical error envelope per ADR-004 §5
      */
+    404: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
     500: CanonicalError;
 };
 
@@ -22488,6 +22568,14 @@ export type PostAdminApiV3DiscountCampaignsCampaignIdStoreSyncStopErrors = {
      * Canonical error envelope per ADR-004 §5
      */
     401: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    404: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    422: CanonicalError;
     /**
      * Canonical error envelope per ADR-004 §5
      */
@@ -24185,6 +24273,10 @@ export type PatchAdminApiV3PartnerCodesCodeErrors = {
     /**
      * Canonical error envelope per ADR-004 §5
      */
+    404: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
     500: CanonicalError;
 };
 
@@ -24348,6 +24440,10 @@ export type PostAdminApiV3PartnerPayoutsErrors = {
     /**
      * Canonical error envelope per ADR-004 §5
      */
+    422: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
     500: CanonicalError;
 };
 
@@ -24386,6 +24482,14 @@ export type PostAdminApiV3PartnerPayoutsPayoutIdApproveErrors = {
     /**
      * Canonical error envelope per ADR-004 §5
      */
+    404: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    409: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
     500: CanonicalError;
 };
 
@@ -24421,6 +24525,18 @@ export type PostAdminApiV3PartnerPayoutsPayoutIdPaidErrors = {
      * Canonical error envelope per ADR-004 §5
      */
     401: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    404: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    409: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    422: CanonicalError;
     /**
      * Canonical error envelope per ADR-004 §5
      */
@@ -25492,6 +25608,14 @@ export type PostAdminApiV3ReferralsReferralIdApproveErrors = {
     /**
      * Canonical error envelope per ADR-004 §5
      */
+    404: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    409: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
     500: CanonicalError;
 };
 
@@ -25527,6 +25651,14 @@ export type PostAdminApiV3ReferralsReferralIdRejectErrors = {
      * Canonical error envelope per ADR-004 §5
      */
     401: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    404: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    409: CanonicalError;
     /**
      * Canonical error envelope per ADR-004 §5
      */
@@ -27859,6 +27991,14 @@ export type PutAdminApiV3UsersUserIdAttributionErrors = {
     /**
      * Canonical error envelope per ADR-004 §5
      */
+    404: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    422: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
     500: CanonicalError;
 };
 
@@ -28096,6 +28236,18 @@ export type PostAdminApiV3UsersUserIdSignInStepsErrors = {
     /**
      * Canonical error envelope per ADR-004 §5
      */
+    403: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    404: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    409: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
     500: CanonicalError;
 };
 
@@ -28134,6 +28286,14 @@ export type PostAdminApiV3UsersUserIdSubscriptionCancelWebErrors = {
     /**
      * Canonical error envelope per ADR-004 §5
      */
+    404: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    409: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
     500: CanonicalError;
 };
 
@@ -28169,6 +28329,10 @@ export type PostAdminApiV3UsersUserIdSubscriptionGrantErrors = {
      * Canonical error envelope per ADR-004 §5
      */
     401: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    404: CanonicalError;
     /**
      * Canonical error envelope per ADR-004 §5
      */
@@ -31541,6 +31705,10 @@ export type DeleteApiV3AdminTtsRoutesLanguageCodeSurfaceErrors = {
     /**
      * Canonical error envelope per ADR-004 §5
      */
+    422: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
     500: CanonicalError;
     /**
      * Canonical error envelope per ADR-004 §5
@@ -32362,7 +32530,12 @@ export type PostApiV3AuthInstallHandoffPreviewResponse = PostApiV3AuthInstallHan
 export type PostApiV3AuthLoginEmailData = {
     body: LoginRequest;
     path?: never;
-    query?: never;
+    query?: {
+        /**
+         * Pass cookie to keep the refresh token in an HttpOnly cookie scoped to /api/v3/auth: it is then stripped from the response body and read from the cookie on refresh and revoke.
+         */
+        refresh_transport?: string;
+    };
     url: '/api/v3/auth/login/email';
 };
 
@@ -32396,10 +32569,102 @@ export type PostApiV3AuthLoginEmailResponses = {
 
 export type PostApiV3AuthLoginEmailResponse = PostApiV3AuthLoginEmailResponses[keyof PostApiV3AuthLoginEmailResponses];
 
+export type PostApiV3AuthLoginGithubData = {
+    body: AdminSignInGitHubRequest;
+    path?: never;
+    query?: {
+        /**
+         * Pass cookie to keep the refresh token in an HttpOnly cookie scoped to /api/v3/auth: it is then stripped from the response body and read from the cookie on refresh and revoke.
+         */
+        refresh_transport?: string;
+    };
+    url: '/api/v3/auth/login/github';
+};
+
+export type PostApiV3AuthLoginGithubErrors = {
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    400: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    401: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    403: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    429: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    500: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    503: CanonicalError;
+};
+
+export type PostApiV3AuthLoginGithubError = PostApiV3AuthLoginGithubErrors[keyof PostApiV3AuthLoginGithubErrors];
+
+export type PostApiV3AuthLoginGithubResponses = {
+    /**
+     * Success
+     */
+    200: SingletonAdminSessionTokens;
+};
+
+export type PostApiV3AuthLoginGithubResponse = PostApiV3AuthLoginGithubResponses[keyof PostApiV3AuthLoginGithubResponses];
+
+export type GetApiV3AuthLoginGithubConfigData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v3/auth/login/github/config';
+};
+
+export type GetApiV3AuthLoginGithubConfigErrors = {
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    400: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    401: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    500: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    503: CanonicalError;
+};
+
+export type GetApiV3AuthLoginGithubConfigError = GetApiV3AuthLoginGithubConfigErrors[keyof GetApiV3AuthLoginGithubConfigErrors];
+
+export type GetApiV3AuthLoginGithubConfigResponses = {
+    /**
+     * Success
+     */
+    200: SingletonAdminSignInGitHubConfig;
+};
+
+export type GetApiV3AuthLoginGithubConfigResponse = GetApiV3AuthLoginGithubConfigResponses[keyof GetApiV3AuthLoginGithubConfigResponses];
+
 export type PostApiV3AuthLoginSocialData = {
     body: LoginSocialRequest;
     path?: never;
-    query?: never;
+    query?: {
+        /**
+         * Pass cookie to keep the refresh token in an HttpOnly cookie scoped to /api/v3/auth: it is then stripped from the response body and read from the cookie on refresh and revoke.
+         */
+        refresh_transport?: string;
+    };
     url: '/api/v3/auth/login/social';
 };
 
@@ -32440,7 +32705,12 @@ export type PostApiV3AuthLoginSocialResponse = PostApiV3AuthLoginSocialResponses
 export type PostApiV3AuthRefreshData = {
     body: RefreshTokenRequest;
     path?: never;
-    query?: never;
+    query?: {
+        /**
+         * Pass cookie to keep the refresh token in an HttpOnly cookie scoped to /api/v3/auth: it is then stripped from the response body and read from the cookie on refresh and revoke.
+         */
+        refresh_transport?: string;
+    };
     url: '/api/v3/auth/refresh';
 };
 
@@ -32555,7 +32825,12 @@ export type PostApiV3AuthResetPasswordResponse = PostApiV3AuthResetPasswordRespo
 export type PostApiV3AuthRevokeData = {
     body: RevokeRequest;
     path?: never;
-    query?: never;
+    query?: {
+        /**
+         * Pass cookie to keep the refresh token in an HttpOnly cookie scoped to /api/v3/auth: it is then stripped from the response body and read from the cookie on refresh and revoke.
+         */
+        refresh_transport?: string;
+    };
     url: '/api/v3/auth/revoke';
 };
 
@@ -37282,6 +37557,10 @@ export type PostApiV3ConversationsSessionsSessionIdAudioErrors = {
     /**
      * Canonical error envelope per ADR-004 §5
      */
+    404: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
     500: CanonicalError;
 };
 
@@ -37320,6 +37599,10 @@ export type PostApiV3ConversationsSessionsSessionIdCommandsErrors = {
     /**
      * Canonical error envelope per ADR-004 §5
      */
+    404: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
     500: CanonicalError;
 };
 
@@ -37355,6 +37638,10 @@ export type PostApiV3ConversationsSessionsSessionIdDrillsErrors = {
      * Canonical error envelope per ADR-004 §5
      */
     401: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    404: CanonicalError;
     /**
      * Canonical error envelope per ADR-004 §5
      */
@@ -37476,6 +37763,10 @@ export type PostApiV3ConversationsSessionsSessionIdPauseErrors = {
     /**
      * Canonical error envelope per ADR-004 §5
      */
+    404: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
     500: CanonicalError;
 };
 
@@ -37514,6 +37805,10 @@ export type PostApiV3ConversationsSessionsSessionIdPauseExtendErrors = {
     /**
      * Canonical error envelope per ADR-004 §5
      */
+    404: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
     500: CanonicalError;
 };
 
@@ -37549,6 +37844,10 @@ export type PostApiV3ConversationsSessionsSessionIdResumeErrors = {
      * Canonical error envelope per ADR-004 §5
      */
     401: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    404: CanonicalError;
     /**
      * Canonical error envelope per ADR-004 §5
      */
@@ -37750,6 +38049,10 @@ export type PostApiV3ConversationsSessionsSessionIdUnpauseErrors = {
     /**
      * Canonical error envelope per ADR-004 §5
      */
+    404: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
     500: CanonicalError;
 };
 
@@ -37849,6 +38152,10 @@ export type PostApiV3CurriculumChaptersErrors = {
     /**
      * Canonical error envelope per ADR-004 §5
      */
+    422: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
     500: CanonicalError;
 };
 
@@ -37884,6 +38191,14 @@ export type DeleteApiV3CurriculumChaptersChapterIdErrors = {
      * Canonical error envelope per ADR-004 §5
      */
     401: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    404: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    422: CanonicalError;
     /**
      * Canonical error envelope per ADR-004 §5
      */
@@ -37925,6 +38240,10 @@ export type PutApiV3CurriculumChaptersChapterIdErrors = {
     /**
      * Canonical error envelope per ADR-004 §5
      */
+    422: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
     500: CanonicalError;
 };
 
@@ -37963,6 +38282,10 @@ export type PutApiV3CurriculumChaptersChapterIdLessonsErrors = {
     /**
      * Canonical error envelope per ADR-004 §5
      */
+    422: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
     500: CanonicalError;
 };
 
@@ -37993,6 +38316,10 @@ export type PostApiV3CurriculumLevelsErrors = {
      * Canonical error envelope per ADR-004 §5
      */
     401: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    422: CanonicalError;
     /**
      * Canonical error envelope per ADR-004 §5
      */
@@ -38034,6 +38361,14 @@ export type DeleteApiV3CurriculumLevelsLevelIdErrors = {
     /**
      * Canonical error envelope per ADR-004 §5
      */
+    404: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    422: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
     500: CanonicalError;
 };
 
@@ -38069,6 +38404,10 @@ export type PutApiV3CurriculumLevelsLevelIdErrors = {
      * Canonical error envelope per ADR-004 §5
      */
     401: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    422: CanonicalError;
     /**
      * Canonical error envelope per ADR-004 §5
      */
@@ -38143,6 +38482,10 @@ export type PutApiV3CurriculumReorderErrors = {
     /**
      * Canonical error envelope per ADR-004 §5
      */
+    422: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
     500: CanonicalError;
 };
 
@@ -38214,6 +38557,10 @@ export type PostApiV3CurriculumTracksErrors = {
     /**
      * Canonical error envelope per ADR-004 §5
      */
+    422: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
     500: CanonicalError;
 };
 
@@ -38252,6 +38599,14 @@ export type DeleteApiV3CurriculumTracksTrackIdErrors = {
     /**
      * Canonical error envelope per ADR-004 §5
      */
+    404: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    422: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
     500: CanonicalError;
 };
 
@@ -38287,6 +38642,10 @@ export type PutApiV3CurriculumTracksTrackIdErrors = {
      * Canonical error envelope per ADR-004 §5
      */
     401: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    422: CanonicalError;
     /**
      * Canonical error envelope per ADR-004 §5
      */
@@ -39169,7 +39528,23 @@ export type PostApiV3DlqAuditIdReplayErrors = {
     /**
      * Canonical error envelope per ADR-004 §5
      */
+    404: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    409: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
     500: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    502: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    503: CanonicalError;
 };
 
 export type PostApiV3DlqAuditIdReplayError = PostApiV3DlqAuditIdReplayErrors[keyof PostApiV3DlqAuditIdReplayErrors];
@@ -39204,6 +39579,10 @@ export type PatchApiV3DlqAuditIdResolveErrors = {
      * Canonical error envelope per ADR-004 §5
      */
     401: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    404: CanonicalError;
     /**
      * Canonical error envelope per ADR-004 §5
      */
@@ -39725,6 +40104,10 @@ export type GetApiV3ExamPrepItemsErrors = {
     /**
      * Canonical error envelope per ADR-004 §5
      */
+    404: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
     500: CanonicalError;
 };
 
@@ -39812,6 +40195,14 @@ export type PostApiV3ExamPrepItemsItemIdSubmitErrors = {
      * Canonical error envelope per ADR-004 §5
      */
     401: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    404: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    422: CanonicalError;
     /**
      * Canonical error envelope per ADR-004 §5
      */
@@ -39998,6 +40389,14 @@ export type PostApiV3ExamPrepLongTasksPromptIdDebriefErrors = {
     /**
      * Canonical error envelope per ADR-004 §5
      */
+    404: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    422: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
     500: CanonicalError;
 };
 
@@ -40033,6 +40432,14 @@ export type PostApiV3ExamPrepMockTestsErrors = {
      * Canonical error envelope per ADR-004 §5
      */
     401: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    404: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    422: CanonicalError;
     /**
      * Canonical error envelope per ADR-004 §5
      */
@@ -40075,6 +40482,10 @@ export type GetApiV3ExamPrepMockTestsCurrentErrors = {
      * Canonical error envelope per ADR-004 §5
      */
     401: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    404: CanonicalError;
     /**
      * Canonical error envelope per ADR-004 §5
      */
@@ -40172,6 +40583,10 @@ export type PostApiV3ExamPrepMockTestsMockIdFinishErrors = {
     /**
      * Canonical error envelope per ADR-004 §5
      */
+    404: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
     500: CanonicalError;
 };
 
@@ -40212,6 +40627,14 @@ export type PostApiV3ExamPrepMockTestsMockIdProgressErrors = {
      * Canonical error envelope per ADR-004 §5
      */
     401: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    404: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    422: CanonicalError;
     /**
      * Canonical error envelope per ADR-004 §5
      */
@@ -40301,6 +40724,10 @@ export type GetApiV3ExamPrepReadinessErrors = {
      * Canonical error envelope per ADR-004 §5
      */
     401: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    404: CanonicalError;
     /**
      * Canonical error envelope per ADR-004 §5
      */
@@ -40445,6 +40872,14 @@ export type PostApiV3ExamPrepSituationSetsSetIdDebriefErrors = {
     /**
      * Canonical error envelope per ADR-004 §5
      */
+    404: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    422: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
     500: CanonicalError;
 };
 
@@ -40536,6 +40971,14 @@ export type PostApiV3ExamPrepWritingItemIdDebriefErrors = {
      * Canonical error envelope per ADR-004 §5
      */
     401: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    404: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    422: CanonicalError;
     /**
      * Canonical error envelope per ADR-004 §5
      */
@@ -42002,6 +42445,10 @@ export type PostApiV3JourneysErrors = {
     /**
      * Canonical error envelope per ADR-004 §5
      */
+    422: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
     500: CanonicalError;
 };
 
@@ -42148,6 +42595,14 @@ export type PatchApiV3JourneysIdErrors = {
     /**
      * Canonical error envelope per ADR-004 §5
      */
+    404: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    422: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
     500: CanonicalError;
 };
 
@@ -42183,6 +42638,14 @@ export type PostApiV3JourneysIdArchiveErrors = {
      * Canonical error envelope per ADR-004 §5
      */
     401: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    404: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    422: CanonicalError;
     /**
      * Canonical error envelope per ADR-004 §5
      */
@@ -42224,6 +42687,14 @@ export type PostApiV3JourneysIdDuplicateErrors = {
     /**
      * Canonical error envelope per ADR-004 §5
      */
+    404: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    422: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
     500: CanonicalError;
 };
 
@@ -42259,6 +42730,14 @@ export type PostApiV3JourneysIdPauseErrors = {
      * Canonical error envelope per ADR-004 §5
      */
     401: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    404: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    422: CanonicalError;
     /**
      * Canonical error envelope per ADR-004 §5
      */
@@ -42339,6 +42818,14 @@ export type PostApiV3JourneysIdStartErrors = {
      * Canonical error envelope per ADR-004 §5
      */
     401: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    404: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    422: CanonicalError;
     /**
      * Canonical error envelope per ADR-004 §5
      */
@@ -42450,7 +42937,7 @@ export type PostApiV3KielotvResponses = {
     /**
      * Success
      */
-    200: SingletonKieloTvVideoCms;
+    201: SingletonKieloTvVideoCms;
 };
 
 export type PostApiV3KielotvResponse = PostApiV3KielotvResponses[keyof PostApiV3KielotvResponses];
@@ -42883,6 +43370,10 @@ export type DeleteApiV3KielotvVideoIdErrors = {
     /**
      * Canonical error envelope per ADR-004 §5
      */
+    404: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
     500: CanonicalError;
 };
 
@@ -43086,6 +43577,10 @@ export type DeleteApiV3KielotvVideoIdEditErrors = {
     /**
      * Canonical error envelope per ADR-004 §5
      */
+    404: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
     500: CanonicalError;
 };
 
@@ -43173,6 +43668,10 @@ export type PutApiV3KielotvVideoIdEditErrors = {
      * Canonical error envelope per ADR-004 §5
      */
     401: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    404: CanonicalError;
     /**
      * Canonical error envelope per ADR-004 §5
      */
@@ -43391,6 +43890,10 @@ export type PostApiV3KielotvVideoIdEditSyncErrors = {
     /**
      * Canonical error envelope per ADR-004 §5
      */
+    404: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
     500: CanonicalError;
 };
 
@@ -43547,6 +44050,10 @@ export type PostApiV3KielotvVideoIdReprocessErrors = {
     /**
      * Canonical error envelope per ADR-004 §5
      */
+    404: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
     500: CanonicalError;
 };
 
@@ -43586,6 +44093,10 @@ export type PostApiV3KielotvVideoIdToolboxProcessErrors = {
      * Canonical error envelope per ADR-004 §5
      */
     500: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    503: CanonicalError;
 };
 
 export type PostApiV3KielotvVideoIdToolboxProcessError = PostApiV3KielotvVideoIdToolboxProcessErrors[keyof PostApiV3KielotvVideoIdToolboxProcessErrors];
@@ -43624,6 +44135,10 @@ export type PostApiV3KielotvVideoIdToolboxSyncErrors = {
      * Canonical error envelope per ADR-004 §5
      */
     500: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    503: CanonicalError;
 };
 
 export type PostApiV3KielotvVideoIdToolboxSyncError = PostApiV3KielotvVideoIdToolboxSyncErrors[keyof PostApiV3KielotvVideoIdToolboxSyncErrors];
@@ -43887,6 +44402,10 @@ export type PostApiV3KlearnConceptHubsHubIdCoreContentErrors = {
      * Canonical error envelope per ADR-004 §5
      */
     401: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    404: CanonicalError;
     /**
      * Canonical error envelope per ADR-004 §5
      */
@@ -44619,6 +45138,10 @@ export type GetApiV3KtvEditorPresetsErrors = {
      * Canonical error envelope per ADR-004 §5
      */
     500: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    503: CanonicalError;
 };
 
 export type GetApiV3KtvEditorPresetsError = GetApiV3KtvEditorPresetsErrors[keyof GetApiV3KtvEditorPresetsErrors];
@@ -45076,6 +45599,10 @@ export type PostApiV3KtvVariantsVariantIdProcessErrors = {
      * Canonical error envelope per ADR-004 §5
      */
     500: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    503: CanonicalError;
 };
 
 export type PostApiV3KtvVariantsVariantIdProcessError = PostApiV3KtvVariantsVariantIdProcessErrors[keyof PostApiV3KtvVariantsVariantIdProcessErrors];
@@ -45114,6 +45641,10 @@ export type PostApiV3KtvVariantsVariantIdProcessRefreshErrors = {
      * Canonical error envelope per ADR-004 §5
      */
     500: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    503: CanonicalError;
 };
 
 export type PostApiV3KtvVariantsVariantIdProcessRefreshError = PostApiV3KtvVariantsVariantIdProcessRefreshErrors[keyof PostApiV3KtvVariantsVariantIdProcessRefreshErrors];
@@ -45442,6 +45973,10 @@ export type DeleteApiV3KtvWorkflowsWorkflowIdErrors = {
     /**
      * Canonical error envelope per ADR-004 §5
      */
+    404: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
     500: CanonicalError;
 };
 
@@ -45519,6 +46054,10 @@ export type PostApiV3KtvWorkflowsWorkflowIdCaptionErrors = {
      * Canonical error envelope per ADR-004 §5
      */
     401: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    404: CanonicalError;
     /**
      * Canonical error envelope per ADR-004 §5
      */
@@ -45682,6 +46221,10 @@ export type PostApiV3KtvWorkflowsWorkflowIdPromptErrors = {
     /**
      * Canonical error envelope per ADR-004 §5
      */
+    404: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
     500: CanonicalError;
 };
 
@@ -45755,6 +46298,10 @@ export type PatchApiV3KtvWorkflowsWorkflowIdSocialSheetConfigErrors = {
      * Canonical error envelope per ADR-004 §5
      */
     401: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    404: CanonicalError;
     /**
      * Canonical error envelope per ADR-004 §5
      */
@@ -45840,6 +46387,10 @@ export type PostApiV3KtvWorkflowsWorkflowIdSpeechFixErrors = {
      * Canonical error envelope per ADR-004 §5
      */
     401: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    404: CanonicalError;
     /**
      * Canonical error envelope per ADR-004 §5
      */
@@ -45996,6 +46547,10 @@ export type PostApiV3KtvWorkflowsWorkflowIdVariantsErrors = {
      * Canonical error envelope per ADR-004 §5
      */
     401: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    404: CanonicalError;
     /**
      * Canonical error envelope per ADR-004 §5
      */
@@ -46462,6 +47017,10 @@ export type PatchApiV3LivekitProfilesProfileIdErrors = {
     /**
      * Canonical error envelope per ADR-004 §5
      */
+    404: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
     500: CanonicalError;
 };
 
@@ -46497,6 +47056,10 @@ export type PostApiV3LivekitProfilesProfileIdActivateErrors = {
      * Canonical error envelope per ADR-004 §5
      */
     401: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    404: CanonicalError;
     /**
      * Canonical error envelope per ADR-004 §5
      */
@@ -46538,6 +47101,10 @@ export type PostApiV3LivekitProfilesProfileIdExhaustErrors = {
     /**
      * Canonical error envelope per ADR-004 §5
      */
+    404: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
     500: CanonicalError;
 };
 
@@ -46576,6 +47143,10 @@ export type PostApiV3LivekitProfilesProfileIdProbeErrors = {
     /**
      * Canonical error envelope per ADR-004 §5
      */
+    404: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
     500: CanonicalError;
 };
 
@@ -46611,6 +47182,10 @@ export type PostApiV3LivekitProfilesProfileIdResetErrors = {
      * Canonical error envelope per ADR-004 §5
      */
     401: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    404: CanonicalError;
     /**
      * Canonical error envelope per ADR-004 §5
      */
@@ -48419,6 +48994,14 @@ export type PostApiV3MarketingEmailCampaignsCampaignIdCancelErrors = {
     /**
      * Canonical error envelope per ADR-004 §5
      */
+    403: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    404: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
     500: CanonicalError;
 };
 
@@ -48454,6 +49037,10 @@ export type PostApiV3MarketingEmailCampaignsCampaignIdProcessErrors = {
      * Canonical error envelope per ADR-004 §5
      */
     401: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    404: CanonicalError;
     /**
      * Canonical error envelope per ADR-004 §5
      */
@@ -48802,6 +49389,10 @@ export type PostApiV3MeCampaignsCampaignIdEventsErrors = {
      * Canonical error envelope per ADR-004 §5
      */
     401: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    422: CanonicalError;
     /**
      * Canonical error envelope per ADR-004 §5
      */
@@ -49244,6 +49835,10 @@ export type DeleteApiV3MeDevicesIdErrors = {
     /**
      * Canonical error envelope per ADR-004 §5
      */
+    404: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
     500: CanonicalError;
 };
 
@@ -49307,6 +49902,10 @@ export type PostApiV3MeEmailChangeErrors = {
      * Canonical error envelope per ADR-004 §5
      */
     401: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    422: CanonicalError;
     /**
      * Canonical error envelope per ADR-004 §5
      */
@@ -49644,7 +50243,7 @@ export type PostApiV3MeInstallHandoffResponses = {
     /**
      * Success
      */
-    200: SingletonInstallHandoffResponse;
+    201: SingletonInstallHandoffResponse;
 };
 
 export type PostApiV3MeInstallHandoffResponse = PostApiV3MeInstallHandoffResponses[keyof PostApiV3MeInstallHandoffResponses];
@@ -50973,6 +51572,10 @@ export type PostApiV3MeRecoveryOfferAcceptErrors = {
     /**
      * Canonical error envelope per ADR-004 §5
      */
+    404: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
     500: CanonicalError;
 };
 
@@ -50982,7 +51585,7 @@ export type PostApiV3MeRecoveryOfferAcceptResponses = {
     /**
      * Success
      */
-    200: SingletonSignInLinkResponse;
+    201: SingletonSignInLinkResponse;
 };
 
 export type PostApiV3MeRecoveryOfferAcceptResponse = PostApiV3MeRecoveryOfferAcceptResponses[keyof PostApiV3MeRecoveryOfferAcceptResponses];
@@ -51003,6 +51606,10 @@ export type PostApiV3MeRecoveryOfferDismissErrors = {
      * Canonical error envelope per ADR-004 §5
      */
     401: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    404: CanonicalError;
     /**
      * Canonical error envelope per ADR-004 §5
      */
@@ -51069,6 +51676,10 @@ export type PostApiV3MeReferralClaimErrors = {
      * Canonical error envelope per ADR-004 §5
      */
     401: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    404: CanonicalError;
     /**
      * Canonical error envelope per ADR-004 §5
      */
@@ -51502,6 +52113,14 @@ export type PostApiV3MeSessionsSessionIdExercisesExerciseIdTtsErrors = {
     /**
      * Canonical error envelope per ADR-004 §5
      */
+    404: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    422: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
     500: CanonicalError;
 };
 
@@ -51538,9 +52157,17 @@ export type PostApiV3MeSessionsSessionIdFinishErrors = {
      */
     401: CanonicalError;
     /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    404: CanonicalError;
+    /**
      * Error
      */
     409: FinishNotAllowedResponseV3;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    422: CanonicalError;
     /**
      * Canonical error envelope per ADR-004 §5
      */
@@ -51582,6 +52209,14 @@ export type PostApiV3MeSessionsSessionIdReconcileErrors = {
     /**
      * Canonical error envelope per ADR-004 §5
      */
+    404: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    422: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
     500: CanonicalError;
 };
 
@@ -51617,6 +52252,14 @@ export type PostApiV3MeSessionsSessionIdReviewMissesErrors = {
      * Canonical error envelope per ADR-004 §5
      */
     401: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    404: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    422: CanonicalError;
     /**
      * Canonical error envelope per ADR-004 §5
      */
@@ -51662,6 +52305,14 @@ export type PostApiV3MeSessionsSessionIdSectionsSectionKeyEnsureErrors = {
     /**
      * Canonical error envelope per ADR-004 §5
      */
+    404: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    422: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
     500: CanonicalError;
 };
 
@@ -51704,7 +52355,7 @@ export type PostApiV3MeSignInLinkResponses = {
     /**
      * Success
      */
-    200: SingletonSignInLinkResponse;
+    201: SingletonSignInLinkResponse;
 };
 
 export type PostApiV3MeSignInLinkResponse = PostApiV3MeSignInLinkResponses[keyof PostApiV3MeSignInLinkResponses];
@@ -51730,6 +52381,10 @@ export type GetApiV3MeSituationsErrors = {
      * Canonical error envelope per ADR-004 §5
      */
     401: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    404: CanonicalError;
     /**
      * Canonical error envelope per ADR-004 §5
      */
@@ -51768,6 +52423,10 @@ export type GetApiV3MeSituationsCurrentErrors = {
      * Canonical error envelope per ADR-004 §5
      */
     401: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    404: CanonicalError;
     /**
      * Canonical error envelope per ADR-004 §5
      */
@@ -52111,7 +52770,7 @@ export type PostApiV3MeTransferCodeResponses = {
     /**
      * Success
      */
-    200: SingletonTransferCodeResponse;
+    201: SingletonTransferCodeResponse;
 };
 
 export type PostApiV3MeTransferCodeResponse = PostApiV3MeTransferCodeResponses[keyof PostApiV3MeTransferCodeResponses];
@@ -52132,6 +52791,10 @@ export type PostApiV3MeWritingCheckErrors = {
      * Canonical error envelope per ADR-004 §5
      */
     401: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    422: CanonicalError;
     /**
      * Canonical error envelope per ADR-004 §5
      */
@@ -54233,6 +54896,10 @@ export type PostApiV3RecommendationCampaignsCampaignIdPreviewErrors = {
     /**
      * Canonical error envelope per ADR-004 §5
      */
+    404: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
     500: CanonicalError;
 };
 
@@ -54268,6 +54935,10 @@ export type PostApiV3RecommendationCampaignsCampaignIdRunNowErrors = {
      * Canonical error envelope per ADR-004 §5
      */
     401: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    404: CanonicalError;
     /**
      * Canonical error envelope per ADR-004 §5
      */
@@ -54349,6 +55020,10 @@ export type PostApiV3RecommendationCampaignsCampaignIdValidateErrors = {
      * Canonical error envelope per ADR-004 §5
      */
     401: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    404: CanonicalError;
     /**
      * Canonical error envelope per ADR-004 §5
      */
@@ -54437,6 +55112,10 @@ export type PostApiV3RoadmapChaptersChapterIdTestOutErrors = {
     /**
      * Canonical error envelope per ADR-004 §5
      */
+    404: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
     500: CanonicalError;
 };
 
@@ -54481,6 +55160,10 @@ export type PostApiV3RoadmapChaptersChapterIdTestOutSessionIdFinishErrors = {
      * Canonical error envelope per ADR-004 §5
      */
     401: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    404: CanonicalError;
     /**
      * Canonical error envelope per ADR-004 §5
      */
@@ -54561,6 +55244,10 @@ export type PostApiV3RoadmapLessonRevisionsRevisionIdUndoErrors = {
      * Canonical error envelope per ADR-004 §5
      */
     401: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    404: CanonicalError;
     /**
      * Canonical error envelope per ADR-004 §5
      */
@@ -54677,6 +55364,10 @@ export type PostApiV3RoadmapLessonsErrors = {
     /**
      * Canonical error envelope per ADR-004 §5
      */
+    422: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
     500: CanonicalError;
 };
 
@@ -54707,6 +55398,10 @@ export type PostApiV3RoadmapLessonsDraftErrors = {
      * Canonical error envelope per ADR-004 §5
      */
     401: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    422: CanonicalError;
     /**
      * Canonical error envelope per ADR-004 §5
      */
@@ -54816,6 +55511,14 @@ export type DeleteApiV3RoadmapLessonsLessonIdErrors = {
      * Canonical error envelope per ADR-004 §5
      */
     401: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    404: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    422: CanonicalError;
     /**
      * Canonical error envelope per ADR-004 §5
      */
@@ -55140,6 +55843,10 @@ export type PostApiV3RoadmapLessonsLessonIdPracticeErrors = {
      * Canonical error envelope per ADR-004 §5
      */
     401: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    404: CanonicalError;
     /**
      * Canonical error envelope per ADR-004 §5
      */
@@ -55639,6 +56346,10 @@ export type DeleteApiV3ScheduleScheduleIdErrors = {
     /**
      * Canonical error envelope per ADR-004 §5
      */
+    404: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
     500: CanonicalError;
 };
 
@@ -55916,6 +56627,10 @@ export type DeleteApiV3SitePostsPostIdErrors = {
     /**
      * Canonical error envelope per ADR-004 §5
      */
+    404: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
     500: CanonicalError;
 };
 
@@ -56003,6 +56718,10 @@ export type PatchApiV3SitePostsPostIdErrors = {
      * Canonical error envelope per ADR-004 §5
      */
     401: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    404: CanonicalError;
     /**
      * Canonical error envelope per ADR-004 §5
      */
@@ -58513,6 +59232,10 @@ export type PostApiV3TopicListsErrors = {
     /**
      * Canonical error envelope per ADR-004 §5
      */
+    422: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
     500: CanonicalError;
 };
 
@@ -58753,6 +59476,14 @@ export type DeleteApiV3TopicListsTopicListIdErrors = {
     /**
      * Canonical error envelope per ADR-004 §5
      */
+    404: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    422: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
     500: CanonicalError;
 };
 
@@ -58838,6 +59569,14 @@ export type PostApiV3TopicListsTopicListIdItemsErrors = {
     /**
      * Canonical error envelope per ADR-004 §5
      */
+    404: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    422: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
     500: CanonicalError;
 };
 
@@ -58880,6 +59619,14 @@ export type DeleteApiV3TopicListsTopicListIdItemsBaseWordIdErrors = {
     /**
      * Canonical error envelope per ADR-004 §5
      */
+    404: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    422: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
     500: CanonicalError;
 };
 
@@ -58915,6 +59662,14 @@ export type PostApiV3TopicListsTopicListIdPracticeErrors = {
      * Canonical error envelope per ADR-004 §5
      */
     401: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    404: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    429: CanonicalError;
     /**
      * Canonical error envelope per ADR-004 §5
      */
@@ -59855,6 +60610,10 @@ export type GetApiV3VoiceAgentsVoiceAgentIdErrors = {
     /**
      * Canonical error envelope per ADR-004 §5
      */
+    404: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
     500: CanonicalError;
 };
 
@@ -60273,6 +61032,14 @@ export type PostInstallHandoffExchangeErrors = {
     /**
      * Canonical error envelope per ADR-004 §5
      */
+    404: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    429: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
     500: CanonicalError;
 };
 
@@ -60303,6 +61070,10 @@ export type PostInstallHandoffPreviewErrors = {
      * Canonical error envelope per ADR-004 §5
      */
     401: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    404: CanonicalError;
     /**
      * Canonical error envelope per ADR-004 §5
      */
@@ -60410,6 +61181,10 @@ export type PatchLivekitProfilesProfileIdErrors = {
     /**
      * Canonical error envelope per ADR-004 §5
      */
+    404: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
     500: CanonicalError;
 };
 
@@ -60445,6 +61220,10 @@ export type PostLivekitProfilesProfileIdActivateErrors = {
      * Canonical error envelope per ADR-004 §5
      */
     401: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    404: CanonicalError;
     /**
      * Canonical error envelope per ADR-004 §5
      */
@@ -60486,6 +61265,10 @@ export type PostLivekitProfilesProfileIdExhaustErrors = {
     /**
      * Canonical error envelope per ADR-004 §5
      */
+    404: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
     500: CanonicalError;
 };
 
@@ -60524,6 +61307,10 @@ export type PostLivekitProfilesProfileIdProbeErrors = {
     /**
      * Canonical error envelope per ADR-004 §5
      */
+    404: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
     500: CanonicalError;
 };
 
@@ -60559,6 +61346,10 @@ export type PostLivekitProfilesProfileIdResetErrors = {
      * Canonical error envelope per ADR-004 §5
      */
     401: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    404: CanonicalError;
     /**
      * Canonical error envelope per ADR-004 §5
      */
@@ -60666,6 +61457,10 @@ export type GetLoginGithubConfigErrors = {
      * Canonical error envelope per ADR-004 §5
      */
     500: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    503: CanonicalError;
 };
 
 export type GetLoginGithubConfigError = GetLoginGithubConfigErrors[keyof GetLoginGithubConfigErrors];
@@ -61219,6 +62014,10 @@ export type GetScenariosScenarioIdErrors = {
     /**
      * Canonical error envelope per ADR-004 §5
      */
+    404: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
     500: CanonicalError;
 };
 
@@ -61408,6 +62207,10 @@ export type PostSessionsSessionIdActivateAgentErrors = {
     /**
      * Canonical error envelope per ADR-004 §5
      */
+    404: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
     500: CanonicalError;
 };
 
@@ -61446,7 +62249,15 @@ export type PostSessionsSessionIdAudioErrors = {
     /**
      * Canonical error envelope per ADR-004 §5
      */
+    404: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
     500: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    503: CanonicalError;
 };
 
 export type PostSessionsSessionIdAudioError = PostSessionsSessionIdAudioErrors[keyof PostSessionsSessionIdAudioErrors];
@@ -61523,6 +62334,10 @@ export type PostSessionsSessionIdEndErrors = {
      * Canonical error envelope per ADR-004 §5
      */
     401: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    404: CanonicalError;
     /**
      * Canonical error envelope per ADR-004 §5
      */
@@ -61640,6 +62455,10 @@ export type PostSessionsSessionIdHeartbeatErrors = {
     /**
      * Canonical error envelope per ADR-004 §5
      */
+    404: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
     500: CanonicalError;
 };
 
@@ -61716,6 +62535,14 @@ export type PostSessionsSessionIdPauseErrors = {
     /**
      * Canonical error envelope per ADR-004 §5
      */
+    404: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    409: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
     500: CanonicalError;
 };
 
@@ -61754,6 +62581,14 @@ export type PostSessionsSessionIdPauseExtendErrors = {
     /**
      * Canonical error envelope per ADR-004 §5
      */
+    404: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    409: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
     500: CanonicalError;
 };
 
@@ -61789,6 +62624,10 @@ export type PostSessionsSessionIdResumeErrors = {
      * Canonical error envelope per ADR-004 §5
      */
     401: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    404: CanonicalError;
     /**
      * Canonical error envelope per ADR-004 §5
      */
@@ -62036,6 +62875,14 @@ export type PostSessionsSessionIdUnpauseErrors = {
     /**
      * Canonical error envelope per ADR-004 §5
      */
+    404: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    409: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
     500: CanonicalError;
 };
 
@@ -62071,6 +62918,10 @@ export type GetSignInLinkPreviewErrors = {
      * Canonical error envelope per ADR-004 §5
      */
     401: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    404: CanonicalError;
     /**
      * Canonical error envelope per ADR-004 §5
      */

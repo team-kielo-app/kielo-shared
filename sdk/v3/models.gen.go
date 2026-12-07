@@ -3166,6 +3166,47 @@ type AdminInboxDigest struct {
 	Text        string    `json:"text"`
 }
 
+// AdminSessionRefreshRequest defines model for AdminSessionRefreshRequest.
+type AdminSessionRefreshRequest struct {
+	PushToken    *string `json:"push_token,omitempty"`
+	RefreshToken *string `json:"refresh_token,omitempty"`
+}
+
+// AdminSessionTokens defines model for AdminSessionTokens.
+type AdminSessionTokens struct {
+	AccessToken  string    `json:"access_token"`
+	ExpiresIn    int       `json:"expires_in"`
+	RefreshToken *string   `json:"refresh_token,omitempty"`
+	TokenType    string    `json:"token_type"`
+	UserId       uuid.UUID `json:"user_id"`
+}
+
+// AdminSignInEmailRequest defines model for AdminSignInEmailRequest.
+type AdminSignInEmailRequest struct {
+	Email    string `json:"email"`
+	Password string `json:"password"`
+}
+
+// AdminSignInGitHubConfig defines model for AdminSignInGitHubConfig.
+type AdminSignInGitHubConfig struct {
+	ClientId    string `json:"client_id"`
+	RedirectUri string `json:"redirect_uri"`
+}
+
+// AdminSignInGitHubRequest defines model for AdminSignInGitHubRequest.
+type AdminSignInGitHubRequest struct {
+	Code         string `json:"code"`
+	CodeVerifier string `json:"code_verifier"`
+}
+
+// AdminSignInSocialRequest defines model for AdminSignInSocialRequest.
+type AdminSignInSocialRequest struct {
+	AccessToken string  `json:"access_token"`
+	Name        *string `json:"name,omitempty"`
+	Nonce       *string `json:"nonce,omitempty"`
+	Provider    string  `json:"provider"`
+}
+
 // AdoptSkip defines model for AdoptSkip.
 type AdoptSkip struct {
 	Field  string `json:"field"`
@@ -4580,6 +4621,12 @@ type BaseWordDetailV3 struct {
 	Term                  *string                 `json:"term,omitempty"`
 	UpdatedAt             time.Time               `json:"updated_at"`
 	UserStatus            *string                 `json:"user_status,omitempty"`
+}
+
+// BaseWordEmbeddingsBatchResponse defines model for BaseWordEmbeddingsBatchResponse.
+type BaseWordEmbeddingsBatchResponse struct {
+	Missing []string `json:"missing"`
+	Updated int      `json:"updated"`
 }
 
 // BaseWordExample defines model for BaseWordExample.
@@ -9770,6 +9817,11 @@ type DictionarySense struct {
 	Translation    *string                            `json:"translation,omitempty"`
 	UsageNotes     *string                            `json:"usage_notes,omitempty"`
 	UsageNotesHtml *string                            `json:"usage_notes_html,omitempty"`
+}
+
+// DictionarySensesUpsertResponse defines model for DictionarySensesUpsertResponse.
+type DictionarySensesUpsertResponse struct {
+	Updated int `json:"updated"`
 }
 
 // DictionarySpokenForm defines model for DictionarySpokenForm.
@@ -22774,6 +22826,16 @@ type SingletonAdminInboxDigest struct {
 	Data AdminInboxDigest `json:"data"`
 }
 
+// SingletonAdminSessionTokens defines model for SingletonAdminSessionTokens.
+type SingletonAdminSessionTokens struct {
+	Data AdminSessionTokens `json:"data"`
+}
+
+// SingletonAdminSignInGitHubConfig defines model for SingletonAdminSignInGitHubConfig.
+type SingletonAdminSignInGitHubConfig struct {
+	Data AdminSignInGitHubConfig `json:"data"`
+}
+
 // SingletonAgentBriefList defines model for SingletonAgentBriefList.
 type SingletonAgentBriefList struct {
 	Data []AgentBrief `json:"data"`
@@ -22952,6 +23014,11 @@ type SingletonBaseWordContentService struct {
 // SingletonBaseWordDetailV3 defines model for SingletonBaseWordDetailV3.
 type SingletonBaseWordDetailV3 struct {
 	Data BaseWordDetailV3 `json:"data"`
+}
+
+// SingletonBaseWordEmbeddingsBatchResponse defines model for SingletonBaseWordEmbeddingsBatchResponse.
+type SingletonBaseWordEmbeddingsBatchResponse struct {
+	Data BaseWordEmbeddingsBatchResponse `json:"data"`
 }
 
 // SingletonBaseWordExamplesResponse defines model for SingletonBaseWordExamplesResponse.
@@ -23787,6 +23854,11 @@ type SingletonDictionaryLookupResponseCms struct {
 // SingletonDictionaryLookupResponseContentService defines model for SingletonDictionaryLookupResponseContentService.
 type SingletonDictionaryLookupResponseContentService struct {
 	Data DictionaryLookupResponseContentService `json:"data"`
+}
+
+// SingletonDictionarySensesUpsertResponse defines model for SingletonDictionarySensesUpsertResponse.
+type SingletonDictionarySensesUpsertResponse struct {
+	Data DictionarySensesUpsertResponse `json:"data"`
 }
 
 // SingletonDiscountCampaign defines model for SingletonDiscountCampaign.
@@ -26976,6 +27048,11 @@ type SingletonWordDeckItemResponse struct {
 // SingletonWordDeckResponse defines model for SingletonWordDeckResponse.
 type SingletonWordDeckResponse struct {
 	Data WordDeckResponse `json:"data"`
+}
+
+// SingletonWordFormsUpsertResponse defines model for SingletonWordFormsUpsertResponse.
+type SingletonWordFormsUpsertResponse struct {
+	Data WordFormsUpsertResponse `json:"data"`
 }
 
 // SingletonWordReadingResponse defines model for SingletonWordReadingResponse.
@@ -32267,6 +32344,11 @@ type WordForm struct {
 	ParadigmSlot *string            `json:"paradigm_slot,omitempty"`
 }
 
+// WordFormsUpsertResponse defines model for WordFormsUpsertResponse.
+type WordFormsUpsertResponse struct {
+	Updated int `json:"updated"`
+}
+
 // WordImagesRequest defines model for WordImagesRequest.
 type WordImagesRequest struct {
 	Languages *[]string `json:"languages"`
@@ -33267,6 +33349,36 @@ type GetApiV3ArticlesArticleIdRelatedVersionsParams struct {
 
 	// SupportLanguageCode Localization target for related-version titles.
 	SupportLanguageCode *string `form:"support_language_code,omitempty" json:"support_language_code,omitempty"`
+}
+
+// PostApiV3AuthLoginEmailParams defines parameters for PostApiV3AuthLoginEmail.
+type PostApiV3AuthLoginEmailParams struct {
+	// RefreshTransport Pass cookie to keep the refresh token in an HttpOnly cookie scoped to /api/v3/auth: it is then stripped from the response body and read from the cookie on refresh and revoke.
+	RefreshTransport *string `form:"refresh_transport,omitempty" json:"refresh_transport,omitempty"`
+}
+
+// PostApiV3AuthLoginGithubParams defines parameters for PostApiV3AuthLoginGithub.
+type PostApiV3AuthLoginGithubParams struct {
+	// RefreshTransport Pass cookie to keep the refresh token in an HttpOnly cookie scoped to /api/v3/auth: it is then stripped from the response body and read from the cookie on refresh and revoke.
+	RefreshTransport *string `form:"refresh_transport,omitempty" json:"refresh_transport,omitempty"`
+}
+
+// PostApiV3AuthLoginSocialParams defines parameters for PostApiV3AuthLoginSocial.
+type PostApiV3AuthLoginSocialParams struct {
+	// RefreshTransport Pass cookie to keep the refresh token in an HttpOnly cookie scoped to /api/v3/auth: it is then stripped from the response body and read from the cookie on refresh and revoke.
+	RefreshTransport *string `form:"refresh_transport,omitempty" json:"refresh_transport,omitempty"`
+}
+
+// PostApiV3AuthRefreshParams defines parameters for PostApiV3AuthRefresh.
+type PostApiV3AuthRefreshParams struct {
+	// RefreshTransport Pass cookie to keep the refresh token in an HttpOnly cookie scoped to /api/v3/auth: it is then stripped from the response body and read from the cookie on refresh and revoke.
+	RefreshTransport *string `form:"refresh_transport,omitempty" json:"refresh_transport,omitempty"`
+}
+
+// PostApiV3AuthRevokeParams defines parameters for PostApiV3AuthRevoke.
+type PostApiV3AuthRevokeParams struct {
+	// RefreshTransport Pass cookie to keep the refresh token in an HttpOnly cookie scoped to /api/v3/auth: it is then stripped from the response body and read from the cookie on refresh and revoke.
+	RefreshTransport *string `form:"refresh_transport,omitempty" json:"refresh_transport,omitempty"`
 }
 
 // GetApiV3AuthSignInLinkPreviewParams defines parameters for GetApiV3AuthSignInLinkPreview.
@@ -37501,13 +37613,16 @@ type PostApiV3AuthInstallHandoffExchangeJSONRequestBody = InstallHandoffTokenReq
 type PostApiV3AuthInstallHandoffPreviewJSONRequestBody = InstallHandoffTokenRequest
 
 // PostApiV3AuthLoginEmailJSONRequestBody defines body for PostApiV3AuthLoginEmail for application/json ContentType.
-type PostApiV3AuthLoginEmailJSONRequestBody = LoginRequest
+type PostApiV3AuthLoginEmailJSONRequestBody = AdminSignInEmailRequest
+
+// PostApiV3AuthLoginGithubJSONRequestBody defines body for PostApiV3AuthLoginGithub for application/json ContentType.
+type PostApiV3AuthLoginGithubJSONRequestBody = AdminSignInGitHubRequest
 
 // PostApiV3AuthLoginSocialJSONRequestBody defines body for PostApiV3AuthLoginSocial for application/json ContentType.
-type PostApiV3AuthLoginSocialJSONRequestBody = LoginSocialRequest
+type PostApiV3AuthLoginSocialJSONRequestBody = AdminSignInSocialRequest
 
 // PostApiV3AuthRefreshJSONRequestBody defines body for PostApiV3AuthRefresh for application/json ContentType.
-type PostApiV3AuthRefreshJSONRequestBody = RefreshTokenRequest
+type PostApiV3AuthRefreshJSONRequestBody = AdminSessionRefreshRequest
 
 // PostApiV3AuthRegisterJSONRequestBody defines body for PostApiV3AuthRegister for application/json ContentType.
 type PostApiV3AuthRegisterJSONRequestBody = RegisterRequest
@@ -37516,7 +37631,7 @@ type PostApiV3AuthRegisterJSONRequestBody = RegisterRequest
 type PostApiV3AuthResetPasswordJSONRequestBody = ResetPasswordRequest
 
 // PostApiV3AuthRevokeJSONRequestBody defines body for PostApiV3AuthRevoke for application/json ContentType.
-type PostApiV3AuthRevokeJSONRequestBody = RevokeRequest
+type PostApiV3AuthRevokeJSONRequestBody = AdminSessionRefreshRequest
 
 // PostApiV3AuthSignInLinkRedeemJSONRequestBody defines body for PostApiV3AuthSignInLinkRedeem for application/json ContentType.
 type PostApiV3AuthSignInLinkRedeemJSONRequestBody = SignInLinkRedeemRequest
