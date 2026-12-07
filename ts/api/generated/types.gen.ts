@@ -28154,6 +28154,10 @@ export type PostAdminApiV3UsersUserIdFeatureLimitsErrors = {
     /**
      * Canonical error envelope per ADR-004 §5
      */
+    404: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
     500: CanonicalError;
 };
 
@@ -36839,6 +36843,10 @@ export type PostApiV3ContentEntriesContentIdPublishErrors = {
     /**
      * Canonical error envelope per ADR-004 §5
      */
+    404: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
     500: CanonicalError;
 };
 
@@ -37147,6 +37155,10 @@ export type PatchApiV3ConversationScenariosScenarioIdErrors = {
      * Canonical error envelope per ADR-004 §5
      */
     401: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    404: CanonicalError;
     /**
      * Canonical error envelope per ADR-004 §5
      */
@@ -41433,6 +41445,10 @@ export type PutApiV3FeatureLimitsUsersUserIdFeatureErrors = {
      * Canonical error envelope per ADR-004 §5
      */
     401: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    404: CanonicalError;
     /**
      * Canonical error envelope per ADR-004 §5
      */
@@ -62261,6 +62277,10 @@ export type PatchScenariosScenarioIdErrors = {
     /**
      * Canonical error envelope per ADR-004 §5
      */
+    404: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
     500: CanonicalError;
 };
 
@@ -62296,6 +62316,10 @@ export type PutScenariosScenarioIdErrors = {
      * Canonical error envelope per ADR-004 §5
      */
     401: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    404: CanonicalError;
     /**
      * Canonical error envelope per ADR-004 §5
      */
