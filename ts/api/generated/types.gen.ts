@@ -7908,6 +7908,20 @@ export type IngestedUrlsResponse = {
     ingested_urls: Array<string>;
 };
 
+export type InstallHandoffResponse = {
+    expires_at: string;
+    token: string;
+};
+
+export type InstallHandoffResponseAuthService = {
+    expires_at: string;
+    token: string;
+};
+
+export type InstallHandoffTokenRequest = {
+    token: string;
+};
+
 export type InternalMergeGuestRequest = {
     from_user_id: string;
     plus_only?: boolean;
@@ -14893,6 +14907,10 @@ export type SetUserOverrideResponse = {
     user_id: string;
 };
 
+export type SignInLinkCreateRequest = {
+    purpose?: string;
+};
+
 export type SignInLinkPreview = {
     email_hint: string;
     expires_at: string;
@@ -16100,6 +16118,14 @@ export type SingletonIngestResponse = {
 
 export type SingletonIngestedUrlsResponse = {
     data: IngestedUrlsResponse;
+};
+
+export type SingletonInstallHandoffResponse = {
+    data: InstallHandoffResponse;
+};
+
+export type SingletonInstallHandoffResponseAuthService = {
+    data: InstallHandoffResponseAuthService;
 };
 
 export type SingletonInvalidateCacheResponse = {
@@ -32266,6 +32292,72 @@ export type PostApiV3AuthGuestResponses = {
 };
 
 export type PostApiV3AuthGuestResponse = PostApiV3AuthGuestResponses[keyof PostApiV3AuthGuestResponses];
+
+export type PostApiV3AuthInstallHandoffExchangeData = {
+    body: InstallHandoffTokenRequest;
+    path?: never;
+    query?: never;
+    url: '/api/v3/auth/install-handoff/exchange';
+};
+
+export type PostApiV3AuthInstallHandoffExchangeErrors = {
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    400: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    401: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    500: CanonicalError;
+};
+
+export type PostApiV3AuthInstallHandoffExchangeError = PostApiV3AuthInstallHandoffExchangeErrors[keyof PostApiV3AuthInstallHandoffExchangeErrors];
+
+export type PostApiV3AuthInstallHandoffExchangeResponses = {
+    /**
+     * Success
+     */
+    200: SingletonInstallHandoffResponse;
+};
+
+export type PostApiV3AuthInstallHandoffExchangeResponse = PostApiV3AuthInstallHandoffExchangeResponses[keyof PostApiV3AuthInstallHandoffExchangeResponses];
+
+export type PostApiV3AuthInstallHandoffPreviewData = {
+    body: InstallHandoffTokenRequest;
+    path?: never;
+    query?: never;
+    url: '/api/v3/auth/install-handoff/preview';
+};
+
+export type PostApiV3AuthInstallHandoffPreviewErrors = {
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    400: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    401: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    500: CanonicalError;
+};
+
+export type PostApiV3AuthInstallHandoffPreviewError = PostApiV3AuthInstallHandoffPreviewErrors[keyof PostApiV3AuthInstallHandoffPreviewErrors];
+
+export type PostApiV3AuthInstallHandoffPreviewResponses = {
+    /**
+     * Success
+     */
+    200: SingletonSignInLinkPreview;
+};
+
+export type PostApiV3AuthInstallHandoffPreviewResponse = PostApiV3AuthInstallHandoffPreviewResponses[keyof PostApiV3AuthInstallHandoffPreviewResponses];
 
 export type PostApiV3AuthLoginEmailData = {
     body: LoginRequest;
@@ -49524,6 +49616,39 @@ export type PostApiV3MeInAppNudgesNudgeIdStateResponses = {
 
 export type PostApiV3MeInAppNudgesNudgeIdStateResponse = PostApiV3MeInAppNudgesNudgeIdStateResponses[keyof PostApiV3MeInAppNudgesNudgeIdStateResponses];
 
+export type PostApiV3MeInstallHandoffData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v3/me/install-handoff';
+};
+
+export type PostApiV3MeInstallHandoffErrors = {
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    400: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    401: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    500: CanonicalError;
+};
+
+export type PostApiV3MeInstallHandoffError = PostApiV3MeInstallHandoffErrors[keyof PostApiV3MeInstallHandoffErrors];
+
+export type PostApiV3MeInstallHandoffResponses = {
+    /**
+     * Success
+     */
+    200: SingletonInstallHandoffResponse;
+};
+
+export type PostApiV3MeInstallHandoffResponse = PostApiV3MeInstallHandoffResponses[keyof PostApiV3MeInstallHandoffResponses];
+
 export type PatchApiV3MeItemsItemTypeItemIdLearningStatusData = {
     body: UpdateLearningStatusRequest;
     path: {
@@ -51552,7 +51677,7 @@ export type PostApiV3MeSessionsSessionIdSectionsSectionKeyEnsureResponses = {
 export type PostApiV3MeSessionsSessionIdSectionsSectionKeyEnsureResponse = PostApiV3MeSessionsSessionIdSectionsSectionKeyEnsureResponses[keyof PostApiV3MeSessionsSessionIdSectionsSectionKeyEnsureResponses];
 
 export type PostApiV3MeSignInLinkData = {
-    body?: never;
+    body: SignInLinkCreateRequest;
     path?: never;
     query?: never;
     url: '/api/v3/me/sign-in-link';
@@ -60128,6 +60253,72 @@ export type PostGuestResponses = {
 };
 
 export type PostGuestResponse = PostGuestResponses[keyof PostGuestResponses];
+
+export type PostInstallHandoffExchangeData = {
+    body: InstallHandoffTokenRequest;
+    path?: never;
+    query?: never;
+    url: '/install-handoff/exchange';
+};
+
+export type PostInstallHandoffExchangeErrors = {
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    400: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    401: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    500: CanonicalError;
+};
+
+export type PostInstallHandoffExchangeError = PostInstallHandoffExchangeErrors[keyof PostInstallHandoffExchangeErrors];
+
+export type PostInstallHandoffExchangeResponses = {
+    /**
+     * Success
+     */
+    200: SingletonInstallHandoffResponseAuthService;
+};
+
+export type PostInstallHandoffExchangeResponse = PostInstallHandoffExchangeResponses[keyof PostInstallHandoffExchangeResponses];
+
+export type PostInstallHandoffPreviewData = {
+    body: InstallHandoffTokenRequest;
+    path?: never;
+    query?: never;
+    url: '/install-handoff/preview';
+};
+
+export type PostInstallHandoffPreviewErrors = {
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    400: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    401: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    500: CanonicalError;
+};
+
+export type PostInstallHandoffPreviewError = PostInstallHandoffPreviewErrors[keyof PostInstallHandoffPreviewErrors];
+
+export type PostInstallHandoffPreviewResponses = {
+    /**
+     * Success
+     */
+    200: SingletonSignInLinkPreviewAuthService;
+};
+
+export type PostInstallHandoffPreviewResponse = PostInstallHandoffPreviewResponses[keyof PostInstallHandoffPreviewResponses];
 
 export type GetLivekitProfilesData = {
     body?: never;

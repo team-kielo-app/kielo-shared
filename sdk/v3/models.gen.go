@@ -12943,6 +12943,23 @@ type IngestedURLsResponse struct {
 	IngestedUrls []string `json:"ingested_urls"`
 }
 
+// InstallHandoffResponse defines model for InstallHandoffResponse.
+type InstallHandoffResponse struct {
+	ExpiresAt string `json:"expires_at"`
+	Token     string `json:"token"`
+}
+
+// InstallHandoffResponseAuthService defines model for InstallHandoffResponseAuthService.
+type InstallHandoffResponseAuthService struct {
+	ExpiresAt time.Time `json:"expires_at"`
+	Token     string    `json:"token"`
+}
+
+// InstallHandoffTokenRequest defines model for InstallHandoffTokenRequest.
+type InstallHandoffTokenRequest struct {
+	Token string `json:"token"`
+}
+
 // InternalMergeGuestRequest defines model for InternalMergeGuestRequest.
 type InternalMergeGuestRequest struct {
 	FromUserId uuid.UUID `json:"from_user_id"`
@@ -22573,6 +22590,11 @@ type SetUserOverrideResponse struct {
 	UserId     string `json:"user_id"`
 }
 
+// SignInLinkCreateRequest defines model for SignInLinkCreateRequest.
+type SignInLinkCreateRequest struct {
+	Purpose *string `json:"purpose,omitempty"`
+}
+
 // SignInLinkPreview defines model for SignInLinkPreview.
 type SignInLinkPreview struct {
 	EmailHint string  `json:"email_hint"`
@@ -24305,6 +24327,16 @@ type SingletonIngestResponse struct {
 // SingletonIngestedURLsResponse defines model for SingletonIngestedURLsResponse.
 type SingletonIngestedURLsResponse struct {
 	Data IngestedURLsResponse `json:"data"`
+}
+
+// SingletonInstallHandoffResponse defines model for SingletonInstallHandoffResponse.
+type SingletonInstallHandoffResponse struct {
+	Data InstallHandoffResponse `json:"data"`
+}
+
+// SingletonInstallHandoffResponseAuthService defines model for SingletonInstallHandoffResponseAuthService.
+type SingletonInstallHandoffResponseAuthService struct {
+	Data InstallHandoffResponseAuthService `json:"data"`
 }
 
 // SingletonInvalidateCacheResponse defines model for SingletonInvalidateCacheResponse.
@@ -37462,6 +37494,12 @@ type PostApiV3AuthForgotPasswordJSONRequestBody = ForgotPasswordRequest
 // PostApiV3AuthGuestJSONRequestBody defines body for PostApiV3AuthGuest for application/json ContentType.
 type PostApiV3AuthGuestJSONRequestBody = GuestRequest
 
+// PostApiV3AuthInstallHandoffExchangeJSONRequestBody defines body for PostApiV3AuthInstallHandoffExchange for application/json ContentType.
+type PostApiV3AuthInstallHandoffExchangeJSONRequestBody = InstallHandoffTokenRequest
+
+// PostApiV3AuthInstallHandoffPreviewJSONRequestBody defines body for PostApiV3AuthInstallHandoffPreview for application/json ContentType.
+type PostApiV3AuthInstallHandoffPreviewJSONRequestBody = InstallHandoffTokenRequest
+
 // PostApiV3AuthLoginEmailJSONRequestBody defines body for PostApiV3AuthLoginEmail for application/json ContentType.
 type PostApiV3AuthLoginEmailJSONRequestBody = LoginRequest
 
@@ -37981,6 +38019,9 @@ type PostApiV3MeSessionsSessionIdReconcileJSONRequestBody = SessionReconcileRequ
 // PostApiV3MeSessionsSessionIdReviewMissesJSONRequestBody defines body for PostApiV3MeSessionsSessionIdReviewMisses for application/json ContentType.
 type PostApiV3MeSessionsSessionIdReviewMissesJSONRequestBody = ReviewMissesRequestV3
 
+// PostApiV3MeSignInLinkJSONRequestBody defines body for PostApiV3MeSignInLink for application/json ContentType.
+type PostApiV3MeSignInLinkJSONRequestBody = SignInLinkCreateRequest
+
 // PostApiV3MeStudyListsJSONRequestBody defines body for PostApiV3MeStudyLists for application/json ContentType.
 type PostApiV3MeStudyListsJSONRequestBody = CreateStudyListRequestV3
 
@@ -38187,6 +38228,12 @@ type PostApiV3WebIngestTargetsJSONRequestBody = WebIngestTargetRequest
 
 // PatchApiV3WebIngestTargetsTargetIdJSONRequestBody defines body for PatchApiV3WebIngestTargetsTargetId for application/json ContentType.
 type PatchApiV3WebIngestTargetsTargetIdJSONRequestBody = WebIngestTargetRequest
+
+// PostInstallHandoffExchangeJSONRequestBody defines body for PostInstallHandoffExchange for application/json ContentType.
+type PostInstallHandoffExchangeJSONRequestBody = InstallHandoffTokenRequest
+
+// PostInstallHandoffPreviewJSONRequestBody defines body for PostInstallHandoffPreview for application/json ContentType.
+type PostInstallHandoffPreviewJSONRequestBody = InstallHandoffTokenRequest
 
 // PostInternalAdminAgentBriefsJSONRequestBody defines body for PostInternalAdminAgentBriefs for application/json ContentType.
 type PostInternalAdminAgentBriefsJSONRequestBody = AgentBriefCreateRequest
