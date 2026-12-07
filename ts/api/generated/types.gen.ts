@@ -38533,10 +38533,6 @@ export type GetApiV3FeedbackFeaturesErrors = {
     /**
      * Canonical error envelope per ADR-004 §5
      */
-    404: CanonicalError;
-    /**
-     * Canonical error envelope per ADR-004 §5
-     */
     500: CanonicalError;
 };
 
@@ -38610,6 +38606,10 @@ export type GetApiV3FeedbackFeaturesFeatureIdErrors = {
      * Canonical error envelope per ADR-004 §5
      */
     401: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    404: CanonicalError;
     /**
      * Canonical error envelope per ADR-004 §5
      */
