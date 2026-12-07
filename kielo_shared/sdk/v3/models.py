@@ -6804,6 +6804,19 @@ class IngestedURLsResponse(BaseModel):
     ingested_urls: list[str]
 
 
+class InstallHandoffResponse(BaseModel):
+    expires_at: str
+    token: str
+
+
+class InstallHandoffResponseAuthService(DataExportLink):
+    pass
+
+
+class InstallHandoffTokenRequest(BaseModel):
+    token: str
+
+
 class InternalMergeGuestRequest(BaseModel):
     from_user_id: UUID_aliased
     plus_only: bool | None = None
@@ -13293,6 +13306,10 @@ class SetUserOverrideResponse(SetUserFeatureLimitResponse):
     pass
 
 
+class SignInLinkCreateRequest(BaseModel):
+    purpose: str | None = None
+
+
 class SignInLinkPreview(BaseModel):
     email_hint: str
     expires_at: str
@@ -14197,6 +14214,14 @@ class SingletonIngestResponse(BaseModel):
 
 class SingletonIngestedURLsResponse(BaseModel):
     data: IngestedURLsResponse
+
+
+class SingletonInstallHandoffResponse(BaseModel):
+    data: InstallHandoffResponse
+
+
+class SingletonInstallHandoffResponseAuthService(BaseModel):
+    data: InstallHandoffResponseAuthService
 
 
 class SingletonInvalidateCacheResponse(BaseModel):
@@ -18501,8 +18526,8 @@ class VariantResyncResponseKielolearnEngine(BaseModel):
     variants_synced: int = Field(..., title="Variants Synced")
 
 
-class VerifyResetTokenRequest(BaseModel):
-    token: str
+class VerifyResetTokenRequest(InstallHandoffTokenRequest):
+    pass
 
 
 class VerifyResetTokenResponse(BaseModel):
