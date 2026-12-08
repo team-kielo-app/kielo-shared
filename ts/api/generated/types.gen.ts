@@ -9627,6 +9627,14 @@ export type LanguageOverview = {
     };
 };
 
+export type LanguageProfile = {
+    last_active_at?: string;
+    learning_language_code: string;
+    level: string;
+    level_source: string;
+    started_at?: string;
+};
+
 export type LanguageReadiness = {
     code: string;
     display_name: string;
@@ -11258,6 +11266,32 @@ export type OverrideDynamicTranslationRequest = {
     translated_text: string;
 };
 
+export type OwnTextReadRequest = {
+    text: string;
+};
+
+export type OwnTextReadResponse = {
+    learning_language: string;
+    reads_left_today: number;
+    sentences: Array<OwnTextSentence>;
+    support_language: string;
+};
+
+export type OwnTextSentence = {
+    index: number;
+    paragraph: number;
+    text: string;
+    tokens: Array<OwnTextToken>;
+    translation: string;
+};
+
+export type OwnTextToken = {
+    end: number;
+    start: number;
+    text: string;
+    word: boolean;
+};
+
 export type OwnerSummary = {
     error?: string;
     fields: Array<MediaFieldSummary>;
@@ -12593,6 +12627,17 @@ export type ReadArticleIds = {
     reads: Array<ArticleReadTime>;
 };
 
+export type ReadRequest = {
+    text: string;
+};
+
+export type ReadResponse = {
+    learning_language: string;
+    reads_left_today: number;
+    sentences: Array<Sentence>;
+    support_language: string;
+};
+
 export type ReaderAddRequest = {
     entry_id: string;
     position?: number | null;
@@ -13398,6 +13443,13 @@ export type RestoreSubscriptionResponse = {
     message: string;
     subscription_id?: string;
     success: boolean;
+};
+
+export type Result = {
+    conversations: number;
+    dry_run: boolean;
+    grammar_patterns: number;
+    skill_profile: string;
 };
 
 export type ResultMetadata = {
@@ -14285,6 +14337,14 @@ export type Sense = {
     translation?: string;
     usage_notes?: string;
     usage_notes_html?: string;
+};
+
+export type Sentence = {
+    index: number;
+    paragraph: number;
+    text: string;
+    tokens: Array<Token>;
+    translation: string;
 };
 
 export type SessionAnswerFormV3 = {
@@ -16688,6 +16748,10 @@ export type SingletonOperatorSwitchLocalization = {
     data: OperatorSwitchLocalization;
 };
 
+export type SingletonOwnTextReadResponse = {
+    data: OwnTextReadResponse;
+};
+
 export type SingletonParagraphEditResult = {
     data: ParagraphEditResult;
 };
@@ -16908,6 +16972,10 @@ export type SingletonReadArticleIds = {
     data: ReadArticleIds;
 };
 
+export type SingletonReadResponse = {
+    data: ReadResponse;
+};
+
 export type SingletonReaderChangeResponse = {
     data: ReaderChangeResponse;
 };
@@ -17074,6 +17142,10 @@ export type SingletonRestoreAccessResponseUserService = {
 
 export type SingletonRestoreSubscriptionResponse = {
     data: RestoreSubscriptionResponse;
+};
+
+export type SingletonResult = {
+    data: Result;
 };
 
 export type SingletonResumeSessionResponse = {
@@ -20256,6 +20328,13 @@ export type TodayWindow = {
     prev_24h: number;
 };
 
+export type Token = {
+    end: number;
+    start: number;
+    text: string;
+    word: boolean;
+};
+
 export type TokenRefitChange = {
     from: string;
     surface: string;
@@ -21306,6 +21385,7 @@ export type UserProfileUserService = {
     id: string;
     intent?: ProfileUserService;
     is_guest: boolean;
+    language_profiles: Array<LanguageProfile>;
     last_active_date?: string;
     learner_stage?: string;
     learner_stage_since?: string;
@@ -39358,7 +39438,7 @@ export type PostApiV3DataQualitySweepData = {
          */
         batch_size?: number;
         /**
-         * When true, sweep detects issues without persisting repairs.
+         * When true (the default), the sweep is read-only: it counts what it finds on the run row and writes no issue rows and repairs nothing.
          */
         dry_run?: boolean;
         /**
@@ -52926,6 +53006,51 @@ export type PostApiV3MeStudyListsStudyListIdItemsResponses = {
 };
 
 export type PostApiV3MeStudyListsStudyListIdItemsResponse = PostApiV3MeStudyListsStudyListIdItemsResponses[keyof PostApiV3MeStudyListsStudyListIdItemsResponses];
+
+export type PostApiV3MeTextsReadData = {
+    body: OwnTextReadRequest;
+    path?: never;
+    query?: never;
+    url: '/api/v3/me/texts/read';
+};
+
+export type PostApiV3MeTextsReadErrors = {
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    400: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    401: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    422: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    429: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    500: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    503: CanonicalError;
+};
+
+export type PostApiV3MeTextsReadError = PostApiV3MeTextsReadErrors[keyof PostApiV3MeTextsReadErrors];
+
+export type PostApiV3MeTextsReadResponses = {
+    /**
+     * Success
+     */
+    200: SingletonOwnTextReadResponse;
+};
+
+export type PostApiV3MeTextsReadResponse = PostApiV3MeTextsReadResponses[keyof PostApiV3MeTextsReadResponses];
 
 export type PostApiV3MeTransferCodeData = {
     body?: never;

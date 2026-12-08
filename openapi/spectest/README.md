@@ -25,7 +25,7 @@ and `/openapi` are exempt by default). `Options.SpecPathPrefix` is for specs emi
 | --- | --- | --- |
 | `parity` | `route-not-in-spec`, `spec-op-without-route` | echo routes and spec operations disagree |
 | `typed-response` | `untyped-success` | a 2xx declares content with no schema (204/205/no-content are fine) |
-| `envelope` | `bare-would-be-wrapped`, `bare-but-canonical-key-optional`, `anyof-without-optional-canonical-key`, `explicit-singleton-over-canonical-key` | declared body disagrees with what `SingletonEnvelopeWrapper` does; only ops on an enveloped group are checked |
+| `envelope` | `bare-would-be-wrapped`, `bare-but-canonical-key-optional`, `anyof-without-optional-canonical-key`, `explicit-singleton-over-canonical-key`, `self-enveloped-not-singleton` | declared body disagrees with what `SingletonEnvelopeWrapper` does; only ops on an enveloped group are checked; a route marked `Route.SelfEnveloped` (handler writes `{"data":...}` itself) must declare an explicit Singleton and is exempt from `explicit-singleton-over-canonical-key` |
 | `error-responses` | `no-error-response` | no 4xx, 5xx or default declared |
 | `nulls-on-wire` | `null-on-wire` | the zero value of a response type, encoded through `jsonx`, has a null where the schema is non-null (nil `[]byte`, `json.RawMessage`, a marshaler that writes null) |
 

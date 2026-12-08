@@ -32,7 +32,7 @@ func Findings(e *echo.Echo, reg *openapi.Registry, o Options) ([]Finding, error)
 	var all []Finding
 	all = append(all, CheckParity(e, s, allow, o.SpecPathPrefix)...)
 	all = append(all, CheckTypedResponses(s)...)
-	all = append(all, CheckEnvelope(s, reg.IsEnveloped)...)
+	all = append(all, CheckEnvelopeSelf(s, reg.IsEnveloped, reg.IsSelfEnveloped)...)
 	all = append(all, CheckErrorResponses(s)...)
 	all = append(all, CheckNulls(reg)...)
 	return sortFindings(all), nil
