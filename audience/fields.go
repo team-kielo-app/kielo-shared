@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"regexp"
+	"strconv"
 	"strings"
 
 	"github.com/google/uuid"
@@ -22,7 +23,7 @@ type fieldDef struct {
 
 var fieldOrder = []string{
 	"account", "platform", "support_language", "learning_language", "signed_up", "last_active", "plus", "plus_ends",
-	"paywall_viewed", "used_feature", "email_marketing", "push_enabled", "campaign", "kielo_team",
+	"paywall_viewed", "used_feature", "email_marketing", "push_enabled", "no_push", "saved_words_due", "campaign", "kielo_team",
 }
 
 var languageCode = regexp.MustCompile(`^[a-z]{2,3}(-[a-z0-9]{2,8})?$`)
@@ -153,6 +154,26 @@ var fieldDefs = map[string]fieldDef{
 			Value: ValueBool,
 		},
 		parse: parsePushEnabled,
+	},
+	"no_push": {
+		spec: FieldSpec{
+			Field: "no_push", Label: "Cannot get push notifications",
+			Help: "Learners with no phone registered for push, or who switched push notifications off: " +
+				"the opposite of \"Can get push notifications\".",
+			Ops:   []OpSpec{{Op: "is", Label: "is"}},
+			Value: ValueBool,
+		},
+		parse: parseNoPush,
+	},
+	"saved_words_due": {
+		spec: FieldSpec{
+			Field: "saved_words_due", Label: "Has saved words to review",
+			Help: "Learners with at least 3 words they saved, in the language they learn now, more than a day ago " +
+				"and not scheduled for later: never practised, or due for review again.",
+			Ops:   []OpSpec{{Op: "is", Label: "is"}},
+			Value: ValueBool,
+		},
+		parse: parseSavedWordsDue,
 	},
 	"kielo_team": {
 		spec: FieldSpec{
@@ -422,15 +443,55 @@ func parseEmailMarketing(f fieldDef, _ string, raw json.RawMessage) (compiled, e
 	}, nil
 }
 
+const pushEnabledSQL = "EXISTS (SELECT 1 FROM users.push_tokens pt WHERE pt.user_id = u.id) " +
+	"AND NOT EXISTS (SELECT 1 FROM users.device_preferences dp WHERE dp.user_id = u.id " +
+	"AND COALESCE(dp.notifications->'push'->>'enabled', dp.notifications->>'enabled') = 'false')"
+
 func parsePushEnabled(f fieldDef, _ string, raw json.RawMessage) (compiled, error) {
 	if err := requireTrue(f, raw); err != nil {
 		return nil, err
 	}
-	return func(*builder) string {
-		return "EXISTS (SELECT 1 FROM users.push_tokens pt WHERE pt.user_id = u.id) " +
-			"AND NOT EXISTS (SELECT 1 FROM users.device_preferences dp WHERE dp.user_id = u.id " +
-			"AND COALESCE(dp.notifications->'push'->>'enabled', dp.notifications->>'enabled') = 'false')"
-	}, nil
+	return func(*builder) string { return pushEnabledSQL }, nil
+}
+
+func parseNoPush(f fieldDef, _ string, raw json.RawMessage) (compiled, error) {
+	if err := requireTrue(f, raw); err != nil {
+		return nil, err
+	}
+	return func(*builder) string { return "NOT (" + pushEnabledSQL + ")" }, nil
+}
+
+// SavedWordsDueMin is how many saved words to review make a learner match saved_words_due; the saved-words
+// reminder push (engine SAVED_ITEM_BACKLOG_MIN_UNPRACTICED) uses the same floor.
+const SavedWordsDueMin = 3
+
+// savedWordsDueSQL is true when, in any language the learner is enrolled in (users.learner_language_levels), at
+// least SavedWordsDueMin of their saved words in that language are waiting: saved over a day ago, not a practice
+// miss, and no schedule in that language's klearn schema puts the next review in the future. A word counts in the
+// language it was saved in (saved_items.learning_language_code; NULL means unknown and never counts). It does not
+// read users.users.learning_language.
+var savedWordsDueSQL = func() string {
+	min := strconv.Itoa(SavedWordsDueMin)
+	parts := make([]string, 0, len(learningLanguageOptions))
+	for _, o := range learningLanguageOptions {
+		parts = append(parts, "(SELECT count(*) FROM (SELECT 1 FROM users.saved_items s WHERE s.user_id = u.id "+
+			"AND s.item_type = 'BaseWord' AND lower(btrim(s.learning_language_code)) = '"+o.Value+"' "+
+			"AND COALESCE(s.saved_context->>'origin', '') <> 'practice_miss' "+
+			"AND s.saved_at <= now() - interval '1 day' "+
+			"AND EXISTS (SELECT 1 FROM users.learner_language_levels e WHERE e.user_id = s.user_id "+
+			"AND e.learning_language_code = '"+o.Value+"') "+
+			"AND NOT EXISTS (SELECT 1 FROM klearn_"+o.Value+".user_item_schedules x WHERE x.user_id = s.user_id "+
+			"AND x.item_id::text = s.item_id AND x.item_type = s.item_type AND x.next_review_at > now()) "+
+			"LIMIT "+min+") w) >= "+min)
+	}
+	return "(" + strings.Join(parts, " OR ") + ")"
+}()
+
+func parseSavedWordsDue(f fieldDef, _ string, raw json.RawMessage) (compiled, error) {
+	if err := requireTrue(f, raw); err != nil {
+		return nil, err
+	}
+	return func(*builder) string { return savedWordsDueSQL }, nil
 }
 
 func parseKieloTeam(f fieldDef, _ string, raw json.RawMessage) (compiled, error) {
