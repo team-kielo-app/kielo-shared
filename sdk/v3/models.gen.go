@@ -1508,7 +1508,7 @@ const (
 
 // Defines values for RoadmapSpeechStreamResultV3Type.
 const (
-	Result RoadmapSpeechStreamResultV3Type = "result"
+	RoadmapSpeechStreamResultV3TypeResult RoadmapSpeechStreamResultV3Type = "result"
 )
 
 // Defines values for RunStatus.
@@ -14969,6 +14969,15 @@ type LanguageOverview struct {
 	SectionErrors map[string]string `json:"section_errors"`
 }
 
+// LanguageProfile defines model for LanguageProfile.
+type LanguageProfile struct {
+	LastActiveAt         *time.Time `json:"last_active_at,omitempty"`
+	LearningLanguageCode string     `json:"learning_language_code"`
+	Level                string     `json:"level"`
+	LevelSource          string     `json:"level_source"`
+	StartedAt            *time.Time `json:"started_at,omitempty"`
+}
+
 // LanguageReadiness defines model for LanguageReadiness.
 type LanguageReadiness struct {
 	Code          string            `json:"code"`
@@ -15165,7 +15174,10 @@ type LearnerLimitOverride struct {
 
 // LearnerMergeResponse defines model for LearnerMergeResponse.
 type LearnerMergeResponse struct {
-	Moved map[string]int `json:"moved"`
+	DryRun   *bool           `json:"dry_run,omitempty"`
+	Kept     *map[string]int `json:"kept,omitempty"`
+	Moved    map[string]int  `json:"moved"`
+	Resolved *map[string]int `json:"resolved,omitempty"`
 }
 
 // LearnerNotification defines model for LearnerNotification.
@@ -17592,6 +17604,36 @@ type OverrideDynamicTranslationRequest struct {
 	TranslatedText string `json:"translated_text"`
 }
 
+// OwnTextReadRequest defines model for OwnTextReadRequest.
+type OwnTextReadRequest struct {
+	Text string `json:"text"`
+}
+
+// OwnTextReadResponse defines model for OwnTextReadResponse.
+type OwnTextReadResponse struct {
+	LearningLanguage string            `json:"learning_language"`
+	ReadsLeftToday   int               `json:"reads_left_today"`
+	Sentences        []OwnTextSentence `json:"sentences"`
+	SupportLanguage  string            `json:"support_language"`
+}
+
+// OwnTextSentence defines model for OwnTextSentence.
+type OwnTextSentence struct {
+	Index       int            `json:"index"`
+	Paragraph   int            `json:"paragraph"`
+	Text        string         `json:"text"`
+	Tokens      []OwnTextToken `json:"tokens"`
+	Translation string         `json:"translation"`
+}
+
+// OwnTextToken defines model for OwnTextToken.
+type OwnTextToken struct {
+	End   int    `json:"end"`
+	Start int    `json:"start"`
+	Text  string `json:"text"`
+	Word  bool   `json:"word"`
+}
+
 // OwnerSummary defines model for OwnerSummary.
 type OwnerSummary struct {
 	Error  *string             `json:"error,omitempty"`
@@ -19333,6 +19375,19 @@ type ReadArticleIDs struct {
 	Reads []ArticleReadTime `json:"reads"`
 }
 
+// ReadRequest defines model for ReadRequest.
+type ReadRequest struct {
+	Text string `json:"text"`
+}
+
+// ReadResponse defines model for ReadResponse.
+type ReadResponse struct {
+	LearningLanguage string     `json:"learning_language"`
+	ReadsLeftToday   int        `json:"reads_left_today"`
+	Sentences        []Sentence `json:"sentences"`
+	SupportLanguage  string     `json:"support_language"`
+}
+
 // ReaderAddRequest defines model for ReaderAddRequest.
 type ReaderAddRequest struct {
 	EntryId  uuid.UUID `json:"entry_id"`
@@ -20386,6 +20441,14 @@ type RestoreSubscriptionResponse struct {
 	Message        string     `json:"message"`
 	SubscriptionId *uuid.UUID `json:"subscription_id,omitempty"`
 	Success        bool       `json:"success"`
+}
+
+// Result defines model for Result.
+type Result struct {
+	Conversations   int    `json:"conversations"`
+	DryRun          bool   `json:"dry_run"`
+	GrammarPatterns int    `json:"grammar_patterns"`
+	SkillProfile    string `json:"skill_profile"`
 }
 
 // ResultMetadata defines model for ResultMetadata.
@@ -21794,6 +21857,15 @@ type Sense struct {
 	Translation    *string    `json:"translation,omitempty"`
 	UsageNotes     *string    `json:"usage_notes,omitempty"`
 	UsageNotesHtml *string    `json:"usage_notes_html,omitempty"`
+}
+
+// Sentence defines model for Sentence.
+type Sentence struct {
+	Index       int     `json:"index"`
+	Paragraph   int     `json:"paragraph"`
+	Text        string  `json:"text"`
+	Tokens      []Token `json:"tokens"`
+	Translation string  `json:"translation"`
 }
 
 // SentenceConstructionExercise defines model for SentenceConstructionExercise.
@@ -25236,6 +25308,11 @@ type SingletonOperatorSwitchLocalization struct {
 	Data OperatorSwitchLocalization `json:"data"`
 }
 
+// SingletonOwnTextReadResponse defines model for SingletonOwnTextReadResponse.
+type SingletonOwnTextReadResponse struct {
+	Data OwnTextReadResponse `json:"data"`
+}
+
 // SingletonParagraphEditResult defines model for SingletonParagraphEditResult.
 type SingletonParagraphEditResult struct {
 	Data ParagraphEditResult `json:"data"`
@@ -25521,6 +25598,11 @@ type SingletonReadArticleIDs struct {
 	Data ReadArticleIDs `json:"data"`
 }
 
+// SingletonReadResponse defines model for SingletonReadResponse.
+type SingletonReadResponse struct {
+	Data ReadResponse `json:"data"`
+}
+
 // SingletonReaderChangeResponse defines model for SingletonReaderChangeResponse.
 type SingletonReaderChangeResponse struct {
 	Data ReaderChangeResponse `json:"data"`
@@ -25734,6 +25816,11 @@ type SingletonRestoreAccessResponseUserService struct {
 // SingletonRestoreSubscriptionResponse defines model for SingletonRestoreSubscriptionResponse.
 type SingletonRestoreSubscriptionResponse struct {
 	Data RestoreSubscriptionResponse `json:"data"`
+}
+
+// SingletonResult defines model for SingletonResult.
+type SingletonResult struct {
+	Data Result `json:"data"`
 }
 
 // SingletonResumeSessionResponse defines model for SingletonResumeSessionResponse.
@@ -30460,6 +30547,14 @@ type TodayWords struct {
 	Words []TodayWord `json:"words"`
 }
 
+// Token defines model for Token.
+type Token struct {
+	End   int    `json:"end"`
+	Start int    `json:"start"`
+	Text  string `json:"text"`
+	Word  bool   `json:"word"`
+}
+
 // TokenRefitChange defines model for TokenRefitChange.
 type TokenRefitChange struct {
 	From    string `json:"from"`
@@ -31942,6 +32037,7 @@ type UserProfileUserService struct {
 	Id                        uuid.UUID           `json:"id"`
 	Intent                    *ProfileUserService `json:"intent,omitempty"`
 	IsGuest                   bool                `json:"is_guest"`
+	LanguageProfiles          []LanguageProfile   `json:"language_profiles"`
 	LastActiveDate            *time.Time          `json:"last_active_date,omitempty"`
 	LearnerStage              *string             `json:"learner_stage,omitempty"`
 	LearnerStageSince         *time.Time          `json:"learner_stage_since,omitempty"`
@@ -34003,7 +34099,7 @@ type PostApiV3DataQualitySweepParams struct {
 	// BatchSize Optional per-batch row cap.
 	BatchSize *int `form:"batch_size,omitempty" json:"batch_size,omitempty"`
 
-	// DryRun When true, sweep detects issues without persisting repairs.
+	// DryRun When true (the default), the sweep is read-only: it counts what it finds on the run row and writes no issue rows and repairs nothing.
 	DryRun *bool `form:"dry_run,omitempty" json:"dry_run,omitempty"`
 
 	// AutoRepair When true, the kickoff message asks the checker to attempt repair on detection.
@@ -36450,6 +36546,12 @@ type GetInternalContentBridgeSurfacesSurfaceTypeSurfaceIdItemsParams struct {
 	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
 }
 
+// PostInternalConvoUsersUserIdMergeFromFromUserIdParams defines parameters for PostInternalConvoUsersUserIdMergeFromFromUserId.
+type PostInternalConvoUsersUserIdMergeFromFromUserIdParams struct {
+	// DryRun Count what would move without writing
+	DryRun *bool `form:"dry_run,omitempty" json:"dry_run,omitempty"`
+}
+
 // GetDataQualityIssuesInternalDataQualityIssuesGetParams defines parameters for GetDataQualityIssuesInternalDataQualityIssuesGet.
 type GetDataQualityIssuesInternalDataQualityIssuesGetParams struct {
 	// Domain Filter by domain. Trailing '.*' enables prefix match (e.g. 'dictionary.*').
@@ -36498,7 +36600,7 @@ type StartDataQualitySweepInternalDataQualitySweepPostParams struct {
 	LanguageCode *string `form:"language_code,omitempty" json:"language_code,omitempty"`
 	BatchSize    *int    `form:"batch_size,omitempty" json:"batch_size,omitempty"`
 
-	// DryRun If true, persist detected issues but do NOT call .repair().
+	// DryRun If true, the sweep is read-only: it counts what it finds on the run row and writes no issue rows and calls no .repair().
 	DryRun *bool `form:"dry_run,omitempty" json:"dry_run,omitempty"`
 
 	// AutoRepair If true (and dry_run=false), .repair() runs immediately after persisting each issue. If false, issues are recorded only and repair is left to explicit admin action via /issues/{id}/repair.
@@ -36640,6 +36742,12 @@ type EvictRetiredExerciseCacheInternalKlearnExercisesCacheEvictRetiredPostParams
 type GetInternalKlearnGrammarConceptsGrammarConceptIdExampleSentencesParams struct {
 	// Limit Legacy offset-pagination limit. Prefer page_size on new routes.
 	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
+}
+
+// MergeLearnerInternalKlearnUsersIntoUserIdMergeFromFromUserIdPostParams defines parameters for MergeLearnerInternalKlearnUsersIntoUserIdMergeFromFromUserIdPost.
+type MergeLearnerInternalKlearnUsersIntoUserIdMergeFromFromUserIdPostParams struct {
+	// DryRun Run the merge, report per-table counts, roll it back
+	DryRun *bool `form:"dry_run,omitempty" json:"dry_run,omitempty"`
 }
 
 // GetAllActiveLearningItemsInternalKlearnUsersUserIdAllActiveLearningItemsGetParams defines parameters for GetAllActiveLearningItemsInternalKlearnUsersUserIdAllActiveLearningItemsGet.
@@ -38261,6 +38369,9 @@ type DeleteApiV3MeStudyListsStudyListIdItemsJSONRequestBody = RemoveFromStudyLis
 
 // PostApiV3MeStudyListsStudyListIdItemsJSONRequestBody defines body for PostApiV3MeStudyListsStudyListIdItems for application/json ContentType.
 type PostApiV3MeStudyListsStudyListIdItemsJSONRequestBody = AddToStudyListRequestV3
+
+// PostApiV3MeTextsReadJSONRequestBody defines body for PostApiV3MeTextsRead for application/json ContentType.
+type PostApiV3MeTextsReadJSONRequestBody = OwnTextReadRequest
 
 // PostApiV3MeWritingCheckJSONRequestBody defines body for PostApiV3MeWritingCheck for application/json ContentType.
 type PostApiV3MeWritingCheckJSONRequestBody = WritingCheckRequest
