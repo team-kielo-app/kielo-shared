@@ -465,19 +465,26 @@ func parseNoPush(f fieldDef, _ string, raw json.RawMessage) (compiled, error) {
 // reminder push (engine SAVED_ITEM_BACKLOG_MIN_UNPRACTICED) uses the same floor.
 const SavedWordsDueMin = 3
 
-// savedWordsDueSQL counts a saved word as waiting when no schedule in a learning language's klearn schema puts its
-// next review in the future.
+// savedWordsDueSQL is true when, in any language the learner is enrolled in (users.learner_language_levels), at
+// least SavedWordsDueMin of their saved words in that language are waiting: saved over a day ago, not a practice
+// miss, and no schedule in that language's klearn schema puts the next review in the future. A word counts in the
+// language it was saved in (saved_items.learning_language_code; NULL means unknown and never counts). It does not
+// read users.users.learning_language.
 var savedWordsDueSQL = func() string {
-	var notLater strings.Builder
+	min := strconv.Itoa(SavedWordsDueMin)
+	parts := make([]string, 0, len(learningLanguageOptions))
 	for _, o := range learningLanguageOptions {
-		notLater.WriteString(" AND NOT EXISTS (SELECT 1 FROM klearn_" + o.Value + ".user_item_schedules x " +
-			"WHERE x.user_id = s.user_id AND x.item_id::text = s.item_id AND x.item_type = s.item_type AND x.next_review_at > now())")
+		parts = append(parts, "(SELECT count(*) FROM (SELECT 1 FROM users.saved_items s WHERE s.user_id = u.id "+
+			"AND s.item_type = 'BaseWord' AND lower(btrim(s.learning_language_code)) = '"+o.Value+"' "+
+			"AND COALESCE(s.saved_context->>'origin', '') <> 'practice_miss' "+
+			"AND s.saved_at <= now() - interval '1 day' "+
+			"AND EXISTS (SELECT 1 FROM users.learner_language_levels e WHERE e.user_id = s.user_id "+
+			"AND e.learning_language_code = '"+o.Value+"') "+
+			"AND NOT EXISTS (SELECT 1 FROM klearn_"+o.Value+".user_item_schedules x WHERE x.user_id = s.user_id "+
+			"AND x.item_id::text = s.item_id AND x.item_type = s.item_type AND x.next_review_at > now()) "+
+			"LIMIT "+min+") w) >= "+min)
 	}
-	return "(SELECT count(*) FROM (SELECT 1 FROM users.saved_items s WHERE s.user_id = u.id AND s.item_type = 'BaseWord' " +
-		"AND COALESCE(s.saved_context->>'origin', '') <> 'practice_miss' " +
-		"AND lower(btrim(COALESCE(s.learning_language_code, u.learning_language))) = lower(btrim(u.learning_language)) " +
-		"AND s.saved_at <= now() - interval '1 day'" + notLater.String() +
-		" LIMIT " + strconv.Itoa(SavedWordsDueMin) + ") w) >= " + strconv.Itoa(SavedWordsDueMin)
+	return "(" + strings.Join(parts, " OR ") + ")"
 }()
 
 func parseSavedWordsDue(f fieldDef, _ string, raw json.RawMessage) (compiled, error) {

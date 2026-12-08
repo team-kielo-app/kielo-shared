@@ -223,15 +223,21 @@ func TestMembers_GoldenSQLPerCondition(t *testing.T) {
 		},
 		{
 			"saved_words_due", cond("saved_words_due", "is", `true`),
-			"(SELECT count(*) FROM (SELECT 1 FROM users.saved_items s WHERE s.user_id = u.id AND s.item_type = 'BaseWord' " +
-				"AND COALESCE(s.saved_context->>'origin', '') <> 'practice_miss' " +
-				"AND lower(btrim(COALESCE(s.learning_language_code, u.learning_language))) = lower(btrim(u.learning_language)) " +
-				"AND s.saved_at <= now() - interval '1 day'" +
-				" AND NOT EXISTS (SELECT 1 FROM klearn_fi.user_item_schedules x WHERE x.user_id = s.user_id " +
-				"AND x.item_id::text = s.item_id AND x.item_type = s.item_type AND x.next_review_at > now())" +
-				" AND NOT EXISTS (SELECT 1 FROM klearn_sv.user_item_schedules x WHERE x.user_id = s.user_id " +
-				"AND x.item_id::text = s.item_id AND x.item_type = s.item_type AND x.next_review_at > now())" +
-				" LIMIT 3) w) >= 3",
+			"(" +
+				"(SELECT count(*) FROM (SELECT 1 FROM users.saved_items s WHERE s.user_id = u.id AND s.item_type = 'BaseWord' " +
+				"AND lower(btrim(s.learning_language_code)) = 'fi' AND COALESCE(s.saved_context->>'origin', '') <> 'practice_miss' " +
+				"AND s.saved_at <= now() - interval '1 day' " +
+				"AND EXISTS (SELECT 1 FROM users.learner_language_levels e WHERE e.user_id = s.user_id AND e.learning_language_code = 'fi') " +
+				"AND NOT EXISTS (SELECT 1 FROM klearn_fi.user_item_schedules x WHERE x.user_id = s.user_id " +
+				"AND x.item_id::text = s.item_id AND x.item_type = s.item_type AND x.next_review_at > now()) " +
+				"LIMIT 3) w) >= 3 OR " +
+				"(SELECT count(*) FROM (SELECT 1 FROM users.saved_items s WHERE s.user_id = u.id AND s.item_type = 'BaseWord' " +
+				"AND lower(btrim(s.learning_language_code)) = 'sv' AND COALESCE(s.saved_context->>'origin', '') <> 'practice_miss' " +
+				"AND s.saved_at <= now() - interval '1 day' " +
+				"AND EXISTS (SELECT 1 FROM users.learner_language_levels e WHERE e.user_id = s.user_id AND e.learning_language_code = 'sv') " +
+				"AND NOT EXISTS (SELECT 1 FROM klearn_sv.user_item_schedules x WHERE x.user_id = s.user_id " +
+				"AND x.item_id::text = s.item_id AND x.item_type = s.item_type AND x.next_review_at > now()) " +
+				"LIMIT 3) w) >= 3)",
 			nil,
 		},
 		{
@@ -475,5 +481,16 @@ func TestNoPushAndSavedWordsDueTakeOnlyYes(t *testing.T) {
 	for _, field := range []string{"no_push", "saved_words_due"} {
 		assert.Error(t, def(cond(field, "is", `false`)).Validate(), field)
 		assert.NoError(t, def(cond(field, "is", `true`)).Validate(), field)
+	}
+}
+
+func TestSavedWordsDueIgnoresTheLearningLanguagePointer(t *testing.T) {
+	m, err := def(cond("saved_words_due", "is", `true`)).Members(1)
+	require.NoError(t, err)
+	assert.NotContains(t, m.SQL, "learning_language,")
+	assert.NotContains(t, m.SQL, "u.learning_language")
+	for _, code := range []string{"fi", "sv"} {
+		assert.Contains(t, m.SQL, "klearn_"+code+".user_item_schedules")
+		assert.Contains(t, m.SQL, "e.learning_language_code = '"+code+"'")
 	}
 }
