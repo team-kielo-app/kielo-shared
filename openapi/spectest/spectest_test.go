@@ -112,6 +112,33 @@ func TestEnvelopeExplicitSingletonOverCanonicalKey(t *testing.T) {
 	assert.Equal(t, []string{"envelope|GET /self/page|explicit-singleton-over-canonical-key"}, kinds(fs))
 }
 
+func TestEnvelopeSelfEnveloped(t *testing.T) {
+	e, reg := newApp(t)
+	g := e.Group("/self")
+	envelope.Mark(g)
+	w := openapi.NewWrapper(reg, g, "/self")
+	w.GET("/page", noop, openapi.Route{Response: pagination.Singleton[pageBody]{}, SelfEnveloped: true})
+	w.GET("/plain", noop, openapi.Route{Response: pagination.Singleton[okBody]{}, SelfEnveloped: true})
+	w.GET("/bare", noop, openapi.Route{Response: okBody{}, SelfEnveloped: true})
+	fs, err := Findings(e, reg, Options{})
+	require.NoError(t, err)
+	assert.Equal(t, []string{"envelope|GET /self/bare|self-enveloped-not-singleton"}, kinds(fs))
+}
+
+func TestSelfEnvelopedLeavesSpecUnchanged(t *testing.T) {
+	spec := func(self bool) string {
+		e, reg := newApp(t)
+		g := e.Group("/self")
+		envelope.Mark(g)
+		w := openapi.NewWrapper(reg, g, "/self")
+		w.GET("/page", noop, openapi.Route{Response: pagination.Singleton[pageBody]{}, SelfEnveloped: self})
+		raw, err := reg.MarshalJSON()
+		require.NoError(t, err)
+		return string(raw)
+	}
+	assert.Equal(t, spec(false), spec(true))
+}
+
 func TestEnvelopeRuleOnHandWrittenSpecs(t *testing.T) {
 	spec := func(schema string) *Spec {
 		s, err := ParseSpec([]byte(fmt.Sprintf(`{"paths":{"/x":{"get":{"responses":{"200":{"content":{"application/json":{"schema":%s}}},"400":{}}}}},

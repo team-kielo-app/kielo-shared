@@ -95,6 +95,7 @@ type routeEntry struct {
 	errorCodes      []int // additional non-2xx HTTP codes documented
 	errorBodies     map[int]any
 	enveloped       bool // registered on a group behind SingletonEnvelopeWrapper
+	selfEnveloped   bool // handler wraps its own body in {"data": ...}; Response is the explicit Singleton
 }
 
 type paramSpec struct {
@@ -217,6 +218,15 @@ type Route struct {
 	// client-to-server frames in Description. Ignored when Response, Binary
 	// or Untyped is set.
 	WebSocketMessages any
+
+	// SelfEnveloped marks a route behind SingletonEnvelopeWrapper whose handler
+	// writes the {"data": ...} envelope itself, with Response declared as
+	// pagination.Singleton[T]{}. The wrapper leaves such a body alone because it
+	// already has a top-level data key, so the spec documents Response as
+	// declared. spectest accepts an explicit Singleton over a body with an
+	// always-present data/items/error key on these routes (and only these), and
+	// reports a self-enveloped route whose Response is not a Singleton.
+	SelfEnveloped bool
 
 	// SuccessStatus overrides the default success code inferred from the
 	// response shape (200 with a body, 204 without one).
@@ -358,6 +368,7 @@ func newRouteEntry(method, path string, route Route) routeEntry {
 		alsoSuccess:     route.AlsoSuccessStatuses,
 		errorCodes:      route.ErrorCodes,
 		errorBodies:     route.ErrorResponses,
+		selfEnveloped:   route.SelfEnveloped,
 	}
 }
 
@@ -632,7 +643,7 @@ func (r *Registry) addErrorResponses(resp map[string]any, rt routeEntry) {
 // successSchema renders a 2xx body schema, applying the singleton envelope
 // rewrite when the route sits behind SingletonEnvelopeWrapper.
 func (rt routeEntry) successSchema(body any, r *Registry) map[string]any {
-	if rt.enveloped {
+	if rt.enveloped && !rt.selfEnveloped {
 		return envelopedResponseSchema(body, r)
 	}
 	return responseSchema(body, r)
