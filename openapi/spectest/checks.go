@@ -199,6 +199,16 @@ func (s *Spec) classify(sc schema) (kind bodyKind, body schema) {
 // always-present canonical key is reported as "explicit-singleton-over-canonical-key":
 // legitimate when the handler wraps itself, so baseline it with that reason.
 func CheckEnvelope(s *Spec, enveloped func(method, path string) bool) []Finding {
+	return CheckEnvelopeSelf(s, enveloped, nil)
+}
+
+// CheckEnvelopeSelf is CheckEnvelope for specs whose routes may opt out of the
+// wrapper rule with Route.SelfEnveloped: selfEnveloped reports those routes. On
+// one, an explicit Singleton[T] is the documented contract and is accepted even
+// over a body with an always-present data/items/error key; any other declared
+// shape is reported as "self-enveloped-not-singleton". A nil selfEnveloped
+// behaves like CheckEnvelope.
+func CheckEnvelopeSelf(s *Spec, enveloped, selfEnveloped func(method, path string) bool) []Finding {
 	var out []Finding
 	for _, op := range s.Ops {
 		if !enveloped(op.Method, op.Path) {
@@ -209,7 +219,8 @@ func CheckEnvelope(s *Spec, enveloped func(method, path string) bool) []Finding 
 			if len(declared) == 0 {
 				continue
 			}
-			if f, bad := s.envelopeFinding(op, code, declared); bad {
+			own := selfEnveloped != nil && selfEnveloped(op.Method, op.Path)
+			if f, bad := s.envelopeFinding(op, code, declared, own); bad {
 				out = append(out, f)
 				break
 			}
@@ -218,10 +229,17 @@ func CheckEnvelope(s *Spec, enveloped func(method, path string) bool) []Finding 
 	return sortFindings(out)
 }
 
-func (s *Spec) envelopeFinding(op Op, code string, declared schema) (Finding, bool) {
+func (s *Spec) envelopeFinding(op Op, code string, declared schema, selfEnveloped bool) (Finding, bool) {
 	kind, body := s.classify(declared)
 	if body == nil {
 		return Finding{}, false
+	}
+	if selfEnveloped {
+		if kind == bodySingleton {
+			return Finding{}, false
+		}
+		return Finding{NameEnvelope, op.Key(), "self-enveloped-not-singleton",
+			code + ": route is marked SelfEnveloped but its declared success schema is not an explicit Singleton[T]"}, true
 	}
 	has, always := keyState(body)
 	mk := func(k, detail string) (Finding, bool) {

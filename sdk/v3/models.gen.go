@@ -203,6 +203,43 @@ const (
 	ConceptHubResponseKielolearnEngineEnrichmentStatusNone      ConceptHubResponseKielolearnEngineEnrichmentStatus = "none"
 )
 
+// Defines values for ConceptHubStatusResponseEnrichmentJobStatus.
+const (
+	ConceptHubStatusResponseEnrichmentJobStatusFailed       ConceptHubStatusResponseEnrichmentJobStatus = "failed"
+	ConceptHubStatusResponseEnrichmentJobStatusLessThannil  ConceptHubStatusResponseEnrichmentJobStatus = "<nil>"
+	ConceptHubStatusResponseEnrichmentJobStatusPreviewReady ConceptHubStatusResponseEnrichmentJobStatus = "preview_ready"
+	ConceptHubStatusResponseEnrichmentJobStatusPublished    ConceptHubStatusResponseEnrichmentJobStatus = "published"
+	ConceptHubStatusResponseEnrichmentJobStatusPublishing   ConceptHubStatusResponseEnrichmentJobStatus = "publishing"
+	ConceptHubStatusResponseEnrichmentJobStatusQueued       ConceptHubStatusResponseEnrichmentJobStatus = "queued"
+	ConceptHubStatusResponseEnrichmentJobStatusRunning      ConceptHubStatusResponseEnrichmentJobStatus = "running"
+)
+
+// Defines values for ConceptHubStatusResponseEnrichmentStatus.
+const (
+	ConceptHubStatusResponseEnrichmentStatusEnriched    ConceptHubStatusResponseEnrichmentStatus = "enriched"
+	ConceptHubStatusResponseEnrichmentStatusEnriching   ConceptHubStatusResponseEnrichmentStatus = "enriching"
+	ConceptHubStatusResponseEnrichmentStatusFailed      ConceptHubStatusResponseEnrichmentStatus = "failed"
+	ConceptHubStatusResponseEnrichmentStatusLessThannil ConceptHubStatusResponseEnrichmentStatus = "<nil>"
+	ConceptHubStatusResponseEnrichmentStatusNone        ConceptHubStatusResponseEnrichmentStatus = "none"
+)
+
+// Defines values for ConceptHubStatusResponseJobStatus.
+const (
+	ConceptHubStatusResponseJobStatusFailed       ConceptHubStatusResponseJobStatus = "failed"
+	ConceptHubStatusResponseJobStatusLessThannil  ConceptHubStatusResponseJobStatus = "<nil>"
+	ConceptHubStatusResponseJobStatusPreviewReady ConceptHubStatusResponseJobStatus = "preview_ready"
+	ConceptHubStatusResponseJobStatusPublished    ConceptHubStatusResponseJobStatus = "published"
+	ConceptHubStatusResponseJobStatusPublishing   ConceptHubStatusResponseJobStatus = "publishing"
+	ConceptHubStatusResponseJobStatusQueued       ConceptHubStatusResponseJobStatus = "queued"
+	ConceptHubStatusResponseJobStatusRunning      ConceptHubStatusResponseJobStatus = "running"
+)
+
+// Defines values for ConceptHubStatusResponseStatus.
+const (
+	ConceptHubStatusResponseStatusGenerating ConceptHubStatusResponseStatus = "generating"
+	ConceptHubStatusResponseStatusPublished  ConceptHubStatusResponseStatus = "published"
+)
+
 // Defines values for ConceptHubStatusV3EnrichmentJobStatus.
 const (
 	ConceptHubStatusV3EnrichmentJobStatusFailed       ConceptHubStatusV3EnrichmentJobStatus = "failed"
@@ -2367,6 +2404,7 @@ const (
 // Defines values for TopicListStatusResponseJobStatus.
 const (
 	TopicListStatusResponseJobStatusFailed       TopicListStatusResponseJobStatus = "failed"
+	TopicListStatusResponseJobStatusLessThannil  TopicListStatusResponseJobStatus = "<nil>"
 	TopicListStatusResponseJobStatusPreviewReady TopicListStatusResponseJobStatus = "preview_ready"
 	TopicListStatusResponseJobStatusPublished    TopicListStatusResponseJobStatus = "published"
 	TopicListStatusResponseJobStatusPublishing   TopicListStatusResponseJobStatus = "publishing"
@@ -2381,22 +2419,39 @@ const (
 	TopicListStatusResponseStatusGenerating   TopicListStatusResponseStatus = "generating"
 )
 
+// Defines values for TopicListStatusResponseKielolearnEngineJobStatus.
+const (
+	TopicListStatusResponseKielolearnEngineJobStatusFailed       TopicListStatusResponseKielolearnEngineJobStatus = "failed"
+	TopicListStatusResponseKielolearnEngineJobStatusPreviewReady TopicListStatusResponseKielolearnEngineJobStatus = "preview_ready"
+	TopicListStatusResponseKielolearnEngineJobStatusPublished    TopicListStatusResponseKielolearnEngineJobStatus = "published"
+	TopicListStatusResponseKielolearnEngineJobStatusPublishing   TopicListStatusResponseKielolearnEngineJobStatus = "publishing"
+	TopicListStatusResponseKielolearnEngineJobStatusQueued       TopicListStatusResponseKielolearnEngineJobStatus = "queued"
+	TopicListStatusResponseKielolearnEngineJobStatusRunning      TopicListStatusResponseKielolearnEngineJobStatus = "running"
+)
+
+// Defines values for TopicListStatusResponseKielolearnEngineStatus.
+const (
+	TopicListStatusResponseKielolearnEngineStatusDraftPending TopicListStatusResponseKielolearnEngineStatus = "draft_pending"
+	TopicListStatusResponseKielolearnEngineStatusFound        TopicListStatusResponseKielolearnEngineStatus = "found"
+	TopicListStatusResponseKielolearnEngineStatusGenerating   TopicListStatusResponseKielolearnEngineStatus = "generating"
+)
+
 // Defines values for TopicListStatusV3JobStatus.
 const (
-	Failed       TopicListStatusV3JobStatus = "failed"
-	LessThannil  TopicListStatusV3JobStatus = "<nil>"
-	PreviewReady TopicListStatusV3JobStatus = "preview_ready"
-	Published    TopicListStatusV3JobStatus = "published"
-	Publishing   TopicListStatusV3JobStatus = "publishing"
-	Queued       TopicListStatusV3JobStatus = "queued"
-	Running      TopicListStatusV3JobStatus = "running"
+	TopicListStatusV3JobStatusFailed       TopicListStatusV3JobStatus = "failed"
+	TopicListStatusV3JobStatusLessThannil  TopicListStatusV3JobStatus = "<nil>"
+	TopicListStatusV3JobStatusPreviewReady TopicListStatusV3JobStatus = "preview_ready"
+	TopicListStatusV3JobStatusPublished    TopicListStatusV3JobStatus = "published"
+	TopicListStatusV3JobStatusPublishing   TopicListStatusV3JobStatus = "publishing"
+	TopicListStatusV3JobStatusQueued       TopicListStatusV3JobStatus = "queued"
+	TopicListStatusV3JobStatusRunning      TopicListStatusV3JobStatus = "running"
 )
 
 // Defines values for TopicListStatusV3Status.
 const (
-	TopicListStatusV3StatusDraftPending TopicListStatusV3Status = "draft_pending"
-	TopicListStatusV3StatusFound        TopicListStatusV3Status = "found"
-	TopicListStatusV3StatusGenerating   TopicListStatusV3Status = "generating"
+	DraftPending TopicListStatusV3Status = "draft_pending"
+	Found        TopicListStatusV3Status = "found"
+	Generating   TopicListStatusV3Status = "generating"
 )
 
 // Defines values for TrackRoadmapChapterStatus.
@@ -3164,6 +3219,47 @@ type AdminInboxDigest struct {
 	OpenCount   int       `json:"open_count"`
 	Subject     string    `json:"subject"`
 	Text        string    `json:"text"`
+}
+
+// AdminSessionRefreshRequest defines model for AdminSessionRefreshRequest.
+type AdminSessionRefreshRequest struct {
+	PushToken    *string `json:"push_token,omitempty"`
+	RefreshToken *string `json:"refresh_token,omitempty"`
+}
+
+// AdminSessionTokens defines model for AdminSessionTokens.
+type AdminSessionTokens struct {
+	AccessToken  string    `json:"access_token"`
+	ExpiresIn    int       `json:"expires_in"`
+	RefreshToken *string   `json:"refresh_token,omitempty"`
+	TokenType    string    `json:"token_type"`
+	UserId       uuid.UUID `json:"user_id"`
+}
+
+// AdminSignInEmailRequest defines model for AdminSignInEmailRequest.
+type AdminSignInEmailRequest struct {
+	Email    string `json:"email"`
+	Password string `json:"password"`
+}
+
+// AdminSignInGitHubConfig defines model for AdminSignInGitHubConfig.
+type AdminSignInGitHubConfig struct {
+	ClientId    string `json:"client_id"`
+	RedirectUri string `json:"redirect_uri"`
+}
+
+// AdminSignInGitHubRequest defines model for AdminSignInGitHubRequest.
+type AdminSignInGitHubRequest struct {
+	Code         string `json:"code"`
+	CodeVerifier string `json:"code_verifier"`
+}
+
+// AdminSignInSocialRequest defines model for AdminSignInSocialRequest.
+type AdminSignInSocialRequest struct {
+	AccessToken string  `json:"access_token"`
+	Name        *string `json:"name,omitempty"`
+	Nonce       *string `json:"nonce,omitempty"`
+	Provider    string  `json:"provider"`
 }
 
 // AdoptSkip defines model for AdoptSkip.
@@ -4580,6 +4676,12 @@ type BaseWordDetailV3 struct {
 	Term                  *string                 `json:"term,omitempty"`
 	UpdatedAt             time.Time               `json:"updated_at"`
 	UserStatus            *string                 `json:"user_status,omitempty"`
+}
+
+// BaseWordEmbeddingsBatchResponse defines model for BaseWordEmbeddingsBatchResponse.
+type BaseWordEmbeddingsBatchResponse struct {
+	Missing []string `json:"missing"`
+	Updated int      `json:"updated"`
 }
 
 // BaseWordExample defines model for BaseWordExample.
@@ -6938,11 +7040,11 @@ type ConceptHubGenerationJobV3Status string
 
 // ConceptHubPreview defines model for ConceptHubPreview.
 type ConceptHubPreview struct {
-	CoreContent        *ConceptHubPreviewCoreContent `json:"core_content,omitempty"`
-	Description        *string                       `json:"description,omitempty"`
-	FollowUpActivities *ConceptHubPreviewFollowUp    `json:"follow_up_activities,omitempty"`
+	CoreContent        *ConceptHubPreviewCoreContent `json:"core_content"`
+	Description        *string                       `json:"description"`
+	FollowUpActivities *ConceptHubPreviewFollowUp    `json:"follow_up_activities"`
 	GrammarConceptId   string                        `json:"grammar_concept_id"`
-	Title              *string                       `json:"title,omitempty"`
+	Title              *string                       `json:"title"`
 }
 
 // ConceptHubPreviewArticle defines model for ConceptHubPreviewArticle.
@@ -6952,7 +7054,7 @@ type ConceptHubPreviewArticle struct {
 	DifficultyScore             float32 `json:"difficulty_score"`
 	EstimatedReadingTimeMinutes int     `json:"estimated_reading_time_minutes"`
 	SimplificationLevel         string  `json:"simplification_level"`
-	ThumbnailMediaId            *string `json:"thumbnail_media_id,omitempty"`
+	ThumbnailMediaId            *string `json:"thumbnail_media_id"`
 	Title                       string  `json:"title"`
 }
 
@@ -6980,7 +7082,7 @@ type ConceptHubPreviewExerciseDeck struct {
 	DeckId         string  `json:"deck_id"`
 	Difficulty     int     `json:"difficulty"`
 	ExerciseCount  int     `json:"exercise_count"`
-	ThemeThumbnail *string `json:"theme_thumbnail,omitempty"`
+	ThemeThumbnail *string `json:"theme_thumbnail"`
 	Title          string  `json:"title"`
 }
 
@@ -7017,9 +7119,9 @@ type ConceptHubPreviewRelatedConcept struct {
 
 // ConceptHubPreviewSentenceExample defines model for ConceptHubPreviewSentenceExample.
 type ConceptHubPreviewSentenceExample struct {
-	ArticleTitle *string `json:"article_title,omitempty"`
-	Text         *string `json:"text,omitempty"`
-	Translation  *string `json:"translation,omitempty"`
+	ArticleTitle *string `json:"article_title"`
+	Text         *string `json:"text"`
+	Translation  *string `json:"translation"`
 }
 
 // ConceptHubPreviewSetting defines model for ConceptHubPreviewSetting.
@@ -7085,6 +7187,33 @@ type ConceptHubSentenceExampleKielolearnEngine struct {
 	Text         *string `json:"text"`
 	Translation  *string `json:"translation"`
 }
+
+// ConceptHubStatusResponse defines model for ConceptHubStatusResponse.
+type ConceptHubStatusResponse struct {
+	ConceptId           string                                       `json:"concept_id"`
+	EnrichmentJobId     *string                                      `json:"enrichment_job_id"`
+	EnrichmentJobStatus *ConceptHubStatusResponseEnrichmentJobStatus `json:"enrichment_job_status"`
+	EnrichmentStage     *string                                      `json:"enrichment_stage"`
+	EnrichmentStatus    *ConceptHubStatusResponseEnrichmentStatus    `json:"enrichment_status"`
+	JobId               *string                                      `json:"job_id"`
+	JobStatus           *ConceptHubStatusResponseJobStatus           `json:"job_status"`
+	Message             string                                       `json:"message"`
+	Preview             *ConceptHubPreview                           `json:"preview"`
+	Stage               *string                                      `json:"stage"`
+	Status              ConceptHubStatusResponseStatus               `json:"status"`
+}
+
+// ConceptHubStatusResponseEnrichmentJobStatus defines model for ConceptHubStatusResponse.EnrichmentJobStatus.
+type ConceptHubStatusResponseEnrichmentJobStatus string
+
+// ConceptHubStatusResponseEnrichmentStatus defines model for ConceptHubStatusResponse.EnrichmentStatus.
+type ConceptHubStatusResponseEnrichmentStatus string
+
+// ConceptHubStatusResponseJobStatus defines model for ConceptHubStatusResponse.JobStatus.
+type ConceptHubStatusResponseJobStatus string
+
+// ConceptHubStatusResponseStatus defines model for ConceptHubStatusResponse.Status.
+type ConceptHubStatusResponseStatus string
 
 // ConceptHubStatusV3 defines model for ConceptHubStatusV3.
 type ConceptHubStatusV3 struct {
@@ -9772,6 +9901,11 @@ type DictionarySense struct {
 	UsageNotesHtml *string                            `json:"usage_notes_html,omitempty"`
 }
 
+// DictionarySensesUpsertResponse defines model for DictionarySensesUpsertResponse.
+type DictionarySensesUpsertResponse struct {
+	Updated int `json:"updated"`
+}
+
 // DictionarySpokenForm defines model for DictionarySpokenForm.
 type DictionarySpokenForm struct {
 	Form     string `json:"form"`
@@ -12023,10 +12157,10 @@ type GeneratedPromoCodes struct {
 // GenerationPreviewItem defines model for GenerationPreviewItem.
 type GenerationPreviewItem struct {
 	BaseWordId           string   `json:"base_word_id"`
-	Meaning              *string  `json:"meaning,omitempty"`
+	Meaning              *string  `json:"meaning"`
 	Position             int      `json:"position"`
-	SimilarityToCentroid *float32 `json:"similarity_to_centroid,omitempty"`
-	Term                 *string  `json:"term,omitempty"`
+	SimilarityToCentroid *float32 `json:"similarity_to_centroid"`
+	Term                 *string  `json:"term"`
 }
 
 // GeneratorQuality defines model for GeneratorQuality.
@@ -12941,6 +13075,23 @@ type IngestedURLsRequest struct {
 // IngestedURLsResponse defines model for IngestedURLsResponse.
 type IngestedURLsResponse struct {
 	IngestedUrls []string `json:"ingested_urls"`
+}
+
+// InstallHandoffResponse defines model for InstallHandoffResponse.
+type InstallHandoffResponse struct {
+	ExpiresAt string `json:"expires_at"`
+	Token     string `json:"token"`
+}
+
+// InstallHandoffResponseAuthService defines model for InstallHandoffResponseAuthService.
+type InstallHandoffResponseAuthService struct {
+	ExpiresAt time.Time `json:"expires_at"`
+	Token     string    `json:"token"`
+}
+
+// InstallHandoffTokenRequest defines model for InstallHandoffTokenRequest.
+type InstallHandoffTokenRequest struct {
+	Token string `json:"token"`
 }
 
 // InternalMergeGuestRequest defines model for InternalMergeGuestRequest.
@@ -22573,6 +22724,11 @@ type SetUserOverrideResponse struct {
 	UserId     string `json:"user_id"`
 }
 
+// SignInLinkCreateRequest defines model for SignInLinkCreateRequest.
+type SignInLinkCreateRequest struct {
+	Purpose *string `json:"purpose,omitempty"`
+}
+
 // SignInLinkPreview defines model for SignInLinkPreview.
 type SignInLinkPreview struct {
 	EmailHint string  `json:"email_hint"`
@@ -22750,6 +22906,16 @@ type SingletonAdminDigestTestResult struct {
 // SingletonAdminInboxDigest defines model for SingletonAdminInboxDigest.
 type SingletonAdminInboxDigest struct {
 	Data AdminInboxDigest `json:"data"`
+}
+
+// SingletonAdminSessionTokens defines model for SingletonAdminSessionTokens.
+type SingletonAdminSessionTokens struct {
+	Data AdminSessionTokens `json:"data"`
+}
+
+// SingletonAdminSignInGitHubConfig defines model for SingletonAdminSignInGitHubConfig.
+type SingletonAdminSignInGitHubConfig struct {
+	Data AdminSignInGitHubConfig `json:"data"`
 }
 
 // SingletonAgentBriefList defines model for SingletonAgentBriefList.
@@ -22930,6 +23096,11 @@ type SingletonBaseWordContentService struct {
 // SingletonBaseWordDetailV3 defines model for SingletonBaseWordDetailV3.
 type SingletonBaseWordDetailV3 struct {
 	Data BaseWordDetailV3 `json:"data"`
+}
+
+// SingletonBaseWordEmbeddingsBatchResponse defines model for SingletonBaseWordEmbeddingsBatchResponse.
+type SingletonBaseWordEmbeddingsBatchResponse struct {
+	Data BaseWordEmbeddingsBatchResponse `json:"data"`
 }
 
 // SingletonBaseWordExamplesResponse defines model for SingletonBaseWordExamplesResponse.
@@ -23340,6 +23511,11 @@ type SingletonConceptHubResponseKielolearnEngine struct {
 // SingletonConceptHubSentenceExampleList defines model for SingletonConceptHubSentenceExampleList.
 type SingletonConceptHubSentenceExampleList struct {
 	Data []ConceptHubSentenceExample `json:"data"`
+}
+
+// SingletonConceptHubStatusResponse defines model for SingletonConceptHubStatusResponse.
+type SingletonConceptHubStatusResponse struct {
+	Data ConceptHubStatusResponse `json:"data"`
 }
 
 // SingletonConceptHubStatusV3 defines model for SingletonConceptHubStatusV3.
@@ -23765,6 +23941,11 @@ type SingletonDictionaryLookupResponseCms struct {
 // SingletonDictionaryLookupResponseContentService defines model for SingletonDictionaryLookupResponseContentService.
 type SingletonDictionaryLookupResponseContentService struct {
 	Data DictionaryLookupResponseContentService `json:"data"`
+}
+
+// SingletonDictionarySensesUpsertResponse defines model for SingletonDictionarySensesUpsertResponse.
+type SingletonDictionarySensesUpsertResponse struct {
+	Data DictionarySensesUpsertResponse `json:"data"`
 }
 
 // SingletonDiscountCampaign defines model for SingletonDiscountCampaign.
@@ -24305,6 +24486,16 @@ type SingletonIngestResponse struct {
 // SingletonIngestedURLsResponse defines model for SingletonIngestedURLsResponse.
 type SingletonIngestedURLsResponse struct {
 	Data IngestedURLsResponse `json:"data"`
+}
+
+// SingletonInstallHandoffResponse defines model for SingletonInstallHandoffResponse.
+type SingletonInstallHandoffResponse struct {
+	Data InstallHandoffResponse `json:"data"`
+}
+
+// SingletonInstallHandoffResponseAuthService defines model for SingletonInstallHandoffResponseAuthService.
+type SingletonInstallHandoffResponseAuthService struct {
+	Data InstallHandoffResponseAuthService `json:"data"`
 }
 
 // SingletonInvalidateCacheResponse defines model for SingletonInvalidateCacheResponse.
@@ -26516,6 +26707,11 @@ type SingletonTopicListStatusResponse struct {
 	Data TopicListStatusResponse `json:"data"`
 }
 
+// SingletonTopicListStatusResponseKielolearnEngine defines model for SingletonTopicListStatusResponseKielolearnEngine.
+type SingletonTopicListStatusResponseKielolearnEngine struct {
+	Data TopicListStatusResponseKielolearnEngine `json:"data"`
+}
+
 // SingletonTopicListStatusV3 defines model for SingletonTopicListStatusV3.
 type SingletonTopicListStatusV3 struct {
 	Data TopicListStatusV3 `json:"data"`
@@ -26944,6 +27140,11 @@ type SingletonWordDeckItemResponse struct {
 // SingletonWordDeckResponse defines model for SingletonWordDeckResponse.
 type SingletonWordDeckResponse struct {
 	Data WordDeckResponse `json:"data"`
+}
+
+// SingletonWordFormsUpsertResponse defines model for SingletonWordFormsUpsertResponse.
+type SingletonWordFormsUpsertResponse struct {
+	Data WordFormsUpsertResponse `json:"data"`
 }
 
 // SingletonWordReadingResponse defines model for SingletonWordReadingResponse.
@@ -30401,12 +30602,12 @@ type TopicListItemV3 struct {
 
 // TopicListPreview defines model for TopicListPreview.
 type TopicListPreview struct {
-	Category    *string                 `json:"category,omitempty"`
-	CefrLevel   *string                 `json:"cefr_level,omitempty"`
-	Description *string                 `json:"description,omitempty"`
-	DisplayName *string                 `json:"display_name,omitempty"`
-	Icon        *string                 `json:"icon,omitempty"`
-	Name        *string                 `json:"name,omitempty"`
+	Category    *string                 `json:"category"`
+	CefrLevel   *string                 `json:"cefr_level"`
+	Description *string                 `json:"description"`
+	DisplayName *string                 `json:"display_name"`
+	Icon        *string                 `json:"icon"`
+	Name        *string                 `json:"name"`
 	SeedWordId  string                  `json:"seed_word_id"`
 	Words       []GenerationPreviewItem `json:"words"`
 }
@@ -30472,14 +30673,14 @@ type TopicListResponseKielolearnEngine struct {
 
 // TopicListStatusResponse defines model for TopicListStatusResponse.
 type TopicListStatusResponse struct {
-	JobId      *uuid.UUID                         `json:"job_id"`
-	JobStatus  *TopicListStatusResponseJobStatus  `json:"job_status"`
-	Message    string                             `json:"message"`
-	Preview    *TopicListPreviewKielolearnEngine  `json:"preview"`
-	SeedWordId uuid.UUID                          `json:"seed_word_id"`
-	Stage      *string                            `json:"stage"`
-	Status     TopicListStatusResponseStatus      `json:"status"`
-	TopicLists *[]TopicListTeaserKielolearnEngine `json:"topic_lists"`
+	JobId      *string                           `json:"job_id"`
+	JobStatus  *TopicListStatusResponseJobStatus `json:"job_status"`
+	Message    string                            `json:"message"`
+	Preview    *TopicListPreview                 `json:"preview"`
+	SeedWordId string                            `json:"seed_word_id"`
+	Stage      *string                           `json:"stage"`
+	Status     TopicListStatusResponseStatus     `json:"status"`
+	TopicLists *[]TopicListTeaser                `json:"topic_lists"`
 }
 
 // TopicListStatusResponseJobStatus defines model for TopicListStatusResponse.JobStatus.
@@ -30487,6 +30688,24 @@ type TopicListStatusResponseJobStatus string
 
 // TopicListStatusResponseStatus defines model for TopicListStatusResponse.Status.
 type TopicListStatusResponseStatus string
+
+// TopicListStatusResponseKielolearnEngine defines model for TopicListStatusResponseKielolearnEngine.
+type TopicListStatusResponseKielolearnEngine struct {
+	JobId      *uuid.UUID                                        `json:"job_id"`
+	JobStatus  *TopicListStatusResponseKielolearnEngineJobStatus `json:"job_status"`
+	Message    string                                            `json:"message"`
+	Preview    *TopicListPreviewKielolearnEngine                 `json:"preview"`
+	SeedWordId uuid.UUID                                         `json:"seed_word_id"`
+	Stage      *string                                           `json:"stage"`
+	Status     TopicListStatusResponseKielolearnEngineStatus     `json:"status"`
+	TopicLists *[]TopicListTeaserKielolearnEngine                `json:"topic_lists"`
+}
+
+// TopicListStatusResponseKielolearnEngineJobStatus defines model for TopicListStatusResponseKielolearnEngine.JobStatus.
+type TopicListStatusResponseKielolearnEngineJobStatus string
+
+// TopicListStatusResponseKielolearnEngineStatus defines model for TopicListStatusResponseKielolearnEngine.Status.
+type TopicListStatusResponseKielolearnEngineStatus string
 
 // TopicListStatusV3 defines model for TopicListStatusV3.
 type TopicListStatusV3 struct {
@@ -30509,9 +30728,9 @@ type TopicListStatusV3Status string
 // TopicListTeaser defines model for TopicListTeaser.
 type TopicListTeaser struct {
 	Category    *string   `json:"category,omitempty"`
-	CefrLevel   *string   `json:"cefr_level,omitempty"`
-	DisplayName *string   `json:"display_name,omitempty"`
-	Icon        *string   `json:"icon,omitempty"`
+	CefrLevel   *string   `json:"cefr_level"`
+	DisplayName *string   `json:"display_name"`
+	Icon        *string   `json:"icon"`
 	Id          uuid.UUID `json:"id"`
 	Name        string    `json:"name"`
 	SampleWords []string  `json:"sample_words"`
@@ -32235,6 +32454,11 @@ type WordForm struct {
 	ParadigmSlot *string            `json:"paradigm_slot,omitempty"`
 }
 
+// WordFormsUpsertResponse defines model for WordFormsUpsertResponse.
+type WordFormsUpsertResponse struct {
+	Updated int `json:"updated"`
+}
+
 // WordImagesRequest defines model for WordImagesRequest.
 type WordImagesRequest struct {
 	Languages *[]string `json:"languages"`
@@ -33235,6 +33459,36 @@ type GetApiV3ArticlesArticleIdRelatedVersionsParams struct {
 
 	// SupportLanguageCode Localization target for related-version titles.
 	SupportLanguageCode *string `form:"support_language_code,omitempty" json:"support_language_code,omitempty"`
+}
+
+// PostApiV3AuthLoginEmailParams defines parameters for PostApiV3AuthLoginEmail.
+type PostApiV3AuthLoginEmailParams struct {
+	// RefreshTransport Pass cookie to keep the refresh token in an HttpOnly cookie scoped to /api/v3/auth: it is then stripped from the response body and read from the cookie on refresh and revoke.
+	RefreshTransport *string `form:"refresh_transport,omitempty" json:"refresh_transport,omitempty"`
+}
+
+// PostApiV3AuthLoginGithubParams defines parameters for PostApiV3AuthLoginGithub.
+type PostApiV3AuthLoginGithubParams struct {
+	// RefreshTransport Pass cookie to keep the refresh token in an HttpOnly cookie scoped to /api/v3/auth: it is then stripped from the response body and read from the cookie on refresh and revoke.
+	RefreshTransport *string `form:"refresh_transport,omitempty" json:"refresh_transport,omitempty"`
+}
+
+// PostApiV3AuthLoginSocialParams defines parameters for PostApiV3AuthLoginSocial.
+type PostApiV3AuthLoginSocialParams struct {
+	// RefreshTransport Pass cookie to keep the refresh token in an HttpOnly cookie scoped to /api/v3/auth: it is then stripped from the response body and read from the cookie on refresh and revoke.
+	RefreshTransport *string `form:"refresh_transport,omitempty" json:"refresh_transport,omitempty"`
+}
+
+// PostApiV3AuthRefreshParams defines parameters for PostApiV3AuthRefresh.
+type PostApiV3AuthRefreshParams struct {
+	// RefreshTransport Pass cookie to keep the refresh token in an HttpOnly cookie scoped to /api/v3/auth: it is then stripped from the response body and read from the cookie on refresh and revoke.
+	RefreshTransport *string `form:"refresh_transport,omitempty" json:"refresh_transport,omitempty"`
+}
+
+// PostApiV3AuthRevokeParams defines parameters for PostApiV3AuthRevoke.
+type PostApiV3AuthRevokeParams struct {
+	// RefreshTransport Pass cookie to keep the refresh token in an HttpOnly cookie scoped to /api/v3/auth: it is then stripped from the response body and read from the cookie on refresh and revoke.
+	RefreshTransport *string `form:"refresh_transport,omitempty" json:"refresh_transport,omitempty"`
 }
 
 // GetApiV3AuthSignInLinkPreviewParams defines parameters for GetApiV3AuthSignInLinkPreview.
@@ -37462,14 +37716,23 @@ type PostApiV3AuthForgotPasswordJSONRequestBody = ForgotPasswordRequest
 // PostApiV3AuthGuestJSONRequestBody defines body for PostApiV3AuthGuest for application/json ContentType.
 type PostApiV3AuthGuestJSONRequestBody = GuestRequest
 
+// PostApiV3AuthInstallHandoffExchangeJSONRequestBody defines body for PostApiV3AuthInstallHandoffExchange for application/json ContentType.
+type PostApiV3AuthInstallHandoffExchangeJSONRequestBody = InstallHandoffTokenRequest
+
+// PostApiV3AuthInstallHandoffPreviewJSONRequestBody defines body for PostApiV3AuthInstallHandoffPreview for application/json ContentType.
+type PostApiV3AuthInstallHandoffPreviewJSONRequestBody = InstallHandoffTokenRequest
+
 // PostApiV3AuthLoginEmailJSONRequestBody defines body for PostApiV3AuthLoginEmail for application/json ContentType.
-type PostApiV3AuthLoginEmailJSONRequestBody = LoginRequest
+type PostApiV3AuthLoginEmailJSONRequestBody = AdminSignInEmailRequest
+
+// PostApiV3AuthLoginGithubJSONRequestBody defines body for PostApiV3AuthLoginGithub for application/json ContentType.
+type PostApiV3AuthLoginGithubJSONRequestBody = AdminSignInGitHubRequest
 
 // PostApiV3AuthLoginSocialJSONRequestBody defines body for PostApiV3AuthLoginSocial for application/json ContentType.
-type PostApiV3AuthLoginSocialJSONRequestBody = LoginSocialRequest
+type PostApiV3AuthLoginSocialJSONRequestBody = AdminSignInSocialRequest
 
 // PostApiV3AuthRefreshJSONRequestBody defines body for PostApiV3AuthRefresh for application/json ContentType.
-type PostApiV3AuthRefreshJSONRequestBody = RefreshTokenRequest
+type PostApiV3AuthRefreshJSONRequestBody = AdminSessionRefreshRequest
 
 // PostApiV3AuthRegisterJSONRequestBody defines body for PostApiV3AuthRegister for application/json ContentType.
 type PostApiV3AuthRegisterJSONRequestBody = RegisterRequest
@@ -37478,7 +37741,7 @@ type PostApiV3AuthRegisterJSONRequestBody = RegisterRequest
 type PostApiV3AuthResetPasswordJSONRequestBody = ResetPasswordRequest
 
 // PostApiV3AuthRevokeJSONRequestBody defines body for PostApiV3AuthRevoke for application/json ContentType.
-type PostApiV3AuthRevokeJSONRequestBody = RevokeRequest
+type PostApiV3AuthRevokeJSONRequestBody = AdminSessionRefreshRequest
 
 // PostApiV3AuthSignInLinkRedeemJSONRequestBody defines body for PostApiV3AuthSignInLinkRedeem for application/json ContentType.
 type PostApiV3AuthSignInLinkRedeemJSONRequestBody = SignInLinkRedeemRequest
@@ -37981,6 +38244,9 @@ type PostApiV3MeSessionsSessionIdReconcileJSONRequestBody = SessionReconcileRequ
 // PostApiV3MeSessionsSessionIdReviewMissesJSONRequestBody defines body for PostApiV3MeSessionsSessionIdReviewMisses for application/json ContentType.
 type PostApiV3MeSessionsSessionIdReviewMissesJSONRequestBody = ReviewMissesRequestV3
 
+// PostApiV3MeSignInLinkJSONRequestBody defines body for PostApiV3MeSignInLink for application/json ContentType.
+type PostApiV3MeSignInLinkJSONRequestBody = SignInLinkCreateRequest
+
 // PostApiV3MeStudyListsJSONRequestBody defines body for PostApiV3MeStudyLists for application/json ContentType.
 type PostApiV3MeStudyListsJSONRequestBody = CreateStudyListRequestV3
 
@@ -38187,6 +38453,12 @@ type PostApiV3WebIngestTargetsJSONRequestBody = WebIngestTargetRequest
 
 // PatchApiV3WebIngestTargetsTargetIdJSONRequestBody defines body for PatchApiV3WebIngestTargetsTargetId for application/json ContentType.
 type PatchApiV3WebIngestTargetsTargetIdJSONRequestBody = WebIngestTargetRequest
+
+// PostInstallHandoffExchangeJSONRequestBody defines body for PostInstallHandoffExchange for application/json ContentType.
+type PostInstallHandoffExchangeJSONRequestBody = InstallHandoffTokenRequest
+
+// PostInstallHandoffPreviewJSONRequestBody defines body for PostInstallHandoffPreview for application/json ContentType.
+type PostInstallHandoffPreviewJSONRequestBody = InstallHandoffTokenRequest
 
 // PostInternalAdminAgentBriefsJSONRequestBody defines body for PostInternalAdminAgentBriefs for application/json ContentType.
 type PostInternalAdminAgentBriefsJSONRequestBody = AgentBriefCreateRequest
