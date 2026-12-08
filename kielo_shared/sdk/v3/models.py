@@ -8100,6 +8100,14 @@ class LanguageLearners(BaseModel):
     real: int
 
 
+class LanguageProfile(BaseModel):
+    last_active_at: AwareDatetime | None = None
+    learning_language_code: str
+    level: str
+    level_source: str
+    started_at: AwareDatetime | None = None
+
+
 class LanguageReadiness(BaseModel):
     code: str
     display_name: str
@@ -8224,7 +8232,10 @@ class LearnerLimitOverride(BaseModel):
 
 
 class LearnerMergeResponse(BaseModel):
+    dry_run: bool | None = Field(False, title="Dry Run")
+    kept: dict[str, int] | None = Field({}, title="Kept")
     moved: dict[str, int] = Field(..., title="Moved")
+    resolved: dict[str, int] | None = Field({}, title="Resolved")
 
 
 class LearnerNotification(BaseModel):
@@ -9838,6 +9849,17 @@ class OverrideDynamicTranslationRequest(BaseModel):
     translated_text: str
 
 
+class OwnTextReadRequest(BaseModel):
+    text: str
+
+
+class OwnTextToken(BaseModel):
+    end: int
+    start: int
+    text: str
+    word: bool
+
+
 class OwnerSummary(BaseModel):
     error: str | None = None
     fields: list[MediaFieldSummary]
@@ -11089,6 +11111,10 @@ class ReadArticleIDs(BaseModel):
     reads: list[ArticleReadTime]
 
 
+class ReadRequest(OwnTextReadRequest):
+    pass
+
+
 class ReaderAddRequest(BaseModel):
     entry_id: UUID_aliased
     position: int | None = None
@@ -11826,6 +11852,13 @@ class RestoreSubscriptionResponse(BaseModel):
     success: bool
 
 
+class Result(BaseModel):
+    conversations: int
+    dry_run: bool
+    grammar_patterns: int
+    skill_profile: str
+
+
 class ResultMetadata(BaseModel):
     article_type: str | None = None
     cefr_level: str | None = None
@@ -12145,7 +12178,7 @@ class RoadmapLessonProgressSnapshot(BaseModel):
     completed_steps: int | None = Field(0, title="Completed Steps")
     current_step_index: int | None = Field(0, title="Current Step Index")
     is_completed: bool | None = Field(False, title="Is Completed")
-    progress_percent: float | None = Field(0, title="Progress Percent")
+    progress_percent: float | None = Field(0.0, title="Progress Percent")
     step_states: dict[str, Any] | None = Field(None, title="Step States")
     total_steps: int | None = Field(0, title="Total Steps")
 
@@ -12427,7 +12460,7 @@ class RoadmapStepTTSStreamSessionV3(BaseModel):
 class RoadmapUserProgressResponse(BaseModel):
     active_lesson_id: UUID_aliased | None = Field(None, title="Active Lesson Id")
     completed_lessons: int = Field(..., title="Completed Lessons")
-    progress_percent: float | None = Field(0, title="Progress Percent")
+    progress_percent: float | None = Field(0.0, title="Progress Percent")
     total_lessons: int = Field(..., title="Total Lessons")
     user_id: UUID_aliased = Field(..., title="User Id")
 
@@ -13385,8 +13418,8 @@ class SignInLinkResponseAuthService(BaseModel):
     url: str
 
 
-class SignInStepsResponse(BaseModel):
-    text: str
+class SignInStepsResponse(OwnTextReadRequest):
+    pass
 
 
 class SimpleAiConversationFlow(BaseModel):
@@ -14958,6 +14991,10 @@ class SingletonRestoreAccessResponseUserService(BaseModel):
 
 class SingletonRestoreSubscriptionResponse(BaseModel):
     data: RestoreSubscriptionResponse
+
+
+class SingletonResult(BaseModel):
+    data: Result
 
 
 class SingletonResumeSessionResponse(BaseModel):
@@ -17482,6 +17519,10 @@ class TodayWords(BaseModel):
     words: list[TodayWord] = Field(..., title="Words")
 
 
+class Token(OwnTextToken):
+    pass
+
+
 class TokenRefitChange(BaseModel):
     from_: str = Field(..., alias="from")
     surface: str
@@ -18370,7 +18411,7 @@ class UserActionEnvelope(BaseModel):
 
 
 class UserActiveTrackResponse(BaseModel):
-    progress_percent: float | None = Field(0, title="Progress Percent")
+    progress_percent: float | None = Field(0.0, title="Progress Percent")
     track_color_hex: str | None = Field(None, title="Track Color Hex")
     track_icon_emoji: str | None = Field(None, title="Track Icon Emoji")
     track_id: UUID_aliased | None = Field(None, title="Track Id")
@@ -18453,6 +18494,7 @@ class UserProfileUserService(BaseModel):
     id: UUID_aliased
     intent: ProfileUserService | None = None
     is_guest: bool
+    language_profiles: list[LanguageProfile]
     last_active_date: AwareDatetime | None = None
     learner_stage: str | None = None
     learner_stage_since: AwareDatetime | None = None
@@ -21518,6 +21560,14 @@ class OperatorSwitchListResponseLocalization(BaseModel):
     total: int
 
 
+class OwnTextSentence(BaseModel):
+    index: int
+    paragraph: int
+    text: str
+    tokens: list[OwnTextToken]
+    translation: str
+
+
 class Paradigm(BaseModel):
     headers: list[str]
     rows: list[ParadigmRow]
@@ -22095,7 +22145,7 @@ class RoadmapLessonsResponse(BaseModel):
 
 class RoadmapSpeechEvaluationResponse(BaseModel):
     expected_text: str = Field(..., title="Expected Text")
-    language_probability: float | None = Field(0, title="Language Probability")
+    language_probability: float | None = Field(0.0, title="Language Probability")
     lesson_id: UUID_aliased = Field(..., title="Lesson Id")
     passed: bool = Field(..., title="Passed")
     recognized_text: str = Field(..., title="Recognized Text")
@@ -22162,6 +22212,14 @@ class SemanticSearchResponse(BaseModel):
     count: int
     query: str
     results: list[SemanticSearchResult]
+
+
+class Sentence(BaseModel):
+    index: int
+    paragraph: int
+    text: str
+    tokens: list[Token]
+    translation: str
 
 
 class SentenceConstructionExercise(BaseModel):
@@ -24335,7 +24393,7 @@ class TrackRoadmapLevel(BaseModel):
     icon_emoji: str | None = Field(None, title="Icon Emoji")
     id: UUID_aliased = Field(..., title="Id")
     placed_past: bool | None = Field(False, title="Placed Past")
-    progress_percent: float | None = Field(0, title="Progress Percent")
+    progress_percent: float | None = Field(0.0, title="Progress Percent")
     status: Status63 = Field(..., title="Status")
     thumbnail_media_id: UUID_aliased | None = Field(None, title="Thumbnail Media Id")
     thumbnail_url: str | None = Field(None, title="Thumbnail Url")
@@ -24364,7 +24422,7 @@ class TrackRoadmapResponse(BaseModel):
     next_chapter_title: str | None = Field(None, title="Next Chapter Title")
     next_lesson_id: UUID_aliased | None = Field(None, title="Next Lesson Id")
     next_lesson_title: str | None = Field(None, title="Next Lesson Title")
-    progress_percent: float | None = Field(0, title="Progress Percent")
+    progress_percent: float | None = Field(0.0, title="Progress Percent")
     total_lessons: int | None = Field(0, title="Total Lessons")
     track_color_hex: str | None = Field(None, title="Track Color Hex")
     track_description: str | None = Field(None, title="Track Description")
@@ -24504,7 +24562,7 @@ class UserActiveTrackV3(BaseModel):
 
 
 class UserActiveTrackWithRoadmapResponse(BaseModel):
-    progress_percent: float | None = Field(0, title="Progress Percent")
+    progress_percent: float | None = Field(0.0, title="Progress Percent")
     roadmap: TrackRoadmapResponse | None = None
     track_color_hex: str | None = Field(None, title="Track Color Hex")
     track_icon_emoji: str | None = Field(None, title="Track Icon Emoji")
@@ -25559,6 +25617,13 @@ class MockCurrentResponse(BaseModel):
     plan: MockPlan | None = None
 
 
+class OwnTextReadResponse(BaseModel):
+    learning_language: str
+    reads_left_today: int
+    sentences: list[OwnTextSentence]
+    support_language: str
+
+
 class Paragraph(BaseModel):
     audio_url: str | None = None
     content_locale: str | None = None
@@ -25577,6 +25642,13 @@ class Paragraph(BaseModel):
 class PronunciationFetchRunList(BaseModel):
     runs: list[Run]
     total: int
+
+
+class ReadResponse(BaseModel):
+    learning_language: str
+    reads_left_today: int
+    sentences: list[Sentence]
+    support_language: str
 
 
 class RecapResponse(BaseModel):
@@ -25881,8 +25953,16 @@ class SingletonMockCurrentResponse(BaseModel):
     data: MockCurrentResponse
 
 
+class SingletonOwnTextReadResponse(BaseModel):
+    data: OwnTextReadResponse
+
+
 class SingletonPronunciationFetchRunList(BaseModel):
     data: PronunciationFetchRunList
+
+
+class SingletonReadResponse(BaseModel):
+    data: ReadResponse
 
 
 class SingletonRecapResponse(BaseModel):
