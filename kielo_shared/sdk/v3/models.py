@@ -6766,37 +6766,6 @@ class InboxCounts(BaseModel):
     snoozed: int
 
 
-class InboxHandover(BaseModel):
-    expires_at: AwareDatetime
-    language: str
-    phone: str
-    platform: str
-    post_id: str
-    post_title: str
-    reason: str
-    resolution: str
-    screenshot_url: str | None
-    since: AwareDatetime
-
-
-class InboxItem(BaseModel):
-    assigned_to_me: bool
-    assignee: UUID_aliased | None = None
-    count: int
-    created_at: AwareDatetime
-    detail: str
-    done_at: AwareDatetime | None = None
-    handover: InboxHandover | None = None
-    key: str
-    kind: str
-    link: str
-    severity: str
-    snoozed_until: AwareDatetime | None = None
-    status: str
-    title: str
-    waiting: str
-
-
 class InboxLocalizeItem(BaseModel):
     body: str
     data: dict[str, Any] | None = None
@@ -15435,6 +15404,48 @@ class SocialCommentPhoneTicket(BaseModel):
     url: str
 
 
+class SocialCommentRecording(BaseModel):
+    attempt: int
+    bytes: int
+    created_at: AwareDatetime
+    error_text: str
+    id: UUID_aliased
+    post_id: UUID_aliased
+    run_id: UUID_aliased | None = None
+
+
+class SocialCommentRecordingCreated(BaseModel):
+    admin_url: str
+    id: UUID_aliased
+
+
+class SocialCommentRecordingDetail(BaseModel):
+    attempt: int
+    bytes: int
+    created_at: AwareDatetime
+    error_text: str
+    expires_at: AwareDatetime
+    id: UUID_aliased
+    language: str
+    platform: str
+    post_id: UUID_aliased
+    post_label: str
+    post_title: str
+    run_id: UUID_aliased | None = None
+    url: str
+
+
+class SocialCommentRecordingList(BaseModel):
+    recordings: list[SocialCommentRecording]
+
+
+class SocialCommentRecordingRef(BaseModel):
+    attempt: int
+    created_at: AwareDatetime
+    error_text: str
+    id: UUID_aliased
+
+
 class Status41(StrEnum):
     queued = "queued"
     running = "running"
@@ -15476,6 +15487,7 @@ class SocialCommentRunItem(BaseModel):
     error: str
     label: str
     post_id: UUID_aliased
+    recordings: list[SocialCommentRecordingRef]
     status: Status43
 
 
@@ -20854,6 +20866,38 @@ class Inbox(BaseModel):
     link: str
 
 
+class InboxHandover(BaseModel):
+    expires_at: AwareDatetime
+    language: str
+    phone: str
+    platform: str
+    post_id: str
+    post_title: str
+    reason: str
+    recordings: list[SocialCommentRecordingRef]
+    resolution: str
+    screenshot_url: str | None
+    since: AwareDatetime
+
+
+class InboxItem(BaseModel):
+    assigned_to_me: bool
+    assignee: UUID_aliased | None = None
+    count: int
+    created_at: AwareDatetime
+    detail: str
+    done_at: AwareDatetime | None = None
+    handover: InboxHandover | None = None
+    key: str
+    kind: str
+    link: str
+    severity: str
+    snoozed_until: AwareDatetime | None = None
+    status: str
+    title: str
+    waiting: str
+
+
 class InboxLocalizeResponse(BaseModel):
     items: list[InboxLocalizeResult]
 
@@ -23073,6 +23117,18 @@ class SingletonSocialCommentHandover(BaseModel):
 
 class SingletonSocialCommentPhoneTicket(BaseModel):
     data: SocialCommentPhoneTicket
+
+
+class SingletonSocialCommentRecordingCreated(BaseModel):
+    data: SocialCommentRecordingCreated
+
+
+class SingletonSocialCommentRecordingDetail(BaseModel):
+    data: SocialCommentRecordingDetail
+
+
+class SingletonSocialCommentRecordingList(BaseModel):
+    data: SocialCommentRecordingList
 
 
 class SingletonSocialHoldResponse(BaseModel):

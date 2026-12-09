@@ -12995,16 +12995,17 @@ type InboxCounts struct {
 
 // InboxHandover defines model for InboxHandover.
 type InboxHandover struct {
-	ExpiresAt     time.Time `json:"expires_at"`
-	Language      string    `json:"language"`
-	Phone         string    `json:"phone"`
-	Platform      string    `json:"platform"`
-	PostId        string    `json:"post_id"`
-	PostTitle     string    `json:"post_title"`
-	Reason        string    `json:"reason"`
-	Resolution    string    `json:"resolution"`
-	ScreenshotUrl *string   `json:"screenshot_url"`
-	Since         time.Time `json:"since"`
+	ExpiresAt     time.Time                   `json:"expires_at"`
+	Language      string                      `json:"language"`
+	Phone         string                      `json:"phone"`
+	Platform      string                      `json:"platform"`
+	PostId        string                      `json:"post_id"`
+	PostTitle     string                      `json:"post_title"`
+	Reason        string                      `json:"reason"`
+	Recordings    []SocialCommentRecordingRef `json:"recordings"`
+	Resolution    string                      `json:"resolution"`
+	ScreenshotUrl *string                     `json:"screenshot_url"`
+	Since         time.Time                   `json:"since"`
 }
 
 // InboxItem defines model for InboxItem.
@@ -26242,6 +26243,21 @@ type SingletonSocialCommentPhoneTicket struct {
 	Data SocialCommentPhoneTicket `json:"data"`
 }
 
+// SingletonSocialCommentRecordingCreated defines model for SingletonSocialCommentRecordingCreated.
+type SingletonSocialCommentRecordingCreated struct {
+	Data SocialCommentRecordingCreated `json:"data"`
+}
+
+// SingletonSocialCommentRecordingDetail defines model for SingletonSocialCommentRecordingDetail.
+type SingletonSocialCommentRecordingDetail struct {
+	Data SocialCommentRecordingDetail `json:"data"`
+}
+
+// SingletonSocialCommentRecordingList defines model for SingletonSocialCommentRecordingList.
+type SingletonSocialCommentRecordingList struct {
+	Data SocialCommentRecordingList `json:"data"`
+}
+
 // SingletonSocialCommentRun defines model for SingletonSocialCommentRun.
 type SingletonSocialCommentRun struct {
 	Data SocialCommentRun `json:"data"`
@@ -27728,6 +27744,53 @@ type SocialCommentPhoneTicket struct {
 	Url       string `json:"url"`
 }
 
+// SocialCommentRecording defines model for SocialCommentRecording.
+type SocialCommentRecording struct {
+	Attempt   int        `json:"attempt"`
+	Bytes     int        `json:"bytes"`
+	CreatedAt time.Time  `json:"created_at"`
+	ErrorText string     `json:"error_text"`
+	Id        uuid.UUID  `json:"id"`
+	PostId    uuid.UUID  `json:"post_id"`
+	RunId     *uuid.UUID `json:"run_id,omitempty"`
+}
+
+// SocialCommentRecordingCreated defines model for SocialCommentRecordingCreated.
+type SocialCommentRecordingCreated struct {
+	AdminUrl string    `json:"admin_url"`
+	Id       uuid.UUID `json:"id"`
+}
+
+// SocialCommentRecordingDetail defines model for SocialCommentRecordingDetail.
+type SocialCommentRecordingDetail struct {
+	Attempt   int        `json:"attempt"`
+	Bytes     int        `json:"bytes"`
+	CreatedAt time.Time  `json:"created_at"`
+	ErrorText string     `json:"error_text"`
+	ExpiresAt time.Time  `json:"expires_at"`
+	Id        uuid.UUID  `json:"id"`
+	Language  string     `json:"language"`
+	Platform  string     `json:"platform"`
+	PostId    uuid.UUID  `json:"post_id"`
+	PostLabel string     `json:"post_label"`
+	PostTitle string     `json:"post_title"`
+	RunId     *uuid.UUID `json:"run_id,omitempty"`
+	Url       string     `json:"url"`
+}
+
+// SocialCommentRecordingList defines model for SocialCommentRecordingList.
+type SocialCommentRecordingList struct {
+	Recordings []SocialCommentRecording `json:"recordings"`
+}
+
+// SocialCommentRecordingRef defines model for SocialCommentRecordingRef.
+type SocialCommentRecordingRef struct {
+	Attempt   int       `json:"attempt"`
+	CreatedAt time.Time `json:"created_at"`
+	ErrorText string    `json:"error_text"`
+	Id        uuid.UUID `json:"id"`
+}
+
 // SocialCommentRun defines model for SocialCommentRun.
 type SocialCommentRun struct {
 	CreatedAt   time.Time                     `json:"created_at"`
@@ -27768,12 +27831,13 @@ type SocialCommentRunHeartbeatRequest struct {
 
 // SocialCommentRunItem defines model for SocialCommentRunItem.
 type SocialCommentRunItem struct {
-	ChannelId  string                     `json:"channel_id"`
-	CommentUrl string                     `json:"comment_url"`
-	Error      string                     `json:"error"`
-	Label      string                     `json:"label"`
-	PostId     uuid.UUID                  `json:"post_id"`
-	Status     SocialCommentRunItemStatus `json:"status"`
+	ChannelId  string                      `json:"channel_id"`
+	CommentUrl string                      `json:"comment_url"`
+	Error      string                      `json:"error"`
+	Label      string                      `json:"label"`
+	PostId     uuid.UUID                   `json:"post_id"`
+	Recordings []SocialCommentRecordingRef `json:"recordings"`
+	Status     SocialCommentRunItemStatus  `json:"status"`
 }
 
 // SocialCommentRunItemStatus defines model for SocialCommentRunItem.Status.
@@ -36208,6 +36272,18 @@ type GetInternalAgentRoadmapTracksTrackIdLevelsParams struct {
 
 	// NextPageKey Opaque pagination cursor returned by the previous response.
 	NextPageKey *string `form:"next_page_key,omitempty" json:"next_page_key,omitempty"`
+}
+
+// PostInternalAgentSocialCommentsPostIdRecordingsParams defines parameters for PostInternalAgentSocialCommentsPostIdRecordings.
+type PostInternalAgentSocialCommentsPostIdRecordingsParams struct {
+	// RunId UUID of the comment run
+	RunId *string `form:"run_id,omitempty" json:"run_id,omitempty"`
+
+	// Attempt Attempt number
+	Attempt *int `form:"attempt,omitempty" json:"attempt,omitempty"`
+
+	// Error What failed, at most 300 characters
+	Error *string `form:"error,omitempty" json:"error,omitempty"`
 }
 
 // GetInternalAgentVideosParams defines parameters for GetInternalAgentVideos.
