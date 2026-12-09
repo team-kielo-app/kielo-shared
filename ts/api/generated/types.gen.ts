@@ -7876,6 +7876,7 @@ export type InboxHandover = {
     post_id: string;
     post_title: string;
     reason: string;
+    recordings: Array<SocialCommentRecordingRef>;
     resolution: string;
     screenshot_url: string | null;
     since: string;
@@ -17393,6 +17394,18 @@ export type SingletonSocialCommentPhoneTicket = {
     data: SocialCommentPhoneTicket;
 };
 
+export type SingletonSocialCommentRecordingCreated = {
+    data: SocialCommentRecordingCreated;
+};
+
+export type SingletonSocialCommentRecordingDetail = {
+    data: SocialCommentRecordingDetail;
+};
+
+export type SingletonSocialCommentRecordingList = {
+    data: SocialCommentRecordingList;
+};
+
 export type SingletonSocialCommentRun = {
     data: SocialCommentRun;
 };
@@ -18373,6 +18386,48 @@ export type SocialCommentPhoneTicket = {
     url: string;
 };
 
+export type SocialCommentRecording = {
+    attempt: number;
+    bytes: number;
+    created_at: string;
+    error_text: string;
+    id: string;
+    post_id: string;
+    run_id?: string;
+};
+
+export type SocialCommentRecordingCreated = {
+    admin_url: string;
+    id: string;
+};
+
+export type SocialCommentRecordingDetail = {
+    attempt: number;
+    bytes: number;
+    created_at: string;
+    error_text: string;
+    expires_at: string;
+    id: string;
+    language: string;
+    platform: string;
+    post_id: string;
+    post_label: string;
+    post_title: string;
+    run_id?: string;
+    url: string;
+};
+
+export type SocialCommentRecordingList = {
+    recordings: Array<SocialCommentRecording>;
+};
+
+export type SocialCommentRecordingRef = {
+    attempt: number;
+    created_at: string;
+    error_text: string;
+    id: string;
+};
+
 export type SocialCommentRun = {
     created_at: string;
     error: string;
@@ -18408,6 +18463,7 @@ export type SocialCommentRunItem = {
     error: string;
     label: string;
     post_id: string;
+    recordings: Array<SocialCommentRecordingRef>;
     status: 'claimed' | 'posted' | 'failed' | 'skipped' | 'needs_person';
 };
 
@@ -63832,3 +63888,87 @@ export type PostWebhooksRevenuecatSandboxResponses = {
 };
 
 export type PostWebhooksRevenuecatSandboxResponse = PostWebhooksRevenuecatSandboxResponses[keyof PostWebhooksRevenuecatSandboxResponses];
+
+export type GetAdminApiV3SocialPostsPostIdRecordingsData = {
+    body?: never;
+    path: {
+        /**
+         * UUID of the social post
+         */
+        post_id: string;
+    };
+    query?: never;
+    url: '/admin/api/v3/social/posts/{post_id}/recordings';
+};
+
+export type GetAdminApiV3SocialPostsPostIdRecordingsErrors = {
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    400: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    401: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    500: CanonicalError;
+};
+
+export type GetAdminApiV3SocialPostsPostIdRecordingsError = GetAdminApiV3SocialPostsPostIdRecordingsErrors[keyof GetAdminApiV3SocialPostsPostIdRecordingsErrors];
+
+export type GetAdminApiV3SocialPostsPostIdRecordingsResponses = {
+    /**
+     * Success
+     */
+    200: SingletonSocialCommentRecordingList;
+};
+
+export type GetAdminApiV3SocialPostsPostIdRecordingsResponse = GetAdminApiV3SocialPostsPostIdRecordingsResponses[keyof GetAdminApiV3SocialPostsPostIdRecordingsResponses];
+
+export type GetAdminApiV3SocialRecordingsIdData = {
+    body?: never;
+    path: {
+        /**
+         * UUID of the recording
+         */
+        id: string;
+    };
+    query?: never;
+    url: '/admin/api/v3/social/recordings/{id}';
+};
+
+export type GetAdminApiV3SocialRecordingsIdErrors = {
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    400: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    401: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    404: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    500: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    503: CanonicalError;
+};
+
+export type GetAdminApiV3SocialRecordingsIdError = GetAdminApiV3SocialRecordingsIdErrors[keyof GetAdminApiV3SocialRecordingsIdErrors];
+
+export type GetAdminApiV3SocialRecordingsIdResponses = {
+    /**
+     * Success
+     */
+    200: SingletonSocialCommentRecordingDetail;
+};
+
+export type GetAdminApiV3SocialRecordingsIdResponse = GetAdminApiV3SocialRecordingsIdResponses[keyof GetAdminApiV3SocialRecordingsIdResponses];
