@@ -571,6 +571,13 @@ const (
 	ExerciseStateStatusSkipped     ExerciseStateStatus = "skipped"
 )
 
+// Defines values for ExperimentArmConfigLayout.
+const (
+	ExperimentArmConfigLayoutClassic      ExperimentArmConfigLayout = "classic"
+	ExperimentArmConfigLayoutContextFirst ExperimentArmConfigLayout = "context_first"
+	ExperimentArmConfigLayoutProofFirst   ExperimentArmConfigLayout = "proof_first"
+)
+
 // Defines values for FeedbackStatus.
 const (
 	FeedbackStatusDismissed FeedbackStatus = "dismissed"
@@ -1197,6 +1204,20 @@ const (
 	PaywallConfigDefaultPlanAnnual  PaywallConfigDefaultPlan = "annual"
 	PaywallConfigDefaultPlanMonthly PaywallConfigDefaultPlan = "monthly"
 	PaywallConfigDefaultPlanWeekly  PaywallConfigDefaultPlan = "weekly"
+)
+
+// Defines values for PaywallConfigLayout.
+const (
+	PaywallConfigLayoutClassic      PaywallConfigLayout = "classic"
+	PaywallConfigLayoutContextFirst PaywallConfigLayout = "context_first"
+	PaywallConfigLayoutProofFirst   PaywallConfigLayout = "proof_first"
+)
+
+// Defines values for PaywallConfigUserServiceLayout.
+const (
+	Classic      PaywallConfigUserServiceLayout = "classic"
+	ContextFirst PaywallConfigUserServiceLayout = "context_first"
+	ProofFirst   PaywallConfigUserServiceLayout = "proof_first"
 )
 
 // Defines values for PlaceholderExerciseItemTypeFk.
@@ -11142,8 +11163,12 @@ type ExperimentArm struct {
 type ExperimentArmConfig struct {
 	DefaultPlan string                     `json:"default_plan"`
 	Headline    map[string]PaywallHeadline `json:"headline"`
+	Layout      ExperimentArmConfigLayout  `json:"layout"`
 	PlanOrder   []string                   `json:"plan_order"`
 }
+
+// ExperimentArmConfigLayout defines model for ExperimentArmConfig.Layout.
+type ExperimentArmConfigLayout string
 
 // ExperimentArmResult defines model for ExperimentArmResult.
 type ExperimentArmResult struct {
@@ -17986,26 +18011,50 @@ type PaywallConfig struct {
 	DefaultPlan  PaywallConfigDefaultPlan `json:"default_plan"`
 	ExperimentId *string                  `json:"experiment_id"`
 	Headline     *PaywallHeadline         `json:"headline"`
+	Layout       PaywallConfigLayout      `json:"layout"`
 	PlanOrder    []string                 `json:"plan_order"`
+	Proof        *PaywallProof            `json:"proof"`
 	Variant      string                   `json:"variant"`
 }
 
 // PaywallConfigDefaultPlan defines model for PaywallConfig.DefaultPlan.
 type PaywallConfigDefaultPlan string
 
+// PaywallConfigLayout defines model for PaywallConfig.Layout.
+type PaywallConfigLayout string
+
 // PaywallConfigUserService defines model for PaywallConfigUserService.
 type PaywallConfigUserService struct {
-	DefaultPlan  string           `json:"default_plan"`
-	ExperimentId *string          `json:"experiment_id"`
-	Headline     *PaywallHeadline `json:"headline"`
-	PlanOrder    []string         `json:"plan_order"`
-	Variant      string           `json:"variant"`
+	DefaultPlan  string                         `json:"default_plan"`
+	ExperimentId *string                        `json:"experiment_id"`
+	Headline     *PaywallHeadline               `json:"headline"`
+	Layout       PaywallConfigUserServiceLayout `json:"layout"`
+	PlanOrder    []string                       `json:"plan_order"`
+	Proof        *PaywallProof                  `json:"proof"`
+	Variant      string                         `json:"variant"`
 }
+
+// PaywallConfigUserServiceLayout defines model for PaywallConfigUserService.Layout.
+type PaywallConfigUserServiceLayout string
 
 // PaywallHeadline defines model for PaywallHeadline.
 type PaywallHeadline struct {
 	Subtitle string `json:"subtitle"`
 	Title    string `json:"title"`
+}
+
+// PaywallProof defines model for PaywallProof.
+type PaywallProof struct {
+	LearnersLabel string         `json:"learners_label"`
+	Rating        float32        `json:"rating"`
+	Review        *PaywallReview `json:"review"`
+}
+
+// PaywallReview defines model for PaywallReview.
+type PaywallReview struct {
+	Author string `json:"author"`
+	Quote  string `json:"quote"`
+	Source string `json:"source"`
 }
 
 // PendingDeletionRow defines model for PendingDeletionRow.
@@ -35073,6 +35122,9 @@ type GetApiV3MePaywallConfigParams struct {
 
 	// Lang App language code; defaults to Accept-Language
 	Lang *string `form:"lang,omitempty" json:"lang,omitempty"`
+
+	// Layouts 1 when the client can render the context_first and proof_first layouts
+	Layouts *string `form:"layouts,omitempty" json:"layouts,omitempty"`
 }
 
 // PostApiV3MePracticeSessionsParams defines parameters for PostApiV3MePracticeSessions.
@@ -36397,6 +36449,9 @@ type GetInternalApiV3UsersUserIdPaywallConfigParams struct {
 
 	// Lang Learner's app language code
 	Lang *string `form:"lang,omitempty" json:"lang,omitempty"`
+
+	// Layouts 1 when the client can render the context_first and proof_first layouts
+	Layouts *string `form:"layouts,omitempty" json:"layouts,omitempty"`
 }
 
 // DeleteInternalApiV3UsersUserIdPushTokenParams defines parameters for DeleteInternalApiV3UsersUserIdPushToken.

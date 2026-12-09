@@ -6526,6 +6526,7 @@ export type ExperimentArmConfig = {
     headline: {
         [key: string]: PaywallHeadline;
     };
+    layout: 'classic' | 'context_first' | 'proof_first';
     plan_order: Array<string>;
 };
 
@@ -11555,7 +11556,9 @@ export type PaywallConfig = {
     default_plan: 'annual' | 'monthly' | 'weekly';
     experiment_id: string | null;
     headline: PaywallHeadline | null;
+    layout: 'classic' | 'context_first' | 'proof_first';
     plan_order: Array<string>;
+    proof: PaywallProof | null;
     variant: string;
 };
 
@@ -11563,13 +11566,27 @@ export type PaywallConfigUserService = {
     default_plan: string;
     experiment_id: string | null;
     headline: PaywallHeadline | null;
+    layout: 'classic' | 'context_first' | 'proof_first';
     plan_order: Array<string>;
+    proof: PaywallProof | null;
     variant: string;
 };
 
 export type PaywallHeadline = {
     subtitle: string;
     title: string;
+};
+
+export type PaywallProof = {
+    learners_label: string;
+    rating: number;
+    review: PaywallReview | null;
+};
+
+export type PaywallReview = {
+    author: string;
+    quote: string;
+    source: string;
 };
 
 export type PendingDeletionRow = {
@@ -51177,6 +51194,10 @@ export type GetApiV3MePaywallConfigData = {
          * App language code; defaults to Accept-Language
          */
         lang?: string;
+        /**
+         * 1 when the client can render the context_first and proof_first layouts
+         */
+        layouts?: string;
     };
     url: '/api/v3/me/paywall-config';
 };

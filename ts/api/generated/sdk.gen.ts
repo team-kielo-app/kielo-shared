@@ -6549,7 +6549,7 @@ export const postApiV3MeNotificationsNotificationIdRead = <ThrowOnError extends 
 /**
  * Paywall config for me
  *
- * Plan order, default plan and an optional headline (already in the learner's language) for the paywall, plus the experiment arm that chose them. The headline language follows lang, else Accept-Language. experiment_id and headline are null for the control arm.
+ * Plan order, default plan and an optional headline (already in the learner's language) for the paywall, plus the experiment arm that chose them. The headline language follows lang, else Accept-Language. experiment_id and headline are null for the control arm. A client that can render the context_first and proof_first layouts sends layouts=1; without it the layout is always classic and layout experiments do not apply.
  */
 export const getApiV3MePaywallConfig = <ThrowOnError extends boolean = false>(options: Options<GetApiV3MePaywallConfigData, ThrowOnError>) => (options.client ?? client).get<GetApiV3MePaywallConfigResponses, GetApiV3MePaywallConfigErrors, ThrowOnError>({ url: '/api/v3/me/paywall-config', ...options });
 

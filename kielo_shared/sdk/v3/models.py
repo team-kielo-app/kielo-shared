@@ -5493,6 +5493,12 @@ class Exit(CommsJourneyExit):
     pass
 
 
+class Layout(StrEnum):
+    classic = "classic"
+    context_first = "context_first"
+    proof_first = "proof_first"
+
+
 class ExperimentSummary(BaseModel):
     assigned: int
     exposed: int
@@ -10110,6 +10116,12 @@ class DefaultPlan(StrEnum):
 class PaywallHeadline(BaseModel):
     subtitle: str
     title: str
+
+
+class PaywallReview(BaseModel):
+    author: str
+    quote: str
+    source: str
 
 
 class PendingDeletionRow(BaseModel):
@@ -20562,6 +20574,7 @@ class ExamPrepSubmitResponse(BaseModel):
 class ExperimentArmConfig(BaseModel):
     default_plan: str
     headline: dict[str, PaywallHeadline]
+    layout: Layout
     plan_order: list[str]
 
 
@@ -21614,20 +21627,10 @@ class PartReadiness(BaseModel):
     window: int | None = Field(5, title="Window")
 
 
-class PaywallConfig(BaseModel):
-    default_plan: DefaultPlan
-    experiment_id: str | None
-    headline: PaywallHeadline | None
-    plan_order: list[str]
-    variant: str
-
-
-class PaywallConfigUserService(BaseModel):
-    default_plan: str
-    experiment_id: str | None
-    headline: PaywallHeadline | None
-    plan_order: list[str]
-    variant: str
+class PaywallProof(BaseModel):
+    learners_label: str
+    rating: float
+    review: PaywallReview | None
 
 
 class PlacementTestItemsResponseKielolearnEngine(BaseModel):
@@ -22906,14 +22909,6 @@ class SingletonOmorfiResponse(BaseModel):
 
 class SingletonParagraphTranslationResponse(BaseModel):
     data: ParagraphTranslationResponse
-
-
-class SingletonPaywallConfig(BaseModel):
-    data: PaywallConfig
-
-
-class SingletonPaywallConfigUserService(BaseModel):
-    data: PaywallConfigUserService
 
 
 class SingletonPlacementTestItemsResponse(BaseModel):
@@ -25639,6 +25634,26 @@ class Paragraph(BaseModel):
     words: list[str] | None = None
 
 
+class PaywallConfig(BaseModel):
+    default_plan: DefaultPlan
+    experiment_id: str | None
+    headline: PaywallHeadline | None
+    layout: Layout
+    plan_order: list[str]
+    proof: PaywallProof | None
+    variant: str
+
+
+class PaywallConfigUserService(BaseModel):
+    default_plan: str
+    experiment_id: str | None
+    headline: PaywallHeadline | None
+    layout: Layout
+    plan_order: list[str]
+    proof: PaywallProof | None
+    variant: str
+
+
 class PronunciationFetchRunList(BaseModel):
     runs: list[Run]
     total: int
@@ -25955,6 +25970,14 @@ class SingletonMockCurrentResponse(BaseModel):
 
 class SingletonOwnTextReadResponse(BaseModel):
     data: OwnTextReadResponse
+
+
+class SingletonPaywallConfig(BaseModel):
+    data: PaywallConfig
+
+
+class SingletonPaywallConfigUserService(BaseModel):
+    data: PaywallConfigUserService
 
 
 class SingletonPronunciationFetchRunList(BaseModel):
