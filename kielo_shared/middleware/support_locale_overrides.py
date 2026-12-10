@@ -39,7 +39,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
-from typing import Awaitable, Callable, Iterable, Optional
+from typing import Any, Awaitable, Callable, Iterable, Optional
 
 from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.requests import Request
@@ -55,6 +55,7 @@ from kielo_shared.localization.support_locale_overrides import (
 )
 
 logger = logging.getLogger(__name__)
+_background_tasks: set[asyncio.Task[Any]] = set()
 
 
 LocaleResolver = Callable[[Request], str]
@@ -150,13 +151,15 @@ class SupportLocaleOverridesMiddleware(BaseHTTPMiddleware):
             ):
                 missing = consume_missing()
                 if missing:
-                    asyncio.create_task(
+                    task = asyncio.create_task(
                         _run_autotranslate(
                             self._autotranslate_callback,
                             missing,
                             resolved_locale,
                         )
                     )
+                    _background_tasks.add(task)
+                    task.add_done_callback(_background_tasks.discard)
 
             # Defensive reset. ASGI scope already isolates context per
             # request, so leaking shouldn't happen — but explicit
