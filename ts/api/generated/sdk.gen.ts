@@ -6855,14 +6855,14 @@ export const postApiV3MeSignInLink = <ThrowOnError extends boolean = false>(opti
 /**
  * Get the learner's situations by life area and level
  *
- * The Map: the situations of the learner's active track grouped by life area (work, health, everyday, family, yki, culture; title in English) and CEFR level, with done counts. 404 while the feature is off. Singleton[SituationMap].
+ * The Map: the situations of the learner's active track grouped by life area (work, health, everyday, family, yki, culture; title in English) and CEFR level, with done counts. Singleton[SituationMap].
  */
 export const getApiV3MeSituations = <ThrowOnError extends boolean = false>(options?: Options<GetApiV3MeSituationsData, ThrowOnError>) => (options?.client ?? client).get<GetApiV3MeSituationsResponses, GetApiV3MeSituationsErrors, ThrowOnError>({ url: '/api/v3/me/situations', ...options });
 
 /**
  * Get the learner's current situation
  *
- * The situation the learner's path is at: a chapter as a real-life situation in four beats (hear it: a KieloTV scene; get it: the chapter's lessons; say it: a Juka scenario; keep it: the situation's words), each done or not with its target and minutes, and next_beat. When every beat is done it is the next situation; 204 when none is left. 404 while the feature is off. Singleton[Situation].
+ * The situation the learner's path is at: a chapter as a real-life situation in four beats (hear it: a KieloTV scene; get it: the chapter's lessons; say it: a Juka scenario; keep it: the situation's words), each done or not with its target and minutes, and next_beat. When every beat is done it is the next situation; 204 when none is left. Singleton[Situation].
  */
 export const getApiV3MeSituationsCurrent = <ThrowOnError extends boolean = false>(options?: Options<GetApiV3MeSituationsCurrentData, ThrowOnError>) => (options?.client ?? client).get<GetApiV3MeSituationsCurrentResponses, GetApiV3MeSituationsCurrentErrors, ThrowOnError>({ url: '/api/v3/me/situations/current', ...options });
 
