@@ -65,6 +65,7 @@ func TestDecodeUpstreamResponse_OK(t *testing.T) {
 
 	resp, err := http.Get(srv.URL)
 	require.NoError(t, err)
+	defer func() { _ = resp.Body.Close() }()
 	var out struct {
 		ID   string `json:"id"`
 		Name string `json:"name"`
@@ -82,6 +83,7 @@ func TestDecodeUpstreamResponse_NoContent(t *testing.T) {
 
 	resp, err := http.Get(srv.URL)
 	require.NoError(t, err)
+	defer func() { _ = resp.Body.Close() }()
 	require.NoError(t, DecodeUpstreamResponse(resp, nil, "demo", "POST", srv.URL))
 }
 
@@ -95,6 +97,7 @@ func TestDecodeUpstreamResponse_4xxReturnsTypedError(t *testing.T) {
 
 	resp, err := http.Get(srv.URL)
 	require.NoError(t, err)
+	defer func() { _ = resp.Body.Close() }()
 	err = DecodeUpstreamResponse(resp, nil, "media-upload-api", "POST", srv.URL)
 
 	require.Error(t, err)
@@ -116,6 +119,7 @@ func TestDecodeUpstreamResponse_5xxReturnsTypedError(t *testing.T) {
 
 	resp, err := http.Get(srv.URL)
 	require.NoError(t, err)
+	defer func() { _ = resp.Body.Close() }()
 	err = DecodeUpstreamResponse(resp, nil, "demo", "GET", srv.URL)
 
 	require.Error(t, err)
@@ -133,6 +137,7 @@ func TestDecodeUpstreamResponse_BodyCappedAt4KB(t *testing.T) {
 
 	resp, err := http.Get(srv.URL)
 	require.NoError(t, err)
+	defer func() { _ = resp.Body.Close() }()
 	err = DecodeUpstreamResponse(resp, nil, "demo", "GET", srv.URL)
 
 	ue := AsUpstreamError(err)
@@ -244,6 +249,7 @@ func TestDecodeUpstreamTolerant_BareBody(t *testing.T) {
 
 	resp, err := http.Get(srv.URL)
 	require.NoError(t, err)
+	defer func() { _ = resp.Body.Close() }()
 	var out struct {
 		ID   string `json:"id"`
 		Name string `json:"name"`
@@ -261,6 +267,7 @@ func TestDecodeUpstreamTolerant_EnvelopedBody(t *testing.T) {
 
 	resp, err := http.Get(srv.URL)
 	require.NoError(t, err)
+	defer func() { _ = resp.Body.Close() }()
 	var out struct {
 		ID   string `json:"id"`
 		Name string `json:"name"`
@@ -278,6 +285,7 @@ func TestDecodeUpstreamTolerant_BareTopLevelArray(t *testing.T) {
 
 	resp, err := http.Get(srv.URL)
 	require.NoError(t, err)
+	defer func() { _ = resp.Body.Close() }()
 	var out []struct {
 		ID string `json:"id"`
 	}
@@ -295,6 +303,7 @@ func TestDecodeUpstreamTolerant_4xxReturnsTypedError(t *testing.T) {
 
 	resp, err := http.Get(srv.URL)
 	require.NoError(t, err)
+	defer func() { _ = resp.Body.Close() }()
 	err = DecodeUpstreamTolerant(resp, nil, "demo", "GET", srv.URL)
 	ue := AsUpstreamError(err)
 	require.NotNil(t, ue)
