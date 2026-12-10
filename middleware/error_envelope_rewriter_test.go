@@ -9,6 +9,7 @@ import (
 	"testing"
 
 	"github.com/labstack/echo/v4"
+	echomw "github.com/labstack/echo/v4/middleware"
 
 	"github.com/team-kielo-app/kielo-shared/observe"
 )
@@ -267,5 +268,38 @@ func TestRewriter_StreamedResponseSkipsRewrite(t *testing.T) {
 	// payload after the streamed bytes).
 	if strings.Contains(body, `"code"`) {
 		t.Errorf("rewriter appended canonical envelope after streamed body: %q", body)
+	}
+}
+
+func TestRewriter_PanicReachesRecoverAsCanonical500(t *testing.T) {
+	for name, handler := range map[string]echo.HandlerFunc{
+		"before writing": func(c echo.Context) error { panic("boom") },
+		"after writing": func(c echo.Context) error {
+			_ = c.JSON(http.StatusOK, map[string]string{"id": "x"})
+			panic("boom")
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			e := echo.New()
+			e.HTTPErrorHandler = CanonicalEchoErrorHandler
+			e.Use(echomw.Recover())
+			e.Use(LegacyErrorEnvelopeRewriter())
+			e.GET("/x", handler)
+
+			req := httptest.NewRequest(http.MethodGet, "/x", nil)
+			rec := httptest.NewRecorder()
+			e.ServeHTTP(rec, req)
+
+			if rec.Code != http.StatusInternalServerError {
+				t.Fatalf("status = %d, want 500; body=%q", rec.Code, rec.Body.String())
+			}
+			var env ErrorEnvelope
+			if err := json.Unmarshal(rec.Body.Bytes(), &env); err != nil {
+				t.Fatalf("expected canonical JSON envelope, decode failed: %v; body=%q", err, rec.Body.String())
+			}
+			if env.Error.Code != "INTERNAL_ERROR" {
+				t.Errorf("error.code = %q, want INTERNAL_ERROR", env.Error.Code)
+			}
+		})
 	}
 }

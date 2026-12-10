@@ -3,6 +3,9 @@ package pgxsearchpath
 import (
 	"context"
 	"errors"
+	"fmt"
+	"io"
+	"syscall"
 	"testing"
 
 	"github.com/jackc/pgx/v5"
@@ -382,4 +385,124 @@ func TestWithRequiredTx_NoLanguageFailsBeforeBeginningThroughOptions(t *testing.
 
 	assert.ErrorIs(t, err, sharedDB.ErrNoActiveLanguage)
 	assert.Equal(t, 0, beginner.calls)
+}
+
+type sequenceBeginner struct {
+	tx    pgx.Tx
+	errs  []error
+	calls int
+}
+
+func (s *sequenceBeginner) Begin(_ context.Context) (pgx.Tx, error) {
+	idx := s.calls
+	s.calls++
+	if idx < len(s.errs) && s.errs[idx] != nil {
+		return nil, s.errs[idx]
+	}
+	return s.tx, nil
+}
+
+type sequenceOptionsBeginner struct {
+	sequenceBeginner
+	opts []pgx.TxOptions
+}
+
+func (s *sequenceOptionsBeginner) BeginTx(_ context.Context, opts pgx.TxOptions) (pgx.Tx, error) {
+	s.opts = append(s.opts, opts)
+	return s.Begin(context.Background())
+}
+
+func TestBegin_RetriesOnceOnPreExecStaleConnectionErrors(t *testing.T) {
+	cases := []struct {
+		name string
+		err  error
+	}{
+		{name: "ECONNRESET", err: fmt.Errorf("write failed: %w", syscall.ECONNRESET)},
+		{name: "EPIPE", err: fmt.Errorf("write failed: %w", syscall.EPIPE)},
+		{name: "EOF", err: fmt.Errorf("read failed: %w", io.EOF)},
+		{name: "ErrUnexpectedEOF", err: fmt.Errorf("read failed: %w", io.ErrUnexpectedEOF)},
+		{name: "57P01", err: &pgconn.PgError{Code: "57P01", Message: "terminating connection"}},
+	}
+
+	for _, tc := range cases {
+		t.Run("BeginTx/"+tc.name, func(t *testing.T) {
+			tx := &trackingTx{}
+			beginner := &sequenceOptionsBeginner{
+				sequenceBeginner: sequenceBeginner{tx: tx, errs: []error{tc.err, nil}},
+			}
+			ctx := sharedDB.WithLanguage(context.Background(), "fi")
+			fnCalls := 0
+			err := WithTx(ctx, beginner, func(_ pgx.Tx) error {
+				fnCalls++
+				return nil
+			})
+			require.NoError(t, err)
+			assert.Equal(t, 2, beginner.calls)
+			assert.Equal(t, 1, fnCalls)
+			assert.True(t, tx.committed)
+		})
+
+		t.Run("Begin/"+tc.name, func(t *testing.T) {
+			tx := &trackingTx{}
+			beginner := &sequenceBeginner{tx: tx, errs: []error{tc.err, nil}}
+			ctx := sharedDB.WithLanguage(context.Background(), "fi")
+			fnCalls := 0
+			err := WithReadTx(ctx, beginner, func(_ pgx.Tx) error {
+				fnCalls++
+				return nil
+			})
+			require.NoError(t, err)
+			assert.Equal(t, 2, beginner.calls)
+			assert.Equal(t, 1, fnCalls)
+			assert.True(t, tx.rolledBack)
+		})
+	}
+}
+
+func TestBegin_DoesNotRetryWhenContextCanceled(t *testing.T) {
+	ctx, cancel := context.WithCancel(sharedDB.WithLanguage(context.Background(), "fi"))
+	cancel()
+
+	t.Run("BeginTx", func(t *testing.T) {
+		beginner := &sequenceOptionsBeginner{
+			sequenceBeginner: sequenceBeginner{tx: &trackingTx{}, errs: []error{syscall.ECONNRESET, nil}},
+		}
+		err := WithTx(ctx, beginner, func(_ pgx.Tx) error {
+			t.Fatalf("fn must not execute")
+			return nil
+		})
+		assert.ErrorIs(t, err, syscall.ECONNRESET)
+		assert.Equal(t, 1, beginner.calls)
+	})
+
+	t.Run("Begin", func(t *testing.T) {
+		beginner := &sequenceBeginner{tx: &trackingTx{}, errs: []error{io.EOF, nil}}
+		err := WithReadTx(ctx, beginner, func(_ pgx.Tx) error {
+			t.Fatalf("fn must not execute")
+			return nil
+		})
+		assert.ErrorIs(t, err, io.EOF)
+		assert.Equal(t, 1, beginner.calls)
+	})
+}
+
+func TestBegin_DoesNotRetryNonTransientOrExceedSingleRetry(t *testing.T) {
+	t.Run("non-transient error", func(t *testing.T) {
+		wantErr := &pgconn.PgError{Code: "42P01", Message: "undefined table"}
+		beginner := &sequenceOptionsBeginner{
+			sequenceBeginner: sequenceBeginner{tx: &trackingTx{}, errs: []error{wantErr, nil}},
+		}
+		err := WithReadTx(context.Background(), beginner, func(_ pgx.Tx) error { return nil })
+		assert.ErrorIs(t, err, wantErr)
+		assert.Equal(t, 1, beginner.calls)
+	})
+
+	t.Run("second stale failure surfaces error", func(t *testing.T) {
+		beginner := &sequenceOptionsBeginner{
+			sequenceBeginner: sequenceBeginner{tx: &trackingTx{}, errs: []error{syscall.ECONNRESET, io.EOF}},
+		}
+		err := WithReadTx(context.Background(), beginner, func(_ pgx.Tx) error { return nil })
+		assert.ErrorIs(t, err, io.EOF)
+		assert.Equal(t, 2, beginner.calls)
+	})
 }

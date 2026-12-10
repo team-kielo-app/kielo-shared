@@ -1100,10 +1100,6 @@ class ArticleParagraphTranslationsRequest(BaseModel):
     support_language_code: str | None = None
 
 
-class ArticleParagraphTranslationsResponse(BaseModel):
-    translations: list[ArticleParagraphTranslationItem]
-
-
 class ArticleReadTime(BaseModel):
     id: str
     read_at: str
@@ -13506,10 +13502,6 @@ class SingletonApproveTransactionResponse(BaseModel):
     data: ApproveTransactionResponse
 
 
-class SingletonArticleParagraphTranslationsResponse(BaseModel):
-    data: ArticleParagraphTranslationsResponse
-
-
 class SingletonArticleVersionIngestionWire(BaseModel):
     data: ArticleVersionIngestionWire
 
@@ -19343,6 +19335,11 @@ class AllFeatureLimitsResponse(BaseModel):
     limits: list[FeatureLimitRow]
 
 
+class ArticleParagraphTranslationsResponse(BaseModel):
+    prepared: PreparedInfo | None = None
+    translations: list[ArticleParagraphTranslationItem]
+
+
 class ArticleVersionSnippetContentService(BaseModel):
     article_type: str | None = None
     brand: Brand
@@ -22527,6 +22524,10 @@ class SingletonAgentsAtWork(BaseModel):
 
 class SingletonAllFeatureLimitsResponse(BaseModel):
     data: AllFeatureLimitsResponse
+
+
+class SingletonArticleParagraphTranslationsResponse(BaseModel):
+    data: ArticleParagraphTranslationsResponse
 
 
 class SingletonBaseWord(BaseModel):

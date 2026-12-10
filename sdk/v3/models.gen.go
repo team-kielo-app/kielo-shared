@@ -4182,6 +4182,7 @@ type ArticleParagraphTranslationsRequest struct {
 
 // ArticleParagraphTranslationsResponse defines model for ArticleParagraphTranslationsResponse.
 type ArticleParagraphTranslationsResponse struct {
+	Prepared     *PreparedInfo                     `json:"prepared,omitempty"`
 	Translations []ArticleParagraphTranslationItem `json:"translations"`
 }
 
@@ -33706,6 +33707,15 @@ type GetApiV3ArticlesSnippetsParams struct {
 type GetApiV3ArticlesArticleIdParams struct {
 	// Include Comma-separated optional fields to include. Sweep TTTT-D: pass 'translations' to get eager paragraph translation (legacy pre-TTTT-D behavior). Default = lazy: paragraphs ship with cached translations only; mobile fetches missing translations via POST .../paragraph-translations.
 	Include *string `form:"include,omitempty" json:"include,omitempty"`
+
+	// ExplanationsAsync Pass 1 together with include=prepared when the client reads the response's prepared field and refetches: stored explanations are served and missing ones are queued instead of generated inline. Without it, explanations are produced inline.
+	ExplanationsAsync *string `form:"explanations_async,omitempty" json:"explanations_async,omitempty"`
+}
+
+// PostApiV3ArticlesArticleIdParagraphTranslationsParams defines parameters for PostApiV3ArticlesArticleIdParagraphTranslations.
+type PostApiV3ArticlesArticleIdParagraphTranslationsParams struct {
+	// ParagraphsAsync Pass 1 when the client reads the response's prepared field and asks again: paragraphs beyond the inline limit are left to the prepare queue. Without it, every requested paragraph is translated inline.
+	ParagraphsAsync *string `form:"paragraphs_async,omitempty" json:"paragraphs_async,omitempty"`
 }
 
 // GetApiV3ArticlesArticleIdRelatedVersionsParams defines parameters for GetApiV3ArticlesArticleIdRelatedVersions.

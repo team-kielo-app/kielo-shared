@@ -460,18 +460,25 @@ func TestMembers_AccountConditionAdmitsGuests(t *testing.T) {
 	}
 	q, err := def("guest").Members(1)
 	require.NoError(t, err)
-	assert.Contains(t, q.SQL, "lc.class IN ('real', 'guest')")
 	assert.Contains(t, q.SQL, "lc_a.class IN ('guest')")
 	assert.NotContains(t, q.SQL, "lc.class = 'real'")
+	assert.Equal(t, 1, strings.Count(q.SQL, "users.learner_class_v1"), "account filter must not duplicate learner_class_v1 EXISTS")
 
 	q, err = def("any").Members(1)
 	require.NoError(t, err)
 	assert.Contains(t, q.SQL, "lc_a.class IN ('real', 'guest')")
+	assert.Equal(t, 1, strings.Count(q.SQL, "users.learner_class_v1"))
+
+	q, err = def("registered").Members(1)
+	require.NoError(t, err)
+	assert.Contains(t, q.SQL, "lc_a.class IN ('real')")
+	assert.Equal(t, 1, strings.Count(q.SQL, "users.learner_class_v1"))
 
 	q, err = Definition{Version: 1}.Members(1)
 	require.NoError(t, err)
 	assert.Contains(t, q.SQL, "lc.class = 'real'", "without an account condition an audience stays registered-only")
 	assert.NotContains(t, q.SQL, "'guest'")
+	assert.Equal(t, 1, strings.Count(q.SQL, "users.learner_class_v1"))
 
 	_, err = def("staff").Members(1)
 	assert.Error(t, err)

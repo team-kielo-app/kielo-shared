@@ -61,14 +61,25 @@ import (
 func LegacyErrorEnvelopeRewriter() echo.MiddlewareFunc {
 	return func(next echo.HandlerFunc) echo.HandlerFunc {
 		return func(c echo.Context) error {
-			rec := newCaptureWriter(c.Response().Writer)
+			orig := c.Response().Writer
+			rec := newCaptureWriter(orig)
 			c.Response().Writer = rec
+			defer func() {
+				c.Response().Writer = orig
+				if r := recover(); r != nil {
+					if !rec.passThrough && !rec.flushed {
+						c.Response().Committed = false
+						c.Response().Size = 0
+					}
+					panic(r)
+				}
+			}()
 
 			handlerErr := next(c)
 			if handlerErr != nil {
 				// Bubble up to Echo's HTTPErrorHandler — that path
 				// already produces the canonical envelope.
-				c.Response().Writer = rec.original
+				c.Response().Writer = orig
 				rec.flush()
 				return handlerErr
 			}
