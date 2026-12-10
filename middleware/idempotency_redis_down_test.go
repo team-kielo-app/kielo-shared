@@ -7,6 +7,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/google/uuid"
 	"github.com/labstack/echo/v4"
 	"github.com/redis/go-redis/v9"
 
@@ -37,6 +38,7 @@ func TestIdempotency_RedisDownFailsOpen(t *testing.T) {
 			rec := httptest.NewRecorder()
 			c := e.NewContext(req, rec)
 			c.SetPath("/me/items")
+			c.Set("userID", uuid.New())
 
 			start := time.Now()
 			err := handler(c)
