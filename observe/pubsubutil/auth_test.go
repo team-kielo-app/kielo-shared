@@ -1,6 +1,13 @@
 package pubsubutil
 
-import "testing"
+import (
+	"context"
+	"sync"
+	"sync/atomic"
+	"testing"
+
+	"google.golang.org/api/idtoken"
+)
 
 func TestCheckPushIdentity(t *testing.T) {
 	ok := map[string]any{"email": "Push@p.iam.gserviceaccount.com", "email_verified": true}
@@ -22,5 +29,51 @@ func TestCheckPushIdentity(t *testing.T) {
 				t.Fatalf("err=%v wantErr=%v", err, tc.wantErr)
 			}
 		})
+	}
+}
+
+func TestGetPubSubValidator_ReusesSingletonUnderConcurrency(t *testing.T) {
+	defaultValidatorMu.Lock()
+	origValidator := defaultValidator
+	origFactory := newValidatorFunc
+	defaultValidator = nil
+	defaultValidatorMu.Unlock()
+	t.Cleanup(func() {
+		defaultValidatorMu.Lock()
+		defaultValidator = origValidator
+		newValidatorFunc = origFactory
+		defaultValidatorMu.Unlock()
+	})
+
+	var created atomic.Int32
+	newValidatorFunc = func() (*idtoken.Validator, error) {
+		created.Add(1)
+		return idtoken.NewValidator(context.Background())
+	}
+
+	const goroutines = 50
+	var wg sync.WaitGroup
+	validators := make([]*idtoken.Validator, goroutines)
+	wg.Add(goroutines)
+	for i := 0; i < goroutines; i++ {
+		go func(idx int) {
+			defer wg.Done()
+			v, err := getPubSubValidator()
+			if err != nil {
+				t.Errorf("getPubSubValidator: %v", err)
+				return
+			}
+			validators[idx] = v
+		}(i)
+	}
+	wg.Wait()
+
+	if got := created.Load(); got != 1 {
+		t.Fatalf("validator created %d times, want 1", got)
+	}
+	for i := 1; i < goroutines; i++ {
+		if validators[i] != validators[0] {
+			t.Fatalf("goroutine %d got different validator pointer", i)
+		}
 	}
 }

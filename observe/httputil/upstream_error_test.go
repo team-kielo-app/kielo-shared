@@ -4,10 +4,13 @@ import (
 	"encoding/json"
 	"errors"
 	"io"
+	"net"
 	"net/http"
 	"net/http/httptest"
 	"strings"
+	"sync/atomic"
 	"testing"
+	"time"
 
 	"github.com/labstack/echo/v4"
 	"github.com/stretchr/testify/assert"
@@ -313,3 +316,44 @@ var (
 	_ error = (*UpstreamError)(nil)
 	_       = echo.NewHTTPError // keep echo import live
 )
+
+func TestDecodeUpstreamResponse_DrainsBodyForHTTP1KeepAliveReuse(t *testing.T) {
+	var newConns atomic.Int32
+	srv := httptest.NewUnstartedServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		switch r.URL.Path {
+		case "/ok":
+			_, _ = io.WriteString(w, `{"id":"1"}`+"\n")
+		case "/err":
+			w.WriteHeader(http.StatusBadGateway)
+			_, _ = io.WriteString(w, strings.Repeat("x", 8192))
+		}
+	}))
+	srv.Config.ConnState = func(_ net.Conn, state http.ConnState) {
+		if state == http.StateNew {
+			newConns.Add(1)
+		}
+	}
+	srv.Start()
+	defer srv.Close()
+
+	client := &http.Client{
+		Transport: &http.Transport{
+			MaxIdleConnsPerHost: 2,
+			IdleConnTimeout:     30 * time.Second,
+		},
+	}
+	defer client.CloseIdleConnections()
+
+	for i := 0; i < 5; i++ {
+		resp, err := client.Get(srv.URL + "/ok")
+		require.NoError(t, err)
+		require.NoError(t, DecodeUpstreamResponse(resp, nil, "demo", "GET", srv.URL+"/ok"))
+	}
+	for i := 0; i < 5; i++ {
+		resp, err := client.Get(srv.URL + "/err")
+		require.NoError(t, err)
+		require.Error(t, DecodeUpstreamResponse(resp, nil, "demo", "GET", srv.URL+"/err"))
+	}
+	assert.Equal(t, int32(1), newConns.Load(), "10 sequential HTTP/1.1 requests should reuse 1 TCP connection")
+}

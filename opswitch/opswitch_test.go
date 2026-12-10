@@ -100,3 +100,62 @@ func TestClientOutageWithNoCopyCostsOneFetchPerTTL(t *testing.T) {
 		t.Fatalf("fetches = %d, want 1", got)
 	}
 }
+
+func TestClientUnlockedRefreshAndCancelSafety(t *testing.T) {
+	started := make(chan struct{})
+	release := make(chan struct{})
+	var hits atomic.Int32
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		n := hits.Add(1)
+		if n == 2 {
+			close(started)
+			<-release
+		}
+		if n >= 2 {
+			_, _ = w.Write([]byte(`{"data":{"items":[{"switch_key":"convo.calls","scope_type":"global","scope_value":"","enabled":false}]}}`))
+			return
+		}
+		_, _ = w.Write([]byte(`{"data":{"items":[{"switch_key":"convo.calls","scope_type":"global","scope_value":"","enabled":true}]}}`))
+	}))
+	defer srv.Close()
+
+	now := time.Now()
+	c := NewClient(srv.URL, "k", 30*time.Second)
+	c.now = func() time.Time { return now }
+
+	// Prime cache as ON.
+	if c.Check(context.Background(), KeyConvoCalls, Scope{}).Off {
+		t.Fatal("initial switch should be on")
+	}
+
+	// Expire TTL and trigger refresh with an already-canceled caller context:
+	// refresh must still run detached and NOT block concurrent warm-cache readers.
+	now = now.Add(31 * time.Second)
+	canceledCtx, cancel := context.WithCancel(context.Background())
+	cancel()
+
+	done := make(chan Decision, 1)
+	go func() {
+		done <- c.Check(canceledCtx, KeyConvoCalls, Scope{})
+	}()
+	<-started
+
+	// Concurrent reader returns cached copy immediately without blocking behind HTTP fetch.
+	t0 := time.Now()
+	d := c.Check(context.Background(), KeyConvoCalls, Scope{})
+	if elapsed := time.Since(t0); elapsed > 200*time.Millisecond {
+		t.Fatalf("concurrent Check blocked for %v during refresh", elapsed)
+	}
+	if d.Off {
+		t.Fatal("concurrent reader during refresh should see last known good copy")
+	}
+
+	close(release)
+	refreshed := <-done
+	if !refreshed.Off {
+		t.Fatal("detached refresh should succeed even when triggering caller ctx was canceled")
+	}
+	if hits.Load() != 2 {
+		t.Fatalf("hits = %d, want 2", hits.Load())
+	}
+}
