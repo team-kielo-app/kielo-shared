@@ -32,9 +32,13 @@ package pgxsearchpath
 
 import (
 	"context"
+	"errors"
 	"fmt"
+	"io"
+	"syscall"
 
 	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgconn"
 
 	sharedDB "github.com/team-kielo-app/kielo-shared/db"
 )
@@ -86,6 +90,21 @@ type optionsBeginner interface {
 	BeginTx(ctx context.Context, opts pgx.TxOptions) (pgx.Tx, error)
 }
 
+func isSafePreExecRetryErr(err error) bool {
+	if err == nil {
+		return false
+	}
+	if pgconn.SafeToRetry(err) ||
+		errors.Is(err, io.EOF) ||
+		errors.Is(err, io.ErrUnexpectedEOF) ||
+		errors.Is(err, syscall.ECONNRESET) ||
+		errors.Is(err, syscall.EPIPE) {
+		return true
+	}
+	var pgErr *pgconn.PgError
+	return errors.As(err, &pgErr) && pgErr.Code == "57P01"
+}
+
 // begin opens the transaction with its search_path. Through the pooler a
 // round trip costs ~33 ms (prod, 2026-10-15), so when the beginner takes
 // TxOptions (pgxpool.Pool, *pgx.Conn) BEGIN and SET LOCAL go out as one
@@ -104,12 +123,18 @@ func begin(ctx context.Context, db TxBeginner, apply applyFn) (pgx.Tx, error) {
 			opts.BeginQuery = "BEGIN; " + setLocal
 		}
 		tx, err := ob.BeginTx(ctx, opts)
+		if err != nil && ctx.Err() == nil && isSafePreExecRetryErr(err) {
+			tx, err = ob.BeginTx(ctx, opts)
+		}
 		if err != nil {
 			return nil, fmt.Errorf("pgxsearchpath: begin tx: %w", err)
 		}
 		return tx, nil
 	}
 	tx, err := db.Begin(ctx)
+	if err != nil && ctx.Err() == nil && isSafePreExecRetryErr(err) {
+		tx, err = db.Begin(ctx)
+	}
 	if err != nil {
 		return nil, fmt.Errorf("pgxsearchpath: begin tx: %w", err)
 	}
