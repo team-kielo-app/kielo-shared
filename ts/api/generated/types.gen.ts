@@ -32396,6 +32396,10 @@ export type GetApiV3ArticlesArticleIdData = {
          * Comma-separated optional fields to include. Sweep TTTT-D: pass 'translations' to get eager paragraph translation (legacy pre-TTTT-D behavior). Default = lazy: paragraphs ship with cached translations only; mobile fetches missing translations via POST .../paragraph-translations.
          */
         include?: string;
+        /**
+         * Pass 1 together with include=prepared when the client reads the response's prepared field and refetches: stored explanations are served and missing ones are queued instead of generated inline. Without it, explanations are produced inline.
+         */
+        explanations_async?: string;
     };
     url: '/api/v3/articles/{article_id}';
 };
@@ -32480,7 +32484,12 @@ export type PostApiV3ArticlesArticleIdParagraphTranslationsData = {
          */
         article_id: string;
     };
-    query?: never;
+    query?: {
+        /**
+         * Pass 1 when the client reads the response's prepared field and asks again: paragraphs beyond the inline limit are left to the prepare queue. Without it, every requested paragraph is translated inline.
+         */
+        paragraphs_async?: string;
+    };
     url: '/api/v3/articles/{article_id}/paragraph-translations';
 };
 
