@@ -163,34 +163,27 @@ class OpenAITTSProvider:
         payload = self._build_payload(request)
 
         try:
-            stream_ctx = self._client.stream(
+            async with self._client.stream(
                 "POST", self._endpoint, json=payload, headers=self._headers()
-            )
+            ) as response:
+                if response.status_code != 200:
+                    error_body = await response.aread()
+                    cls = (
+                        ErrorClass.SERVER_ERROR
+                        if response.status_code >= 500
+                        else ErrorClass.CLIENT_ERROR
+                    )
+                    raise Error(
+                        cls,
+                        RuntimeError(
+                            f"openai tts status={response.status_code} body={error_body.decode(errors='replace')}"
+                        ),
+                    )
+
+                async for chunk in response.aiter_bytes():
+                    if chunk:
+                        yield chunk
         except httpx.TimeoutException as exc:
             raise Error(ErrorClass.TIMEOUT, exc) from exc
         except httpx.RequestError as exc:
             raise Error(ErrorClass.CONNECTION, exc) from exc
-
-        async with stream_ctx as response:
-            if response.status_code != 200:
-                error_body = await response.aread()
-                cls = (
-                    ErrorClass.SERVER_ERROR
-                    if response.status_code >= 500
-                    else ErrorClass.CLIENT_ERROR
-                )
-                raise Error(
-                    cls,
-                    RuntimeError(
-                        f"openai tts status={response.status_code} body={error_body.decode(errors='replace')}"
-                    ),
-                )
-
-            try:
-                async for chunk in response.aiter_bytes():
-                    if chunk:
-                        yield chunk
-            except httpx.TimeoutException as exc:
-                raise Error(ErrorClass.TIMEOUT, exc) from exc
-            except httpx.RequestError as exc:
-                raise Error(ErrorClass.CONNECTION, exc) from exc

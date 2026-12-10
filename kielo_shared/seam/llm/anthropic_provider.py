@@ -47,6 +47,9 @@ from kielo_shared.seam.llm.types import (
 DEFAULT_MAX_TOKENS = 16000
 DEFAULT_TIMEOUT_SECONDS = 60.0
 DEFAULT_MAX_RETRIES = 1
+_PROMPT_CACHE_MIN_CHARS = 1500
+_CACHE_CREATION_PRICE_MULTIPLIER = 1.25
+_CACHE_READ_PRICE_MULTIPLIER = 0.10
 
 _LOW_EFFORT_MAX_BUDGET = 1024
 _REFUSAL = "refusal"
@@ -88,10 +91,13 @@ def claude_effort(thinking_budget: Optional[int]) -> Optional[str]:
 
 
 def message_usage(message: Any) -> tuple[int, int, int]:
-    """(input, output without thinking, thinking) tokens of a finished message.
+    """(priced input, output without thinking, thinking) tokens of a finished message.
 
     The API counts thinking inside ``output_tokens`` and reports it again in
     ``output_tokens_details``; it is split out here so each token is priced once.
+    Prompt-cached tokens are folded into effective input tokens at Anthropic's
+    published multipliers (1.25x cache write, 0.10x cache read) so downstream
+    USD estimates stay accurate.
     """
     usage = getattr(message, "usage", None)
     if usage is None:
@@ -99,8 +105,16 @@ def message_usage(message: Any) -> tuple[int, int, int]:
     details = getattr(usage, "output_tokens_details", None)
     thinking = int(getattr(details, "thinking_tokens", 0) or 0)
     output = int(getattr(usage, "output_tokens", 0) or 0)
+    base_input = int(getattr(usage, "input_tokens", 0) or 0)
+    cache_create = int(getattr(usage, "cache_creation_input_tokens", 0) or 0)
+    cache_read = int(getattr(usage, "cache_read_input_tokens", 0) or 0)
+    priced_input = (
+        base_input
+        + int(round(cache_create * _CACHE_CREATION_PRICE_MULTIPLIER))
+        + int(round(cache_read * _CACHE_READ_PRICE_MULTIPLIER))
+    )
     return (
-        int(getattr(usage, "input_tokens", 0) or 0),
+        priced_input,
         max(output - thinking, 0),
         thinking,
     )
@@ -217,7 +231,16 @@ class AnthropicChatProvider:
             "messages": [{"role": "user", "content": request.prompt}],
         }
         if system:
-            kwargs["system"] = system
+            if len(system) >= _PROMPT_CACHE_MIN_CHARS:
+                kwargs["system"] = [
+                    {
+                        "type": "text",
+                        "text": system,
+                        "cache_control": {"type": "ephemeral"},
+                    }
+                ]
+            else:
+                kwargs["system"] = system
         effort = claude_effort(route.thinking_budget)
         if effort:
             kwargs["output_config"] = {"effort": effort}

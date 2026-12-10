@@ -253,6 +253,24 @@ def _in_share(family: str, key: Any, share: int) -> bool:
     return zlib.crc32(f"{family}:{key}".encode()) % 100 < share
 
 
+@dataclasses.dataclass(frozen=True)
+class _Snapshot:
+    routes: dict[str, Route]
+    candidates: dict[str, _Candidate]
+    models: dict[str, ModelInfo]
+    models_loaded: bool
+    loaded: bool
+
+
+_EMPTY_SNAPSHOT = _Snapshot(
+    routes={},
+    candidates={},
+    models={},
+    models_loaded=False,
+    loaded=False,
+)
+
+
 class RouteClient:
     def __init__(
         self,
@@ -265,21 +283,37 @@ class RouteClient:
         self._api_key = internal_api_key
         self._ttl = ttl if ttl > 0 else DEFAULT_TTL_SECONDS
         self._clock = clock
-        self._routes: dict[str, Route] = {}
-        self._candidates: dict[str, _Candidate] = {}
+        self._snapshot: _Snapshot = _EMPTY_SNAPSHOT
         self._variants: dict[tuple[str, str], str] = {}
         self._refused: dict[str, str] = {}
-        self._models: dict[str, ModelInfo] = {}
-        self._models_loaded = False
         self._snapshot_load: Callable[[], dict[str, Any] | None] | None = None
         self._snapshot_save: Callable[[dict[str, Any]], None] | None = None
         self._warned: set[tuple[str, ...]] = set()
-        self._loaded = False
         self._fetched_at = 0.0
         self._refreshing = False
         self._lock = threading.Lock()
         self._logged: dict[str, Route] = {}
         self._logged_candidates: dict[str, tuple[str, int, int]] = {}
+
+    @property
+    def _routes(self) -> dict[str, Route]:
+        return self._snapshot.routes
+
+    @property
+    def _candidates(self) -> dict[str, _Candidate]:
+        return self._snapshot.candidates
+
+    @property
+    def _models(self) -> dict[str, ModelInfo]:
+        return self._snapshot.models
+
+    @property
+    def _models_loaded(self) -> bool:
+        return self._snapshot.models_loaded
+
+    @property
+    def _loaded(self) -> bool:
+        return self._snapshot.loaded
 
     def set_snapshot_store(
         self,
@@ -291,9 +325,10 @@ class RouteClient:
         self._snapshot_load, self._snapshot_save = load, save
 
     def _warn_once(self, *key: str, message: str, args: tuple[Any, ...]) -> None:
-        if key in self._warned:
-            return
-        self._warned.add(key)
+        with self._lock:
+            if key in self._warned:
+                return
+            self._warned.add(key)
         logger.error(message, *args)
 
     def route(self, family: str) -> Route | None:
@@ -308,17 +343,23 @@ class RouteClient:
         if not self._base_url:
             return None, ""
         self._maybe_refresh()
-        found = self._routes.get(family)
+        snap = self._snapshot
+        found = snap.routes.get(family)
         if found is None:
-            self._refused.pop(family, None)
+            with self._lock:
+                self._refused.pop(family, None)
             return None, ""
-        served = self._servable(family, found)
+        served = self._servable(family, found, snap)
         if served is None:
-            self._refused[family] = found.model
+            with self._lock:
+                self._refused[family] = found.model
             return None, found.model
-        self._refused.pop(family, None)
-        if self._logged.get(family) != served:
-            self._logged[family] = served
+        with self._lock:
+            self._refused.pop(family, None)
+            log_it = self._logged.get(family) != served
+            if log_it:
+                self._logged[family] = served
+        if log_it:
             logger.info(
                 "LLM_ROUTE resolved family=%s model=%s provider=%s thinking_budget=%d daily_budget_usd=%.4f",
                 family,
@@ -329,25 +370,31 @@ class RouteClient:
             )
         return served, ""
 
-    def _candidate(self, family: str) -> tuple[Route, int] | None:
+    def _candidate(self, family: str, snap: _Snapshot | None = None) -> tuple[Route, int] | None:
         """The servable canary candidate and its share, None when the family has
         none, it is the family's own model, or this process cannot serve it."""
-        cand = self._candidates.get(family)
+        if snap is None:
+            snap = self._snapshot
+        cand = snap.candidates.get(family)
         if cand is None:
             return None
-        row = self._routes.get(family)
+        row = snap.routes.get(family)
         if row is not None and row.model == cand.model:
             return None
         budget = row.daily_budget_usd if row is not None else 0.0
         served = self._servable(
             family,
             Route(cand.model, cand.thinking_budget, budget, variant=VARIANT_CANDIDATE),
+            snap,
         )
         if served is None:
             return None
         sig = (cand.model, cand.thinking_budget, cand.share)
-        if self._logged_candidates.get(family) != sig:
-            self._logged_candidates[family] = sig
+        with self._lock:
+            log_it = self._logged_candidates.get(family) != sig
+            if log_it:
+                self._logged_candidates[family] = sig
+        if log_it:
             logger.info(
                 "LLM_ROUTE candidate family=%s model=%s provider=%s thinking_budget=%d share=%d",
                 family,
@@ -360,32 +407,40 @@ class RouteClient:
 
     def variant_of(self, family: str, model: str) -> str:
         """Which variant served `model` for `family` the last time it was resolved."""
-        return self._variants.get((family, model), VARIANT_ROUTE)
+        with self._lock:
+            return self._variants.get((family, model), VARIANT_ROUTE)
 
     def fell_back(self, family: str, model: str) -> bool:
         """True when the store's route for `family` was refused here and `model`
         is not it: the compiled default ran in its place."""
-        requested = self._refused.get(family)
-        if not requested or requested == model:
-            return False
-        # A canary candidate that ran beside a refused route is not a fallback.
-        return self._variants.get((family, model)) != VARIANT_CANDIDATE
+        with self._lock:
+            requested = self._refused.get(family)
+            if not requested or requested == model:
+                return False
+            # A canary candidate that ran beside a refused route is not a fallback.
+            return self._variants.get((family, model)) != VARIANT_CANDIDATE
 
     def requested_of(self, family: str, model: str) -> str:
         """The model the store asked for when `model` ran in its place (see
         fell_back), else `model`: what the call asked for."""
-        if self.fell_back(family, model):
-            return self._refused.get(family) or model
+        with self._lock:
+            requested = self._refused.get(family)
+            if requested and requested != model and self._variants.get((family, model)) != VARIANT_CANDIDATE:
+                return requested
         return model
 
     def provider_of(self, model: str) -> str:
         """The provider of `model` from the tables already loaded (never fetches)."""
-        info = self._models.get(model)
+        info = self._snapshot.models.get(model)
         return info.provider if info is not None else infer_provider(model)
 
-    def _servable(self, family: str, route: Route) -> Route | None:
-        info = self._models.get(route.model)
-        if self._models_loaded:
+    def _servable(
+        self, family: str, route: Route, snap: _Snapshot | None = None
+    ) -> Route | None:
+        if snap is None:
+            snap = self._snapshot
+        info = snap.models.get(route.model)
+        if snap.models_loaded:
             if info is None or not info.active:
                 reason = "missing from llm_models" if info is None else "inactive"
                 self._warn_once(
@@ -421,7 +476,7 @@ class RouteClient:
         if not self._base_url:
             return None
         self._maybe_refresh()
-        return self._models.get(model)
+        return self._snapshot.models.get(model)
 
     def resolve(
         self,
@@ -434,16 +489,21 @@ class RouteClient:
         """The family's route, or the canary candidate for `share` percent of keys
         (stable per `key`; without a key each call draws), or the caller's default."""
         found = self.route(family)
-        requested = "" if found is not None else self._refused.get(family, "")
-        picked = self._candidate(family)
+        with self._lock:
+            requested = "" if found is not None else self._refused.get(family, "")
+        snap = self._snapshot
+        picked = self._candidate(family, snap)
         if picked is not None and _in_share(family, key, picked[1]):
             route = picked[0]
-            self._variants[(family, route.model)] = VARIANT_CANDIDATE
+            with self._lock:
+                self._variants[(family, route.model)] = VARIANT_CANDIDATE
             return route
         if found is not None:
-            self._variants[(family, found.model)] = VARIANT_ROUTE
+            with self._lock:
+                self._variants[(family, found.model)] = VARIANT_ROUTE
             return found
-        self._variants[(family, default_model)] = VARIANT_ROUTE
+        with self._lock:
+            self._variants[(family, default_model)] = VARIANT_ROUTE
         return Route(
             default_model,
             default_thinking,
@@ -454,20 +514,23 @@ class RouteClient:
 
     def _maybe_refresh(self) -> None:
         now = self._clock()
-        fresh = self._fetched_at and now - self._fetched_at < self._ttl
-        if fresh:
-            return
-        if not self._loaded and not self._fetched_at:
-            if not _loop_running():
-                self._refresh()
-                return
-            # Never fetch on the event loop: serve the last-good copy now and
-            # refresh in the background.
-            self._load_snapshot()
         with self._lock:
-            if self._refreshing:
+            fresh = self._fetched_at and now - self._fetched_at < self._ttl
+            if fresh:
                 return
-            self._refreshing = True
+            cold = not self._snapshot.loaded and not self._fetched_at
+            if cold and not _loop_running():
+                sync_cold = True
+            else:
+                sync_cold = False
+                if self._refreshing:
+                    return
+                self._refreshing = True
+        if sync_cold:
+            self._refresh()
+            return
+        # Never block the asyncio event loop on HTTP or sync Redis snapshot
+        # I/O: the background thread handles both refresh and snapshot fallback.
         threading.Thread(target=self._refresh, daemon=True).start()
 
     def age_seconds(self) -> float:
@@ -504,38 +567,56 @@ class RouteClient:
 
     def _refresh(self) -> None:
         # Stamp failures too: an outage costs one short fetch per TTL, not one per call.
-        self._fetched_at = self._clock()
+        now = self._clock()
+        with self._lock:
+            self._fetched_at = now
+            prev = self._snapshot
+        loaded_fresh = False
         try:
             headers = {"X-Internal-API-Key": self._api_key} if self._api_key else {}
             routes_body = self._get_json(_ROUTES_PATH, headers)
             routes, candidates = _decode(routes_body), _decode_candidates(routes_body)
-            self._routes, self._candidates, self._loaded = routes, candidates, True
+            models = prev.models
+            models_loaded = prev.models_loaded
             models_body = None
             try:
                 models_body = self._get_json(_MODELS_PATH, headers)
                 decoded = _decode_models(models_body)
-                self._models = decoded
+                models = decoded
                 # An empty table is not a table: it must not refuse every route.
-                self._models_loaded = bool(decoded)
+                models_loaded = bool(decoded)
             except (httpx.HTTPError, ValueError, AttributeError):
                 pass
-            self._save_snapshot(routes_body, models_body)
+            new_snap = _Snapshot(
+                routes=routes,
+                candidates=candidates,
+                models=models,
+                models_loaded=models_loaded,
+                loaded=True,
+            )
+            with self._lock:
+                self._snapshot = new_snap
+            loaded_fresh = True
+            self._save_snapshot(routes_body, models_body, new_snap)
         except (httpx.HTTPError, ValueError, AttributeError):
             pass
         finally:
+            if not loaded_fresh and not self._snapshot.loaded:
+                self._load_snapshot()
             with self._lock:
                 self._refreshing = False
-        if not self._loaded:
-            self._load_snapshot()
 
-    def _save_snapshot(self, routes_body: Any, models_body: Any) -> None:
+    def _save_snapshot(
+        self, routes_body: Any, models_body: Any, snap_state: _Snapshot | None = None
+    ) -> None:
         if self._snapshot_save is None:
             return
+        state = snap_state or self._snapshot
         try:
             snap: dict[str, Any] = {"routes": routes_body}
             if models_body is not None:
                 snap["models"] = models_body
-            elif self._models_loaded:
+            elif state.models_loaded:
                 snap["models"] = {
                     "items": [
                         {
@@ -545,7 +626,7 @@ class RouteClient:
                             "output_usd_per_mtok": i.output_usd_per_mtok,
                             "active": i.active,
                         }
-                        for m, i in self._models.items()
+                        for m, i in state.models.items()
                     ]
                 }
             self._snapshot_save(snap)
@@ -561,13 +642,25 @@ class RouteClient:
                 return
             routes = _decode(snap.get("routes"))
             candidates = _decode_candidates(snap.get("routes"))
-            self._routes, self._candidates, self._loaded = routes, candidates, True
+            prev = self._snapshot
             if snap.get("models") is not None:
-                self._models = _decode_models(snap["models"])
-                self._models_loaded = bool(self._models)
+                models = _decode_models(snap["models"])
+                models_loaded = bool(models)
+            else:
+                models = prev.models
+                models_loaded = prev.models_loaded
+            new_snap = _Snapshot(
+                routes=routes,
+                candidates=candidates,
+                models=models,
+                models_loaded=models_loaded,
+                loaded=True,
+            )
+            with self._lock:
+                self._snapshot = new_snap
             logger.warning(
                 "LLM_ROUTE localization unreachable; serving the last-good snapshot (%d routes)",
-                len(self._routes),
+                len(routes),
             )
         except Exception as exc:
             logger.warning("LLM_ROUTE snapshot load failed: %s", exc)

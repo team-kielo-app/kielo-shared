@@ -182,38 +182,21 @@ def _language_name(code: str) -> str:
 # read as a tense word. A title that names a verb or grammar concept is a NAME
 # of that concept; the verb keeps its dictionary meaning in the target language.
 _TITLE_RULE = (
-    "When a short text is a title that names a verb or grammar concept "
-    '(e.g. "To Be", "To Have", "The Past Tense"), translate it as the '
-    "NAME of that concept: an English infinitive becomes the target "
-    "language's dictionary form of the verb (never a tense, aspect or "
-    "particle word), and anything in parentheses is learning-language "
-    "material kept exactly as written. An English grammar-concept name "
-    'is translated like any other English: "Mastering the Passive Voice" '
-    'is Vietnamese "Làm chủ thể bị động", never "Làm chủ Passive '
-    'Voice"; no English word stays in a '
-    "translated title. Capitalise a title the way "
-    "{lang} capitalises one, not in English Title Case: "
-    '"Adjective and Noun Agreement" is Vietnamese "Sự hòa hợp giữa tính '
-    'từ và danh từ", not "Sự hòa hợp giữa Tính từ và Danh từ"; only '
-    "the first word and names take a capital unless {lang} "
-    "grammar says otherwise (German nouns)."
+    "For a short title that names a verb or grammar concept "
+    '(e.g. "To Be", "The Past Tense"), translate it as the NAME of that '
+    "concept: use the dictionary form of the verb (never a tense/particle), "
+    "keep learning-language material in parentheses verbatim, and ensure "
+    "no English word stays in a translated title. "
+    "Capitalise titles the way {lang} capitalises them, not in English Title Case "
+    "(only first word and names unless {lang} grammar requires otherwise)."
 )
 
-# Prod 2026-11-13: 36 lesson/track titles asked for et, ko, bn and hu came back
-# Finnish ("Friday Energy" -> bn "Perjantain energiaa"). The only language cue
-# the prompt gave besides the target name was "learning-language material" with
-# Finnish case names in the examples, and the sources are titles of a Finnish
-# course, so the model took the course language for the output language. The
-# output language is now stated outright, and the course language is named as
-# the one language the answer must never be in unless it is the target.
 # uu-bias-exempt: names both course languages so neither is taken as the output; no Finnish default.
 _TARGET_RULE = (
     "OUTPUT LANGUAGE: write every translation in {lang} and nothing else. "
-    "The text comes from a course that teaches Finnish or Swedish; that "
-    "course language is never the output language, so do not translate "
-    "into Finnish or Swedish unless {lang} is that language. Only quoted or "
-    "parenthesised learning-language words are kept as they are; everything "
-    "around them is {lang}."
+    "Never output the course language: do not translate into Finnish or Swedish "
+    "unless {lang} is that language; only quoted or parenthesised learning-language "
+    "words stay verbatim."
 )
 
 _CONTEXT_RULE = (
@@ -293,36 +276,25 @@ def _context_rule(contexts) -> str:
 # and "Sie" never; French "tu", Spanish "tú"). Unsteered, one German session
 # mixed "Wählen Sie" and "Höre dir an" card to card (audit 2026-09-25).
 _ADDRESS_RULE = (
-    "Address the learner in the informal second person singular wherever "
-    "{lang} distinguishes it (German du, French tu, Spanish tú, Swedish du; "
-    "Vietnamese bạn, never em, anh or chị), the same way on every item. "
-    "This is only how 'you' is said: never change who a sentence is about, so "
-    "an example's 'I' stays first person (Vietnamese tôi)."
+    "Address the learner in the informal second person singular consistently "
+    "(German du, French tu, Spanish tú, Swedish du; Vietnamese bạn, never em/anh/chị); "
+    "an example's 'I' stays first person."
 )
 
 # "Choose the adverbial that describes the location" reached a vi learner as
 # "trạng từ" (adverb) over four case forms of a NOUN (device, 2026-09-26): a
 # sentence function rendered as a word class teaches the wrong category.
 _TERM_RULE = (
-    "Keep grammar terms for a sentence function apart from word classes: "
-    "an adverbial, subject or object is a role in the sentence, not an adverb "
-    "or noun (Vietnamese trạng ngữ, not trạng từ). "
-    "Never leave an English grammar term (partitive, adessive, passive, "
-    "past tense) in {lang} text: use {lang}'s standard term where it has "
-    "one (Vietnamese cách bộ phận, cách sở hữu, thể bị động, thì quá khứ), "
-    "and otherwise the learning-language name of the case as the learner "
-    "meets it in the course (Vietnamese cách adessiivi, not cách adessive)."
+    "Distinguish sentence functions from word classes (adverbial = Vietnamese "
+    "trạng ngữ, not trạng từ). Never leave English grammar terms in {lang}: "
+    "use {lang}'s standard term or the course's learning-language case name."
 )
 
 _PLAIN_PROMPT = (
-    "Translate English educational content into natural {lang} for "
-    "language learners. "
-    "Preserve embedded learning-language material exactly as written: "
-    "learning-language words, inflected forms, quoted learning-language "
-    "examples, and grammar markers like case suffixes. Quoted or "
-    "parenthesised English — glosses and translations such as "
-    "'I have a holiday' or (to have) — is English content: translate it "
-    "into {lang} like the rest and keep the quotes. "
+    "Translate English learning content into natural {lang}. "
+    "Preserve embedded learning-language words, inflections, quoted learning-language examples, "
+    "and case suffixes verbatim. Quoted or parenthesised English glosses are English: "
+    "translate it into {lang} and keep the quotes. "
     + _TITLE_RULE
     + " "
     + _ADDRESS_RULE
@@ -330,7 +302,7 @@ _PLAIN_PROMPT = (
     + _TERM_RULE
     + " "
     + _TARGET_RULE
-    + " Do not add commentary."
+    + " No commentary."
 )
 
 _HTML_PROMPT = (
@@ -357,22 +329,17 @@ def _role_prompt(role: str, lang: str) -> str:
 
 
 _BATCH_HEAD = (
-    "You are a translation engine for a language-learning platform. "
-    "You will receive a JSON array of items to translate from {source_lang} "
-    "to {target_lang}. Each item has an 'id', a 'role' (plain | gloss | "
-    "html), and 'text'. Every translated 'text' must be written in "
-    "{target_lang}, whatever language the surrounding course teaches. "
-    "Apply the role-specific translation rules:\n"
+    "Translate a JSON array of items to translate from {source_lang} to {target_lang}. "
+    "Each item has 'id', 'role' (plain|gloss|html), and 'text'. "
+    "Every translated 'text' must be written in {target_lang}. Role rules:\n"
 )
 
 _BATCH_ROLE_RULES = {
     "plain": (
-        "- plain: natural prose; preserve embedded learning-language material "
-        "exactly (learning-language words, inflected forms, quoted "
-        "learning-language examples, grammar markers like case suffixes). "
-        "Quoted or parenthesised {source_lang} — glosses and translations — is "
-        "{source_lang} content: translate it into {target_lang} and keep the "
-        "quotes. "
+        "- plain: natural prose; preserve embedded learning-language words, "
+        "inflections, quoted learning-language examples, and case suffixes verbatim. "
+        "Quoted/parenthesised {source_lang} glosses: translate it into {target_lang} "
+        "and keep quotes. "
         + _TITLE_RULE.replace("{lang}", "{target_lang}")
         + " "
         + _ADDRESS_RULE.replace("{lang}", "{target_lang}")
@@ -380,24 +347,19 @@ _BATCH_ROLE_RULES = {
         + _TERM_RULE.replace("{lang}", "{target_lang}")
         + " "
         + _TARGET_RULE.replace("{lang}", "{target_lang}")
-        + " "
-        "No commentary.\n"
+        + " No commentary.\n"
     ),
     "gloss": (
         "- gloss: short glossary; output ONLY {target_lang}. Do not output "
-        "{source_lang} or any other language. Preserve slashes, semicolons, "
-        "and commas that separate senses.\n"
+        "{source_lang} or any other language. Preserve sense separators (/, ;, ,).\n"
     ),
     "html": (
-        "- html: preserve every HTML tag and attribute exactly; translate "
-        "only the visible text. Output must remain valid HTML.\n"
+        "- html: preserve all HTML tags/attributes verbatim; translate visible text only.\n"
     ),
 }
 
 _BATCH_TAIL = (
-    "Return ONLY a JSON array of objects with 'id' and 'text' keys, in the "
-    "same order as the input. No markdown, no commentary, no prose outside "
-    "the JSON."
+    "Return ONLY a JSON array of objects with 'id' and 'text' keys in input order. No markdown or commentary."
 )
 
 _BATCH_SYSTEM = _BATCH_HEAD + "".join(_BATCH_ROLE_RULES.values()) + _BATCH_TAIL
