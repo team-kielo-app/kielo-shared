@@ -127,12 +127,12 @@ func (s *stubBeginner) Begin(_ context.Context) (pgx.Tx, error) {
 // assert the helper's commit/rollback decisions are correct.
 type trackingTx struct {
 	recordingTx
-	committed    bool
-	rolledBack   bool
-	commitErr    error
-	rollbackCtx  context.Context
-	rollbackErr  error
-	hasDeadline  bool
+	committed   bool
+	rolledBack  bool
+	commitErr   error
+	rollbackCtx context.Context
+	rollbackErr error
+	hasDeadline bool
 }
 
 func (t *trackingTx) Commit(_ context.Context) error {
