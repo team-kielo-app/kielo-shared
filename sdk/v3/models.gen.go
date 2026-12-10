@@ -1512,26 +1512,6 @@ const (
 	Intermediate RoadmapLessonUpsertRequestKielolearnEngineDifficultyLevel = "intermediate"
 )
 
-// Defines values for RoadmapSpeechStreamErrorV3Type.
-const (
-	Error RoadmapSpeechStreamErrorV3Type = "error"
-)
-
-// Defines values for RoadmapSpeechStreamPartialV3Type.
-const (
-	RoadmapSpeechStreamPartialV3TypePartial RoadmapSpeechStreamPartialV3Type = "partial"
-)
-
-// Defines values for RoadmapSpeechStreamReadyV3Type.
-const (
-	RoadmapSpeechStreamReadyV3TypeReady RoadmapSpeechStreamReadyV3Type = "ready"
-)
-
-// Defines values for RoadmapSpeechStreamResultV3Type.
-const (
-	RoadmapSpeechStreamResultV3TypeResult RoadmapSpeechStreamResultV3Type = "result"
-)
-
 // Defines values for RunStatus.
 const (
 	RunStatusExpired   RunStatus = "expired"
@@ -2018,9 +1998,9 @@ const (
 
 // Defines values for SocialPhoneJobPlatform.
 const (
-	Instagram SocialPhoneJobPlatform = "instagram"
-	Tiktok    SocialPhoneJobPlatform = "tiktok"
-	Youtube   SocialPhoneJobPlatform = "youtube"
+	SocialPhoneJobPlatformInstagram SocialPhoneJobPlatform = "instagram"
+	SocialPhoneJobPlatformTiktok    SocialPhoneJobPlatform = "tiktok"
+	SocialPhoneJobPlatformYoutube   SocialPhoneJobPlatform = "youtube"
 )
 
 // Defines values for SocialPostCarouselMode.
@@ -2126,6 +2106,14 @@ const (
 	SocialSoundPlanKindOwn     SocialSoundPlanKind = "own"
 	SocialSoundPlanKindSilent  SocialSoundPlanKind = "silent"
 	SocialSoundPlanKindVideo   SocialSoundPlanKind = "video"
+)
+
+// Defines values for SocialStatsPostPlatform.
+const (
+	SocialStatsPostPlatformFacebook  SocialStatsPostPlatform = "facebook"
+	SocialStatsPostPlatformInstagram SocialStatsPostPlatform = "instagram"
+	SocialStatsPostPlatformThreads   SocialStatsPostPlatform = "threads"
+	SocialStatsPostPlatformTiktok    SocialStatsPostPlatform = "tiktok"
 )
 
 // Defines values for SpeakLineExerciseItemTypeFk.
@@ -4958,9 +4946,9 @@ type Brand struct {
 
 // BriefTarget defines model for BriefTarget.
 type BriefTarget struct {
-	Concept *string         `json:"concept"`
-	Text    string          `json:"text"`
-	Type    BriefTargetType `json:"type"`
+	Concept *string          `json:"concept"`
+	Text    string           `json:"text"`
+	Type    *BriefTargetType `json:"type,omitempty"`
 }
 
 // BriefTargetType defines model for BriefTarget.Type.
@@ -8220,7 +8208,7 @@ type Correction struct {
 	Fixed    *string `json:"fixed,omitempty"`
 	Original *string `json:"original,omitempty"`
 	Priority *bool   `json:"priority,omitempty"`
-	Type     string  `json:"type"`
+	Type     *string `json:"type,omitempty"`
 	Why      *string `json:"why,omitempty"`
 }
 
@@ -21334,68 +21322,6 @@ type RoadmapSpeechSegmentV3 struct {
 	Text         string  `json:"text"`
 }
 
-// RoadmapSpeechStreamErrorV3 defines model for RoadmapSpeechStreamErrorV3.
-type RoadmapSpeechStreamErrorV3 struct {
-	Detail string                         `json:"detail"`
-	Status int                            `json:"status"`
-	Type   RoadmapSpeechStreamErrorV3Type `json:"type"`
-}
-
-// RoadmapSpeechStreamErrorV3Type defines model for RoadmapSpeechStreamErrorV3.Type.
-type RoadmapSpeechStreamErrorV3Type string
-
-// RoadmapSpeechStreamEvaluationV3 defines model for RoadmapSpeechStreamEvaluationV3.
-type RoadmapSpeechStreamEvaluationV3 struct {
-	ExpectedText        string                         `json:"expected_text"`
-	LanguageProbability float32                        `json:"language_probability"`
-	LessonId            string                         `json:"lesson_id"`
-	Passed              bool                           `json:"passed"`
-	RecognizedText      string                         `json:"recognized_text"`
-	Segments            []RoadmapSpeechStreamSegmentV3 `json:"segments"`
-	SimilarityScore     float32                        `json:"similarity_score"`
-	StepIndex           int                            `json:"step_index"`
-}
-
-// RoadmapSpeechStreamFrameV3 defines model for RoadmapSpeechStreamFrameV3.
-type RoadmapSpeechStreamFrameV3 struct {
-	union json.RawMessage
-}
-
-// RoadmapSpeechStreamPartialV3 defines model for RoadmapSpeechStreamPartialV3.
-type RoadmapSpeechStreamPartialV3 struct {
-	Text string                           `json:"text"`
-	Type RoadmapSpeechStreamPartialV3Type `json:"type"`
-}
-
-// RoadmapSpeechStreamPartialV3Type defines model for RoadmapSpeechStreamPartialV3.Type.
-type RoadmapSpeechStreamPartialV3Type string
-
-// RoadmapSpeechStreamReadyV3 defines model for RoadmapSpeechStreamReadyV3.
-type RoadmapSpeechStreamReadyV3 struct {
-	Type RoadmapSpeechStreamReadyV3Type `json:"type"`
-}
-
-// RoadmapSpeechStreamReadyV3Type defines model for RoadmapSpeechStreamReadyV3.Type.
-type RoadmapSpeechStreamReadyV3Type string
-
-// RoadmapSpeechStreamResultV3 defines model for RoadmapSpeechStreamResultV3.
-type RoadmapSpeechStreamResultV3 struct {
-	Data RoadmapSpeechStreamEvaluationV3 `json:"data"`
-	Type RoadmapSpeechStreamResultV3Type `json:"type"`
-}
-
-// RoadmapSpeechStreamResultV3Type defines model for RoadmapSpeechStreamResultV3.Type.
-type RoadmapSpeechStreamResultV3Type string
-
-// RoadmapSpeechStreamSegmentV3 defines model for RoadmapSpeechStreamSegmentV3.
-type RoadmapSpeechStreamSegmentV3 struct {
-	EndTime      float32 `json:"end_time"`
-	LanguageCode *string `json:"language_code"`
-	SegmentIndex int     `json:"segment_index"`
-	StartTime    float32 `json:"start_time"`
-	Text         string  `json:"text"`
-}
-
 // RoadmapStartLessonResponse defines model for RoadmapStartLessonResponse.
 type RoadmapStartLessonResponse struct {
 	LessonId uuid.UUID                     `json:"lesson_id"`
@@ -26278,6 +26204,11 @@ type SingletonSocialImportResponse struct {
 	Data SocialImportResponse `json:"data"`
 }
 
+// SingletonSocialMetricsResponse defines model for SingletonSocialMetricsResponse.
+type SingletonSocialMetricsResponse struct {
+	Data SocialMetricsResponse `json:"data"`
+}
+
 // SingletonSocialPhoneJob defines model for SingletonSocialPhoneJob.
 type SingletonSocialPhoneJob struct {
 	Data SocialPhoneJob `json:"data"`
@@ -26356,6 +26287,16 @@ type SingletonSocialSoundJob struct {
 // SingletonSocialSoundListResponse defines model for SingletonSocialSoundListResponse.
 type SingletonSocialSoundListResponse struct {
 	Data SocialSoundListResponse `json:"data"`
+}
+
+// SingletonSocialStatsFinishResponse defines model for SingletonSocialStatsFinishResponse.
+type SingletonSocialStatsFinishResponse struct {
+	Data SocialStatsFinishResponse `json:"data"`
+}
+
+// SingletonSocialStatsJob defines model for SingletonSocialStatsJob.
+type SingletonSocialStatsJob struct {
+	Data SocialStatsJob `json:"data"`
 }
 
 // SingletonSpeechTranscriptionResponse defines model for SingletonSpeechTranscriptionResponse.
@@ -27883,6 +27824,51 @@ type SocialImportResponse struct {
 	Unchanged int `json:"unchanged"`
 }
 
+// SocialMetricsChannel defines model for SocialMetricsChannel.
+type SocialMetricsChannel struct {
+	ChannelId string `json:"channel_id"`
+	Language  string `json:"language"`
+	Platform  string `json:"platform"`
+}
+
+// SocialMetricsDay defines model for SocialMetricsDay.
+type SocialMetricsDay struct {
+	ChannelId      string `json:"channel_id"`
+	CommentsGained int    `json:"comments_gained"`
+	Day            string `json:"day"`
+	LikesGained    int    `json:"likes_gained"`
+	PostsPublished int    `json:"posts_published"`
+	SharesGained   int    `json:"shares_gained"`
+	ViewsGained    int    `json:"views_gained"`
+}
+
+// SocialMetricsPost defines model for SocialMetricsPost.
+type SocialMetricsPost struct {
+	CapturedAt  *time.Time `json:"captured_at"`
+	ChannelId   string     `json:"channel_id"`
+	Comments    *int       `json:"comments"`
+	ExternalUrl string     `json:"external_url"`
+	Id          string     `json:"id"`
+	Label       string     `json:"label"`
+	LastError   string     `json:"last_error"`
+	LastErrorAt *time.Time `json:"last_error_at"`
+	Likes       *int       `json:"likes"`
+	Platform    string     `json:"platform"`
+	PublishedAt time.Time  `json:"published_at"`
+	Shares      *int       `json:"shares"`
+	Title       string     `json:"title"`
+	Views       *int       `json:"views"`
+}
+
+// SocialMetricsResponse defines model for SocialMetricsResponse.
+type SocialMetricsResponse struct {
+	Channels        []SocialMetricsChannel `json:"channels"`
+	Daily           []SocialMetricsDay     `json:"daily"`
+	Days            int                    `json:"days"`
+	LastCollectedAt *time.Time             `json:"last_collected_at"`
+	Posts           []SocialMetricsPost    `json:"posts"`
+}
+
 // SocialPhoneClaimRequest defines model for SocialPhoneClaimRequest.
 type SocialPhoneClaimRequest struct {
 	Languages *[]string `json:"languages,omitempty"`
@@ -28302,6 +28288,58 @@ type SocialSoundUpdateRequest struct {
 	Name     *string   `json:"name,omitempty"`
 	Requeue  *[]string `json:"requeue,omitempty"`
 	Retry    *bool     `json:"retry,omitempty"`
+}
+
+// SocialStatsClaimRequest defines model for SocialStatsClaimRequest.
+type SocialStatsClaimRequest struct {
+	Languages *[]string `json:"languages,omitempty"`
+	Limit     *int      `json:"limit,omitempty"`
+	RunnerId  string    `json:"runner_id"`
+}
+
+// SocialStatsFinishRequest defines model for SocialStatsFinishRequest.
+type SocialStatsFinishRequest struct {
+	Language string              `json:"language"`
+	Results  []SocialStatsResult `json:"results"`
+	RunnerId string              `json:"runner_id"`
+}
+
+// SocialStatsFinishResponse defines model for SocialStatsFinishResponse.
+type SocialStatsFinishResponse struct {
+	Failed int `json:"failed"`
+	Stored int `json:"stored"`
+}
+
+// SocialStatsJob defines model for SocialStatsJob.
+type SocialStatsJob struct {
+	Attempt  int               `json:"attempt"`
+	Day      string            `json:"day"`
+	Language string            `json:"language"`
+	Posts    []SocialStatsPost `json:"posts"`
+}
+
+// SocialStatsPost defines model for SocialStatsPost.
+type SocialStatsPost struct {
+	ChannelId   string                  `json:"channel_id"`
+	Format      string                  `json:"format"`
+	Platform    SocialStatsPostPlatform `json:"platform"`
+	PostId      uuid.UUID               `json:"post_id"`
+	PublishedAt time.Time               `json:"published_at"`
+	Url         string                  `json:"url"`
+}
+
+// SocialStatsPostPlatform defines model for SocialStatsPost.Platform.
+type SocialStatsPostPlatform string
+
+// SocialStatsResult defines model for SocialStatsResult.
+type SocialStatsResult struct {
+	Comments *int      `json:"comments,omitempty"`
+	Error    *string   `json:"error,omitempty"`
+	Likes    *int      `json:"likes,omitempty"`
+	PostId   uuid.UUID `json:"post_id"`
+	Saves    *int      `json:"saves,omitempty"`
+	Shares   *int      `json:"shares,omitempty"`
+	Views    *int      `json:"views,omitempty"`
 }
 
 // SocialSummary defines model for SocialSummary.
@@ -33299,6 +33337,15 @@ type GetAdminApiV3SocialMediaFetchParams struct {
 	Url string `form:"url" json:"url"`
 }
 
+// GetAdminApiV3SocialMetricsParams defines parameters for GetAdminApiV3SocialMetrics.
+type GetAdminApiV3SocialMetricsParams struct {
+	// Days window in UTC days ending today (default 30, at most 90)
+	Days *int `form:"days,omitempty" json:"days,omitempty"`
+
+	// Language fi or sv (default both)
+	Language *string `form:"language,omitempty" json:"language,omitempty"`
+}
+
 // GetAdminApiV3SocialPostsParams defines parameters for GetAdminApiV3SocialPosts.
 type GetAdminApiV3SocialPostsParams struct {
 	// From RFC 3339 start (default a week ago)
@@ -35627,15 +35674,6 @@ type GetApiV3RoadmapLessonsLessonIdSignalsParams struct {
 type PostApiV3RoadmapLessonsLessonIdStepsStepIndexSpeechEvaluateParams struct {
 	// OptimizeForLatency If true, use the low-latency evaluator (default true)
 	OptimizeForLatency *bool `form:"optimize_for_latency,omitempty" json:"optimize_for_latency,omitempty"`
-
-	// LearningLanguageCode Two-letter ISO 639-1 code for the language being learned (per ADR-006 §3.83).
-	LearningLanguageCode *string `form:"learning_language_code,omitempty" json:"learning_language_code,omitempty"`
-}
-
-// GetApiV3RoadmapLessonsLessonIdStepsStepIndexSpeechStreamParams defines parameters for GetApiV3RoadmapLessonsLessonIdStepsStepIndexSpeechStream.
-type GetApiV3RoadmapLessonsLessonIdStepsStepIndexSpeechStreamParams struct {
-	// SampleRate PCM sample rate in Hz, 8000-48000 (default 16000)
-	SampleRate *int `form:"sample_rate,omitempty" json:"sample_rate,omitempty"`
 
 	// LearningLanguageCode Two-letter ISO 639-1 code for the language being learned (per ADR-006 §3.83).
 	LearningLanguageCode *string `form:"learning_language_code,omitempty" json:"learning_language_code,omitempty"`
@@ -38810,6 +38848,12 @@ type PostInternalAgentSocialSoundsClaimJSONRequestBody = SocialSoundClaimRequest
 // PostInternalAgentSocialSoundsSoundIdAccountsChannelIdFinishJSONRequestBody defines body for PostInternalAgentSocialSoundsSoundIdAccountsChannelIdFinish for application/json ContentType.
 type PostInternalAgentSocialSoundsSoundIdAccountsChannelIdFinishJSONRequestBody = SocialPhoneFinishRequest
 
+// PostInternalAgentSocialStatsJobsClaimJSONRequestBody defines body for PostInternalAgentSocialStatsJobsClaim for application/json ContentType.
+type PostInternalAgentSocialStatsJobsClaimJSONRequestBody = SocialStatsClaimRequest
+
+// PostInternalAgentSocialStatsJobsFinishJSONRequestBody defines body for PostInternalAgentSocialStatsJobsFinish for application/json ContentType.
+type PostInternalAgentSocialStatsJobsFinishJSONRequestBody = SocialStatsFinishRequest
+
 // PostInternalAgentVideosJSONRequestBody defines body for PostInternalAgentVideos for application/json ContentType.
 type PostInternalAgentVideosJSONRequestBody = AgentVideoCreateRequest
 
@@ -39982,103 +40026,6 @@ func (t LearningSessionKielolearnEngine_Exercises_Item) MarshalJSON() ([]byte, e
 }
 
 func (t *LearningSessionKielolearnEngine_Exercises_Item) UnmarshalJSON(b []byte) error {
-	err := t.union.UnmarshalJSON(b)
-	return err
-}
-
-// AsRoadmapSpeechStreamReadyV3 returns the union data inside the RoadmapSpeechStreamFrameV3 as a RoadmapSpeechStreamReadyV3
-func (t RoadmapSpeechStreamFrameV3) AsRoadmapSpeechStreamReadyV3() (RoadmapSpeechStreamReadyV3, error) {
-	var body RoadmapSpeechStreamReadyV3
-	err := json.Unmarshal(t.union, &body)
-	return body, err
-}
-
-// FromRoadmapSpeechStreamReadyV3 overwrites any union data inside the RoadmapSpeechStreamFrameV3 as the provided RoadmapSpeechStreamReadyV3
-func (t *RoadmapSpeechStreamFrameV3) FromRoadmapSpeechStreamReadyV3(v RoadmapSpeechStreamReadyV3) error {
-	v.Type = "ready"
-	b, err := json.Marshal(v)
-	t.union = b
-	return err
-}
-
-// AsRoadmapSpeechStreamPartialV3 returns the union data inside the RoadmapSpeechStreamFrameV3 as a RoadmapSpeechStreamPartialV3
-func (t RoadmapSpeechStreamFrameV3) AsRoadmapSpeechStreamPartialV3() (RoadmapSpeechStreamPartialV3, error) {
-	var body RoadmapSpeechStreamPartialV3
-	err := json.Unmarshal(t.union, &body)
-	return body, err
-}
-
-// FromRoadmapSpeechStreamPartialV3 overwrites any union data inside the RoadmapSpeechStreamFrameV3 as the provided RoadmapSpeechStreamPartialV3
-func (t *RoadmapSpeechStreamFrameV3) FromRoadmapSpeechStreamPartialV3(v RoadmapSpeechStreamPartialV3) error {
-	v.Type = "partial"
-	b, err := json.Marshal(v)
-	t.union = b
-	return err
-}
-
-// AsRoadmapSpeechStreamResultV3 returns the union data inside the RoadmapSpeechStreamFrameV3 as a RoadmapSpeechStreamResultV3
-func (t RoadmapSpeechStreamFrameV3) AsRoadmapSpeechStreamResultV3() (RoadmapSpeechStreamResultV3, error) {
-	var body RoadmapSpeechStreamResultV3
-	err := json.Unmarshal(t.union, &body)
-	return body, err
-}
-
-// FromRoadmapSpeechStreamResultV3 overwrites any union data inside the RoadmapSpeechStreamFrameV3 as the provided RoadmapSpeechStreamResultV3
-func (t *RoadmapSpeechStreamFrameV3) FromRoadmapSpeechStreamResultV3(v RoadmapSpeechStreamResultV3) error {
-	v.Type = "result"
-	b, err := json.Marshal(v)
-	t.union = b
-	return err
-}
-
-// AsRoadmapSpeechStreamErrorV3 returns the union data inside the RoadmapSpeechStreamFrameV3 as a RoadmapSpeechStreamErrorV3
-func (t RoadmapSpeechStreamFrameV3) AsRoadmapSpeechStreamErrorV3() (RoadmapSpeechStreamErrorV3, error) {
-	var body RoadmapSpeechStreamErrorV3
-	err := json.Unmarshal(t.union, &body)
-	return body, err
-}
-
-// FromRoadmapSpeechStreamErrorV3 overwrites any union data inside the RoadmapSpeechStreamFrameV3 as the provided RoadmapSpeechStreamErrorV3
-func (t *RoadmapSpeechStreamFrameV3) FromRoadmapSpeechStreamErrorV3(v RoadmapSpeechStreamErrorV3) error {
-	v.Type = "error"
-	b, err := json.Marshal(v)
-	t.union = b
-	return err
-}
-
-func (t RoadmapSpeechStreamFrameV3) Discriminator() (string, error) {
-	var discriminator struct {
-		Discriminator string `json:"type"`
-	}
-	err := json.Unmarshal(t.union, &discriminator)
-	return discriminator.Discriminator, err
-}
-
-func (t RoadmapSpeechStreamFrameV3) ValueByDiscriminator() (interface{}, error) {
-	discriminator, err := t.Discriminator()
-	if err != nil {
-		return nil, err
-	}
-	switch discriminator {
-	case "error":
-		return t.AsRoadmapSpeechStreamErrorV3()
-	case "partial":
-		return t.AsRoadmapSpeechStreamPartialV3()
-	case "ready":
-		return t.AsRoadmapSpeechStreamReadyV3()
-	case "result":
-		return t.AsRoadmapSpeechStreamResultV3()
-	default:
-		return nil, errors.New("unknown discriminator value: " + discriminator)
-	}
-}
-
-func (t RoadmapSpeechStreamFrameV3) MarshalJSON() ([]byte, error) {
-	b, err := t.union.MarshalJSON()
-	return b, err
-}
-
-func (t *RoadmapSpeechStreamFrameV3) UnmarshalJSON(b []byte) error {
 	err := t.union.UnmarshalJSON(b)
 	return err
 }

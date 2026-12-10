@@ -13933,55 +13933,6 @@ export type RoadmapSpeechSegmentV3 = {
     text: string;
 };
 
-export type RoadmapSpeechStreamErrorV3 = {
-    detail: string;
-    status: number;
-    type: 'error';
-};
-
-export type RoadmapSpeechStreamEvaluationV3 = {
-    expected_text: string;
-    language_probability: number;
-    lesson_id: string;
-    passed: boolean;
-    recognized_text: string;
-    segments: Array<RoadmapSpeechStreamSegmentV3>;
-    similarity_score: number;
-    step_index: number;
-};
-
-export type RoadmapSpeechStreamFrameV3 = ({
-    type: 'ready';
-} & RoadmapSpeechStreamReadyV3) | ({
-    type: 'partial';
-} & RoadmapSpeechStreamPartialV3) | ({
-    type: 'result';
-} & RoadmapSpeechStreamResultV3) | ({
-    type: 'error';
-} & RoadmapSpeechStreamErrorV3);
-
-export type RoadmapSpeechStreamPartialV3 = {
-    text: string;
-    type: 'partial';
-};
-
-export type RoadmapSpeechStreamReadyV3 = {
-    type: 'ready';
-};
-
-export type RoadmapSpeechStreamResultV3 = {
-    data: RoadmapSpeechStreamEvaluationV3;
-    type: 'result';
-};
-
-export type RoadmapSpeechStreamSegmentV3 = {
-    end_time: number;
-    language_code: string | null;
-    segment_index: number;
-    start_time: number;
-    text: string;
-};
-
 export type RoadmapStartLessonV3 = {
     lesson_id: string;
     progress: RoadmapLessonProgressV3;
@@ -17422,6 +17373,10 @@ export type SingletonSocialImportResponse = {
     data: SocialImportResponse;
 };
 
+export type SingletonSocialMetricsResponse = {
+    data: SocialMetricsResponse;
+};
+
 export type SingletonSocialPhoneJob = {
     data: SocialPhoneJob;
 };
@@ -18496,6 +18451,47 @@ export type SocialImportResponse = {
     added: number;
     found: number;
     unchanged: number;
+};
+
+export type SocialMetricsChannel = {
+    channel_id: string;
+    language: string;
+    platform: string;
+};
+
+export type SocialMetricsDay = {
+    channel_id: string;
+    comments_gained: number;
+    day: string;
+    likes_gained: number;
+    posts_published: number;
+    shares_gained: number;
+    views_gained: number;
+};
+
+export type SocialMetricsPost = {
+    captured_at: string | null;
+    channel_id: string;
+    comments: number | null;
+    external_url: string;
+    id: string;
+    label: string;
+    last_error: string;
+    last_error_at: string | null;
+    likes: number | null;
+    platform: string;
+    published_at: string;
+    shares: number | null;
+    title: string;
+    views: number | null;
+};
+
+export type SocialMetricsResponse = {
+    channels: Array<SocialMetricsChannel>;
+    daily: Array<SocialMetricsDay>;
+    days: number;
+    last_collected_at: string | null;
+    posts: Array<SocialMetricsPost>;
 };
 
 export type SocialPhoneClaimRequest = {
@@ -56517,52 +56513,6 @@ export type PostApiV3RoadmapLessonsLessonIdStepsStepIndexSpeechEvaluateResponses
 
 export type PostApiV3RoadmapLessonsLessonIdStepsStepIndexSpeechEvaluateResponse = PostApiV3RoadmapLessonsLessonIdStepsStepIndexSpeechEvaluateResponses[keyof PostApiV3RoadmapLessonsLessonIdStepsStepIndexSpeechEvaluateResponses];
 
-export type GetApiV3RoadmapLessonsLessonIdStepsStepIndexSpeechStreamData = {
-    body?: never;
-    path: {
-        /**
-         * UUID of the lesson
-         */
-        lesson_id: string;
-        /**
-         * 0-based step index
-         */
-        step_index: number;
-    };
-    query?: {
-        /**
-         * PCM sample rate in Hz, 8000-48000 (default 16000)
-         */
-        sample_rate?: number;
-        /**
-         * Two-letter ISO 639-1 code for the language being learned (per ADR-006 §3.83).
-         */
-        learning_language_code?: string;
-    };
-    url: '/api/v3/roadmap/lessons/{lesson_id}/steps/{step_index}/speech-stream';
-};
-
-export type GetApiV3RoadmapLessonsLessonIdStepsStepIndexSpeechStreamErrors = {
-    /**
-     * Canonical error envelope per ADR-004 §5
-     */
-    400: CanonicalError;
-    /**
-     * Canonical error envelope per ADR-004 §5
-     */
-    401: CanonicalError;
-    /**
-     * Canonical error envelope per ADR-004 §5
-     */
-    404: CanonicalError;
-    /**
-     * Canonical error envelope per ADR-004 §5
-     */
-    500: CanonicalError;
-};
-
-export type GetApiV3RoadmapLessonsLessonIdStepsStepIndexSpeechStreamError = GetApiV3RoadmapLessonsLessonIdStepsStepIndexSpeechStreamErrors[keyof GetApiV3RoadmapLessonsLessonIdStepsStepIndexSpeechStreamErrors];
-
 export type PostApiV3RoadmapLessonsLessonIdStepsStepIndexTtsData = {
     body: RoadmapStepTtsRequest;
     path: {
@@ -63972,3 +63922,45 @@ export type GetAdminApiV3SocialRecordingsIdResponses = {
 };
 
 export type GetAdminApiV3SocialRecordingsIdResponse = GetAdminApiV3SocialRecordingsIdResponses[keyof GetAdminApiV3SocialRecordingsIdResponses];
+
+export type GetAdminApiV3SocialMetricsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * window in UTC days ending today (default 30, at most 90)
+         */
+        days?: number;
+        /**
+         * fi or sv (default both)
+         */
+        language?: string;
+    };
+    url: '/admin/api/v3/social/metrics';
+};
+
+export type GetAdminApiV3SocialMetricsErrors = {
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    400: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    401: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    500: CanonicalError;
+};
+
+export type GetAdminApiV3SocialMetricsError = GetAdminApiV3SocialMetricsErrors[keyof GetAdminApiV3SocialMetricsErrors];
+
+export type GetAdminApiV3SocialMetricsResponses = {
+    /**
+     * Success
+     */
+    200: SingletonSocialMetricsResponse;
+};
+
+export type GetAdminApiV3SocialMetricsResponse = GetAdminApiV3SocialMetricsResponses[keyof GetAdminApiV3SocialMetricsResponses];
