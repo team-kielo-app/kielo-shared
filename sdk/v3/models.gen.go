@@ -4182,6 +4182,7 @@ type ArticleParagraphTranslationsRequest struct {
 
 // ArticleParagraphTranslationsResponse defines model for ArticleParagraphTranslationsResponse.
 type ArticleParagraphTranslationsResponse struct {
+	Prepared     *PreparedInfo                     `json:"prepared,omitempty"`
 	Translations []ArticleParagraphTranslationItem `json:"translations"`
 }
 
