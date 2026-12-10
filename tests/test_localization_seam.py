@@ -584,3 +584,89 @@ async def test_aaaaa_translate_batch_fallback_when_cache_lacks_batch_protocol() 
     # (the per-key fallback only applies to cache, not the provider
     # phase that happens after).
     assert provider.calls == 1
+
+
+# ──────────────────────── single-flight cancellation safety (SH-03) ──────
+
+
+class _GatedProvider:
+    def __init__(self) -> None:
+        self.calls = 0
+        self.started = asyncio.Event()
+        self.release = asyncio.Event()
+
+    @property
+    def provider_id(self) -> str:
+        return "gated-vi"
+
+    async def translate_batch(
+        self,
+        items: list[TranslationItem],
+        *,
+        source_locale: str,
+        target_locale: str,
+    ) -> list[TranslationResult]:
+        self.calls += 1
+        self.started.set()
+        await self.release.wait()
+        return [
+            TranslationResult(text=f"vi:{item.text}", provider=self.provider_id)
+            for item in items
+        ]
+
+
+@pytest.mark.asyncio
+async def test_singleflight_leader_cancel_unblocks_waiter_and_clears_inflight() -> None:
+    provider = _GatedProvider()
+    seam, _, _, _, _ = _make_seam(provider=provider)  # type: ignore[arg-type]
+    ref = SourceRef(
+        namespace="ns", source_id="leader-cancel", source_version="v1", source_text="Hello"
+    )
+
+    leader = asyncio.create_task(seam.translate(ref, target_locale="vi"))
+    await provider.started.wait()
+    waiter = asyncio.create_task(seam.translate(ref, target_locale="vi"))
+    await asyncio.sleep(0)
+
+    leader.cancel()
+    with pytest.raises(asyncio.CancelledError):
+        await leader
+
+    # Waiter must not deadlock; receives source fallback.
+    waiter_result = await asyncio.wait_for(waiter, timeout=1.0)
+    assert waiter_result == "Hello"
+    assert seam._inflight == {}
+
+    # Next call runs fresh and succeeds cleanly.
+    provider.release.set()
+    fresh_result = await asyncio.wait_for(seam.translate(ref, target_locale="vi"), timeout=1.0)
+    assert fresh_result == "vi:Hello"
+    assert seam._inflight == {}
+
+
+@pytest.mark.asyncio
+async def test_singleflight_waiter_cancel_does_not_poison_leader_or_sibling() -> None:
+    provider = _GatedProvider()
+    seam, _, _, _, _ = _make_seam(provider=provider)  # type: ignore[arg-type]
+    ref = SourceRef(
+        namespace="ns", source_id="waiter-cancel", source_version="v1", source_text="Hello"
+    )
+
+    leader = asyncio.create_task(seam.translate(ref, target_locale="vi"))
+    await provider.started.wait()
+    waiter1 = asyncio.create_task(seam.translate(ref, target_locale="vi"))
+    waiter2 = asyncio.create_task(seam.translate(ref, target_locale="vi"))
+    await asyncio.sleep(0)
+
+    waiter1.cancel()
+    with pytest.raises(asyncio.CancelledError):
+        await waiter1
+
+    provider.release.set()
+    leader_res, waiter2_res = await asyncio.wait_for(
+        asyncio.gather(leader, waiter2), timeout=1.0
+    )
+    assert leader_res == "vi:Hello"
+    assert waiter2_res == "vi:Hello"
+    assert provider.calls == 1
+    assert seam._inflight == {}

@@ -303,3 +303,19 @@ async def test_age_from_pttl_handles_special_values():
     # Bad input degrades to "expired"
     assert cache._age_from_pttl(None) == 3600.0
     assert cache._age_from_pttl("not-a-number") == 3600.0
+
+
+@pytest.mark.asyncio
+async def test_breaker_open_logs_warning_not_error(caplog):
+    class RedisBreakerOpen(RuntimeError):
+        pass
+
+    class _BreakerOpenRedis(_BrokenRedis):
+        def pipeline(self, transaction: bool = False) -> Any:
+            raise RedisBreakerOpen("breaker open")
+
+    cache = RedisCache(_BreakerOpenRedis(), total_ttl_seconds=3600.0)
+    with caplog.at_level("WARNING"):
+        await cache.batch_set({"k1": "v1"}, 3600.0)
+    assert any(r.levelname == "WARNING" and "breaker open" in r.message for r in caplog.records)
+    assert not any(r.levelname == "ERROR" for r in caplog.records)
