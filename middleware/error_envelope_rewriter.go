@@ -46,6 +46,7 @@ import (
 	"errors"
 	"net"
 	"net/http"
+	"strconv"
 	"strings"
 
 	"github.com/labstack/echo/v4"
@@ -115,12 +116,13 @@ func LegacyErrorEnvelopeRewriter() echo.MiddlewareFunc {
 				return nil
 			}
 
-			// Replace the body. Must update Content-Length too —
-			// Echo's response wrapper tracks it for the access log
-			// even though the underlying ResponseWriter usually doesn't.
+			// Replace the body and update Content-Length so upstream
+			// proxy headers (smaller legacy error body) don't trigger
+			// http.ErrContentLength and truncate the response to 0 bytes.
 			rec.buf.Reset()
 			rec.buf.Write(rewritten)
 			rec.header.Set(echo.HeaderContentType, echo.MIMEApplicationJSON)
+			rec.header.Set(echo.HeaderContentLength, strconv.Itoa(len(rewritten)))
 			rec.flush()
 			return nil
 		}
