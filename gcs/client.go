@@ -193,27 +193,8 @@ func (c *Client) DownloadBlob(ctx context.Context, bucketName, objectName, desti
 	return nil
 }
 
-const (
-	publicCacheControl  = "public, max-age=31536000"
-	privateCacheControl = "private, no-store"
-)
-
-func defaultCacheControlForBucket(bucketName string) string {
-	lower := strings.ToLower(bucketName)
-	if strings.Contains(lower, "private") || strings.Contains(lower, "signed") {
-		return privateCacheControl
-	}
-	return publicCacheControl
-}
-
-// UploadBlob uploads a local file to GCS with bucket-appropriate Cache-Control
-// (private, no-store for signed/private buckets; immutable public cache for CDN buckets).
+// UploadBlob uploads a local file to GCS
 func (c *Client) UploadBlob(ctx context.Context, sourceFile, bucketName, objectName, contentType string) error {
-	return c.UploadBlobWithCacheControl(ctx, sourceFile, bucketName, objectName, contentType, defaultCacheControlForBucket(bucketName))
-}
-
-// UploadBlobWithCacheControl uploads a local file to GCS with an explicit Cache-Control header.
-func (c *Client) UploadBlobWithCacheControl(ctx context.Context, sourceFile, bucketName, objectName, contentType, cacheControl string) error {
 	l := c.logger.With("operation", "UploadBlob", "bucket", bucketName, "object", objectName, "source", sourceFile)
 	l.Debug("Attempting to upload blob")
 
@@ -232,9 +213,7 @@ func (c *Client) UploadBlobWithCacheControl(ctx context.Context, sourceFile, buc
 	if contentType != "" {
 		wc.ContentType = contentType
 	}
-	if cacheControl != "" {
-		wc.CacheControl = cacheControl
-	}
+	wc.CacheControl = "public, max-age=31536000"
 
 	if _, err = io.Copy(wc, f); err != nil {
 		l.Error("Failed to copy source file to GCS writer", "error", err)
@@ -373,7 +352,7 @@ func (c *Client) CopyBlob(ctx context.Context, srcBucket, srcObject, dstBucket, 
 	if srcAttrs.CacheControl != "" {
 		copier.CacheControl = srcAttrs.CacheControl
 	} else {
-		copier.CacheControl = defaultCacheControlForBucket(dstBucket)
+		copier.CacheControl = "public, max-age=31536000"
 	}
 
 	_, err = copier.Run(copyCtx)

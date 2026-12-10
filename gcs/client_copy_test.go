@@ -54,9 +54,3 @@ func TestCopyBlobKeepsContentHeaders(t *testing.T) {
 	require.NoError(t, err)
 	require.Equal(t, "private, no-store", privAttrs.CacheControl)
 }
-
-func TestDefaultCacheControlForBucket(t *testing.T) {
-	require.Equal(t, "private, no-store", defaultCacheControlForBucket("kielo-media-signed-prod"))
-	require.Equal(t, "private, no-store", defaultCacheControlForBucket("kielo-media-private-dev"))
-	require.Equal(t, "public, max-age=31536000", defaultCacheControlForBucket("kielo-media-public-prod"))
-}

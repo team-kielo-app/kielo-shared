@@ -14,7 +14,7 @@ type Query struct {
 }
 
 const (
-	realLearner  = "EXISTS (SELECT 1 FROM users.learner_class_v1 lc WHERE lc.user_id = u.id AND lc.class = 'real')"
+	realLearner     = "EXISTS (SELECT 1 FROM users.learner_class_v1 lc WHERE lc.user_id = u.id AND lc.class = 'real')"
 	payersCTEPrefix = "WITH payers AS MATERIALIZED (SELECT DISTINCT user_id FROM users.growth_charges_v1 WHERE user_id IS NOT NULL) "
 )
 
