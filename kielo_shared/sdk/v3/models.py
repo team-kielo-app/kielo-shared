@@ -13,7 +13,6 @@ from pydantic import (
     BaseModel,
     ConfigDict,
     Field,
-    RootModel,
     confloat,
     conint,
     constr,
@@ -6766,37 +6765,6 @@ class InboxCounts(BaseModel):
     snoozed: int
 
 
-class InboxHandover(BaseModel):
-    expires_at: AwareDatetime
-    language: str
-    phone: str
-    platform: str
-    post_id: str
-    post_title: str
-    reason: str
-    resolution: str
-    screenshot_url: str | None
-    since: AwareDatetime
-
-
-class InboxItem(BaseModel):
-    assigned_to_me: bool
-    assignee: UUID_aliased | None = None
-    count: int
-    created_at: AwareDatetime
-    detail: str
-    done_at: AwareDatetime | None = None
-    handover: InboxHandover | None = None
-    key: str
-    kind: str
-    link: str
-    severity: str
-    snoozed_until: AwareDatetime | None = None
-    status: str
-    title: str
-    waiting: str
-
-
 class InboxLocalizeItem(BaseModel):
     body: str
     data: dict[str, Any] | None = None
@@ -12378,45 +12346,6 @@ class RoadmapSpeechSegmentV3(BaseModel):
     text: str
 
 
-class Type4(StrEnum):
-    error = "error"
-
-
-class RoadmapSpeechStreamErrorV3(BaseModel):
-    detail: str
-    status: int
-    type: Literal["error"]
-
-
-class Type5(StrEnum):
-    partial = "partial"
-
-
-class RoadmapSpeechStreamPartialV3(BaseModel):
-    text: str
-    type: Literal["partial"]
-
-
-class Type6(StrEnum):
-    ready = "ready"
-
-
-class RoadmapSpeechStreamReadyV3(BaseModel):
-    type: Literal["ready"]
-
-
-class Type7(StrEnum):
-    result = "result"
-
-
-class RoadmapSpeechStreamSegmentV3(BaseModel):
-    end_time: float
-    language_code: str | None
-    segment_index: int
-    start_time: float
-    text: str
-
-
 class RoadmapStartLessonResponse(BaseModel):
     lesson_id: UUID_aliased = Field(..., title="Lesson Id")
     progress: RoadmapLessonProgressSnapshot
@@ -15435,6 +15364,48 @@ class SocialCommentPhoneTicket(BaseModel):
     url: str
 
 
+class SocialCommentRecording(BaseModel):
+    attempt: int
+    bytes: int
+    created_at: AwareDatetime
+    error_text: str
+    id: UUID_aliased
+    post_id: UUID_aliased
+    run_id: UUID_aliased | None = None
+
+
+class SocialCommentRecordingCreated(BaseModel):
+    admin_url: str
+    id: UUID_aliased
+
+
+class SocialCommentRecordingDetail(BaseModel):
+    attempt: int
+    bytes: int
+    created_at: AwareDatetime
+    error_text: str
+    expires_at: AwareDatetime
+    id: UUID_aliased
+    language: str
+    platform: str
+    post_id: UUID_aliased
+    post_label: str
+    post_title: str
+    run_id: UUID_aliased | None = None
+    url: str
+
+
+class SocialCommentRecordingList(BaseModel):
+    recordings: list[SocialCommentRecording]
+
+
+class SocialCommentRecordingRef(BaseModel):
+    attempt: int
+    created_at: AwareDatetime
+    error_text: str
+    id: UUID_aliased
+
+
 class Status41(StrEnum):
     queued = "queued"
     running = "running"
@@ -15476,6 +15447,7 @@ class SocialCommentRunItem(BaseModel):
     error: str
     label: str
     post_id: UUID_aliased
+    recordings: list[SocialCommentRecordingRef]
     status: Status43
 
 
@@ -15502,6 +15474,47 @@ class SocialImportResponse(BaseModel):
     added: int
     found: int
     unchanged: int
+
+
+class SocialMetricsChannel(BaseModel):
+    channel_id: str
+    language: str
+    platform: str
+
+
+class SocialMetricsDay(BaseModel):
+    channel_id: str
+    comments_gained: int
+    day: str
+    likes_gained: int
+    posts_published: int
+    shares_gained: int
+    views_gained: int
+
+
+class SocialMetricsPost(BaseModel):
+    captured_at: AwareDatetime | None
+    channel_id: str
+    comments: int | None
+    external_url: str
+    id: str
+    label: str
+    last_error: str
+    last_error_at: AwareDatetime | None
+    likes: int | None
+    platform: str
+    published_at: AwareDatetime
+    shares: int | None
+    title: str
+    views: int | None
+
+
+class SocialMetricsResponse(BaseModel):
+    channels: list[SocialMetricsChannel]
+    daily: list[SocialMetricsDay]
+    days: int
+    last_collected_at: AwareDatetime | None
+    posts: list[SocialMetricsPost]
 
 
 class SocialPhoneClaimRequest(BaseModel):
@@ -15790,6 +15803,43 @@ class SocialSoundUpdateRequest(BaseModel):
     name: str | None = None
     requeue: list[str] | None = None
     retry: bool | None = None
+
+
+class SocialStatsClaimRequest(BaseModel):
+    languages: list[str] | None = None
+    limit: int | None = None
+    runner_id: str
+
+
+class SocialStatsFinishResponse(BaseModel):
+    failed: int
+    stored: int
+
+
+class Platform3(StrEnum):
+    instagram = "instagram"
+    facebook = "facebook"
+    threads = "threads"
+    tiktok = "tiktok"
+
+
+class SocialStatsPost(BaseModel):
+    channel_id: str
+    format: str
+    platform: Platform3
+    post_id: UUID_aliased
+    published_at: AwareDatetime
+    url: str
+
+
+class SocialStatsResult(BaseModel):
+    comments: int | None = None
+    error: str | None = None
+    likes: int | None = None
+    post_id: UUID_aliased
+    saves: int | None = None
+    shares: int | None = None
+    views: int | None = None
 
 
 class SocialSummary(BaseModel):
@@ -20854,6 +20904,38 @@ class Inbox(BaseModel):
     link: str
 
 
+class InboxHandover(BaseModel):
+    expires_at: AwareDatetime
+    language: str
+    phone: str
+    platform: str
+    post_id: str
+    post_title: str
+    reason: str
+    recordings: list[SocialCommentRecordingRef]
+    resolution: str
+    screenshot_url: str | None
+    since: AwareDatetime
+
+
+class InboxItem(BaseModel):
+    assigned_to_me: bool
+    assignee: UUID_aliased | None = None
+    count: int
+    created_at: AwareDatetime
+    detail: str
+    done_at: AwareDatetime | None = None
+    handover: InboxHandover | None = None
+    key: str
+    kind: str
+    link: str
+    severity: str
+    snoozed_until: AwareDatetime | None = None
+    status: str
+    title: str
+    waiting: str
+
+
 class InboxLocalizeResponse(BaseModel):
     items: list[InboxLocalizeResult]
 
@@ -22168,22 +22250,6 @@ class RoadmapSpeechEvaluationV3(BaseModel):
     step_index: int
 
 
-class RoadmapSpeechStreamEvaluationV3(BaseModel):
-    expected_text: str
-    language_probability: float
-    lesson_id: str
-    passed: bool
-    recognized_text: str
-    segments: list[RoadmapSpeechStreamSegmentV3]
-    similarity_score: float
-    step_index: int
-
-
-class RoadmapSpeechStreamResultV3(BaseModel):
-    data: RoadmapSpeechStreamEvaluationV3
-    type: Literal["result"]
-
-
 class Run(BaseModel):
     created_at: AwareDatetime
     dry_run: bool
@@ -23075,12 +23141,28 @@ class SingletonSocialCommentPhoneTicket(BaseModel):
     data: SocialCommentPhoneTicket
 
 
+class SingletonSocialCommentRecordingCreated(BaseModel):
+    data: SocialCommentRecordingCreated
+
+
+class SingletonSocialCommentRecordingDetail(BaseModel):
+    data: SocialCommentRecordingDetail
+
+
+class SingletonSocialCommentRecordingList(BaseModel):
+    data: SocialCommentRecordingList
+
+
 class SingletonSocialHoldResponse(BaseModel):
     data: SocialHoldResponse
 
 
 class SingletonSocialImportResponse(BaseModel):
     data: SocialImportResponse
+
+
+class SingletonSocialMetricsResponse(BaseModel):
+    data: SocialMetricsResponse
 
 
 class SingletonSocialPhoneJob(BaseModel):
@@ -23109,6 +23191,10 @@ class SingletonSocialSlotsRequest(BaseModel):
 
 class SingletonSocialSoundJob(BaseModel):
     data: SocialSoundJob
+
+
+class SingletonSocialStatsFinishResponse(BaseModel):
+    data: SocialStatsFinishResponse
 
 
 class SingletonSpeechTranscriptionResponse(BaseModel):
@@ -23899,6 +23985,19 @@ class SocialSound(BaseModel):
 
 class SocialSoundListResponse(BaseModel):
     sounds: list[SocialSound]
+
+
+class SocialStatsFinishRequest(BaseModel):
+    language: str
+    results: list[SocialStatsResult]
+    runner_id: str
+
+
+class SocialStatsJob(BaseModel):
+    attempt: int
+    day: str
+    language: str
+    posts: list[SocialStatsPost]
 
 
 class StatsChartResponse(BaseModel):
@@ -25730,22 +25829,6 @@ class RoadmapRevisionDetailResponse(BaseModel):
     undone_by: str | None = None
 
 
-class RoadmapSpeechStreamFrameV3(
-    RootModel[
-        RoadmapSpeechStreamReadyV3
-        | RoadmapSpeechStreamPartialV3
-        | RoadmapSpeechStreamResultV3
-        | RoadmapSpeechStreamErrorV3
-    ]
-):
-    root: (
-        RoadmapSpeechStreamReadyV3
-        | RoadmapSpeechStreamPartialV3
-        | RoadmapSpeechStreamResultV3
-        | RoadmapSpeechStreamErrorV3
-    ) = Field(..., discriminator="type")
-
-
 class SessionReconcileItemResult(BaseModel):
     exercise_id: UUID_aliased = Field(..., title="Exercise Id")
     result: SubmissionResult | None = None
@@ -26070,6 +26153,10 @@ class SingletonSocialSound(BaseModel):
 
 class SingletonSocialSoundListResponse(BaseModel):
     data: SocialSoundListResponse
+
+
+class SingletonSocialStatsJob(BaseModel):
+    data: SocialStatsJob
 
 
 class SingletonStorageClassMoveResult(BaseModel):
