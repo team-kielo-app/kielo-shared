@@ -154,3 +154,39 @@ var (
 	_ readQuerier = (*Reader)(nil)
 	_ readQuerier = (*pgxpool.Pool)(nil)
 )
+
+func TestReader_ConcurrentPoolCallsDoNotBlockBehindSlowProbe(t *testing.T) {
+	probeStarted := make(chan struct{})
+	releaseProbe := make(chan struct{})
+	probeCalls := 0
+	r, _ := readerWithProbe(t, func(ctx context.Context) (time.Duration, error) {
+		probeCalls++
+		if probeCalls == 1 {
+			close(probeStarted)
+			<-releaseProbe
+		}
+		return time.Second, nil
+	})
+	// Prime initial state as healthy, then advance past recheck interval.
+	r.mu.Lock()
+	r.healthy = true
+	r.checkedAt = r.now().Add(-2 * replicaRecheckEvery)
+	r.mu.Unlock()
+
+	leaderDone := make(chan *pgxpool.Pool, 1)
+	go func() {
+		leaderDone <- r.Pool(context.Background())
+	}()
+	<-probeStarted
+
+	// Concurrent reader must return immediately (last-known healthy) rather than blocking on the slow probe.
+	start := time.Now()
+	got := r.Pool(context.Background())
+	elapsed := time.Since(start)
+	assert.Same(t, r.replica, got)
+	assert.Less(t, elapsed, 200*time.Millisecond)
+
+	close(releaseProbe)
+	assert.Same(t, r.replica, <-leaderDone)
+	assert.Equal(t, 1, probeCalls)
+}

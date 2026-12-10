@@ -322,20 +322,21 @@ func parseLastActive(f fieldDef, op string, raw json.RawMessage) (compiled, erro
 		not = "NOT "
 	}
 	return func(b *builder) string {
-		return not + "EXISTS (SELECT 1 FROM users.meaningful_activity_v1 ma WHERE ma.user_id = u.id " +
-			"AND ma.last_meaningful_activity_at >= now() - make_interval(days => " + b.arg(days) + "::int))"
+		return not + "EXISTS (SELECT 1 FROM users.meaningful_activity_signals_v1 s WHERE s.user_id = u.id " +
+			"AND s.activity_at >= now() - make_interval(days => " + b.arg(days) + "::int))"
 	}, nil
 }
 
 const (
-	entitled      = "EXISTS (SELECT 1 FROM users.entitlement_v1 e WHERE e.user_id = u.id AND e.entitled"
-	everPaid      = "EXISTS (SELECT 1 FROM users.growth_charges_v1 c WHERE c.user_id = u.id)"
-	plusSQLNone   = "NOT " + entitled + ")"
-	plusSQLAny    = entitled + ")"
-	plusSQLPaid   = entitled + " AND e.source = 'store')"
-	plusSQLPromo  = entitled + " AND e.source <> 'store')"
-	plusSQLNever  = "NOT " + everPaid
-	plusSQLBefore = everPaid + " AND " + plusSQLNone
+	entitled         = "EXISTS (SELECT 1 FROM users.entitlement_v1 e WHERE e.user_id = u.id AND e.entitled"
+	everPaid         = "EXISTS (SELECT 1 FROM users.growth_charges_v1 c WHERE c.user_id = u.id)"
+	everPaidMaterial = "EXISTS (SELECT 1 FROM payers c WHERE c.user_id = u.id)"
+	plusSQLNone      = "NOT " + entitled + ")"
+	plusSQLAny       = entitled + ")"
+	plusSQLPaid      = entitled + " AND e.source = 'store')"
+	plusSQLPromo     = entitled + " AND e.source <> 'store')"
+	plusSQLNever     = "NOT " + everPaid
+	plusSQLBefore    = everPaid + " AND " + plusSQLNone
 )
 
 var plusStates = map[string]string{
@@ -375,7 +376,19 @@ func parsePlus(f fieldDef, _ string, raw json.RawMessage) (compiled, error) {
 	if !ok {
 		return nil, fmt.Errorf("%s does not have a choice called %q", f.spec.Label, state)
 	}
-	return func(*builder) string { return sql }, nil
+	return func(b *builder) string {
+		if b.usePayersCTE {
+			switch state {
+			case "never_paid":
+				b.needsPayersCTE = true
+				return "NOT " + everPaidMaterial
+			case "paid_before":
+				b.needsPayersCTE = true
+				return everPaidMaterial + " AND " + plusSQLNone
+			}
+		}
+		return sql
+	}, nil
 }
 
 func parsePlusEnds(f fieldDef, _ string, raw json.RawMessage) (compiled, error) {
