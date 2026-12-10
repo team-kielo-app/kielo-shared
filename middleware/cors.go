@@ -18,13 +18,13 @@ import (
 
 // CORSAllowedOrigins parses CORS_ALLOWED_ORIGINS env or, when unset,
 // the supplied fallback. Both are comma-separated origin lists.
-// Whitespace is trimmed; empty entries are dropped.
+// Whitespace is trimmed; empty entries and literal "null" origins are
+// dropped (allowing Origin: null with AllowCredentials: true lets
+// sandboxed iframes/redirects perform credentialed cross-origin reads).
 //
-// If the resulting list is empty (caller passed empty fallback AND env
-// is unset), the function logs a warning and returns []string{"null"}
-// so Echo's CORS middleware rejects all cross-origin requests rather
-// than treating an empty allow-list as "allow any" via Echo's
-// (legitimate but surprising) default.
+// If the resulting list is empty, the function logs a warning and
+// returns nil; DefaultCORSConfig translates an empty list into an
+// explicit deny-all AllowOriginFunc so Echo never degrades to "*".
 func CORSAllowedOrigins(fallback string) []string {
 	raw := os.Getenv("CORS_ALLOWED_ORIGINS")
 	if strings.TrimSpace(raw) == "" {
@@ -33,13 +33,13 @@ func CORSAllowedOrigins(fallback string) []string {
 	var out []string
 	for p := range strings.SplitSeq(raw, ",") {
 		p = strings.TrimSpace(p)
-		if p != "" {
+		if p != "" && !strings.EqualFold(p, "null") {
 			out = append(out, p)
 		}
 	}
 	if len(out) == 0 {
 		log.Printf("WARN: CORS allow-list is empty; all cross-origin browser requests will be rejected")
-		out = []string{"null"}
+		return nil
 	}
 	return out
 }

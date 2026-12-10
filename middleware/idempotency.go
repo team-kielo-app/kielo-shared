@@ -50,9 +50,28 @@ import (
 	"strings"
 	"time"
 
+	"github.com/google/uuid"
 	"github.com/labstack/echo/v4"
 	"github.com/redis/go-redis/v9"
 )
+
+const idempotencyLockPrefix = "lock:"
+
+var releaseIdempotencyLockScript = redis.NewScript(`
+if redis.call("GET", KEYS[1]) == ARGV[1] then
+	return redis.call("DEL", KEYS[1])
+end
+return 0
+`)
+
+var storeIdempotentResponseScript = redis.NewScript(`
+local cur = redis.call("GET", KEYS[1])
+if (not cur) or cur == ARGV[1] then
+	redis.call("SET", KEYS[1], ARGV[2], "PX", ARGV[3])
+	return 1
+end
+return 0
+`)
 
 // idempotencyRedisTimeout bounds every Redis call the middleware makes. Redis
 // is one VM; when it is down or hung a mutation must carry on unguarded in
@@ -79,8 +98,14 @@ type IdempotencyOptions struct {
 	// Subject extracts the auth subject (user id, API-key fingerprint)
 	// from the request context — used to namespace keys per caller so
 	// a malicious client can't poison another client's idempotency
-	// slot. Falls back to "anonymous" when nil or returning empty.
+	// slot. When nil, defaults to extracting user identity from Echo
+	// context ("user" *Claims or "userID" uuid.UUID/string). When empty,
+	// caching is bypassed unless AllowAnonymous is explicitly true.
 	Subject func(c echo.Context) string
+	// AllowAnonymous explicitly opts into sharing an "anonymous" bucket
+	// when Subject returns empty. Default false (fail closed: bypass
+	// cache to prevent cross-user response leaks).
+	AllowAnonymous bool
 }
 
 // idempotencyResult is the captured shape stored in Redis between the
@@ -181,11 +206,40 @@ func (w *captureResponseWriter) enablePassThrough() {
 // the validated config out of the public IdempotencyOptions struct so
 // the per-request handler can be a small flat function.
 type resolvedIdempotencyOptions struct {
-	rdb         *redis.Client
-	responseTTL time.Duration
-	lockTTL     time.Duration
-	keyMaxLen   int
-	subjectFn   func(c echo.Context) string
+	rdb            *redis.Client
+	responseTTL    time.Duration
+	lockTTL        time.Duration
+	keyMaxLen      int
+	subjectFn      func(c echo.Context) string
+	allowAnonymous bool
+}
+
+func defaultIdempotencySubject(c echo.Context) string {
+	switch u := c.Get("user").(type) {
+	case *Claims:
+		if u != nil && u.UserID != uuid.Nil {
+			return "user:" + u.UserID.String()
+		}
+	case Claims:
+		if u.UserID != uuid.Nil {
+			return "user:" + u.UserID.String()
+		}
+	}
+	switch id := c.Get("userID").(type) {
+	case uuid.UUID:
+		if id != uuid.Nil {
+			return "user:" + id.String()
+		}
+	case *uuid.UUID:
+		if id != nil && *id != uuid.Nil {
+			return "user:" + id.String()
+		}
+	case string:
+		if s := strings.TrimSpace(id); s != "" {
+			return "user:" + s
+		}
+	}
+	return ""
 }
 
 // Idempotency returns Echo middleware enforcing the Idempotency-Key
@@ -199,11 +253,12 @@ func Idempotency(opts IdempotencyOptions) echo.MiddlewareFunc {
 	}
 
 	resolved := resolvedIdempotencyOptions{
-		rdb:         opts.Redis,
-		responseTTL: opts.ResponseTTL,
-		lockTTL:     opts.LockTTL,
-		keyMaxLen:   opts.KeyMaxLen,
-		subjectFn:   opts.Subject,
+		rdb:            opts.Redis,
+		responseTTL:    opts.ResponseTTL,
+		lockTTL:        opts.LockTTL,
+		keyMaxLen:      opts.KeyMaxLen,
+		subjectFn:      opts.Subject,
+		allowAnonymous: opts.AllowAnonymous,
 	}
 	if resolved.responseTTL <= 0 {
 		resolved.responseTTL = 24 * time.Hour
@@ -215,7 +270,7 @@ func Idempotency(opts IdempotencyOptions) echo.MiddlewareFunc {
 		resolved.keyMaxLen = 255
 	}
 	if resolved.subjectFn == nil {
-		resolved.subjectFn = func(c echo.Context) string { return "anonymous" }
+		resolved.subjectFn = defaultIdempotencySubject
 	}
 
 	return func(next echo.HandlerFunc) echo.HandlerFunc {
@@ -245,6 +300,9 @@ func handleIdempotentRequest(c echo.Context, next echo.HandlerFunc, o resolvedId
 
 	subject := strings.TrimSpace(o.subjectFn(c))
 	if subject == "" {
+		if !o.allowAnonymous {
+			return next(c)
+		}
 		subject = "anonymous"
 	}
 
@@ -254,9 +312,10 @@ func handleIdempotentRequest(c echo.Context, next echo.HandlerFunc, o resolvedId
 	// supposed to identify a logical operation, not a specific URL.
 	routeSig := method + " " + c.Path()
 	redisKey := buildIdempotencyKey(routeSig, subject, rawKey)
+	lockToken := idempotencyLockPrefix + uuid.NewString()
 
 	ctx, cancel := context.WithTimeout(c.Request().Context(), idempotencyRedisTimeout)
-	ok, err := o.rdb.SetNX(ctx, redisKey, "lock", o.lockTTL).Result()
+	ok, err := o.rdb.SetNX(ctx, redisKey, lockToken, o.lockTTL).Result()
 	cancel()
 	if err != nil {
 		// Redis unavailable — fail open rather than blocking real
@@ -264,32 +323,53 @@ func handleIdempotentRequest(c echo.Context, next echo.HandlerFunc, o resolvedId
 		return next(c)
 	}
 	if ok {
-		return runAndCache(c, next, o.rdb, redisKey, o.responseTTL)
+		return runAndCache(c, next, o.rdb, redisKey, lockToken, o.responseTTL)
 	}
 
 	// Somebody else got there first.
 	replayCtx, replayCancel := context.WithTimeout(c.Request().Context(), idempotencyRedisTimeout)
 	defer replayCancel()
-	return replayCachedIdempotentResponse(replayCtx, c, next, o.rdb, redisKey)
+	return replayCachedIdempotentResponse(replayCtx, c, next, o, redisKey, lockToken)
+}
+
+func isIdempotencyLockValue(raw []byte) bool {
+	s := string(raw)
+	return s == "lock" || strings.HasPrefix(s, idempotencyLockPrefix)
 }
 
 func replayCachedIdempotentResponse(
 	ctx context.Context,
 	c echo.Context,
 	next echo.HandlerFunc,
-	rdb *redis.Client,
+	o resolvedIdempotencyOptions,
 	redisKey string,
+	lockToken string,
 ) error {
-	cached, err := rdb.Get(ctx, redisKey).Bytes()
+	cached, err := o.rdb.Get(ctx, redisKey).Bytes()
 	if err == redis.Nil || len(cached) == 0 {
-		return next(c)
-	}
-	if err != nil {
+		// Lock expired or was deleted between SetNX and Get: attempt one
+		// re-acquire before falling through so concurrent retries still dedup.
+		retryCtx, retryCancel := context.WithTimeout(c.Request().Context(), idempotencyRedisTimeout)
+		reacquired, setErr := o.rdb.SetNX(retryCtx, redisKey, lockToken, o.lockTTL).Result()
+		retryCancel()
+		if setErr != nil {
+			return next(c)
+		}
+		if reacquired {
+			return runAndCache(c, next, o.rdb, redisKey, lockToken, o.responseTTL)
+		}
+		getCtx, getCancel := context.WithTimeout(c.Request().Context(), idempotencyRedisTimeout)
+		cached, err = o.rdb.Get(getCtx, redisKey).Bytes()
+		getCancel()
+		if err != nil || len(cached) == 0 {
+			return next(c)
+		}
+	} else if err != nil {
 		// Redis unavailable — fail open rather than blocking real
 		// traffic on infra issues.
 		return next(c)
 	}
-	if string(cached) == "lock" {
+	if isIdempotencyLockValue(cached) {
 		// Original request still running.
 		return c.JSON(http.StatusConflict, map[string]any{
 			"error": map[string]string{
@@ -319,6 +399,7 @@ func runAndCache(
 	next echo.HandlerFunc,
 	rdb *redis.Client,
 	redisKey string,
+	lockToken string,
 	ttl time.Duration,
 ) error {
 	originalWriter := c.Response().Writer
@@ -334,11 +415,11 @@ func runAndCache(
 				c.Response().Committed = false
 				c.Response().Size = 0
 			}
-			releaseIdempotencyLock(rdb, redisKey)
+			releaseIdempotencyLock(rdb, redisKey, lockToken)
 			panic(r)
 		}
 		if !cached {
-			releaseIdempotencyLock(rdb, redisKey)
+			releaseIdempotencyLock(rdb, redisKey, lockToken)
 		}
 	}()
 
@@ -369,21 +450,22 @@ func runAndCache(
 
 	// Only cache 2xx — 4xx/5xx might be transient.
 	if err == nil && status >= 200 && status < 300 {
-		cached = storeIdempotentResponse(rdb, redisKey, status, bodyBytes, capture.Header(), ttl)
+		cached = storeIdempotentResponse(rdb, redisKey, lockToken, status, bodyBytes, capture.Header(), ttl)
 	}
 
 	return err
 }
 
-func releaseIdempotencyLock(rdb *redis.Client, redisKey string) {
+func releaseIdempotencyLock(rdb *redis.Client, redisKey, lockToken string) {
 	ctx, cancel := context.WithTimeout(context.Background(), idempotencyRedisTimeout)
 	defer cancel()
-	_ = rdb.Del(ctx, redisKey).Err()
+	_ = releaseIdempotencyLockScript.Run(ctx, rdb, []string{redisKey}, lockToken).Err()
 }
 
 func storeIdempotentResponse(
 	rdb *redis.Client,
 	redisKey string,
+	lockToken string,
 	status int,
 	bodyBytes []byte,
 	header http.Header,
@@ -409,7 +491,12 @@ func storeIdempotentResponse(
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), idempotencyRedisTimeout)
 	defer cancel()
-	return rdb.Set(ctx, redisKey, data, ttl).Err() == nil
+	ttlMS := ttl.Milliseconds()
+	if ttlMS <= 0 {
+		ttlMS = (24 * time.Hour).Milliseconds()
+	}
+	res, err := storeIdempotentResponseScript.Run(ctx, rdb, []string{redisKey}, lockToken, data, ttlMS).Int()
+	return err == nil && res == 1
 }
 
 func buildIdempotencyKey(routeSig, subject, rawKey string) string {

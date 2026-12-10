@@ -170,7 +170,12 @@ func CanonicalEchoErrorHandler(err error, c echo.Context) {
 			code = coded.HTTPErrorCode()
 			message = coded.HTTPErrorMessage()
 		} else {
-			message = err.Error()
+			obslog.Printf(c.Request().Context(), "unhandled error on %s %s: %v", c.Request().Method, c.Path(), err)
+			if c.Echo() != nil && c.Echo().Debug {
+				message = err.Error()
+			} else {
+				message = "internal server error"
+			}
 		}
 	}
 
