@@ -15,10 +15,6 @@ type Query struct {
 
 const realLearner = "EXISTS (SELECT 1 FROM users.learner_class_v1 lc WHERE lc.user_id = u.id AND lc.class = 'real')"
 
-// anyLearner also admits guests. It is the base only when the definition has an account condition, which then
-// says which of the two it wants; without one an audience keeps to registered learners, as it always has.
-const anyLearner = "EXISTS (SELECT 1 FROM users.learner_class_v1 lc WHERE lc.user_id = u.id AND lc.class IN ('real', 'guest'))"
-
 type builder struct {
 	first int
 	args  []any
@@ -38,16 +34,12 @@ func (d Definition) where(firstArg int) (sql string, args []any, err error) {
 	}
 	b := &builder{first: firstArg}
 	parts := make([]string, 0, len(d.All)+1)
-	// Every audience is real learners, except one that asks for the team: the
-	// sandbox and staff accounts are classed staff, so the base would empty it.
-	if !d.targetsTeam() {
-		base := realLearner
-		for _, c := range d.All {
-			if c.Field == "account" {
-				base = anyLearner
-			}
-		}
-		parts = append(parts, base)
+	// Every audience is real learners, except one that asks for the team
+	// (sandbox/staff accounts are classed staff) or carries an explicit account
+	// condition (which already constrains users.learner_class_v1 to a subset of
+	// 'real'/'guest', so prepending a base EXISTS would evaluate the view twice).
+	if !d.targetsTeam() && !d.hasAccount() {
+		parts = append(parts, realLearner)
 	}
 	for _, c := range d.All {
 		cond, cerr := c.compile()
@@ -94,6 +86,15 @@ func (d Definition) Member(userArg, firstArg int) (Query, error) {
 func (d Definition) targetsTeam() bool {
 	for _, c := range d.All {
 		if c.Field == "kielo_team" {
+			return true
+		}
+	}
+	return false
+}
+
+func (d Definition) hasAccount() bool {
+	for _, c := range d.All {
+		if c.Field == "account" {
 			return true
 		}
 	}
