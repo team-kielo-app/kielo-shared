@@ -349,11 +349,13 @@ func TestDecodeUpstreamResponse_DrainsBodyForHTTP1KeepAliveReuse(t *testing.T) {
 		resp, err := client.Get(srv.URL + "/ok")
 		require.NoError(t, err)
 		require.NoError(t, DecodeUpstreamResponse(resp, nil, "demo", "GET", srv.URL+"/ok"))
+		_ = resp.Body.Close()
 	}
 	for i := 0; i < 5; i++ {
 		resp, err := client.Get(srv.URL + "/err")
 		require.NoError(t, err)
 		require.Error(t, DecodeUpstreamResponse(resp, nil, "demo", "GET", srv.URL+"/err"))
+		_ = resp.Body.Close()
 	}
 	assert.Equal(t, int32(1), newConns.Load(), "10 sequential HTTP/1.1 requests should reuse 1 TCP connection")
 }

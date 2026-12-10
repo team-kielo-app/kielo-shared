@@ -585,7 +585,9 @@ func TestIdempotency_ExpiredLockDoesNotDeleteRequest2CachedResponse(t *testing.T
 
 	// Let slow Request 1 fail and run its lock cleanup — it must NOT delete req2's cached 201.
 	close(releaseReq1)
-	_ = <-done1
+	if err := <-done1; err != nil {
+		t.Logf("req1 handler returned %v after release", err)
+	}
 
 	c3, rec3 := makeCtx()
 	if err := handler(c3); err != nil {

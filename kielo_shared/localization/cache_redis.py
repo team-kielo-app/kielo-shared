@@ -233,7 +233,9 @@ class RedisCache:
                     len(entries),
                 )
             else:
-                logger.exception("RedisCache.batch_set failed for %d entries", len(entries))
+                logger.exception(
+                    "RedisCache.batch_set failed for %d entries", len(entries)
+                )
 
     # ─── helpers ───────────────────────────────────────────────────────
 

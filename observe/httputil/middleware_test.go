@@ -14,7 +14,6 @@ import (
 
 	"github.com/team-kielo-app/kielo-shared/observe"
 	observelog "github.com/team-kielo-app/kielo-shared/observe/log"
-	"github.com/team-kielo-app/kielo-shared/observe/pubsubutil"
 )
 
 func newTestContext(path string, headers http.Header) (echo.Context, *httptest.ResponseRecorder) {
@@ -136,10 +135,11 @@ func TestRequestTracing_PicksUpDownstreamCtxSwap(t *testing.T) {
 			t.Fatal("test setup error: RequestTracing accidentally produced the swapped TraceID")
 		}
 
-		newCtx := pubsubutil.ConsumerContext(c.Request().Context(), map[string]string{
-			"trace_id": producerTraceID,
-			"span_id":  producerSpanID,
-		})
+		newCtx := observe.WithContext(c.Request().Context(), observe.ChildSpan(observe.TraceContext{
+			TraceID: producerTraceID,
+			SpanID:  producerSpanID,
+			Flags:   0x01,
+		}))
 		c.SetRequest(c.Request().WithContext(newCtx))
 
 		return c.NoContent(http.StatusOK)

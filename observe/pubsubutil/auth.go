@@ -9,6 +9,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/team-kielo-app/kielo-shared/observe"
 	"google.golang.org/api/idtoken"
 	"google.golang.org/api/option"
 )
@@ -25,7 +26,7 @@ var (
 			context.Background(),
 			option.WithHTTPClient(&http.Client{
 				Timeout:   10 * time.Second,
-				Transport: tr,
+				Transport: observe.TracingTransport(tr),
 			}),
 		)
 	}

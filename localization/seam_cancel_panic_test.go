@@ -5,6 +5,8 @@ import (
 	"sync/atomic"
 	"testing"
 	"time"
+
+	"github.com/stretchr/testify/require"
 )
 
 type gatedPanicProvider struct {
@@ -47,8 +49,8 @@ func TestSeam_TranslateBatchReleasesKeysOnProviderPanic(t *testing.T) {
 	prov := &gatedPanicProvider{providerName: "panic-prov"}
 	prov.shouldPanic.Store(true)
 	reg := NewRegistry()
-	reg.Register(prov.ProviderID(), prov)
-	reg.Route("en", "vi", prov.ProviderID())
+	require.NoError(t, reg.Register(prov.ProviderID(), prov))
+	require.NoError(t, reg.Route("en", "vi", prov.ProviderID()))
 	seam := NewSeam(reg, NoopCache{}, MapOverrideStore{}, NewCountingMetrics(), SeamConfig{})
 	ref := SourceRef{Namespace: "ns", SourceID: "p1", SourceVersion: "v1", SourceText: "Hello"}
 
@@ -82,8 +84,8 @@ func TestSeam_ResolveDetachesLeaderCancelAndRespectsWaiterDeadline(t *testing.T)
 		release:      make(chan struct{}),
 	}
 	reg := NewRegistry()
-	reg.Register(prov.ProviderID(), prov)
-	reg.Route("en", "vi", prov.ProviderID())
+	require.NoError(t, reg.Register(prov.ProviderID(), prov))
+	require.NoError(t, reg.Route("en", "vi", prov.ProviderID()))
 	seam := NewSeam(reg, NoopCache{}, MapOverrideStore{}, NewCountingMetrics(), SeamConfig{})
 	ref := SourceRef{Namespace: "ns", SourceID: "sf1", SourceVersion: "v1", SourceText: "Coffee"}
 
