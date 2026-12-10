@@ -63877,19 +63877,19 @@ export type GetAdminApiV3SocialPostsPostIdRecordingsResponses = {
 
 export type GetAdminApiV3SocialPostsPostIdRecordingsResponse = GetAdminApiV3SocialPostsPostIdRecordingsResponses[keyof GetAdminApiV3SocialPostsPostIdRecordingsResponses];
 
-export type GetAdminApiV3SocialRecordingsIdData = {
+export type GetAdminApiV3SocialRecordingsRecordingIdData = {
     body?: never;
     path: {
         /**
          * UUID of the recording
          */
-        id: string;
+        recording_id: string;
     };
     query?: never;
-    url: '/admin/api/v3/social/recordings/{id}';
+    url: '/admin/api/v3/social/recordings/{recording_id}';
 };
 
-export type GetAdminApiV3SocialRecordingsIdErrors = {
+export type GetAdminApiV3SocialRecordingsRecordingIdErrors = {
     /**
      * Canonical error envelope per ADR-004 §5
      */
@@ -63912,16 +63912,16 @@ export type GetAdminApiV3SocialRecordingsIdErrors = {
     503: CanonicalError;
 };
 
-export type GetAdminApiV3SocialRecordingsIdError = GetAdminApiV3SocialRecordingsIdErrors[keyof GetAdminApiV3SocialRecordingsIdErrors];
+export type GetAdminApiV3SocialRecordingsRecordingIdError = GetAdminApiV3SocialRecordingsRecordingIdErrors[keyof GetAdminApiV3SocialRecordingsRecordingIdErrors];
 
-export type GetAdminApiV3SocialRecordingsIdResponses = {
+export type GetAdminApiV3SocialRecordingsRecordingIdResponses = {
     /**
      * Success
      */
     200: SingletonSocialCommentRecordingDetail;
 };
 
-export type GetAdminApiV3SocialRecordingsIdResponse = GetAdminApiV3SocialRecordingsIdResponses[keyof GetAdminApiV3SocialRecordingsIdResponses];
+export type GetAdminApiV3SocialRecordingsRecordingIdResponse = GetAdminApiV3SocialRecordingsRecordingIdResponses[keyof GetAdminApiV3SocialRecordingsRecordingIdResponses];
 
 export type GetAdminApiV3SocialMetricsData = {
     body?: never;
