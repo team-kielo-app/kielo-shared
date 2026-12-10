@@ -281,21 +281,7 @@ async def test_shared_client_reuses_one_connection_across_per_call_usage(h1_tls_
 
 
 @pytest.mark.asyncio
-async def test_http2_defaults_to_disabled_and_uses_http1(h2_server):
-    assert not http2_enabled()
-    client = shared_internal_client_async(api_key="k")
-    first = await client.get(h2_server.url)
-    assert first.http_version == "HTTP/1.1"
-    for _ in range(CALLS - 1):
-        assert (await client.get(h2_server.url)).status_code == 200
-    assert h2_server.counters.connections == 1
-    assert h2_server.counters.protocols == ["http/1.1"]
-    assert h2_server.counters.requests == CALLS
-
-
-@pytest.mark.asyncio
-async def test_h2_server_gets_one_multiplexed_connection(h2_server, monkeypatch):
-    monkeypatch.setenv(kielo_http.HTTP2_ENABLED_ENV, "1")
+async def test_h2_server_gets_one_multiplexed_connection(h2_server):
     assert http2_enabled()
     client = shared_internal_client_async(api_key="k")
     first = await client.get(h2_server.url)
@@ -308,8 +294,7 @@ async def test_h2_server_gets_one_multiplexed_connection(h2_server, monkeypatch)
 
 
 @pytest.mark.asyncio
-async def test_h2_concurrent_calls_share_the_connection(h2_server, monkeypatch):
-    monkeypatch.setenv(kielo_http.HTTP2_ENABLED_ENV, "1")
+async def test_h2_concurrent_calls_share_the_connection(h2_server):
     client = shared_internal_client_async()
     responses = await asyncio.gather(*(client.get(h2_server.url) for _ in range(8)))
     assert [r.http_version for r in responses] == ["HTTP/2"] * 8
@@ -339,7 +324,6 @@ async def test_plain_http_url_stays_http1(plain_server):
 async def test_missing_h2_package_disables_http2_and_still_works(
     h1_tls_server, monkeypatch
 ):
-    monkeypatch.setenv(kielo_http.HTTP2_ENABLED_ENV, "1")
     monkeypatch.setitem(sys.modules, "h2", None)
     assert not http2_enabled()
     client = shared_internal_client_async()
@@ -348,7 +332,6 @@ async def test_missing_h2_package_disables_http2_and_still_works(
 
 @pytest.mark.asyncio
 async def test_kill_switch_env_disables_http2(h2_server, monkeypatch):
-    monkeypatch.setenv(kielo_http.HTTP2_ENABLED_ENV, "1")
     monkeypatch.setenv(kielo_http.HTTP2_DISABLED_ENV, "1")
     assert not http2_enabled()
     client = shared_internal_client_async()

@@ -64,7 +64,6 @@ MAX_CONNECTIONS = 100
 MAX_KEEPALIVE_CONNECTIONS = 20
 KEEPALIVE_EXPIRY_SECONDS = 60.0
 HTTP2_DISABLED_ENV = "KIELO_HTTP_DISABLE_HTTP2"
-HTTP2_ENABLED_ENV = "KIELO_HTTP_ENABLE_HTTP2"
 
 
 def connection_limits() -> httpx.Limits:
@@ -85,23 +84,13 @@ def connection_limits() -> httpx.Limits:
 def http2_enabled() -> bool:
     """Whether new clients offer HTTP/2 (ALPN ``h2``, falling back to HTTP/1.1).
 
-    Defaults to ``False`` because shared multiplexed ``httpcore`` HTTP/2
-    connections corrupt stream state when a single caller cancels mid-flight
-    (``asyncio.wait_for`` timeouts), causing sibling coroutines on the same
-    connection to fail with ``LocalProtocolError``, ``ValueError: semaphore
-    released too many times``, or TLS record-MAC errors.
-
-    Opt in via ``KIELO_HTTP_ENABLE_HTTP2=1`` (with ``KIELO_HTTP_DISABLE_HTTP2``
-    taking precedence as a kill switch) when the ``h2`` package is installed.
+    Off when the ``h2`` package is not installed (a consumer that did not add
+    ``httpx[http2]``) or when ``KIELO_HTTP_DISABLE_HTTP2`` is set, so a bad h2
+    interaction can be switched off without a code change. A server that does
+    not select ``h2`` during the TLS handshake is served over HTTP/1.1 by httpx
+    itself; plain ``http://`` URLs always use HTTP/1.1.
     """
     if os.environ.get(HTTP2_DISABLED_ENV, "").strip().lower() in {
-        "1",
-        "true",
-        "yes",
-        "on",
-    }:
-        return False
-    if os.environ.get(HTTP2_ENABLED_ENV, "").strip().lower() not in {
         "1",
         "true",
         "yes",
@@ -463,8 +452,6 @@ def close_shared_internal_clients() -> None:
 
 
 __all__ = [
-    "HTTP2_DISABLED_ENV",
-    "HTTP2_ENABLED_ENV",
     "INTERNAL_API_KEY_HEADER",
     "KEEPALIVE_EXPIRY_SECONDS",
     "MAX_CONNECTIONS",
