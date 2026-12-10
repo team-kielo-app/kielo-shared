@@ -40,6 +40,7 @@ type Reader struct {
 	mu        sync.Mutex
 	checkedAt time.Time
 	healthy   bool
+	probing   bool
 }
 
 const (
@@ -170,15 +171,41 @@ func (r *Reader) OnReplica(ctx context.Context) bool {
 
 func (r *Reader) replicaUsable(ctx context.Context) bool {
 	r.mu.Lock()
-	defer r.mu.Unlock()
 	if !r.checkedAt.IsZero() && r.now().Sub(r.checkedAt) < replicaRecheckEvery {
-		return r.healthy
+		healthy := r.healthy
+		r.mu.Unlock()
+		return healthy
 	}
+	if r.probing {
+		// Another goroutine is actively probing the replica; return last known
+		// state immediately instead of blocking concurrent readers up to 2s.
+		healthy := r.healthy
+		r.mu.Unlock()
+		return healthy
+	}
+	r.probing = true
+	prevHealthy := r.healthy
+	firstCheck := r.checkedAt.IsZero()
+	r.mu.Unlock()
+
+	var usable bool
+	completed := false
+	defer func() {
+		r.mu.Lock()
+		if completed {
+			r.healthy = usable
+			r.checkedAt = r.now()
+		}
+		r.probing = false
+		r.mu.Unlock()
+	}()
+
 	probeCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), replicaProbeTimeout)
 	defer cancel()
 	lag, err := r.probe(probeCtx)
-	usable := err == nil && lag <= r.maxLag
-	if usable != r.healthy || r.checkedAt.IsZero() {
+	usable = err == nil && lag <= r.maxLag
+	completed = true
+	if usable != prevHealthy || firstCheck {
 		switch {
 		case err != nil:
 			log.Printf("WARN: replica reads off, using the primary: %v", err)
@@ -188,8 +215,6 @@ func (r *Reader) replicaUsable(ctx context.Context) bool {
 			log.Printf("INFO: replica reads on (replica %s behind)", lag.Round(time.Millisecond))
 		}
 	}
-	r.healthy = usable
-	r.checkedAt = r.now()
 	return usable
 }
 

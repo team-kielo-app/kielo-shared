@@ -13,11 +13,16 @@ type Query struct {
 	Args []any
 }
 
-const realLearner = "EXISTS (SELECT 1 FROM users.learner_class_v1 lc WHERE lc.user_id = u.id AND lc.class = 'real')"
+const (
+	realLearner  = "EXISTS (SELECT 1 FROM users.learner_class_v1 lc WHERE lc.user_id = u.id AND lc.class = 'real')"
+	payersCTEPrefix = "WITH payers AS MATERIALIZED (SELECT DISTINCT user_id FROM users.growth_charges_v1 WHERE user_id IS NOT NULL) "
+)
 
 type builder struct {
-	first int
-	args  []any
+	first          int
+	args           []any
+	usePayersCTE   bool
+	needsPayersCTE bool
 }
 
 func (b *builder) arg(v any) string {
@@ -25,14 +30,14 @@ func (b *builder) arg(v any) string {
 	return "$" + strconv.Itoa(b.first+len(b.args)-1)
 }
 
-func (d Definition) where(firstArg int) (sql string, args []any, err error) {
+func (d Definition) where(firstArg int, usePayersCTE bool) (sql string, args []any, needsPayersCTE bool, err error) {
 	if firstArg < 1 {
-		return "", nil, errors.New("placeholders are numbered from 1")
+		return "", nil, false, errors.New("placeholders are numbered from 1")
 	}
 	if verr := d.Validate(); verr != nil {
-		return "", nil, verr
+		return "", nil, false, verr
 	}
-	b := &builder{first: firstArg}
+	b := &builder{first: firstArg, usePayersCTE: usePayersCTE}
 	parts := make([]string, 0, len(d.All)+1)
 	// Every audience is real learners, except one that asks for the team
 	// (sandbox/staff accounts are classed staff) or carries an explicit account
@@ -44,35 +49,43 @@ func (d Definition) where(firstArg int) (sql string, args []any, err error) {
 	for _, c := range d.All {
 		cond, cerr := c.compile()
 		if cerr != nil {
-			return "", nil, cerr
+			return "", nil, false, cerr
 		}
 		parts = append(parts, cond(b))
 	}
-	return strings.Join(parts, " AND "), b.args, nil
+	return strings.Join(parts, " AND "), b.args, b.needsPayersCTE, nil
 }
 
 // Members selects the ids of the learners in the audience. Placeholders are numbered from firstArg.
 func (d Definition) Members(firstArg int) (Query, error) {
-	where, args, err := d.where(firstArg)
+	where, args, needsPayers, err := d.where(firstArg, true)
 	if err != nil {
 		return Query{}, err
 	}
-	return Query{SQL: "SELECT u.id FROM users.users u WHERE " + where, Args: args}, nil
+	prefix := ""
+	if needsPayers {
+		prefix = payersCTEPrefix
+	}
+	return Query{SQL: prefix + "SELECT u.id FROM users.users u WHERE " + where, Args: args}, nil
 }
 
 // Count counts the learners in the audience.
 func (d Definition) Count(firstArg int) (Query, error) {
-	where, args, err := d.where(firstArg)
+	where, args, needsPayers, err := d.where(firstArg, true)
 	if err != nil {
 		return Query{}, err
 	}
-	return Query{SQL: "SELECT count(*) FROM users.users u WHERE " + where, Args: args}, nil
+	prefix := ""
+	if needsPayers {
+		prefix = payersCTEPrefix
+	}
+	return Query{SQL: prefix + "SELECT count(*) FROM users.users u WHERE " + where, Args: args}, nil
 }
 
 // Member asks whether one learner is in the audience. The learner id is the caller's placeholder $userArg
 // (a uuid); Args holds only the audience's own arguments, numbered from firstArg.
 func (d Definition) Member(userArg, firstArg int) (Query, error) {
-	where, args, err := d.where(firstArg)
+	where, args, _, err := d.where(firstArg, false)
 	if err != nil {
 		return Query{}, err
 	}

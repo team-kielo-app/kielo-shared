@@ -32,16 +32,21 @@ package pgxsearchpath
 
 import (
 	"context"
-	"errors"
 	"fmt"
-	"io"
-	"syscall"
+	"time"
 
 	"github.com/jackc/pgx/v5"
-	"github.com/jackc/pgx/v5/pgconn"
 
 	sharedDB "github.com/team-kielo-app/kielo-shared/db"
 )
+
+const rollbackTimeout = 5 * time.Second
+
+func rollbackTx(ctx context.Context, tx pgx.Tx) {
+	rbCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), rollbackTimeout)
+	defer cancel()
+	_ = tx.Rollback(rbCtx)
+}
 
 // TxBeginner is the minimal contract for anything that can start a pgx
 // transaction. *pgxpool.Pool satisfies this; *pgx.Conn satisfies this.
@@ -90,21 +95,6 @@ type optionsBeginner interface {
 	BeginTx(ctx context.Context, opts pgx.TxOptions) (pgx.Tx, error)
 }
 
-func isSafePreExecRetryErr(err error) bool {
-	if err == nil {
-		return false
-	}
-	if pgconn.SafeToRetry(err) ||
-		errors.Is(err, io.EOF) ||
-		errors.Is(err, io.ErrUnexpectedEOF) ||
-		errors.Is(err, syscall.ECONNRESET) ||
-		errors.Is(err, syscall.EPIPE) {
-		return true
-	}
-	var pgErr *pgconn.PgError
-	return errors.As(err, &pgErr) && pgErr.Code == "57P01"
-}
-
 // begin opens the transaction with its search_path. Through the pooler a
 // round trip costs ~33 ms (prod, 2026-10-15), so when the beginner takes
 // TxOptions (pgxpool.Pool, *pgx.Conn) BEGIN and SET LOCAL go out as one
@@ -123,7 +113,7 @@ func begin(ctx context.Context, db TxBeginner, apply applyFn) (pgx.Tx, error) {
 			opts.BeginQuery = "BEGIN; " + setLocal
 		}
 		tx, err := ob.BeginTx(ctx, opts)
-		if err != nil && ctx.Err() == nil && isSafePreExecRetryErr(err) {
+		if err != nil && ctx.Err() == nil && sharedDB.IsSafePreExecRetryErr(err) {
 			tx, err = ob.BeginTx(ctx, opts)
 		}
 		if err != nil {
@@ -132,14 +122,14 @@ func begin(ctx context.Context, db TxBeginner, apply applyFn) (pgx.Tx, error) {
 		return tx, nil
 	}
 	tx, err := db.Begin(ctx)
-	if err != nil && ctx.Err() == nil && isSafePreExecRetryErr(err) {
+	if err != nil && ctx.Err() == nil && sharedDB.IsSafePreExecRetryErr(err) {
 		tx, err = db.Begin(ctx)
 	}
 	if err != nil {
 		return nil, fmt.Errorf("pgxsearchpath: begin tx: %w", err)
 	}
 	if err := apply(ctx, execOn(tx)); err != nil {
-		_ = tx.Rollback(ctx)
+		rollbackTx(ctx, tx)
 		return nil, err
 	}
 	return tx, nil
@@ -154,7 +144,7 @@ func withReadTx(ctx context.Context, db TxBeginner, apply applyFn, fn func(tx pg
 	if err != nil {
 		return err
 	}
-	defer func() { _ = tx.Rollback(ctx) }()
+	defer rollbackTx(ctx, tx)
 	return fn(tx)
 }
 
@@ -175,7 +165,7 @@ func withTx(ctx context.Context, db TxBeginner, apply applyFn, fn func(tx pgx.Tx
 	committed := false
 	defer func() {
 		if !committed {
-			_ = tx.Rollback(ctx)
+			rollbackTx(ctx, tx)
 		}
 	}()
 	if err := fn(tx); err != nil {
