@@ -1309,6 +1309,7 @@ export type ArticleParagraphTranslationsRequest = {
 };
 
 export type ArticleParagraphTranslationsResponse = {
+    prepared?: PreparedInfo;
     translations: Array<ArticleParagraphTranslationItem>;
 };
 
