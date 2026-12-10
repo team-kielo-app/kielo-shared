@@ -52732,10 +52732,6 @@ export type GetApiV3MeSituationsErrors = {
     /**
      * Canonical error envelope per ADR-004 §5
      */
-    404: CanonicalError;
-    /**
-     * Canonical error envelope per ADR-004 §5
-     */
     500: CanonicalError;
 };
 
@@ -52774,10 +52770,6 @@ export type GetApiV3MeSituationsCurrentErrors = {
     /**
      * Canonical error envelope per ADR-004 §5
      */
-    404: CanonicalError;
-    /**
-     * Canonical error envelope per ADR-004 §5
-     */
     500: CanonicalError;
 };
 
@@ -52788,6 +52780,10 @@ export type GetApiV3MeSituationsCurrentResponses = {
      * Success
      */
     200: SingletonSituation;
+    /**
+     * Success
+     */
+    204: SingletonSituation;
 };
 
 export type GetApiV3MeSituationsCurrentResponse = GetApiV3MeSituationsCurrentResponses[keyof GetApiV3MeSituationsCurrentResponses];

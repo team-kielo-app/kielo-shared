@@ -355,9 +355,16 @@ func (s *Seam) TranslateBatch(ctx context.Context, refs []SourceRef, targetLocal
 	// the bridge while the first call was still running.
 	owned, shared := s.claimBatchKeys(remaining2)
 	if len(owned) > 0 {
-		RecordBudget(ctx, BudgetKindProviderCall, 1)
-		s.providerBatchCall(ctx, owned, target, out)
-		s.releaseBatchKeys(owned, out)
+		for _, r := range owned {
+			if out[r.idx] == "" {
+				out[r.idx] = r.ref.SourceText
+			}
+		}
+		func() {
+			defer s.releaseBatchKeys(owned, out)
+			RecordBudget(ctx, BudgetKindProviderCall, 1)
+			s.providerBatchCall(ctx, owned, target, out)
+		}()
 	}
 	s.awaitSharedBatchKeys(ctx, shared, target, out)
 	return out
@@ -737,18 +744,25 @@ func (s *Seam) resolve(ctx context.Context, ref SourceRef, targetLocale string) 
 		}
 	}
 
-	raw, _, shared := s.group.Do(cacheKey, func() (any, error) {
-		value, fromRow := s.callProvider(ctx, ref, target, cacheKey)
+	ch := s.group.DoChan(cacheKey, func() (any, error) {
+		callCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 30*time.Second)
+		defer cancel()
+		value, fromRow := s.callProvider(callCtx, ref, target, cacheKey)
 		return providerOutcome{value: value, fromRow: fromRow}, nil
 	})
-	outcome, _ := raw.(providerOutcome)
-	if shared {
-		return "cache_miss_share", outcome.value
+	select {
+	case <-ctx.Done():
+		return "provider_error", ref.SourceText
+	case res := <-ch:
+		outcome, _ := res.Val.(providerOutcome)
+		if res.Shared {
+			return "cache_miss_share", outcome.value
+		}
+		if outcome.fromRow {
+			return "persisted", outcome.value
+		}
+		return "provider_call", outcome.value
 	}
-	if outcome.fromRow {
-		return "persisted", outcome.value
-	}
-	return "provider_call", outcome.value
 }
 
 type providerOutcome struct {

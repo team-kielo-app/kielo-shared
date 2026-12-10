@@ -373,3 +373,94 @@ def test_upsert_request_payload_source_text():
     assert UpsertRequest(**base, source_text="Hello").to_payload()["source_text"] == "Hello"
     assert "source_text" not in UpsertRequest(**base).to_payload()
     assert "source_text" not in UpsertRequest(**base, source_text="  ").to_payload()
+
+
+@pytest.mark.asyncio
+async def test_protocol_error_retries_once_and_succeeds():
+    attempts = 0
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        nonlocal attempts
+        attempts += 1
+        if attempts == 1:
+            raise httpx.LocalProtocolError("RECV_PING in state CLOSED")
+        return httpx.Response(200, json={"items": []})
+
+    client = _make_client(handler)
+    try:
+        resp = await client.fetch_by_resources(
+            FetchRequest(resource_types=["lesson"], resource_ids=["l1"])
+        )
+    finally:
+        await client.aclose()
+
+    assert attempts == 2
+    assert resp.items == []
+
+
+@pytest.mark.asyncio
+async def test_protocol_error_exhausted_wraps_into_dynclienterror():
+    attempts = 0
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        nonlocal attempts
+        attempts += 1
+        raise httpx.RemoteProtocolError("Server disconnected")
+
+    client = _make_client(handler)
+    try:
+        with pytest.raises(DynClientError) as exc_info:
+            await client.upsert_bulk(
+                [
+                    UpsertRequest(
+                        resource_type="x",
+                        resource_id="1",
+                        source_version="v",
+                        language_code="vi",
+                        translated_text="t",
+                    )
+                ]
+            )
+    finally:
+        await client.aclose()
+
+    assert attempts == 2
+    assert exc_info.value.status == 0
+    assert "RemoteProtocolError" in str(exc_info.value)
+
+
+@pytest.mark.asyncio
+async def test_transport_value_error_and_os_error_wrap_into_dynclienterror():
+    def value_err_handler(request: httpx.Request) -> httpx.Response:
+        raise ValueError("semaphore released too many times")
+
+    client = _make_client(value_err_handler)
+    try:
+        with pytest.raises(DynClientError) as exc_info:
+            await client.upsert(
+                UpsertRequest(
+                    resource_type="x",
+                    resource_id="1",
+                    source_version="v",
+                    language_code="vi",
+                    translated_text="t",
+                )
+            )
+        assert exc_info.value.status == 0
+        assert "semaphore released too many times" in str(exc_info.value)
+    finally:
+        await client.aclose()
+
+    def os_err_handler(request: httpx.Request) -> httpx.Response:
+        raise OSError("SSLV3_ALERT_BAD_RECORD_MAC")
+
+    client2 = _make_client(os_err_handler)
+    try:
+        with pytest.raises(DynClientError) as exc_info2:
+            await client2.fetch_by_resources(
+                FetchRequest(resource_types=["lesson"], resource_ids=["l1"])
+            )
+        assert exc_info2.value.status == 0
+        assert "SSLV3_ALERT_BAD_RECORD_MAC" in str(exc_info2.value)
+    finally:
+        await client2.aclose()

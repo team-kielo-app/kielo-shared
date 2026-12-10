@@ -1060,16 +1060,19 @@ class Seam:
                 future = existing
                 shared = True
             else:
-                future = asyncio.get_event_loop().create_future()
+                future = asyncio.get_running_loop().create_future()
                 self._inflight[cache_key] = future
                 shared = False
 
         if shared:
-            value = await future
+            value = await asyncio.shield(future)
             return "cache_miss_share", value
 
+        resolved_value: str | None = None
         try:
             source, value = await self._call_provider(ref, target, cache_key)
+            resolved_value = value
+            return source, value
         except Exception:
             logger.exception(
                 "seam provider call failed",
@@ -1079,19 +1082,18 @@ class Seam:
                     "target": target,
                 },
             )
-            value = ref.source_text
+            resolved_value = ref.source_text
             # Distinguish provider_error from provider_call in metrics —
             # caller's metrics.record happens in translate(), so we
             # signal via the source tag.
-            future.set_result(value)
-            async with self._lock:
+            return "provider_error", resolved_value
+        finally:
+            if self._inflight.get(cache_key) is future:
                 self._inflight.pop(cache_key, None)
-            return "provider_error", value
-
-        future.set_result(value)
-        async with self._lock:
-            self._inflight.pop(cache_key, None)
-        return source, value
+            if not future.done():
+                future.set_result(
+                    resolved_value if resolved_value is not None else ref.source_text
+                )
 
     async def _call_provider(
         self, ref: SourceRef, target: str, cache_key: str

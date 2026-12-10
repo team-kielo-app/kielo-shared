@@ -112,8 +112,18 @@ func AsUpstreamError(err error) *UpstreamError {
 //	    return nil, err
 //	}
 //	return &out, nil
+const maxDrainBytes = 64 << 10
+
+func drainAndCloseBody(body io.ReadCloser) {
+	if body == nil {
+		return
+	}
+	_, _ = io.Copy(io.Discard, io.LimitReader(body, maxDrainBytes))
+	_ = body.Close()
+}
+
 func DecodeUpstreamResponse(resp *http.Response, into any, service, method, url string, okCodes ...int) error {
-	defer resp.Body.Close()
+	defer drainAndCloseBody(resp.Body)
 
 	if len(okCodes) == 0 {
 		okCodes = []int{http.StatusOK, http.StatusCreated, http.StatusNoContent}
@@ -160,7 +170,7 @@ func DecodeUpstreamResponse(resp *http.Response, into any, service, method, url 
 // *UpstreamError with the raw body preserved (the peer's error envelope is
 // passed through verbatim, never re-wrapped).
 func DecodeUpstreamEnvelope(resp *http.Response, into any, service, method, url string, okCodes ...int) error {
-	defer resp.Body.Close()
+	defer drainAndCloseBody(resp.Body)
 
 	if len(okCodes) == 0 {
 		okCodes = []int{http.StatusOK, http.StatusCreated, http.StatusNoContent}
@@ -262,7 +272,7 @@ func bytesTrimSpace(b []byte) []byte {
 //
 // Always closes resp.Body.
 func DecodeUpstreamTolerant(resp *http.Response, into any, service, method, url string, okCodes ...int) error {
-	defer resp.Body.Close()
+	defer drainAndCloseBody(resp.Body)
 
 	if len(okCodes) == 0 {
 		okCodes = []int{http.StatusOK, http.StatusCreated, http.StatusNoContent}

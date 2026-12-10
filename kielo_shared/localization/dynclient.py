@@ -248,6 +248,44 @@ class DynClient:
             await self._client.aclose()
             self._client = None
 
+    async def _post_json(
+        self,
+        op: str,
+        path: str,
+        payload: dict,
+        *,
+        ok_statuses: tuple[int, ...],
+    ) -> dict:
+        client = await self._ensure_client()
+        resp: Optional[httpx.Response] = None
+        for attempt in range(2):
+            try:
+                resp = await client.post(path, json=payload)
+                break
+            except (httpx.RemoteProtocolError, httpx.LocalProtocolError) as exc:
+                if attempt == 0:
+                    logger.warning(
+                        "dynclient %s protocol error (%s), retrying once",
+                        op,
+                        type(exc).__name__,
+                    )
+                    continue
+                raise DynClientError(op, 0, f"{type(exc).__name__}: {exc}") from exc
+            except (httpx.HTTPError, OSError, ValueError) as exc:
+                raise DynClientError(op, 0, f"{type(exc).__name__}: {exc}") from exc
+
+        if resp is None:
+            raise DynClientError(op, 0, "no response")
+        if resp.status_code not in ok_statuses:
+            raise DynClientError(op, resp.status_code, resp.text)
+        try:
+            data = resp.json()
+        except ValueError as exc:
+            raise DynClientError(op, resp.status_code, f"invalid json: {exc}") from exc
+        if not isinstance(data, dict):
+            raise DynClientError(op, resp.status_code, "unexpected non-object json")
+        return data
+
     async def upsert(self, request: UpsertRequest) -> UpsertResponse:
         """POST /internal/api/v3/localization/dynamic.
 
@@ -256,14 +294,13 @@ class DynClient:
         Callers that don't care which path it took can ignore the
         flag.
         """
-        client = await self._ensure_client()
-        resp = await client.post(
+        data = await self._post_json(
+            "upsert",
             "/internal/api/v3/localization/dynamic",
-            json=request.to_payload(),
+            request.to_payload(),
+            ok_statuses=(200, 201),
         )
-        if resp.status_code not in (200, 201):
-            raise DynClientError("upsert", resp.status_code, resp.text)
-        return UpsertResponse.from_payload(resp.json())
+        return UpsertResponse.from_payload(data)
 
     async def upsert_bulk(self, requests: list[UpsertRequest]) -> list[UpsertResponse]:
         """POST /internal/api/v3/localization/dynamic/bulk.
@@ -281,15 +318,13 @@ class DynClient:
         """
         if not requests:
             return []
-        client = await self._ensure_client()
         body = {"items": [r.to_payload() for r in requests]}
-        resp = await client.post(
+        data = await self._post_json(
+            "upsert_bulk",
             "/internal/api/v3/localization/dynamic/bulk",
-            json=body,
+            body,
+            ok_statuses=(200, 201),
         )
-        if resp.status_code not in (200, 201):
-            raise DynClientError("upsert_bulk", resp.status_code, resp.text)
-        data = resp.json()
         results = data.get("results", []) or []
         return [UpsertResponse.from_payload(r) for r in results]
 
@@ -300,14 +335,13 @@ class DynClient:
         language_code) tuple — the freshest visible row (status
         in machine / pending_review / approved / override).
         """
-        client = await self._ensure_client()
-        resp = await client.post(
+        data = await self._post_json(
+            "fetch",
             "/internal/api/v3/localization/dynamic/fetch",
-            json=request.to_payload(),
+            request.to_payload(),
+            ok_statuses=(200,),
         )
-        if resp.status_code != 200:
-            raise DynClientError("fetch", resp.status_code, resp.text)
-        return FetchResponse.from_payload(resp.json())
+        return FetchResponse.from_payload(data)
 
 
 __all__ = [
