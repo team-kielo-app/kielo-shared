@@ -48,6 +48,10 @@ from kielo_shared.localization.seam import CacheEntry
 logger = logging.getLogger(__name__)
 
 
+def _is_breaker_open(exc: BaseException) -> bool:
+    return type(exc).__name__ == "RedisBreakerOpen"
+
+
 class RedisPipeline(Protocol):
     """Minimal pipeline surface — redis.asyncio.client.Pipeline ships
     this. Tests can plug a fake."""
@@ -110,15 +114,21 @@ class RedisCache:
     async def get(self, key: str) -> tuple[str | None, float | None]:
         try:
             value = await self._client.get(key)
-        except Exception:
-            logger.exception("RedisCache.get failed for %s", key)
+        except Exception as exc:
+            if _is_breaker_open(exc):
+                logger.warning("RedisCache.get skipped (breaker open) for %s", key)
+            else:
+                logger.exception("RedisCache.get failed for %s", key)
             return None, None
         if value is None:
             return None, None
         try:
             pttl_ms = await self._client.pttl(key)
-        except Exception:
-            logger.exception("RedisCache.pttl failed for %s", key)
+        except Exception as exc:
+            if _is_breaker_open(exc):
+                logger.warning("RedisCache.pttl skipped (breaker open) for %s", key)
+            else:
+                logger.exception("RedisCache.pttl failed for %s", key)
             # We have a value but can't compute age — return age=0 to
             # be conservative (treats it as fresh, matching Go's
             # cacheredis behaviour on PTTL errors).
@@ -130,8 +140,11 @@ class RedisCache:
         try:
             ex = int(ttl_seconds) if ttl_seconds > 0 else None
             await self._client.set(key, value, ex=ex)
-        except Exception:
-            logger.exception("RedisCache.set failed for %s", key)
+        except Exception as exc:
+            if _is_breaker_open(exc):
+                logger.warning("RedisCache.set skipped (breaker open) for %s", key)
+            else:
+                logger.exception("RedisCache.set failed for %s", key)
 
     # ─── BatchCache protocol (the AAAAA fast path) ─────────────────────
 
@@ -150,8 +163,11 @@ class RedisCache:
 
         try:
             values = await self._client.mget(keys)
-        except Exception:
-            logger.exception("RedisCache.batch_get MGET failed")
+        except Exception as exc:
+            if _is_breaker_open(exc):
+                logger.warning("RedisCache.batch_get skipped (breaker open)")
+            else:
+                logger.exception("RedisCache.batch_get MGET failed")
             return {}
 
         # Collect hit keys for the PTTL pipeline. Misses skipped.
@@ -176,8 +192,11 @@ class RedisCache:
             for key in hit_keys:
                 pipe.pttl(key)
             results = await pipe.execute()
-        except Exception:
-            logger.exception("RedisCache.batch_get PTTL pipeline failed")
+        except Exception as exc:
+            if _is_breaker_open(exc):
+                logger.warning("RedisCache.batch_get PTTL skipped (breaker open)")
+            else:
+                logger.exception("RedisCache.batch_get PTTL pipeline failed")
             # Degrade: emit age=0 for every hit (treat as fresh — same
             # as Go cacheredis cache.go fallback).
             return {
@@ -207,8 +226,16 @@ class RedisCache:
             for key, value in entries.items():
                 pipe.set(key, value, ex=ex)
             await pipe.execute()
-        except Exception:
-            logger.exception("RedisCache.batch_set failed for %d entries", len(entries))
+        except Exception as exc:
+            if _is_breaker_open(exc):
+                logger.warning(
+                    "RedisCache.batch_set skipped (breaker open) for %d entries",
+                    len(entries),
+                )
+            else:
+                logger.exception(
+                    "RedisCache.batch_set failed for %d entries", len(entries)
+                )
 
     # ─── helpers ───────────────────────────────────────────────────────
 

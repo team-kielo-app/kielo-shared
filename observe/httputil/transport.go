@@ -23,10 +23,7 @@ import (
 //	    Timeout:   5 * time.Second,
 //	}
 func TracingTransport(base http.RoundTripper) http.RoundTripper {
-	if base == nil {
-		base = http.DefaultTransport
-	}
-	return &tracingTransport{base: base}
+	return observe.TracingTransport(base)
 }
 
 // InternalAuthTransport wraps base so every outbound request carries the
@@ -173,26 +170,6 @@ func carriesCredentials(req *http.Request) bool {
 		}
 	}
 	return false
-}
-
-type tracingTransport struct {
-	base http.RoundTripper
-}
-
-func (t *tracingTransport) RoundTrip(req *http.Request) (*http.Response, error) {
-	tc, ok := observe.FromContext(req.Context())
-	if !ok {
-		// No trace in context — generate one so downstream still gets headers
-		tc = observe.New()
-	}
-
-	child := observe.ChildSpan(tc)
-
-	// Clone headers to avoid mutating the original request
-	req = req.Clone(req.Context())
-	observe.InjectHeaders(req.Header, child)
-
-	return t.base.RoundTrip(req)
 }
 
 type internalAuthTransport struct {

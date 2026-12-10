@@ -63,7 +63,10 @@ func (s *Seam) scheduleLazyFill(ctx context.Context, remaining []residueEntry, t
 	safego.Go("localization_seam_lazy_fill", func() {
 		defer cancel()
 		fill := make([]string, width)
+		for _, r := range owned {
+			fill[r.idx] = r.ref.SourceText
+		}
+		defer s.releaseBatchKeys(owned, fill)
 		s.providerBatchCall(bgCtx, owned, target, fill)
-		s.releaseBatchKeys(owned, fill)
 	})
 }

@@ -111,6 +111,16 @@ def _normalize_to_trace_id(s: str) -> str:
     return digest[:16].hex()
 
 
+_SAFE_TRACE_TOKEN_RE = re.compile(r"[^A-Za-z0-9._:-]")
+_MAX_TRACE_TOKEN_LEN = 128
+
+
+def sanitize_trace_token(value: Optional[str]) -> str:
+    if not value:
+        return ""
+    return _SAFE_TRACE_TOKEN_RE.sub("", value)[:_MAX_TRACE_TOKEN_LEN]
+
+
 def from_headers(headers) -> TraceContext:
     tc: Optional[TraceContext] = None
 
@@ -130,7 +140,7 @@ def from_headers(headers) -> TraceContext:
     if tc is None or tc.is_zero():
         tc = new_trace_context()
 
-    req_id = headers.get(HEADER_REQUEST_ID)
+    req_id = sanitize_trace_token(headers.get(HEADER_REQUEST_ID))
     if req_id:
         tc.request_id = req_id
     elif not tc.request_id:
@@ -183,13 +193,14 @@ def inject_trace_attributes(
 
 
 def extract_trace_attributes(attrs: Mapping[str, str]) -> Optional[TraceContext]:
-    trace_id = attrs.get(ATTR_TRACE_ID)
-    if not trace_id:
+    raw_trace_id = attrs.get(ATTR_TRACE_ID)
+    if not raw_trace_id:
         return None
+    trace_id = _normalize_to_trace_id(raw_trace_id)
     publisher = TraceContext(
         trace_id=trace_id,
-        span_id=attrs.get(ATTR_SPAN_ID, ""),
-        request_id=attrs.get(ATTR_REQUEST_ID, ""),
+        span_id=sanitize_trace_token(attrs.get(ATTR_SPAN_ID, "")),
+        request_id=sanitize_trace_token(attrs.get(ATTR_REQUEST_ID, "")),
     )
     return child_span(publisher)
 

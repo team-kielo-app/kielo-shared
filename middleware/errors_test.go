@@ -217,3 +217,45 @@ func TestLogInternalError_LineCarriesTheRequestTrace(t *testing.T) {
 		t.Fatalf("log = %q, want %q", buf.String(), want)
 	}
 }
+
+func TestCanonicalEchoErrorHandler_SanitizesRawInternalErrorsWhenNotDebug(t *testing.T) {
+	var buf bytes.Buffer
+	out, flags := stdlog.Writer(), stdlog.Flags()
+	stdlog.SetOutput(&buf)
+	stdlog.SetFlags(0)
+	t.Cleanup(func() { stdlog.SetOutput(out); stdlog.SetFlags(flags) })
+
+	e := echo.New()
+	e.Debug = false
+	req := httptest.NewRequest(http.MethodGet, "/me/secret", nil)
+	rec := httptest.NewRecorder()
+	c := e.NewContext(req, rec)
+	c.SetPath("/me/secret")
+
+	CanonicalEchoErrorHandler(errors.New("pgx: password authentication failed for host 10.0.0.1"), c)
+
+	if rec.Code != http.StatusInternalServerError {
+		t.Fatalf("status = %d, want 500", rec.Code)
+	}
+	var env ErrorEnvelope
+	if err := json.Unmarshal(rec.Body.Bytes(), &env); err != nil {
+		t.Fatalf("unmarshal: %v", err)
+	}
+	if env.Error.Message != "internal server error" || env.Message != "internal server error" {
+		t.Fatalf("leaked internal error in 500 response: %+v", env)
+	}
+	if !contains(buf.String(), "pgx: password authentication failed") {
+		t.Fatalf("expected underlying error logged server-side, got %q", buf.String())
+	}
+
+	// Debug=true exposes raw error message for local debugging.
+	e.Debug = true
+	rec2 := httptest.NewRecorder()
+	c2 := e.NewContext(req, rec2)
+	CanonicalEchoErrorHandler(errors.New("debug-detail"), c2)
+	var env2 ErrorEnvelope
+	_ = json.Unmarshal(rec2.Body.Bytes(), &env2)
+	if env2.Error.Message != "debug-detail" {
+		t.Fatalf("Debug=true message = %q, want debug-detail", env2.Error.Message)
+	}
+}

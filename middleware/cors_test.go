@@ -37,10 +37,16 @@ func TestCORSAllowedOrigins(t *testing.T) {
 			want:     []string{"https://a.com", "https://b.com"},
 		},
 		{
-			name:     "empty list returns null sentinel + WARN",
+			name:     "empty list returns nil + WARN (never null origin)",
 			env:      "",
 			fallback: "",
-			want:     []string{"null"},
+			want:     nil,
+		},
+		{
+			name:     "strips literal null origin",
+			env:      "null, NULL, https://app.example.com",
+			fallback: "",
+			want:     []string{"https://app.example.com"},
 		},
 	}
 	for _, tt := range tests {

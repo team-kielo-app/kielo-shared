@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"github.com/alicebob/miniredis/v2"
+	"github.com/google/uuid"
 	"github.com/labstack/echo/v4"
 	echomw "github.com/labstack/echo/v4/middleware"
 	"github.com/redis/go-redis/v9"
@@ -149,7 +150,10 @@ func TestIdempotency_SecondPostReplaysCached(t *testing.T) {
 
 func TestIdempotency_ErrorResponseNotCached(t *testing.T) {
 	rdb := newTestRedis(t)
-	mw := Idempotency(IdempotencyOptions{Redis: rdb})
+	mw := Idempotency(IdempotencyOptions{
+		Redis:   rdb,
+		Subject: func(c echo.Context) string { return "user-err" },
+	})
 
 	var calls int32
 	handler := mw(func(c echo.Context) error {
@@ -184,7 +188,10 @@ func TestIdempotency_ErrorResponseNotCached(t *testing.T) {
 
 func TestIdempotency_FlushSwitchesToPassThroughAndSkipsCache(t *testing.T) {
 	rdb := newTestRedis(t)
-	mw := Idempotency(IdempotencyOptions{Redis: rdb})
+	mw := Idempotency(IdempotencyOptions{
+		Redis:   rdb,
+		Subject: func(c echo.Context) string { return "user-stream" },
+	})
 
 	var calls int32
 	handler := mw(func(c echo.Context) error {
@@ -334,7 +341,10 @@ func TestIdempotency_HTTPErrorReturnsRealStatusAndReleasesLock(t *testing.T) {
 			e.HTTPErrorHandler = CanonicalEchoErrorHandler
 			e.Use(echomw.Recover())
 			e.Use(LegacyErrorEnvelopeRewriter())
-			e.Use(Idempotency(IdempotencyOptions{Redis: rdb}))
+			e.Use(Idempotency(IdempotencyOptions{
+				Redis:   rdb,
+				Subject: func(c echo.Context) string { return "user-err-test" },
+			}))
 			e.POST("/me/scenarios", func(c echo.Context) error {
 				if atomic.AddInt32(&calls, 1) == 1 {
 					return echo.NewHTTPError(tc.status, tc.errMessage)
@@ -410,7 +420,10 @@ func TestIdempotency_PanicThroughRecoverAndRewriterReturns500AndReleasesLock(t *
 			e.HTTPErrorHandler = CanonicalEchoErrorHandler
 			e.Use(echomw.Recover())
 			e.Use(LegacyErrorEnvelopeRewriter())
-			e.Use(Idempotency(IdempotencyOptions{Redis: rdb}))
+			e.Use(Idempotency(IdempotencyOptions{
+				Redis:   rdb,
+				Subject: func(c echo.Context) string { return "user-err-test" },
+			}))
 			e.POST("/me/scenarios", buildHandler(&calls))
 
 			req1 := httptest.NewRequest(http.MethodPost, "/me/scenarios", strings.NewReader("{}"))
@@ -452,3 +465,190 @@ func TestIdempotency_PanicThroughRecoverAndRewriterReturns500AndReleasesLock(t *
 // quiet linter — the `time` import is used by the responseTTL/lockTTL
 // types; if those go away the import would too.
 var _ = time.Second
+
+func TestIdempotency_DefaultSubjectExtractsUserAndUserIDAndFailsClosedWhenEmpty(t *testing.T) {
+	mr := miniredis.RunT(t)
+	rdb := redis.NewClient(&redis.Options{Addr: mr.Addr()})
+	t.Cleanup(func() { _ = rdb.Close() })
+
+	mw := Idempotency(IdempotencyOptions{Redis: rdb})
+	var calls int32
+	handler := mw(func(c echo.Context) error {
+		n := atomic.AddInt32(&calls, 1)
+		return c.JSON(http.StatusCreated, map[string]int32{"call": n})
+	})
+
+	e := echo.New()
+	send := func(setCtx func(echo.Context)) *httptest.ResponseRecorder {
+		req := httptest.NewRequest(http.MethodPost, "/me/action", strings.NewReader("{}"))
+		req.Header.Set("Idempotency-Key", "same-key")
+		req.Header.Set("Content-Type", "application/json")
+		rec := httptest.NewRecorder()
+		c := e.NewContext(req, rec)
+		c.SetPath("/me/action")
+		if setCtx != nil {
+			setCtx(c)
+		}
+		if err := handler(c); err != nil {
+			t.Fatalf("handler: %v", err)
+		}
+		return rec
+	}
+
+	userA := uuid.New()
+	userB := uuid.New()
+
+	// Unauthenticated / empty subject must fail closed (bypass cache) and never share an anonymous slot.
+	anon1 := send(nil)
+	anon2 := send(nil)
+	if anon1.Header().Get("Idempotent-Replayed") != "" || anon2.Header().Get("Idempotent-Replayed") != "" {
+		t.Fatalf("empty subject must bypass cache rather than share anonymous slot")
+	}
+	if got := atomic.LoadInt32(&calls); got != 2 {
+		t.Fatalf("empty subject calls = %d, want 2", got)
+	}
+
+	// "userID" (uuid.UUID) isolates userA from userB and replays for userA.
+	rA1 := send(func(c echo.Context) { c.Set("userID", userA) })
+	rA2 := send(func(c echo.Context) { c.Set("userID", userA) })
+	rB1 := send(func(c echo.Context) { c.Set("userID", userB) })
+	if rA2.Header().Get("Idempotent-Replayed") != "true" || rA2.Body.String() != rA1.Body.String() {
+		t.Fatalf("expected userA replay, got header=%q body=%q want=%q",
+			rA2.Header().Get("Idempotent-Replayed"), rA2.Body.String(), rA1.Body.String())
+	}
+	if rB1.Header().Get("Idempotent-Replayed") != "" || rB1.Body.String() == rA1.Body.String() {
+		t.Fatalf("userB leaked userA cached response: %q", rB1.Body.String())
+	}
+
+	// "user" (*Claims) resolves to the same user subject as "userID".
+	rAClaims := send(func(c echo.Context) { c.Set("user", &Claims{UserID: userA}) })
+	if rAClaims.Header().Get("Idempotent-Replayed") != "true" {
+		t.Fatalf("expected *Claims subject to match userA slot")
+	}
+}
+
+func TestIdempotency_ExpiredLockDoesNotDeleteRequest2CachedResponse(t *testing.T) {
+	mr := miniredis.RunT(t)
+	rdb := redis.NewClient(&redis.Options{Addr: mr.Addr()})
+	t.Cleanup(func() { _ = rdb.Close() })
+
+	userA := uuid.New()
+	mw := Idempotency(IdempotencyOptions{
+		Redis:   rdb,
+		LockTTL: 200 * time.Millisecond,
+	})
+
+	req1Started := make(chan struct{})
+	releaseReq1 := make(chan struct{})
+	var calls int32
+
+	handler := mw(func(c echo.Context) error {
+		n := atomic.AddInt32(&calls, 1)
+		if n == 1 {
+			close(req1Started)
+			<-releaseReq1
+			// Slow Request 1 eventually fails after lock expired.
+			return echo.NewHTTPError(http.StatusInternalServerError, "slow fail")
+		}
+		return c.JSON(http.StatusCreated, map[string]string{"owner": "req2"})
+	})
+
+	e := echo.New()
+	makeCtx := func() (echo.Context, *httptest.ResponseRecorder) {
+		req := httptest.NewRequest(http.MethodPost, "/me/scenarios", strings.NewReader("{}"))
+		req.Header.Set("Idempotency-Key", "race-key")
+		req.Header.Set("Content-Type", "application/json")
+		rec := httptest.NewRecorder()
+		c := e.NewContext(req, rec)
+		c.SetPath("/me/scenarios")
+		c.Set("userID", userA)
+		return c, rec
+	}
+
+	done1 := make(chan error, 1)
+	go func() {
+		c1, _ := makeCtx()
+		done1 <- handler(c1)
+	}()
+	<-req1Started
+
+	// Expire Request 1's lock in miniredis so Request 2 acquires and succeeds.
+	mr.FastForward(500 * time.Millisecond)
+
+	c2, rec2 := makeCtx()
+	if err := handler(c2); err != nil {
+		t.Fatalf("req2 error: %v", err)
+	}
+	if rec2.Code != http.StatusCreated {
+		t.Fatalf("req2 status = %d, want 201", rec2.Code)
+	}
+
+	// Let slow Request 1 fail and run its lock cleanup — it must NOT delete req2's cached 201.
+	close(releaseReq1)
+	if err := <-done1; err != nil {
+		t.Logf("req1 handler returned %v after release", err)
+	}
+
+	c3, rec3 := makeCtx()
+	if err := handler(c3); err != nil {
+		t.Fatalf("req3 error: %v", err)
+	}
+	if rec3.Header().Get("Idempotent-Replayed") != "true" {
+		t.Fatalf("req3 should replay req2's cached 201; got replay=%q calls=%d",
+			rec3.Header().Get("Idempotent-Replayed"), atomic.LoadInt32(&calls))
+	}
+	if !strings.Contains(rec3.Body.String(), "req2") {
+		t.Fatalf("req3 body = %q, want req2", rec3.Body.String())
+	}
+}
+
+func TestIdempotency_SetNXGetNilRaceReacquiresLock(t *testing.T) {
+	mr := miniredis.RunT(t)
+	rdb := redis.NewClient(&redis.Options{Addr: mr.Addr()})
+	t.Cleanup(func() { _ = rdb.Close() })
+
+	e := echo.New()
+	req := httptest.NewRequest(http.MethodPost, "/me/scenarios", strings.NewReader("{}"))
+	req.Header.Set("Idempotency-Key", "nil-race")
+	rec := httptest.NewRecorder()
+	c := e.NewContext(req, rec)
+	c.SetPath("/me/scenarios")
+
+	o := resolvedIdempotencyOptions{
+		rdb:         rdb,
+		responseTTL: time.Hour,
+		lockTTL:     time.Minute,
+		keyMaxLen:   255,
+		subjectFn:   func(echo.Context) string { return "user:1" },
+	}
+	redisKey := buildIdempotencyKey("POST /me/scenarios", "user:1", "nil-race")
+	// Key missing in Redis (simulating lock deleted between SetNX and Get).
+	err := replayCachedIdempotentResponse(
+		context.Background(),
+		c,
+		func(c echo.Context) error {
+			return c.JSON(http.StatusCreated, map[string]string{"reacquired": "yes"})
+		},
+		o,
+		redisKey,
+		idempotencyLockPrefix+"nonce-2",
+	)
+	if err != nil {
+		t.Fatalf("replay err: %v", err)
+	}
+	if rec.Code != http.StatusCreated {
+		t.Fatalf("status = %d, want 201", rec.Code)
+	}
+	// Because it re-acquired the lock, the 201 response MUST now be cached in Redis!
+	val, getErr := rdb.Get(context.Background(), redisKey).Bytes()
+	if getErr != nil {
+		t.Fatalf("expected re-acquired response to be cached, err=%v", getErr)
+	}
+	var cached idempotencyResult
+	if err := json.Unmarshal(val, &cached); err != nil {
+		t.Fatalf("unmarshal cached response: %v", err)
+	}
+	if cached.Status != http.StatusCreated || !strings.Contains(string(cached.Body), "reacquired") {
+		t.Fatalf("unexpected cached response: status=%d body=%q", cached.Status, string(cached.Body))
+	}
+}

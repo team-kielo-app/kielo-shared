@@ -1,6 +1,8 @@
 package netguard
 
 import (
+	"context"
+	"errors"
 	"net"
 	"net/http"
 	"net/http/httptest"
@@ -13,6 +15,7 @@ func TestIsDisallowedIP(t *testing.T) {
 		"127.0.0.1", "::1", "10.1.2.3", "172.16.0.1", "192.168.1.1", "169.254.169.254", "100.64.0.1",
 		"100.127.255.254", "0.0.0.0", "0.1.2.3", "::ffff:127.0.0.1", "::ffff:169.254.169.254", "fd20:ce::254",
 		"fe80::1", "fd7a:115c:a1e0::1", "224.0.0.1", "64:ff9b::a9fe:a9fe",
+		"64:ff9b:1::1", "100::1", "2002:7f00:0001::1",
 	}
 	for _, s := range blocked {
 		if !IsDisallowedIP(net.ParseIP(s)) {
@@ -72,5 +75,71 @@ func TestDialBlocksLocalhostName(t *testing.T) {
 	if resp, err := c.Get("http://localhost:" + port + "/"); err == nil {
 		_ = resp.Body.Close()
 		t.Fatal("localhost name must be blocked")
+	}
+}
+
+func TestValidateURL_RejectsNonCanonicalIPAndZoneIDs(t *testing.T) {
+	for _, raw := range []string{
+		"http://0177.0.0.1/",
+		"http://0x7f000001/",
+		"http://127.1/",
+		"http://2130706433/",
+		"http://[fe80::1%25eth0]/",
+		"http://[2002:7f00:0001::1]/",
+		"http://[64:ff9b:1::1]/",
+		"http://[100::1]/",
+	} {
+		if _, err := ValidateURL(raw); err == nil {
+			t.Errorf("ValidateURL(%q) succeeded, want error", raw)
+		}
+	}
+}
+
+type stubResolver struct{ ips []net.IPAddr }
+
+func (s stubResolver) LookupIPAddr(_ context.Context, _ string) ([]net.IPAddr, error) {
+	return s.ips, nil
+}
+
+type stubDialer struct {
+	attempts []string
+	succeed  string
+}
+
+func (s *stubDialer) DialContext(_ context.Context, _, addr string) (net.Conn, error) {
+	s.attempts = append(s.attempts, addr)
+	if addr == s.succeed {
+		c1, c2 := net.Pipe()
+		_ = c2.Close()
+		return c1, nil
+	}
+	return nil, errors.New("network unreachable")
+}
+
+func TestDialContext_FallsBackFromIPv6ToIPv4(t *testing.T) {
+	res := stubResolver{ips: []net.IPAddr{
+		{IP: net.ParseIP("2606:4700::1111")},
+		{IP: net.ParseIP("1.1.1.1")},
+	}}
+	d := &stubDialer{succeed: "1.1.1.1:443"}
+	fn := dialContextWithResolver(d, res)
+	conn, err := fn(context.Background(), "tcp", "example.com:443")
+	if err != nil {
+		t.Fatalf("expected IPv4 fallback to succeed, got %v", err)
+	}
+	_ = conn.Close()
+	if len(d.attempts) != 2 || d.attempts[0] != "[2606:4700::1111]:443" || d.attempts[1] != "1.1.1.1:443" {
+		t.Fatalf("unexpected dial attempts: %v", d.attempts)
+	}
+}
+
+func TestNewClient_BoundsIdleTransportSettings(t *testing.T) {
+	c := NewClient(5*time.Second, nil)
+	tr, ok := c.Transport.(*http.Transport)
+	if !ok {
+		t.Fatalf("unexpected transport type %T", c.Transport)
+	}
+	if tr.IdleConnTimeout <= 0 || tr.MaxIdleConns <= 0 || tr.MaxIdleConnsPerHost <= 0 || tr.ResponseHeaderTimeout <= 0 {
+		t.Fatalf("transport missing bounds: %+v", tr)
 	}
 }

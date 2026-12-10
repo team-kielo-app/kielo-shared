@@ -1,10 +1,13 @@
 package middleware
 
 import (
+	"net/http"
+	"net/http/httptest"
 	"slices"
 	"testing"
 
 	"github.com/labstack/echo/v4"
+	echomiddleware "github.com/labstack/echo/v4/middleware"
 )
 
 func TestDefaultCORSConfig_BaselineCannotBeShrunk(t *testing.T) {
@@ -97,11 +100,35 @@ func TestDefaultCORSConfig_CanonicalHeadersPresent(t *testing.T) {
 		"X-Timezone-Offset-Minutes",
 		"Accept-Language",
 		"Idempotency-Key",
+		"Last-Event-ID",
+		"X-Kielo-Background-Poll",
 	}
 	cfg := DefaultCORSConfig([]string{"https://example.com"}, CORSOptions{})
 	for _, h := range must {
 		if !slices.Contains(cfg.AllowHeaders, h) {
 			t.Errorf("ADR-006 mandates header %q be in CORS baseline", h)
+		}
+	}
+}
+
+func TestDefaultCORSConfig_RejectsNullOriginWhenEmpty(t *testing.T) {
+	for _, origins := range [][]string{nil, {}, {"null"}, {"NULL"}} {
+		cfg := DefaultCORSConfig(origins, CORSOptions{})
+		if cfg.AllowOriginFunc == nil {
+			t.Fatalf("origins=%v: expected deny-all AllowOriginFunc", origins)
+		}
+		e := echo.New()
+		e.Use(echomiddleware.CORSWithConfig(cfg))
+		e.GET("/ping", func(c echo.Context) error { return c.String(http.StatusOK, "ok") })
+
+		for _, origin := range []string{"null", "https://evil.example"} {
+			req := httptest.NewRequest(http.MethodGet, "/ping", nil)
+			req.Header.Set("Origin", origin)
+			rec := httptest.NewRecorder()
+			e.ServeHTTP(rec, req)
+			if got := rec.Header().Get("Access-Control-Allow-Origin"); got != "" {
+				t.Errorf("origins=%v with Origin=%q got ACAO=%q, want empty", origins, origin, got)
+			}
 		}
 	}
 }

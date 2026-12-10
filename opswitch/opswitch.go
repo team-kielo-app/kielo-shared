@@ -19,6 +19,8 @@ import (
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/team-kielo-app/kielo-shared/observe/httputil"
 )
 
 const (
@@ -111,11 +113,12 @@ type Client struct {
 	ttl     time.Duration
 	http    *http.Client
 
-	mu        sync.Mutex
-	rows      []Row
-	loaded    bool
-	fetchedAt time.Time
-	now       func() time.Time
+	mu         sync.Mutex
+	rows       []Row
+	loaded     bool
+	fetchedAt  time.Time
+	refreshing bool
+	now        func() time.Time
 }
 
 // NewClient builds a client for kielo-localization at baseURL. ttl <= 0 uses DefaultTTL.
@@ -127,7 +130,7 @@ func NewClient(baseURL, internalAPIKey string, ttl time.Duration) *Client {
 		baseURL: strings.TrimSuffix(strings.TrimSpace(baseURL), "/"),
 		apiKey:  internalAPIKey,
 		ttl:     ttl,
-		http:    &http.Client{Timeout: fetchTimeout},
+		http:    httputil.NewClient(fetchTimeout),
 		now:     time.Now,
 	}
 }
@@ -143,17 +146,38 @@ func (c *Client) Check(ctx context.Context, key string, scope Scope) Decision {
 
 func (c *Client) snapshot(ctx context.Context) []Row {
 	c.mu.Lock()
-	defer c.mu.Unlock()
 	if !c.fetchedAt.IsZero() && c.now().Sub(c.fetchedAt) < c.ttl {
-		return c.rows
+		rows := c.rows
+		c.mu.Unlock()
+		return rows
 	}
-	rows, err := c.fetch(ctx)
+	if c.refreshing {
+		rows := c.rows
+		c.mu.Unlock()
+		return rows
+	}
+	c.refreshing = true
+	c.mu.Unlock()
+
+	defer func() {
+		c.mu.Lock()
+		c.refreshing = false
+		c.mu.Unlock()
+	}()
+
+	fetchCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), fetchTimeout)
+	rows, err := c.fetch(fetchCtx)
+	cancel()
+
+	c.mu.Lock()
 	// Stamp failures too so an outage costs one 2s fetch per TTL, not one per request.
 	c.fetchedAt = c.now()
 	if err == nil {
 		c.rows, c.loaded = rows, true
 	}
-	return c.rows
+	out := c.rows
+	c.mu.Unlock()
+	return out
 }
 
 func (c *Client) fetch(ctx context.Context) ([]Row, error) {

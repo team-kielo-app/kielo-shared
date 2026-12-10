@@ -349,7 +349,11 @@ func (c *Client) CopyBlob(ctx context.Context, srcBucket, srcObject, dstBucket, 
 	copier.ContentDisposition = srcAttrs.ContentDisposition
 	copier.ContentLanguage = srcAttrs.ContentLanguage
 	copier.Metadata = srcAttrs.Metadata
-	copier.CacheControl = "public, max-age=31536000"
+	if srcAttrs.CacheControl != "" {
+		copier.CacheControl = srcAttrs.CacheControl
+	} else {
+		copier.CacheControl = "public, max-age=31536000"
+	}
 
 	_, err = copier.Run(copyCtx)
 	if err != nil {

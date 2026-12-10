@@ -85,8 +85,8 @@ func SingletonEnvelopeWrapper() echo.MiddlewareFunc {
 			// writer back first; unless bytes already went out, drop the buffered body and
 			// uncommit so the 500 can still be written.
 			defer func() {
+				c.Response().Writer = rec.original
 				if r := recover(); r != nil {
-					c.Response().Writer = rec.original
 					if !rec.streamed {
 						c.Response().Committed = false
 						c.Response().Size = 0
@@ -134,10 +134,11 @@ func SingletonEnvelopeWrapper() echo.MiddlewareFunc {
 				return nil
 			}
 
-			// Replace buffer with wrapped body, fix Content-Length, and flush.
+			// Replace buffer with wrapped body, clear stale Content-Length
+			// (never set to "" which violates RFC 9113 on HTTP/2), and flush.
 			rec.buf.Reset()
 			rec.buf.Write(wrapped)
-			rec.header.Set(echo.HeaderContentLength, "")
+			rec.header.Del(echo.HeaderContentLength)
 			rec.flush()
 			return nil
 		}

@@ -130,6 +130,34 @@ type CodedHTTPError interface {
 	HTTPErrorMessage() string
 }
 
+func codedMessageFromHTTPErrorBody(body any, fallback string) (code, message string) {
+	message = fallback
+	switch m := body.(type) {
+	case string:
+		message = m
+	case CodedHTTPError:
+		code = m.HTTPErrorCode()
+		message = m.HTTPErrorMessage()
+	case error:
+		if coded, ok := m.(CodedHTTPError); ok {
+			code = coded.HTTPErrorCode()
+			message = coded.HTTPErrorMessage()
+		} else {
+			message = m.Error()
+		}
+	default:
+		if m != nil {
+			if coded, ok := m.(CodedHTTPError); ok {
+				code = coded.HTTPErrorCode()
+				message = coded.HTTPErrorMessage()
+			} else if b, mErr := json.Marshal(m); mErr == nil {
+				message = string(b)
+			}
+		}
+	}
+	return code, message
+}
+
 func CanonicalEchoErrorHandler(err error, c echo.Context) {
 	if c.Response().Committed {
 		return
@@ -142,35 +170,18 @@ func CanonicalEchoErrorHandler(err error, c echo.Context) {
 	var he *echo.HTTPError
 	if errors.As(err, &he) {
 		status = he.Code
-		switch m := he.Message.(type) {
-		case string:
-			message = m
-		case CodedHTTPError:
-			code = m.HTTPErrorCode()
-			message = m.HTTPErrorMessage()
-		case error:
-			if coded, ok := m.(CodedHTTPError); ok {
-				code = coded.HTTPErrorCode()
-				message = coded.HTTPErrorMessage()
-			} else {
-				message = m.Error()
-			}
-		default:
-			if m != nil {
-				if coded, ok := m.(CodedHTTPError); ok {
-					code = coded.HTTPErrorCode()
-					message = coded.HTTPErrorMessage()
-				} else if b, mErr := json.Marshal(m); mErr == nil {
-					message = string(b)
-				}
-			}
-		}
+		code, message = codedMessageFromHTTPErrorBody(he.Message, message)
 	} else if err != nil {
 		if coded, ok := err.(CodedHTTPError); ok {
 			code = coded.HTTPErrorCode()
 			message = coded.HTTPErrorMessage()
 		} else {
-			message = err.Error()
+			obslog.Printf(c.Request().Context(), "unhandled error on %s %s: %v", c.Request().Method, c.Path(), err)
+			if c.Echo() != nil && c.Echo().Debug {
+				message = err.Error()
+			} else {
+				message = "internal server error"
+			}
 		}
 	}
 

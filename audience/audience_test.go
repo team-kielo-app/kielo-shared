@@ -117,9 +117,10 @@ func TestParse(t *testing.T) {
 }
 
 const (
-	realSQL = "EXISTS (SELECT 1 FROM users.learner_class_v1 lc WHERE lc.user_id = u.id AND lc.class = 'real')"
-	entSQL  = "EXISTS (SELECT 1 FROM users.entitlement_v1 e WHERE e.user_id = u.id AND e.entitled"
-	paidSQL = "EXISTS (SELECT 1 FROM users.growth_charges_v1 c WHERE c.user_id = u.id)"
+	realSQL        = "EXISTS (SELECT 1 FROM users.learner_class_v1 lc WHERE lc.user_id = u.id AND lc.class = 'real')"
+	entSQL         = "EXISTS (SELECT 1 FROM users.entitlement_v1 e WHERE e.user_id = u.id AND e.entitled"
+	paidSQL        = "EXISTS (SELECT 1 FROM payers c WHERE c.user_id = u.id)"
+	payersCTEQuery = "WITH payers AS MATERIALIZED (SELECT DISTINCT user_id FROM users.growth_charges_v1 WHERE user_id IS NOT NULL) "
 )
 
 func TestMembers_GoldenSQLPerCondition(t *testing.T) {
@@ -156,14 +157,14 @@ func TestMembers_GoldenSQLPerCondition(t *testing.T) {
 		},
 		{
 			"last_active within", cond("last_active", "within_days", `3`),
-			"EXISTS (SELECT 1 FROM users.meaningful_activity_v1 ma WHERE ma.user_id = u.id " +
-				"AND ma.last_meaningful_activity_at >= now() - make_interval(days => $1::int))",
+			"EXISTS (SELECT 1 FROM users.meaningful_activity_signals_v1 s WHERE s.user_id = u.id " +
+				"AND s.activity_at >= now() - make_interval(days => $1::int))",
 			[]any{3},
 		},
 		{
 			"last_active not within", cond("last_active", "not_within_days", `14`),
-			"NOT EXISTS (SELECT 1 FROM users.meaningful_activity_v1 ma WHERE ma.user_id = u.id " +
-				"AND ma.last_meaningful_activity_at >= now() - make_interval(days => $1::int))",
+			"NOT EXISTS (SELECT 1 FROM users.meaningful_activity_signals_v1 s WHERE s.user_id = u.id " +
+				"AND s.activity_at >= now() - make_interval(days => $1::int))",
 			[]any{14},
 		},
 		{"plus never_paid", cond("plus", "is", `"never_paid"`), "NOT " + paidSQL, nil},
@@ -268,10 +269,29 @@ func TestMembers_GoldenSQLPerCondition(t *testing.T) {
 			if tt.cond.Field == "kielo_team" {
 				base = ""
 			}
-			assert.Equal(t, "SELECT u.id FROM users.users u WHERE "+base+tt.wantSQL, q.SQL)
+			prefix := ""
+			if strings.Contains(tt.wantSQL, "FROM payers c") {
+				prefix = payersCTEQuery
+			}
+			assert.Equal(t, prefix+"SELECT u.id FROM users.users u WHERE "+base+tt.wantSQL, q.SQL)
 			assert.Equal(t, tt.wantArgs, q.Args)
 		})
 	}
+}
+
+func TestCount_MaterializesPayersForNeverPaidAndPaidBefore(t *testing.T) {
+	for _, state := range []string{"never_paid", "paid_before"} {
+		q, err := def(cond("plus", "is", fmt.Sprintf("%q", state))).Count(1)
+		require.NoError(t, err)
+		assert.True(t, strings.HasPrefix(q.SQL, payersCTEQuery+"SELECT count(*) FROM users.users u WHERE "), q.SQL)
+		assert.Contains(t, q.SQL, "FROM payers c WHERE c.user_id = u.id")
+	}
+
+	// Single-user Member check stays indexed without scanning all payers.
+	mq, err := def(cond("plus", "is", `"never_paid"`)).Member(1, 2)
+	require.NoError(t, err)
+	assert.NotContains(t, mq.SQL, "WITH payers")
+	assert.Contains(t, mq.SQL, "FROM users.growth_charges_v1 c WHERE c.user_id = u.id")
 }
 
 func TestMembers_FeatureKeys(t *testing.T) {

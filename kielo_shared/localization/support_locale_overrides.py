@@ -56,6 +56,7 @@ Wire-up:
 from __future__ import annotations
 
 import asyncio
+import collections
 import contextvars
 import hashlib
 import logging
@@ -76,16 +77,22 @@ logger = logging.getLogger(__name__)
 _OVERRIDES_RESOURCE_TYPE = UI_STRING
 
 PREFETCH_CACHE_TTL_SECONDS = 60.0
+_PREFETCH_CACHE_MAX_SIZE = 64
+
 # Keyed by the session factory too: rows read through one database are never
 # served for another (a test's fake pool leaked its rows into later tests of
 # the same process, make unit-test 2026-10-07).
-_prefetch_cache: dict[
+_prefetch_cache: collections.OrderedDict[
     tuple[int, str, str], tuple[float, dict[str, tuple[str, str]]]
+] = collections.OrderedDict()
+_prefetch_inflight: dict[
+    tuple[int, str, str], asyncio.Future[dict[str, tuple[str, str]]]
 ] = {}
 
 
 def clear_prefetch_cache() -> None:
     _prefetch_cache.clear()
+    _prefetch_inflight.clear()
 
 
 # The contextvar stores `(locale, {english_source: (source_version, override_text)})`.
@@ -197,7 +204,16 @@ async def prefetch_overrides_for_locale(
     cache_key = (id(session_factory), resource_type, locale)
     cached = _prefetch_cache.get(cache_key)
     if cached is not None and time.monotonic() - cached[0] < PREFETCH_CACHE_TTL_SECONDS:
+        _prefetch_cache.move_to_end(cache_key)
         return cached[1]
+
+    existing = _prefetch_inflight.get(cache_key)
+    if existing is not None:
+        if cached is not None:
+            # Stale-while-revalidate: concurrent callers during refresh get the
+            # last-good map immediately instead of piling onto the DB/replica.
+            return cached[1]
+        return await asyncio.shield(existing)
 
     # Lazy import — sqlalchemy is heavy and not every consumer of this
     # module will have it on PYTHONPATH (the Go side of kielo-shared
@@ -208,6 +224,11 @@ async def prefetch_overrides_for_locale(
     except ImportError:
         logger.warning("sqlalchemy not installed; override prefetch is a no-op.")
         return {}
+
+    loop = asyncio.get_running_loop()
+    future: asyncio.Future[dict[str, tuple[str, str]]] = loop.create_future()
+    _prefetch_inflight[cache_key] = future
+    result_map: dict[str, tuple[str, str]] = cached[1] if cached is not None else {}
 
     try:
         rows = await _fetch_rows(
@@ -223,15 +244,24 @@ async def prefetch_overrides_for_locale(
             "Override prefetch failed for locale=%s; falling through to seeds",
             locale,
         )
-        return {}
-
-    overrides = {
-        row.resource_id: (row.source_version, row.translated_text) for row in rows
-    }
-    # Only a successful read is cached: a failure falls through to seeds now
-    # and is retried on the next request.
-    _prefetch_cache[cache_key] = (time.monotonic(), overrides)
-    return overrides
+        return result_map
+    else:
+        overrides = {
+            row.resource_id: (row.source_version, row.translated_text) for row in rows
+        }
+        # Only a successful read is cached: a failure falls through to seeds now
+        # and is retried on the next request.
+        _prefetch_cache[cache_key] = (time.monotonic(), overrides)
+        _prefetch_cache.move_to_end(cache_key)
+        while len(_prefetch_cache) > _PREFETCH_CACHE_MAX_SIZE:
+            _prefetch_cache.popitem(last=False)
+        result_map = overrides
+        return overrides
+    finally:
+        if _prefetch_inflight.get(cache_key) is future:
+            _prefetch_inflight.pop(cache_key, None)
+        if not future.done():
+            future.set_result(result_map)
 
 
 def set_overrides_for_request(

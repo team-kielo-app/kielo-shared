@@ -14,6 +14,7 @@ remapping.
 
 from __future__ import annotations
 
+import asyncio
 import logging
 import time
 from typing import AsyncIterator, Callable
@@ -114,7 +115,8 @@ class MetricsDecorator:
         err: BaseException | None,
         elapsed: float,
     ) -> None:
-        if err is not None:
+        is_cancelled = isinstance(err, asyncio.CancelledError)
+        if err is not None and not is_cancelled:
             _external_failure(provider, f"llm.{task}", err)
         try:
             from kielo_shared.observability.metrics import (
@@ -132,7 +134,7 @@ class MetricsDecorator:
                 task=task,
                 cache_policy=cache_policy,
                 cached=cached,
-                error=class_of(err) if err is not None else "",
+                error=class_of(err) if (err is not None and not is_cancelled) else "",
             ).inc()
             LLM_LATENCY_S.labels(provider=provider, task=task, cached=cached).observe(
                 elapsed

@@ -127,17 +127,23 @@ func (s *stubBeginner) Begin(_ context.Context) (pgx.Tx, error) {
 // assert the helper's commit/rollback decisions are correct.
 type trackingTx struct {
 	recordingTx
-	committed  bool
-	rolledBack bool
-	commitErr  error
+	committed   bool
+	rolledBack  bool
+	commitErr   error
+	rollbackCtx context.Context
+	rollbackErr error
+	hasDeadline bool
 }
 
 func (t *trackingTx) Commit(_ context.Context) error {
 	t.committed = true
 	return t.commitErr
 }
-func (t *trackingTx) Rollback(_ context.Context) error {
+func (t *trackingTx) Rollback(ctx context.Context) error {
 	t.rolledBack = true
+	t.rollbackCtx = ctx
+	t.rollbackErr = ctx.Err()
+	_, t.hasDeadline = ctx.Deadline()
 	return nil
 }
 
@@ -504,5 +510,36 @@ func TestBegin_DoesNotRetryNonTransientOrExceedSingleRetry(t *testing.T) {
 		err := WithReadTx(context.Background(), beginner, func(_ pgx.Tx) error { return nil })
 		assert.ErrorIs(t, err, io.EOF)
 		assert.Equal(t, 2, beginner.calls)
+	})
+}
+
+func TestRollbackUsesDetachedContextWithDeadlineWhenParentCanceled(t *testing.T) {
+	ctx, cancel := context.WithCancel(sharedDB.WithLanguage(context.Background(), "fi"))
+
+	t.Run("WithReadTx", func(t *testing.T) {
+		tx := &trackingTx{}
+		beginner := &stubBeginner{tx: tx}
+		err := WithReadTx(ctx, beginner, func(_ pgx.Tx) error {
+			cancel()
+			return ctx.Err()
+		})
+		assert.ErrorIs(t, err, context.Canceled)
+		assert.True(t, tx.rolledBack)
+		assert.NoError(t, tx.rollbackErr, "rollback must receive an active context even after parent cancel")
+		assert.True(t, tx.hasDeadline, "rollback context must have a bounded timeout")
+	})
+
+	t.Run("WithTx", func(t *testing.T) {
+		ctx2, cancel2 := context.WithCancel(sharedDB.WithLanguage(context.Background(), "fi"))
+		tx := &trackingTx{}
+		beginner := &stubBeginner{tx: tx}
+		err := WithTx(ctx2, beginner, func(_ pgx.Tx) error {
+			cancel2()
+			return ctx2.Err()
+		})
+		assert.ErrorIs(t, err, context.Canceled)
+		assert.True(t, tx.rolledBack)
+		assert.NoError(t, tx.rollbackErr)
+		assert.True(t, tx.hasDeadline)
 	})
 }

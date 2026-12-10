@@ -24,6 +24,8 @@
 package middleware
 
 import (
+	"strings"
+
 	"github.com/labstack/echo/v4"
 	echomiddleware "github.com/labstack/echo/v4/middleware"
 
@@ -93,6 +95,8 @@ var DefaultCORSAllowHeaders = []string{
 	"X-Idempotency-Key",
 	"Idempotency-Key",
 	"X-User-ID",
+	"Last-Event-ID",
+	"X-Kielo-Background-Poll",
 }
 
 // DefaultCORSExposeHeaders are the response headers a CORS-restricted
@@ -180,12 +184,25 @@ func DefaultCORSConfig(origins []string, opts CORSOptions) echomiddleware.CORSCo
 		maxAge = 0
 	}
 
-	return echomiddleware.CORSConfig{
-		AllowOrigins:     origins,
+	filteredOrigins := make([]string, 0, len(origins))
+	for _, o := range origins {
+		o = strings.TrimSpace(o)
+		if o != "" && !strings.EqualFold(o, "null") {
+			filteredOrigins = append(filteredOrigins, o)
+		}
+	}
+
+	cfg := echomiddleware.CORSConfig{
+		AllowOrigins:     filteredOrigins,
 		AllowMethods:     methods,
 		AllowHeaders:     headers,
 		ExposeHeaders:    expose,
 		AllowCredentials: allowCreds,
 		MaxAge:           maxAge,
 	}
+	if len(filteredOrigins) == 0 {
+		cfg.AllowOrigins = nil
+		cfg.AllowOriginFunc = func(string) (bool, error) { return false, nil }
+	}
+	return cfg
 }

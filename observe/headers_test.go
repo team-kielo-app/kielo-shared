@@ -185,3 +185,34 @@ func TestNormalizeToTraceID_Deterministic(t *testing.T) {
 		t.Errorf("length = %d, want 32", len(a))
 	}
 }
+
+func TestFromHeaders_SanitizesMaliciousRequestID(t *testing.T) {
+	payloads := []string{
+		"*/; DROP TABLE users; --",
+		"/* nested */",
+		"ok-id\r\nX-Injected: 1\x00",
+		"   /* */ ;  ",
+	}
+	for _, p := range payloads {
+		h := http.Header{}
+		h.Set("X-Request-Id", p)
+		tc := FromHeaders(h)
+		if tc.RequestID == "" {
+			t.Fatalf("payload %q produced empty RequestID", p)
+		}
+		for _, bad := range []string{"/*", "*/", ";", "\r", "\n", "\x00", " "} {
+			if containsStr(tc.RequestID, bad) {
+				t.Errorf("RequestID %q retained unsafe substring %q", tc.RequestID, bad)
+			}
+		}
+	}
+}
+
+func containsStr(s, sub string) bool {
+	for i := 0; i+len(sub) <= len(s); i++ {
+		if s[i:i+len(sub)] == sub {
+			return true
+		}
+	}
+	return false
+}

@@ -40,4 +40,17 @@ func TestCopyBlobKeepsContentHeaders(t *testing.T) {
 	require.Equal(t, "image/webp", attrs.ContentType)
 	require.Equal(t, "m1", attrs.Metadata["media_id"])
 	require.Equal(t, "public, max-age=31536000", attrs.CacheControl)
+
+	// Private cache-control headers must be preserved verbatim across copies.
+	wPriv := c.Client.Bucket(bucket).Object("src/private.pdf").NewWriter(ctx)
+	wPriv.ContentType = "application/pdf"
+	wPriv.CacheControl = "private, no-store"
+	_, err = wPriv.Write([]byte("%PDF-1.4"))
+	require.NoError(t, err)
+	require.NoError(t, wPriv.Close())
+
+	require.NoError(t, c.CopyBlob(ctx, bucket, "src/private.pdf", bucket, "dst/private.pdf"))
+	privAttrs, err := c.Client.Bucket(bucket).Object("dst/private.pdf").Attrs(ctx)
+	require.NoError(t, err)
+	require.Equal(t, "private, no-store", privAttrs.CacheControl)
 }

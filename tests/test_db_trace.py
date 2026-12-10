@@ -106,3 +106,51 @@ def test_does_not_double_stamp(sqlite_engine: Any):
     # The listener's own startswith("/* trace_id=") guard prevents
     # the second pass from prepending another comment.
     assert rewritten.count("/* trace_id=") == 1
+
+
+@pytest.mark.parametrize(
+    "payload",
+    [
+        "*/; DROP TABLE users; --",
+        "/* nested */ SELECT 1",
+        "bad\x00id\r\n--inject",
+    ],
+)
+def test_sanitizes_sql_comment_injection_in_trace_and_request_id(
+    sqlite_engine: Any, payload: str
+):
+    from kielo_shared.trace import extract_trace_attributes, from_headers
+
+    attach_query_trace(sqlite_engine)
+    captured_statements = _install_capture_listener(sqlite_engine)
+
+    tc = TraceContext(
+        trace_id=f"abc{payload}",
+        span_id="1122334455667788",
+        request_id=payload,
+    )
+    token = set_current_trace_context(tc)
+    try:
+        with sqlite_engine.connect() as conn:
+            conn.execute(text("SELECT 4"))
+    finally:
+        reset_current_trace_context(token)
+
+    rewritten = captured_statements[-1]
+    assert rewritten.endswith(" */ SELECT 4")
+    comment_body = rewritten.split(" */ ", 1)[0].removeprefix("/* ")
+    assert "/*" not in comment_body
+    assert "*/" not in comment_body
+    assert ";" not in comment_body
+    assert "\x00" not in comment_body
+    assert "\r" not in comment_body
+    assert "\n" not in comment_body
+
+    from_hdr = from_headers({"X-Request-Id": payload})
+    assert "/*" not in from_hdr.request_id and "*/" not in from_hdr.request_id
+    assert ";" not in from_hdr.request_id
+
+    from_attr = extract_trace_attributes({"trace_id": payload, "request_id": payload})
+    assert from_attr is not None
+    assert "/*" not in from_attr.trace_id and "*/" not in from_attr.trace_id
+    assert "/*" not in from_attr.request_id and "*/" not in from_attr.request_id
