@@ -19,11 +19,22 @@ const (
 )
 
 var (
-	traceparentRe = regexp.MustCompile(`^([0-9a-f]{2})-([0-9a-f]{32})-([0-9a-f]{16})-([0-9a-f]{2})$`)
-	hexOnly32     = regexp.MustCompile(`^[0-9a-f]{32}$`)
-	zeroTraceID   = strings.Repeat("0", 32)
-	zeroSpanID    = strings.Repeat("0", 16)
+	traceparentRe    = regexp.MustCompile(`^([0-9a-f]{2})-([0-9a-f]{32})-([0-9a-f]{16})-([0-9a-f]{2})$`)
+	hexOnly32        = regexp.MustCompile(`^[0-9a-f]{32}$`)
+	unsafeReqIDChars = regexp.MustCompile(`[^A-Za-z0-9._:-]`)
+	zeroTraceID      = strings.Repeat("0", 32)
+	zeroSpanID       = strings.Repeat("0", 16)
 )
+
+const maxRequestIDLen = 128
+
+func sanitizeRequestID(s string) string {
+	cleaned := unsafeReqIDChars.ReplaceAllString(s, "")
+	if len(cleaned) > maxRequestIDLen {
+		cleaned = cleaned[:maxRequestIDLen]
+	}
+	return cleaned
+}
 
 // Traceparent formats the TraceContext as a W3C traceparent header value.
 // Format: "00-{trace_id}-{span_id}-{flags}"
@@ -95,8 +106,8 @@ func FromHeaders(h http.Header) TraceContext {
 		tc = New()
 	}
 
-	// X-Request-Id: use from header if present, otherwise keep generated
-	if reqID := h.Get(HeaderRequestID); reqID != "" {
+	// X-Request-Id: sanitize ingress header value to prevent SQL/log comment injection.
+	if reqID := sanitizeRequestID(h.Get(HeaderRequestID)); reqID != "" {
 		tc.RequestID = reqID
 	} else if tc.RequestID == "" {
 		tc.RequestID = generateRequestID()
