@@ -85,9 +85,9 @@ func LocalizationBudgetStdlib(next http.Handler) http.Handler {
 		r = r.WithContext(ctx)
 		bw := &budgetResponseWriter{ResponseWriter: w, ctx: ctx}
 		next.ServeHTTP(bw, r)
-		// Final flush in case the handler never wrote headers
+		// Final stamp in case the handler never wrote headers
 		// (e.g. 204 No Content path with no body).
-		bw.flush()
+		bw.stampOnce()
 	})
 }
 
@@ -111,16 +111,27 @@ type budgetResponseWriter struct {
 }
 
 func (b *budgetResponseWriter) WriteHeader(code int) {
-	b.flush()
+	b.stampOnce()
 	b.ResponseWriter.WriteHeader(code)
 }
 
 func (b *budgetResponseWriter) Write(p []byte) (int, error) {
-	b.flush()
+	b.stampOnce()
 	return b.ResponseWriter.Write(p)
 }
 
-func (b *budgetResponseWriter) flush() {
+func (b *budgetResponseWriter) Flush() {
+	b.stampOnce()
+	if f, ok := b.ResponseWriter.(http.Flusher); ok {
+		f.Flush()
+	}
+}
+
+func (b *budgetResponseWriter) Unwrap() http.ResponseWriter {
+	return b.ResponseWriter
+}
+
+func (b *budgetResponseWriter) stampOnce() {
 	if b.stamped {
 		return
 	}
