@@ -3,6 +3,7 @@ package middleware
 import (
 	"bytes"
 	"context"
+	"encoding/json"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -11,7 +12,9 @@ import (
 	"testing"
 	"time"
 
+	"github.com/alicebob/miniredis/v2"
 	"github.com/labstack/echo/v4"
+	echomw "github.com/labstack/echo/v4/middleware"
 	"github.com/redis/go-redis/v9"
 )
 
@@ -305,6 +308,144 @@ func TestIdempotency_NilRedisIsNoOp(t *testing.T) {
 	}
 	if got := atomic.LoadInt32(&calls); got != 3 {
 		t.Errorf("nil Redis should be no-op; calls=%d, want 3", got)
+	}
+}
+
+func TestIdempotency_HTTPErrorReturnsRealStatusAndReleasesLock(t *testing.T) {
+	cases := []struct {
+		name       string
+		status     int
+		wantCode   string
+		errMessage string
+	}{
+		{name: "400 bad request", status: http.StatusBadRequest, wantCode: "BAD_REQUEST", errMessage: "bad payload"},
+		{name: "404 not found", status: http.StatusNotFound, wantCode: "NOT_FOUND", errMessage: "missing item"},
+		{name: "503 unavailable", status: http.StatusServiceUnavailable, wantCode: "SERVICE_UNAVAILABLE", errMessage: "transient"},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			mr := miniredis.RunT(t)
+			rdb := redis.NewClient(&redis.Options{Addr: mr.Addr()})
+			t.Cleanup(func() { _ = rdb.Close() })
+
+			var calls int32
+			e := echo.New()
+			e.HTTPErrorHandler = CanonicalEchoErrorHandler
+			e.Use(echomw.Recover())
+			e.Use(LegacyErrorEnvelopeRewriter())
+			e.Use(Idempotency(IdempotencyOptions{Redis: rdb}))
+			e.POST("/me/scenarios", func(c echo.Context) error {
+				if atomic.AddInt32(&calls, 1) == 1 {
+					return echo.NewHTTPError(tc.status, tc.errMessage)
+				}
+				return c.JSON(http.StatusCreated, map[string]string{"id": "ok"})
+			})
+
+			req1 := httptest.NewRequest(http.MethodPost, "/me/scenarios", strings.NewReader("{}"))
+			req1.Header.Set("Idempotency-Key", "err-key-1")
+			req1.Header.Set("Content-Type", "application/json")
+			rec1 := httptest.NewRecorder()
+			e.ServeHTTP(rec1, req1)
+
+			if rec1.Code != tc.status {
+				t.Fatalf("first response status = %d, want %d; body=%s", rec1.Code, tc.status, rec1.Body.String())
+			}
+			var env ErrorEnvelope
+			if err := json.Unmarshal(rec1.Body.Bytes(), &env); err != nil {
+				t.Fatalf("expected canonical JSON envelope, decode failed: %v; body=%q", err, rec1.Body.String())
+			}
+			if env.Error.Code != tc.wantCode {
+				t.Errorf("error.code = %q, want %q", env.Error.Code, tc.wantCode)
+			}
+			if keys := mr.Keys(); len(keys) != 0 {
+				t.Fatalf("expected redis lock to be deleted after HTTPError, remaining keys=%v", keys)
+			}
+
+			req2 := httptest.NewRequest(http.MethodPost, "/me/scenarios", strings.NewReader("{}"))
+			req2.Header.Set("Idempotency-Key", "err-key-1")
+			req2.Header.Set("Content-Type", "application/json")
+			rec2 := httptest.NewRecorder()
+			e.ServeHTTP(rec2, req2)
+
+			if rec2.Code != http.StatusCreated {
+				t.Fatalf("retry status = %d, want 201; body=%s", rec2.Code, rec2.Body.String())
+			}
+			if got := atomic.LoadInt32(&calls); got != 2 {
+				t.Errorf("handler calls = %d, want 2", got)
+			}
+		})
+	}
+}
+
+func TestIdempotency_PanicThroughRecoverAndRewriterReturns500AndReleasesLock(t *testing.T) {
+	handlers := map[string]func(calls *int32) echo.HandlerFunc{
+		"before writing": func(calls *int32) echo.HandlerFunc {
+			return func(c echo.Context) error {
+				if atomic.AddInt32(calls, 1) == 1 {
+					panic("boom before write")
+				}
+				return c.JSON(http.StatusCreated, map[string]string{"id": "recovered"})
+			}
+		},
+		"after writing": func(calls *int32) echo.HandlerFunc {
+			return func(c echo.Context) error {
+				if atomic.AddInt32(calls, 1) == 1 {
+					_ = c.JSON(http.StatusOK, map[string]string{"partial": "data"})
+					panic("boom after write")
+				}
+				return c.JSON(http.StatusCreated, map[string]string{"id": "recovered"})
+			}
+		},
+	}
+
+	for name, buildHandler := range handlers {
+		t.Run(name, func(t *testing.T) {
+			mr := miniredis.RunT(t)
+			rdb := redis.NewClient(&redis.Options{Addr: mr.Addr()})
+			t.Cleanup(func() { _ = rdb.Close() })
+
+			var calls int32
+			e := echo.New()
+			e.HTTPErrorHandler = CanonicalEchoErrorHandler
+			e.Use(echomw.Recover())
+			e.Use(LegacyErrorEnvelopeRewriter())
+			e.Use(Idempotency(IdempotencyOptions{Redis: rdb}))
+			e.POST("/me/scenarios", buildHandler(&calls))
+
+			req1 := httptest.NewRequest(http.MethodPost, "/me/scenarios", strings.NewReader("{}"))
+			req1.Header.Set("Idempotency-Key", "panic-key-1")
+			req1.Header.Set("Content-Type", "application/json")
+			rec1 := httptest.NewRecorder()
+			e.ServeHTTP(rec1, req1)
+
+			if rec1.Code != http.StatusInternalServerError {
+				t.Fatalf("panic status = %d, want 500; body=%q", rec1.Code, rec1.Body.String())
+			}
+			var env ErrorEnvelope
+			if err := json.Unmarshal(rec1.Body.Bytes(), &env); err != nil {
+				t.Fatalf("expected canonical JSON 500 body, decode failed: %v; body=%q", err, rec1.Body.String())
+			}
+			if env.Error.Code != "INTERNAL_ERROR" {
+				t.Errorf("error.code = %q, want INTERNAL_ERROR", env.Error.Code)
+			}
+			if keys := mr.Keys(); len(keys) != 0 {
+				t.Fatalf("expected redis lock to be released on panic, remaining keys=%v", keys)
+			}
+
+			req2 := httptest.NewRequest(http.MethodPost, "/me/scenarios", strings.NewReader("{}"))
+			req2.Header.Set("Idempotency-Key", "panic-key-1")
+			req2.Header.Set("Content-Type", "application/json")
+			rec2 := httptest.NewRecorder()
+			e.ServeHTTP(rec2, req2)
+
+			if rec2.Code != http.StatusCreated {
+				t.Fatalf("retry after panic status = %d, want 201 (not 409 lock leak); body=%q", rec2.Code, rec2.Body.String())
+			}
+			if got := atomic.LoadInt32(&calls); got != 2 {
+				t.Errorf("handler calls = %d, want 2", got)
+			}
+		})
 	}
 }
 

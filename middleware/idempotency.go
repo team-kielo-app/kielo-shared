@@ -324,15 +324,32 @@ func runAndCache(
 	originalWriter := c.Response().Writer
 	capture := &captureResponseWriter{ResponseWriter: originalWriter}
 	c.Response().Writer = capture
+	cached := false
+	flushed := false
 
-	defer func() { c.Response().Writer = originalWriter }()
+	defer func() {
+		c.Response().Writer = originalWriter
+		if r := recover(); r != nil {
+			if !capture.passThrough && !capture.hijacked && !flushed {
+				c.Response().Committed = false
+				c.Response().Size = 0
+			}
+			releaseIdempotencyLock(rdb, redisKey)
+			panic(r)
+		}
+		if !cached {
+			releaseIdempotencyLock(rdb, redisKey)
+		}
+	}()
 
 	err := next(c)
 
 	if capture.passThrough || capture.hijacked {
-		ctx, cancel := context.WithTimeout(context.Background(), idempotencyRedisTimeout)
-		defer cancel()
-		_ = rdb.Del(ctx, redisKey).Err()
+		return err
+	}
+	if err != nil && !capture.wrote {
+		// Let Echo's HTTPErrorHandler emit the real status and body
+		// instead of committing a synthetic 200 OK on the wire first.
 		return err
 	}
 
@@ -344,43 +361,55 @@ func runAndCache(
 
 	// Mirror the captured response back to the real writer so the
 	// client gets the response from this run.
-	if status != 0 {
-		originalWriter.WriteHeader(status)
-	}
+	flushed = true
+	originalWriter.WriteHeader(status)
 	if len(bodyBytes) > 0 {
 		_, _ = originalWriter.Write(bodyBytes)
 	}
 
 	// Only cache 2xx — 4xx/5xx might be transient.
 	if err == nil && status >= 200 && status < 300 {
-		stored := idempotencyResult{
-			Status: status,
-			Body:   bodyBytes,
-		}
-		// Capture only the headers safe to replay; intentionally
-		// skip Set-Cookie, Authorization echoes, Date.
-		for _, h := range []string{"Content-Type", "Content-Encoding", "Cache-Control"} {
-			if v := capture.ResponseWriter.Header().Get(h); v != "" {
-				if stored.Header == nil {
-					stored.Header = map[string]string{}
-				}
-				stored.Header[h] = v
-			}
-		}
-		if data, mErr := json.Marshal(stored); mErr == nil {
-			ctx, cancel := context.WithTimeout(context.Background(), idempotencyRedisTimeout)
-			defer cancel()
-			_ = rdb.Set(ctx, redisKey, data, ttl).Err()
-		}
-	} else {
-		// Release the lock so the client can immediately retry past
-		// the failure with the same key.
-		ctx, cancel := context.WithTimeout(context.Background(), idempotencyRedisTimeout)
-		defer cancel()
-		_ = rdb.Del(ctx, redisKey).Err()
+		cached = storeIdempotentResponse(rdb, redisKey, status, bodyBytes, capture.Header(), ttl)
 	}
 
 	return err
+}
+
+func releaseIdempotencyLock(rdb *redis.Client, redisKey string) {
+	ctx, cancel := context.WithTimeout(context.Background(), idempotencyRedisTimeout)
+	defer cancel()
+	_ = rdb.Del(ctx, redisKey).Err()
+}
+
+func storeIdempotentResponse(
+	rdb *redis.Client,
+	redisKey string,
+	status int,
+	bodyBytes []byte,
+	header http.Header,
+	ttl time.Duration,
+) bool {
+	stored := idempotencyResult{
+		Status: status,
+		Body:   bodyBytes,
+	}
+	// Capture only the headers safe to replay; intentionally
+	// skip Set-Cookie, Authorization echoes, Date.
+	for _, h := range []string{"Content-Type", "Content-Encoding", "Cache-Control"} {
+		if v := header.Get(h); v != "" {
+			if stored.Header == nil {
+				stored.Header = map[string]string{}
+			}
+			stored.Header[h] = v
+		}
+	}
+	data, mErr := json.Marshal(stored)
+	if mErr != nil {
+		return false
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), idempotencyRedisTimeout)
+	defer cancel()
+	return rdb.Set(ctx, redisKey, data, ttl).Err() == nil
 }
 
 func buildIdempotencyKey(routeSig, subject, rawKey string) string {
