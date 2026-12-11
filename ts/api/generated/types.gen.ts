@@ -18480,6 +18480,7 @@ export type SocialMetricsPost = {
     last_error: string;
     last_error_at: string | null;
     likes: number | null;
+    missing_since: string | null;
     platform: string;
     published_at: string;
     shares: number | null;

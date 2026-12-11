@@ -15494,6 +15494,7 @@ class SocialMetricsPost(BaseModel):
     last_error: str
     last_error_at: AwareDatetime | None
     likes: int | None
+    missing_since: AwareDatetime | None
     platform: str
     published_at: AwareDatetime
     shares: int | None
