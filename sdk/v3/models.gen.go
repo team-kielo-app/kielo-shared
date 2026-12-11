@@ -897,6 +897,11 @@ const (
 	LearningSessionKielolearnEngineSessionTypeMicroDrill     LearningSessionKielolearnEngineSessionType = "micro_drill"
 )
 
+// Defines values for LearningSessionV3PersonalRoundStatus.
+const (
+	Building LearningSessionV3PersonalRoundStatus = "building"
+)
+
 // Defines values for LearningSessionV3SessionBackend.
 const (
 	LearningSessionV3SessionBackendCheckpoint  LearningSessionV3SessionBackend = "checkpoint"
@@ -15622,43 +15627,50 @@ type LearningSessionState struct {
 
 // LearningSessionV3 defines model for LearningSessionV3.
 type LearningSessionV3 struct {
-	CheckpointMetadata      SessionCheckpointMetadataV3     `json:"checkpoint_metadata"`
-	CompletionSummary       *SessionCompletionSummaryV3     `json:"completion_summary"`
-	CreatedAt               time.Time                       `json:"created_at"`
-	DecisionLog             *SessionDecisionLogV3           `json:"decision_log"`
-	Description             *string                         `json:"description"`
-	ExerciseRunId           *string                         `json:"exercise_run_id"`
-	ExerciseStepMap         map[string]string               `json:"exercise_step_map"`
-	Exercises               []SessionExerciseV3             `json:"exercises"`
-	GenerationJobId         *string                         `json:"generation_job_id"`
-	LearningLanguageCode    string                          `json:"learning_language_code"`
-	LearningObjectives      []SessionLearningObjectiveV3    `json:"learning_objectives"`
-	NextStepRecommendations []NextStepRecommendationV3      `json:"next_step_recommendations"`
-	PersonalizationSignals  map[string]interface{}          `json:"personalization_signals"`
-	PrimaryNextStep         *NextStepRecommendationV3       `json:"primary_next_step"`
-	PrimaryObjective        *SessionLearningObjectiveV3     `json:"primary_objective"`
-	ProgressSummary         *SessionProgressSummaryV3       `json:"progress_summary"`
-	ResumeState             *SessionResumeStateV3           `json:"resume_state"`
-	RoundUnavailable        bool                            `json:"round_unavailable"`
-	SecondaryNextSteps      []NextStepRecommendationV3      `json:"secondary_next_steps"`
-	Sections                *[]SessionSectionV3             `json:"sections"`
-	SessionBackend          LearningSessionV3SessionBackend `json:"session_backend"`
-	SessionGoal             *string                         `json:"session_goal"`
-	SessionId               string                          `json:"session_id"`
-	SessionMode             string                          `json:"session_mode"`
-	SessionOrigin           *SessionOriginV3                `json:"session_origin"`
-	SessionType             LearningSessionV3SessionType    `json:"session_type"`
-	Stages                  []SessionStageV3                `json:"stages"`
-	StreakDays              *int                            `json:"streak_days"`
-	SupportLanguageCode     string                          `json:"support_language_code"`
-	Theme                   *SessionThemeV3                 `json:"theme"`
-	Title                   string                          `json:"title"`
-	UnfilledExerciseIds     []string                        `json:"unfilled_exercise_ids"`
-	UserId                  string                          `json:"user_id"`
-	Version                 int                             `json:"version"`
-	XpEarned                *int                            `json:"xp_earned"`
-	XpTarget                *int                            `json:"xp_target"`
+	CheckpointMetadata         SessionCheckpointMetadataV3           `json:"checkpoint_metadata"`
+	CompletionSummary          *SessionCompletionSummaryV3           `json:"completion_summary"`
+	CreatedAt                  time.Time                             `json:"created_at"`
+	DecisionLog                *SessionDecisionLogV3                 `json:"decision_log"`
+	Description                *string                               `json:"description"`
+	ExerciseRunId              *string                               `json:"exercise_run_id"`
+	ExerciseStepMap            map[string]string                     `json:"exercise_step_map"`
+	Exercises                  []SessionExerciseV3                   `json:"exercises"`
+	GenerationJobId            *string                               `json:"generation_job_id"`
+	LearningLanguageCode       string                                `json:"learning_language_code"`
+	LearningObjectives         []SessionLearningObjectiveV3          `json:"learning_objectives"`
+	NextStepRecommendations    []NextStepRecommendationV3            `json:"next_step_recommendations"`
+	PersonalRoundChallengeDate *string                               `json:"personal_round_challenge_date"`
+	PersonalRoundJobId         *string                               `json:"personal_round_job_id"`
+	PersonalRoundStatus        *LearningSessionV3PersonalRoundStatus `json:"personal_round_status"`
+	PersonalizationSignals     map[string]interface{}                `json:"personalization_signals"`
+	PrimaryNextStep            *NextStepRecommendationV3             `json:"primary_next_step"`
+	PrimaryObjective           *SessionLearningObjectiveV3           `json:"primary_objective"`
+	ProgressSummary            *SessionProgressSummaryV3             `json:"progress_summary"`
+	ResumeState                *SessionResumeStateV3                 `json:"resume_state"`
+	RoundUnavailable           bool                                  `json:"round_unavailable"`
+	SecondaryNextSteps         []NextStepRecommendationV3            `json:"secondary_next_steps"`
+	Sections                   *[]SessionSectionV3                   `json:"sections"`
+	SessionBackend             LearningSessionV3SessionBackend       `json:"session_backend"`
+	SessionGoal                *string                               `json:"session_goal"`
+	SessionId                  string                                `json:"session_id"`
+	SessionMode                string                                `json:"session_mode"`
+	SessionOrigin              *SessionOriginV3                      `json:"session_origin"`
+	SessionType                LearningSessionV3SessionType          `json:"session_type"`
+	Stages                     []SessionStageV3                      `json:"stages"`
+	Starter                    *bool                                 `json:"starter"`
+	StreakDays                 *int                                  `json:"streak_days"`
+	SupportLanguageCode        string                                `json:"support_language_code"`
+	Theme                      *SessionThemeV3                       `json:"theme"`
+	Title                      string                                `json:"title"`
+	UnfilledExerciseIds        []string                              `json:"unfilled_exercise_ids"`
+	UserId                     string                                `json:"user_id"`
+	Version                    int                                   `json:"version"`
+	XpEarned                   *int                                  `json:"xp_earned"`
+	XpTarget                   *int                                  `json:"xp_target"`
 }
+
+// LearningSessionV3PersonalRoundStatus defines model for LearningSessionV3.PersonalRoundStatus.
+type LearningSessionV3PersonalRoundStatus string
 
 // LearningSessionV3SessionBackend defines model for LearningSessionV3.SessionBackend.
 type LearningSessionV3SessionBackend string
@@ -35151,6 +35163,9 @@ type GetApiV3MeDailyChallengeParams struct {
 
 	// SceneVideoId Session one built from this KieloTV scene (onboarding first-scene arm)
 	SceneVideoId *string `form:"scene_video_id,omitempty" json:"scene_video_id,omitempty"`
+
+	// AllowStarter When the learner's own round is still building, answer 200 with a starter round (starter=true; built from due review items and stored exercises, no LLM) instead of 202. Poll again without this flag until a round with no starter flag answers: that is the personal round.
+	AllowStarter *bool `form:"allow_starter,omitempty" json:"allow_starter,omitempty"`
 }
 
 // GetApiV3MeInAppNudgesParams defines parameters for GetApiV3MeInAppNudges.
@@ -37198,6 +37213,9 @@ type GetDailyChallengeKlearnApiV3ChallengesDailyGetParams struct {
 
 	// SceneVideoId Build session one from this KieloTV scene (onboarding first-scene arm)
 	SceneVideoId *uuid.UUID `form:"scene_video_id,omitempty" json:"scene_video_id,omitempty"`
+
+	// AllowStarter When the learner's own round is still building, answer 200 with a starter round (session.starter=true, built from due review items and stored exercises, no LLM) instead of 202. Absent or false keeps 202.
+	AllowStarter *bool `form:"allow_starter,omitempty" json:"allow_starter,omitempty"`
 }
 
 // StartAdaptivePracticeKlearnApiV3ChallengesPracticePostParams defines parameters for StartAdaptivePracticeKlearnApiV3ChallengesPracticePost.

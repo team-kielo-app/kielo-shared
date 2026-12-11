@@ -8514,6 +8514,10 @@ class LearningSessionState(BaseModel):
     user_answer: str | None = None
 
 
+class PersonalRoundStatus(Enum):
+    building = "building"
+
+
 class Source3(StrEnum):
     reader = "reader"
     reader_pick_due = "reader_pick_due"
@@ -26619,6 +26623,9 @@ class LearningSessionV3(BaseModel):
     learning_language_code: str
     learning_objectives: list[SessionLearningObjectiveV3]
     next_step_recommendations: list[NextStepRecommendationV3]
+    personal_round_challenge_date: str | None = None
+    personal_round_job_id: str | None = None
+    personal_round_status: PersonalRoundStatus | None = None
     personalization_signals: dict[str, Any]
     primary_next_step: NextStepRecommendationV3 | None = None
     primary_objective: SessionLearningObjectiveV3 | None = None
@@ -26634,6 +26641,7 @@ class LearningSessionV3(BaseModel):
     session_origin: SessionOriginV3 | None = None
     session_type: SessionType
     stages: list[SessionStageV3]
+    starter: bool | None = None
     streak_days: int | None = None
     support_language_code: str
     theme: SessionThemeV3 | None = None
