@@ -27845,20 +27845,21 @@ type SocialMetricsDay struct {
 
 // SocialMetricsPost defines model for SocialMetricsPost.
 type SocialMetricsPost struct {
-	CapturedAt  *time.Time `json:"captured_at"`
-	ChannelId   string     `json:"channel_id"`
-	Comments    *int       `json:"comments"`
-	ExternalUrl string     `json:"external_url"`
-	Id          string     `json:"id"`
-	Label       string     `json:"label"`
-	LastError   string     `json:"last_error"`
-	LastErrorAt *time.Time `json:"last_error_at"`
-	Likes       *int       `json:"likes"`
-	Platform    string     `json:"platform"`
-	PublishedAt time.Time  `json:"published_at"`
-	Shares      *int       `json:"shares"`
-	Title       string     `json:"title"`
-	Views       *int       `json:"views"`
+	CapturedAt   *time.Time `json:"captured_at"`
+	ChannelId    string     `json:"channel_id"`
+	Comments     *int       `json:"comments"`
+	ExternalUrl  string     `json:"external_url"`
+	Id           string     `json:"id"`
+	Label        string     `json:"label"`
+	LastError    string     `json:"last_error"`
+	LastErrorAt  *time.Time `json:"last_error_at"`
+	Likes        *int       `json:"likes"`
+	MissingSince *time.Time `json:"missing_since"`
+	Platform     string     `json:"platform"`
+	PublishedAt  time.Time  `json:"published_at"`
+	Shares       *int       `json:"shares"`
+	Title        string     `json:"title"`
+	Views        *int       `json:"views"`
 }
 
 // SocialMetricsResponse defines model for SocialMetricsResponse.
