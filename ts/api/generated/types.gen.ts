@@ -10056,6 +10056,9 @@ export type LearningSessionV3 = {
     learning_language_code: string;
     learning_objectives: Array<SessionLearningObjectiveV3>;
     next_step_recommendations: Array<NextStepRecommendationV3>;
+    personal_round_challenge_date?: string | null;
+    personal_round_job_id?: string | null;
+    personal_round_status?: 'building';
     personalization_signals: {
         [key: string]: unknown;
     };
@@ -10073,6 +10076,7 @@ export type LearningSessionV3 = {
     session_origin?: SessionOriginV3 | null;
     session_type: 'daily_challenge' | 'micro_drill' | 'exercise_deck';
     stages: Array<SessionStageV3>;
+    starter?: boolean | null;
     streak_days?: number | null;
     support_language_code: string;
     theme?: SessionThemeV3 | null;
@@ -49990,6 +49994,10 @@ export type GetApiV3MeDailyChallengeData = {
          * Session one built from this KieloTV scene (onboarding first-scene arm)
          */
         scene_video_id?: string;
+        /**
+         * When the learner's own round is still building, answer 200 with a starter round (starter=true; built from due review items and stored exercises, no LLM) instead of 202. Poll again without this flag until a round with no starter flag answers: that is the personal round.
+         */
+        allow_starter?: boolean;
     };
     url: '/api/v3/me/daily-challenge';
 };
