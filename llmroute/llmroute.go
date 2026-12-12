@@ -112,14 +112,20 @@ func InferProvider(model string) string {
 }
 
 type modelRow struct {
-	Model    string `json:"model"`
-	Provider string `json:"provider"`
-	Active   *bool  `json:"active"`
+	Model            string   `json:"model"`
+	Provider         string   `json:"provider"`
+	Active           *bool    `json:"active"`
+	InputUSDPerMTok  *float64 `json:"input_usd_per_mtok"`
+	OutputUSDPerMTok *float64 `json:"output_usd_per_mtok"`
 }
 
 type modelInfo struct {
 	provider string
 	active   bool
+	// in and out are USD per million tokens; priced is false for a row nobody priced (both 0, as the discovery job
+	// registers a new provider model), which must never book a call at $0.
+	in, out float64
+	priced  bool
 }
 
 type row struct {
@@ -341,6 +347,30 @@ func (c *Client) warnOnce(key, msg string, args ...any) {
 	}
 }
 
+// modelPrice is the registry's price of model (USD per million tokens), when the table is loaded and the row is
+// priced.
+func (c *Client) modelPrice(model string) (in, out float64, ok bool) {
+	c.mu.Lock()
+	data := c.data
+	c.mu.Unlock()
+	if !data.modelsLoaded {
+		return 0, 0, false
+	}
+	info, found := data.models[model]
+	if !found || !info.priced {
+		return 0, 0, false
+	}
+	return info.in, info.out, true
+}
+
+// registryLoaded says whether a store is configured and its model table has been read, so a model the table
+// does not price is news (the compiled fallback answered), not just a service with no control plane.
+func (c *Client) registryLoaded() bool {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	return c.data.modelsLoaded
+}
+
 func (c *Client) servable(family string, r Route) (Route, bool) {
 	c.mu.Lock()
 	data := c.data
@@ -518,7 +548,15 @@ func decodeModels(body []byte) (map[string]modelInfo, error) {
 		if m.Model == "" || m.Provider == "" {
 			continue
 		}
-		out[m.Model] = modelInfo{provider: m.Provider, active: m.Active == nil || *m.Active}
+		info := modelInfo{provider: m.Provider, active: m.Active == nil || *m.Active}
+		if m.InputUSDPerMTok != nil {
+			info.in = *m.InputUSDPerMTok
+		}
+		if m.OutputUSDPerMTok != nil {
+			info.out = *m.OutputUSDPerMTok
+		}
+		info.priced = info.in > 0 || info.out > 0
+		out[m.Model] = info
 	}
 	return out, nil
 }
