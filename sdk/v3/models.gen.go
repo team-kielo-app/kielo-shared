@@ -2737,64 +2737,101 @@ type AIEvalRunRequest struct {
 
 // AILLMModel defines model for AILLMModel.
 type AILLMModel struct {
-	Active           bool    `json:"active"`
-	InputUsdPerMtok  float32 `json:"input_usd_per_mtok"`
-	Model            string  `json:"model"`
-	Note             *string `json:"note,omitempty"`
-	OutputUsdPerMtok float32 `json:"output_usd_per_mtok"`
-	PriceVerified    bool    `json:"price_verified"`
-	Provider         string  `json:"provider"`
+	Active             bool       `json:"active"`
+	ContextTokens      *int       `json:"context_tokens"`
+	DeprecatedAt       *time.Time `json:"deprecated_at"`
+	DiscoveredAt       *time.Time `json:"discovered_at"`
+	InputModalities    []string   `json:"input_modalities"`
+	InputUsdPerMtok    float32    `json:"input_usd_per_mtok"`
+	MaxOutputTokens    *int       `json:"max_output_tokens"`
+	Model              string     `json:"model"`
+	Note               *string    `json:"note,omitempty"`
+	OutputModalities   []string   `json:"output_modalities"`
+	OutputUsdPerMtok   float32    `json:"output_usd_per_mtok"`
+	PriceVerified      bool       `json:"price_verified"`
+	Provider           string     `json:"provider"`
+	RejectsTemperature bool       `json:"rejects_temperature"`
+	RetireAt           *time.Time `json:"retire_at"`
+	Source             string     `json:"source"`
+	SupportsJsonSchema bool       `json:"supports_json_schema"`
+	SupportsTools      bool       `json:"supports_tools"`
+	ThinkingKind       string     `json:"thinking_kind"`
 }
 
 // AIModelAddRequest defines model for AIModelAddRequest.
 type AIModelAddRequest struct {
-	Active           bool     `json:"active"`
-	InputUsdPerMtok  *float32 `json:"input_usd_per_mtok"`
-	Model            string   `json:"model"`
-	Note             *string  `json:"note,omitempty"`
-	OutputUsdPerMtok *float32 `json:"output_usd_per_mtok"`
-	PriceVerified    bool     `json:"price_verified"`
-	Provider         string   `json:"provider"`
-	Reason           string   `json:"reason"`
+	Active             bool      `json:"active"`
+	ContextTokens      *int      `json:"context_tokens"`
+	InputModalities    *[]string `json:"input_modalities,omitempty"`
+	InputUsdPerMtok    *float32  `json:"input_usd_per_mtok"`
+	MaxOutputTokens    *int      `json:"max_output_tokens"`
+	Model              string    `json:"model"`
+	Note               *string   `json:"note,omitempty"`
+	OutputModalities   *[]string `json:"output_modalities,omitempty"`
+	OutputUsdPerMtok   *float32  `json:"output_usd_per_mtok"`
+	PriceVerified      bool      `json:"price_verified"`
+	Provider           string    `json:"provider"`
+	Reason             string    `json:"reason"`
+	RejectsTemperature *bool     `json:"rejects_temperature"`
+	SupportsJsonSchema *bool     `json:"supports_json_schema"`
+	SupportsTools      *bool     `json:"supports_tools"`
+	ThinkingKind       *string   `json:"thinking_kind"`
 }
 
 // AIModelFamily defines model for AIModelFamily.
 type AIModelFamily struct {
-	ByModel            []AIModelStat   `json:"by_model"`
-	ByModel24h         []AIModelStat   `json:"by_model_24h"`
-	CallsToday         int             `json:"calls_today"`
-	Candidate          *AICandidate    `json:"candidate"`
-	CostPerGoodItemUsd *float32        `json:"cost_per_good_item_usd"`
-	Daily              *[]AIDailyUsage `json:"daily,omitempty"`
-	DailyBudgetUsd     *float32        `json:"daily_budget_usd"`
-	ErrorRate          float32         `json:"error_rate"`
-	Family             string          `json:"family"`
-	HasEvalSet         bool            `json:"has_eval_set"`
-	KillSwitchKey      *string         `json:"kill_switch_key"`
-	Label              string          `json:"label"`
-	LatencyP50Ms       int             `json:"latency_p50_ms"`
-	LatencyP95Ms       int             `json:"latency_p95_ms"`
-	Model              string          `json:"model"`
-	Models             []AIModelPrice  `json:"models"`
-	Paused             bool            `json:"paused"`
-	PausedMessage      *string         `json:"paused_message"`
-	Quality            AIQuality       `json:"quality"`
-	RecentChanges      []AIRouteChange `json:"recent_changes"`
-	RetryRate          float32         `json:"retry_rate"`
-	Service            string          `json:"service"`
-	Spend24hUsd        float32         `json:"spend_24h_usd"`
-	Spend7d            []AIUsageDay    `json:"spend_7d"`
-	SpendTodayUsd      float32         `json:"spend_today_usd"`
-	ThinkingBudget     int             `json:"thinking_budget"`
+	ByModel                 []AIModelStat   `json:"by_model"`
+	ByModel24h              []AIModelStat   `json:"by_model_24h"`
+	CallsToday              int             `json:"calls_today"`
+	Candidate               *AICandidate    `json:"candidate"`
+	CapabilitiesNote        *string         `json:"capabilities_note"`
+	CapabilitiesUnavailable bool            `json:"capabilities_unavailable"`
+	CostPerGoodItemUsd      *float32        `json:"cost_per_good_item_usd"`
+	Daily                   *[]AIDailyUsage `json:"daily,omitempty"`
+	DailyBudgetUsd          *float32        `json:"daily_budget_usd"`
+	ErrorRate               float32         `json:"error_rate"`
+	Family                  string          `json:"family"`
+	HasEvalSet              bool            `json:"has_eval_set"`
+	KillSwitchKey           *string         `json:"kill_switch_key"`
+	Label                   string          `json:"label"`
+	LabelRoute              bool            `json:"label_route"`
+	LatencyP50Ms            int             `json:"latency_p50_ms"`
+	LatencyP95Ms            int             `json:"latency_p95_ms"`
+	Model                   string          `json:"model"`
+	Models                  []AIModelPrice  `json:"models"`
+	Paused                  bool            `json:"paused"`
+	PausedMessage           *string         `json:"paused_message"`
+	Quality                 AIQuality       `json:"quality"`
+	RecentChanges           []AIRouteChange `json:"recent_changes"`
+	Requires                []string        `json:"requires"`
+	RetryRate               float32         `json:"retry_rate"`
+	Service                 string          `json:"service"`
+	Spend24hUsd             float32         `json:"spend_24h_usd"`
+	Spend7d                 []AIUsageDay    `json:"spend_7d"`
+	SpendTodayUsd           float32         `json:"spend_today_usd"`
+	ThinkingBudget          int             `json:"thinking_budget"`
 }
 
 // AIModelPrice defines model for AIModelPrice.
 type AIModelPrice struct {
-	Model         string  `json:"model"`
-	PriceVerified bool    `json:"price_verified"`
-	Provider      string  `json:"provider"`
-	UsdPerMInput  float32 `json:"usd_per_m_input"`
-	UsdPerMOutput float32 `json:"usd_per_m_output"`
+	Active             bool       `json:"active"`
+	ContextTokens      *int       `json:"context_tokens"`
+	DeprecatedAt       *time.Time `json:"deprecated_at"`
+	DiscoveredAt       *time.Time `json:"discovered_at"`
+	InputModalities    []string   `json:"input_modalities"`
+	MaxOutputTokens    *int       `json:"max_output_tokens"`
+	Model              string     `json:"model"`
+	OutputModalities   []string   `json:"output_modalities"`
+	PriceVerified      bool       `json:"price_verified"`
+	Provider           string     `json:"provider"`
+	RejectsTemperature bool       `json:"rejects_temperature"`
+	RetireAt           *time.Time `json:"retire_at"`
+	Source             string     `json:"source"`
+	SupportsJsonSchema bool       `json:"supports_json_schema"`
+	SupportsTools      bool       `json:"supports_tools"`
+	ThinkingKind       string     `json:"thinking_kind"`
+	UsdPerMInput       float32    `json:"usd_per_m_input"`
+	UsdPerMOutput      float32    `json:"usd_per_m_output"`
 }
 
 // AIModelRouteRequest defines model for AIModelRouteRequest.
@@ -2825,13 +2862,24 @@ type AIModelStat struct {
 
 // AIModelUpdateRequest defines model for AIModelUpdateRequest.
 type AIModelUpdateRequest struct {
-	Active           *bool    `json:"active,omitempty"`
-	InputUsdPerMtok  *float32 `json:"input_usd_per_mtok,omitempty"`
-	Note             *string  `json:"note,omitempty"`
-	OutputUsdPerMtok *float32 `json:"output_usd_per_mtok,omitempty"`
-	PriceVerified    *bool    `json:"price_verified,omitempty"`
-	Provider         *string  `json:"provider,omitempty"`
-	Reason           string   `json:"reason"`
+	Active             *bool      `json:"active,omitempty"`
+	ClearDeprecation   *bool      `json:"clear_deprecation"`
+	ContextTokens      *int       `json:"context_tokens"`
+	DeprecatedAt       *time.Time `json:"deprecated_at"`
+	InputModalities    *[]string  `json:"input_modalities,omitempty"`
+	InputUsdPerMtok    *float32   `json:"input_usd_per_mtok,omitempty"`
+	MaxOutputTokens    *int       `json:"max_output_tokens"`
+	Note               *string    `json:"note,omitempty"`
+	OutputModalities   *[]string  `json:"output_modalities,omitempty"`
+	OutputUsdPerMtok   *float32   `json:"output_usd_per_mtok,omitempty"`
+	PriceVerified      *bool      `json:"price_verified,omitempty"`
+	Provider           *string    `json:"provider,omitempty"`
+	Reason             string     `json:"reason"`
+	RejectsTemperature *bool      `json:"rejects_temperature"`
+	RetireAt           *time.Time `json:"retire_at"`
+	SupportsJsonSchema *bool      `json:"supports_json_schema"`
+	SupportsTools      *bool      `json:"supports_tools"`
+	ThinkingKind       *string    `json:"thinking_kind"`
 }
 
 // AIModelsListResponse defines model for AIModelsListResponse.
@@ -14655,13 +14703,25 @@ type LLMEvalRunRequest struct {
 
 // LLMModel defines model for LLMModel.
 type LLMModel struct {
-	Active           bool    `json:"active"`
-	InputUsdPerMtok  float32 `json:"input_usd_per_mtok"`
-	Model            string  `json:"model"`
-	Note             *string `json:"note,omitempty"`
-	OutputUsdPerMtok float32 `json:"output_usd_per_mtok"`
-	PriceVerified    bool    `json:"price_verified"`
-	Provider         string  `json:"provider"`
+	Active             bool       `json:"active"`
+	ContextTokens      *int       `json:"context_tokens"`
+	DeprecatedAt       *time.Time `json:"deprecated_at"`
+	DiscoveredAt       *time.Time `json:"discovered_at"`
+	InputModalities    []string   `json:"input_modalities"`
+	InputUsdPerMtok    float32    `json:"input_usd_per_mtok"`
+	MaxOutputTokens    *int       `json:"max_output_tokens"`
+	Model              string     `json:"model"`
+	Note               *string    `json:"note,omitempty"`
+	OutputModalities   []string   `json:"output_modalities"`
+	OutputUsdPerMtok   float32    `json:"output_usd_per_mtok"`
+	PriceVerified      bool       `json:"price_verified"`
+	Provider           string     `json:"provider"`
+	RejectsTemperature bool       `json:"rejects_temperature"`
+	RetireAt           *time.Time `json:"retire_at"`
+	Source             string     `json:"source"`
+	SupportsJsonSchema bool       `json:"supports_json_schema"`
+	SupportsTools      bool       `json:"supports_tools"`
+	ThinkingKind       string     `json:"thinking_kind"`
 }
 
 // LLMModelListResponse defines model for LLMModelListResponse.
@@ -14672,17 +14732,28 @@ type LLMModelListResponse struct {
 
 // LLMModelRequest defines model for LLMModelRequest.
 type LLMModelRequest struct {
-	Active           *bool    `json:"active"`
-	Actor            string   `json:"actor"`
-	ActorKind        string   `json:"actor_kind"`
-	Evidence         *string  `json:"evidence,omitempty"`
-	InputUsdPerMtok  *float32 `json:"input_usd_per_mtok"`
-	Model            string   `json:"model"`
-	Note             *string  `json:"note"`
-	OutputUsdPerMtok *float32 `json:"output_usd_per_mtok"`
-	PriceVerified    *bool    `json:"price_verified"`
-	Provider         string   `json:"provider"`
-	Reason           string   `json:"reason"`
+	Active             *bool      `json:"active"`
+	Actor              string     `json:"actor"`
+	ActorKind          string     `json:"actor_kind"`
+	ClearDeprecation   *bool      `json:"clear_deprecation"`
+	ContextTokens      *int       `json:"context_tokens"`
+	DeprecatedAt       *time.Time `json:"deprecated_at"`
+	Evidence           *string    `json:"evidence,omitempty"`
+	InputModalities    *[]string  `json:"input_modalities,omitempty"`
+	InputUsdPerMtok    *float32   `json:"input_usd_per_mtok"`
+	MaxOutputTokens    *int       `json:"max_output_tokens"`
+	Model              string     `json:"model"`
+	Note               *string    `json:"note"`
+	OutputModalities   *[]string  `json:"output_modalities,omitempty"`
+	OutputUsdPerMtok   *float32   `json:"output_usd_per_mtok"`
+	PriceVerified      *bool      `json:"price_verified"`
+	Provider           string     `json:"provider"`
+	Reason             string     `json:"reason"`
+	RejectsTemperature *bool      `json:"rejects_temperature"`
+	RetireAt           *time.Time `json:"retire_at"`
+	SupportsJsonSchema *bool      `json:"supports_json_schema"`
+	SupportsTools      *bool      `json:"supports_tools"`
+	ThinkingKind       *string    `json:"thinking_kind"`
 }
 
 // LLMRevertRequest defines model for LLMRevertRequest.
@@ -14702,7 +14773,9 @@ type LLMRoute struct {
 	DailyBudgetUsd          *float32   `json:"daily_budget_usd"`
 	Family                  string     `json:"family"`
 	Label                   string     `json:"label"`
+	LabelRoute              bool       `json:"label_route"`
 	Model                   string     `json:"model"`
+	Requires                []string   `json:"requires"`
 	Service                 string     `json:"service"`
 	SwitchKey               *string    `json:"switch_key,omitempty"`
 	ThinkingBudget          int        `json:"thinking_budget"`
@@ -33463,6 +33536,12 @@ type GetApiV3AchievementsUsersSearchParams struct {
 type GetApiV3AdminAiModelsParams struct {
 	// Days Add the per-day series for this many UTC days (7 to 30); omit for none
 	Days *int `form:"days,omitempty" json:"days,omitempty"`
+}
+
+// GetApiV3AdminAiModelsModelsParams defines parameters for GetApiV3AdminAiModelsModels.
+type GetApiV3AdminAiModelsModelsParams struct {
+	// Include all: include inactive models
+	Include *string `form:"include,omitempty" json:"include,omitempty"`
 }
 
 // DeleteApiV3AdminAiModelsFamilyCandidateParams defines parameters for DeleteApiV3AdminAiModelsFamilyCandidate.
