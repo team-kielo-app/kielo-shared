@@ -33,6 +33,7 @@ export type AiCandidate = {
 export type AiCandidateRequest = {
     evidence?: string;
     model: string;
+    override_reason?: string;
     reason: string;
     share: number;
     thinking_budget?: number;
@@ -123,12 +124,15 @@ export type AiEvalSet = {
     auto_promote: boolean;
     canary_days: number;
     canary_min_outputs: number;
+    cap_reserve_share: number;
     cases: number;
     cost_tolerance: number;
     enabled: boolean;
     eval_version: string;
     family: string;
+    fast_tier_model: string;
     golden_ref: string;
+    inline: boolean;
     label_source: string;
     latency_budget_ms: number;
     max_usd_per_run: number;
@@ -231,6 +235,7 @@ export type AiModelFamily = {
     spend_7d: Array<AiUsageDay>;
     spend_today_usd: number;
     thinking_budget: number;
+    warnings?: Array<string>;
 };
 
 export type AiModelPrice = {
@@ -258,6 +263,7 @@ export type AiModelRouteRequest = {
     daily_budget_usd?: unknown;
     evidence?: string;
     model?: string;
+    override_reason?: string;
     reason: string;
     thinking_budget?: number;
 };
@@ -311,6 +317,7 @@ export type AiQuality = {
 };
 
 export type AiReasonRequest = {
+    override_reason?: string;
     reason: string;
 };
 
@@ -9343,6 +9350,7 @@ export type LlmCandidateActionRequest = {
     actor: string;
     actor_kind: string;
     evidence?: string;
+    override_reason?: string;
     reason: string;
 };
 
@@ -9351,6 +9359,7 @@ export type LlmCandidateRequest = {
     actor_kind: string;
     evidence?: string;
     model: string;
+    override_reason?: string;
     reason: string;
     share?: number | null;
     thinking_budget?: number;
@@ -9514,6 +9523,7 @@ export type LlmRoute = {
     thinking_budget: number;
     updated_at: string;
     updated_by?: string;
+    warnings?: Array<string>;
 };
 
 export type LlmRouteChange = {
@@ -9546,6 +9556,7 @@ export type LlmRouteRequest = {
     daily_budget_usd?: unknown;
     evidence?: string;
     model?: string;
+    override_reason?: string;
     reason: string;
     thinking_budget?: number;
 };

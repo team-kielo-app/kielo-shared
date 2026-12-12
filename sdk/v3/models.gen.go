@@ -2669,6 +2669,7 @@ type AICandidate struct {
 type AICandidateRequest struct {
 	Evidence       *string `json:"evidence,omitempty"`
 	Model          string  `json:"model"`
+	OverrideReason *string `json:"override_reason,omitempty"`
 	Reason         string  `json:"reason"`
 	Share          int     `json:"share"`
 	ThinkingBudget *int    `json:"thinking_budget,omitempty"`
@@ -2769,12 +2770,15 @@ type AIEvalSet struct {
 	AutoPromote      bool      `json:"auto_promote"`
 	CanaryDays       int       `json:"canary_days"`
 	CanaryMinOutputs int       `json:"canary_min_outputs"`
+	CapReserveShare  float32   `json:"cap_reserve_share"`
 	Cases            int       `json:"cases"`
 	CostTolerance    float32   `json:"cost_tolerance"`
 	Enabled          bool      `json:"enabled"`
 	EvalVersion      string    `json:"eval_version"`
 	Family           string    `json:"family"`
+	FastTierModel    string    `json:"fast_tier_model"`
 	GoldenRef        string    `json:"golden_ref"`
+	Inline           bool      `json:"inline"`
 	LabelSource      string    `json:"label_source"`
 	LatencyBudgetMs  int       `json:"latency_budget_ms"`
 	MaxUsdPerRun     float32   `json:"max_usd_per_run"`
@@ -2882,6 +2886,7 @@ type AIModelFamily struct {
 	Spend7d                 []AIUsageDay    `json:"spend_7d"`
 	SpendTodayUsd           float32         `json:"spend_today_usd"`
 	ThinkingBudget          int             `json:"thinking_budget"`
+	Warnings                *[]string       `json:"warnings,omitempty"`
 }
 
 // AIModelPrice defines model for AIModelPrice.
@@ -2911,6 +2916,7 @@ type AIModelRouteRequest struct {
 	DailyBudgetUsd *interface{} `json:"daily_budget_usd,omitempty"`
 	Evidence       *string      `json:"evidence,omitempty"`
 	Model          *string      `json:"model,omitempty"`
+	OverrideReason *string      `json:"override_reason,omitempty"`
 	Reason         string       `json:"reason"`
 	ThinkingBudget *int         `json:"thinking_budget,omitempty"`
 }
@@ -2969,7 +2975,8 @@ type AIQuality struct {
 
 // AIReasonRequest defines model for AIReasonRequest.
 type AIReasonRequest struct {
-	Reason string `json:"reason"`
+	OverrideReason *string `json:"override_reason,omitempty"`
+	Reason         string  `json:"reason"`
 }
 
 // AIRevertRequest defines model for AIRevertRequest.
@@ -14726,10 +14733,11 @@ type LLMAdoptionProposalResolveRequest struct {
 
 // LLMCandidateActionRequest defines model for LLMCandidateActionRequest.
 type LLMCandidateActionRequest struct {
-	Actor     string  `json:"actor"`
-	ActorKind string  `json:"actor_kind"`
-	Evidence  *string `json:"evidence,omitempty"`
-	Reason    string  `json:"reason"`
+	Actor          string  `json:"actor"`
+	ActorKind      string  `json:"actor_kind"`
+	Evidence       *string `json:"evidence,omitempty"`
+	OverrideReason *string `json:"override_reason,omitempty"`
+	Reason         string  `json:"reason"`
 }
 
 // LLMCandidateRequest defines model for LLMCandidateRequest.
@@ -14738,6 +14746,7 @@ type LLMCandidateRequest struct {
 	ActorKind      string  `json:"actor_kind"`
 	Evidence       *string `json:"evidence,omitempty"`
 	Model          string  `json:"model"`
+	OverrideReason *string `json:"override_reason,omitempty"`
 	Reason         string  `json:"reason"`
 	Share          *int    `json:"share"`
 	ThinkingBudget *int    `json:"thinking_budget,omitempty"`
@@ -14839,12 +14848,15 @@ type LLMEvalSet struct {
 	AutoPromote      bool      `json:"auto_promote"`
 	CanaryDays       int       `json:"canary_days"`
 	CanaryMinOutputs int       `json:"canary_min_outputs"`
+	CapReserveShare  float32   `json:"cap_reserve_share"`
 	Cases            int       `json:"cases"`
 	CostTolerance    float32   `json:"cost_tolerance"`
 	Enabled          bool      `json:"enabled"`
 	EvalVersion      string    `json:"eval_version"`
 	Family           string    `json:"family"`
+	FastTierModel    string    `json:"fast_tier_model"`
 	GoldenRef        string    `json:"golden_ref"`
+	Inline           bool      `json:"inline"`
 	LabelSource      string    `json:"label_source"`
 	LatencyBudgetMs  int       `json:"latency_budget_ms"`
 	MaxUsdPerRun     float32   `json:"max_usd_per_run"`
@@ -14864,22 +14876,25 @@ type LLMEvalSetListResponse struct {
 
 // LLMEvalSetRequest defines model for LLMEvalSetRequest.
 type LLMEvalSetRequest struct {
-	AutoPromote      bool    `json:"auto_promote"`
-	CanaryDays       int     `json:"canary_days"`
-	CanaryMinOutputs int     `json:"canary_min_outputs"`
-	Cases            int     `json:"cases"`
-	CostTolerance    float32 `json:"cost_tolerance"`
-	Enabled          bool    `json:"enabled"`
-	EvalVersion      string  `json:"eval_version"`
-	GoldenRef        string  `json:"golden_ref"`
-	LabelSource      string  `json:"label_source"`
-	LatencyBudgetMs  int     `json:"latency_budget_ms"`
-	MaxUsdPerRun     float32 `json:"max_usd_per_run"`
-	MinQualityGain   float32 `json:"min_quality_gain"`
-	PassThreshold    float32 `json:"pass_threshold"`
-	Realtime         bool    `json:"realtime"`
-	Runner           string  `json:"runner"`
-	Scorer           string  `json:"scorer"`
+	AutoPromote      bool     `json:"auto_promote"`
+	CanaryDays       int      `json:"canary_days"`
+	CanaryMinOutputs int      `json:"canary_min_outputs"`
+	CapReserveShare  *float32 `json:"cap_reserve_share"`
+	Cases            int      `json:"cases"`
+	CostTolerance    float32  `json:"cost_tolerance"`
+	Enabled          bool     `json:"enabled"`
+	EvalVersion      string   `json:"eval_version"`
+	FastTierModel    *string  `json:"fast_tier_model"`
+	GoldenRef        string   `json:"golden_ref"`
+	Inline           *bool    `json:"inline"`
+	LabelSource      string   `json:"label_source"`
+	LatencyBudgetMs  int      `json:"latency_budget_ms"`
+	MaxUsdPerRun     float32  `json:"max_usd_per_run"`
+	MinQualityGain   float32  `json:"min_quality_gain"`
+	PassThreshold    float32  `json:"pass_threshold"`
+	Realtime         bool     `json:"realtime"`
+	Runner           string   `json:"runner"`
+	Scorer           string   `json:"scorer"`
 }
 
 // LLMModel defines model for LLMModel.
@@ -14962,6 +14977,7 @@ type LLMRoute struct {
 	ThinkingBudget          int        `json:"thinking_budget"`
 	UpdatedAt               time.Time  `json:"updated_at"`
 	UpdatedBy               *uuid.UUID `json:"updated_by,omitempty"`
+	Warnings                *[]string  `json:"warnings,omitempty"`
 }
 
 // LLMRouteChange defines model for LLMRouteChange.
@@ -14998,6 +15014,7 @@ type LLMRouteRequest struct {
 	DailyBudgetUsd *interface{} `json:"daily_budget_usd,omitempty"`
 	Evidence       *string      `json:"evidence,omitempty"`
 	Model          *string      `json:"model,omitempty"`
+	OverrideReason *string      `json:"override_reason,omitempty"`
 	Reason         string       `json:"reason"`
 	ThinkingBudget *int         `json:"thinking_budget,omitempty"`
 }
