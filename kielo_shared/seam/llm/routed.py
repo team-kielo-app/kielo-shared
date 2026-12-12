@@ -38,6 +38,7 @@ from kielo_shared.seam.llm.anthropic_provider import (
     strip_json_fence,
 )
 from kielo_shared.seam.llm.gemini_provider import GeminiSDKProvider
+from kielo_shared.seam.llm.metrics import with_metrics
 from kielo_shared.seam.llm.openai_provider import OpenAIChatProvider
 from kielo_shared.seam.llm.schema import (
     extract_json,
@@ -87,7 +88,8 @@ def provider_of(route: llmroute.Route, default_model: str = "") -> str:
 
 
 class RoutedClient:
-    """Holds the keys, clients and providers of one process. A client built
+    """Holds the keys, clients and providers of one process. ``metrics`` wraps
+    each provider in the seam's Prometheus decorator. A client built
     from an API key is made once per event loop (an SDK client's connection
     pool belongs to the loop that opened it); an injected client is used as is.
     """
@@ -104,6 +106,7 @@ class RoutedClient:
         gemini_http_timeout_ms: int = 0,
         anthropic_timeout: float = 60.0,
         anthropic_max_tokens: int = 16000,
+        metrics: bool = False,
     ) -> None:
         self._keys = {
             llmroute.PROVIDER_GOOGLE: gemini_api_key,
@@ -118,6 +121,7 @@ class RoutedClient:
         self._gemini_http_timeout_ms = gemini_http_timeout_ms
         self._anthropic_timeout = anthropic_timeout
         self._anthropic_max_tokens = anthropic_max_tokens
+        self._metrics = metrics
         self._providers: "weakref.WeakKeyDictionary[Any, dict[tuple[str, str], Any]]" = weakref.WeakKeyDictionary()
         self._shared: dict[tuple[str, str], Any] = {}
 
@@ -125,6 +129,10 @@ class RoutedClient:
         return llmroute.provider_key(provider, self._keys)
 
     def _build(self, provider: str, family: str) -> Any:
+        built = self._build_provider(provider, family)
+        return with_metrics(built) if self._metrics else built
+
+    def _build_provider(self, provider: str, family: str) -> Any:
         injected = self._injected.get(provider)
         key = self.key(provider)
         if provider == llmroute.PROVIDER_ANTHROPIC:

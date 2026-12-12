@@ -606,3 +606,18 @@ def test_pydantic_model_is_the_schema_and_judge(monkeypatch):
     assert isinstance(result.data, Verdict) and result.data.ok and result.repaired
     schema = wire.bodies[0]["output_config"]["format"]["schema"]
     assert schema["properties"]["ok"]["type"] == "boolean"
+
+
+def test_metrics_decorator_is_opt_in(monkeypatch):
+    _route(monkeypatch, "claude-sonnet-5-5", "anthropic")
+    wire = _Wire([_anthropic_msg("ok")])
+    plain = RoutedClient(anthropic_client=_anthropic_client(wire))
+    wrapped = RoutedClient(anthropic_client=_anthropic_client(wire), metrics=True)
+
+    async def kinds():
+        return (
+            type(plain.provider("anthropic", "f")).__name__,
+            type(wrapped.provider("anthropic", "f")).__name__,
+        )
+
+    assert run(kinds()) == ("AnthropicChatProvider", "MetricsDecorator")
