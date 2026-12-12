@@ -204,3 +204,26 @@ def test_a_sentence_meaning_does_not_invent_the_gender_of_han():
     rule = op._context_rule([{"source_sentence": "Hän puhuu suomea."}])
     assert "Finnish hän and Swedish hen do not say" in rule
     assert "hän and Swedish hen" not in op._context_rule([{"source_term": "hän"}])
+
+
+def test_prose_naming_english_is_made_the_learners_language():
+    """Russian learner, 2026-12-11: the English source said "In English, line by
+    line:" and "as natural as English 'yeah'"; both reached Russian unchanged
+    in meaning ("По-английски, строка за строкой") above lines already in Russian."""
+    batch = op.batch_system_prompt(["plain", "html"], "English", "Russian")
+    for prompt in (
+        op._PLAIN_PROMPT.format(lang="Russian"),
+        op._HTML_PROMPT.format(lang="Russian"),
+        batch,
+    ):
+        assert "In English, line by line" in prompt
+        assert "say 'in Russian'" in prompt
+        assert "Never leave English as the learner's language" in prompt
+    html_rule = batch.split("- html:")[1]
+    assert "say 'in Russian'" in html_rule
+
+
+def test_gloss_only_batch_does_not_carry_the_support_language_rule():
+    assert "learner's own language" not in op.batch_system_prompt(
+        ["gloss"], "English", "Russian"
+    )
