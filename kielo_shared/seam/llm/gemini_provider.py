@@ -24,7 +24,7 @@ from kielo_shared.seam.llm.types import (
 )
 
 
-_DEFAULT_MODEL = "gemini-3.1-flash-lite"
+_DEFAULT_MODEL = llmroute.DEFAULT_GEMINI_MODEL
 
 
 class GeminiSDKProvider:
@@ -190,6 +190,9 @@ class GeminiSDKProvider:
             )
         client = self._resolve_client()
         route = self._route(request)
+        llmroute.note_input(
+            route.model, request.system_prompt, request.prompt, request.messages
+        )
         config = self._config(request, route.thinking_budget)
         model = route.model
 
@@ -244,6 +247,9 @@ class GeminiSDKProvider:
             )
         client = self._resolve_client()
         route = self._route(request)
+        llmroute.note_input(
+            route.model, request.system_prompt, request.prompt, request.messages
+        )
         config = self._config(request, route.thinking_budget)
         model = route.model
 

@@ -247,7 +247,7 @@ func TestEveryJevCallLogsOneUsageLineWithProviderAndOutcome(t *testing.T) {
 			t.Fatalf("line %d = %q lacks %q", i, sink.lines[i], want)
 		}
 	}
-	if !strings.HasSuffix(sink.lines[0], "outcome=ok fallback=0") || !strings.HasSuffix(sink.lines[1], "outcome=error fallback=0") {
+	if !strings.HasSuffix(sink.lines[0], "outcome=ok fallback=0 in_sha=-") || !strings.HasSuffix(sink.lines[1], "outcome=error fallback=0 in_sha=-") {
 		t.Fatalf("outcomes: %q / %q", sink.lines[0], sink.lines[1])
 	}
 }

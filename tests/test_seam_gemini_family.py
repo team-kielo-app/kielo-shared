@@ -229,7 +229,7 @@ async def test_a_refused_route_records_the_default_run_as_a_fallback(
     assert (model, kw["fallback"]) == ("gemini-default", True)
     (line,) = _call_lines(caplog)
     assert "model=gemini-default requested=claude-haiku-5-5 variant=route" in line
-    assert line.endswith("fallback=1")
+    assert "fallback=1 in_sha=" in line
 
 
 @pytest.mark.asyncio

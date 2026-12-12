@@ -83,7 +83,7 @@ func TestUsageLineIsTheSharedContract(t *testing.T) {
 		USD: 0.00123456, Latency: 842900 * time.Microsecond, Outcome: OutcomeOK,
 	})
 	want := "LLM_USAGE task=scene_practice_pack service=kielo-cms family=scene_pack provider=anthropic model=claude-haiku-5-5 " +
-		"requested=claude-haiku-5-5 variant=candidate in=120 out=45 thinking=7 usd=0.001235 latency_ms=842 outcome=ok fallback=0"
+		"requested=claude-haiku-5-5 variant=candidate in=120 out=45 thinking=7 usd=0.001235 latency_ms=842 outcome=ok fallback=0 in_sha=-"
 	if got != want {
 		t.Fatalf("line =\n%s\nwant\n%s", got, want)
 	}
@@ -92,7 +92,7 @@ func TestUsageLineIsTheSharedContract(t *testing.T) {
 func TestUsageLineFillsDefaultsAndNamesFallbacksAndErrors(t *testing.T) {
 	got := UsageLine("svc", Sample{Family: "exercise_judge", Model: "gemini-3.8-flash", USD: 0.5})
 	want := "LLM_USAGE task=exercise_judge service=svc family=exercise_judge provider=google model=gemini-3.8-flash " +
-		"requested=gemini-3.8-flash variant=route in=0 out=0 thinking=0 usd=0.500000 latency_ms=0 outcome=ok fallback=0"
+		"requested=gemini-3.8-flash variant=route in=0 out=0 thinking=0 usd=0.500000 latency_ms=0 outcome=ok fallback=0 in_sha=-"
 	if got != want {
 		t.Fatalf("defaults:\n%s\nwant\n%s", got, want)
 	}
@@ -104,14 +104,28 @@ func TestUsageLineFillsDefaultsAndNamesFallbacksAndErrors(t *testing.T) {
 	}
 	bare := UsageLine("", Sample{Model: "weird model", Outcome: "nonsense"})
 	if !strings.HasPrefix(bare, "LLM_USAGE task=- service=- family=- provider=- model=weird_model requested=weird_model ") ||
-		!strings.HasSuffix(bare, "outcome=ok fallback=0") {
+		!strings.HasSuffix(bare, "outcome=ok fallback=0 in_sha=-") {
 		t.Fatalf("unknowns line = %q", bare)
 	}
-	if line := UsageLine("s", Sample{Family: "f", Model: "m", Outcome: OutcomeInvalidOutput}); !strings.HasSuffix(line, "outcome=invalid_output fallback=0") {
+	if line := UsageLine("s", Sample{Family: "f", Model: "m", Outcome: OutcomeInvalidOutput}); !strings.HasSuffix(line, "outcome=invalid_output fallback=0 in_sha=-") {
 		t.Fatalf("invalid_output line = %q", line)
 	}
 	if line := UsageLine("s", Sample{Family: "f", Model: "m", USD: 0.00001}); !strings.Contains(line, "usd=0.000010 ") {
 		t.Fatalf("a tiny usd must stay fixed-point: %q", line)
+	}
+}
+
+func TestUsageLineEndsWithTheInputHash(t *testing.T) {
+	sha := PromptSHA("gemini-3.8-flash", "sys", "prompt")
+	if len(sha) != 12 || sha != PromptSHA("gemini-3.8-flash", "sys", "prompt") {
+		t.Fatalf("PromptSHA = %q, want 12 stable hex characters", sha)
+	}
+	if sha == PromptSHA("gemini-3.8-flash", "sy", "sprompt") || sha == PromptSHA("gemini-3.1-flash-lite", "sys", "prompt") {
+		t.Fatal("the hash must tell apart the part boundaries and the model")
+	}
+	line := UsageLine("svc", Sample{Family: "f", Model: "m", InputSHA: sha})
+	if !strings.HasSuffix(line, " in_sha="+sha) {
+		t.Fatalf("line %q must end with in_sha=%s", line, sha)
 	}
 }
 
@@ -145,7 +159,7 @@ func TestRecordLogsExactlyOneLineWithOrWithoutARecorder(t *testing.T) {
 		t.Fatalf("want one line per call, got %d: %v", len(lines), lines)
 	}
 	if !strings.HasPrefix(lines[0], "LLM_USAGE task=f service=kielo-test family=f provider=google model=gemini-3.8-flash ") ||
-		!strings.HasSuffix(lines[0], "outcome=error fallback=0") {
+		!strings.Contains(lines[0], "outcome=error fallback=0 in_sha=") {
 		t.Fatalf("first line = %q", lines[0])
 	}
 	if rows := rec.Drain(); len(rows) != 1 || rows[0].Calls != 1 {

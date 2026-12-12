@@ -8,6 +8,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/team-kielo-app/kielo-shared/llmroute"
 	"github.com/team-kielo-app/kielo-shared/observe/httputil"
 )
 
@@ -38,7 +39,7 @@ func NewGeminiJSONProvider(apiKey string, client *http.Client) *GeminiJSONProvid
 		APIKey:       apiKey,
 		HTTPClient:   client,
 		Endpoint:     "https://generativelanguage.googleapis.com/v1beta/models",
-		DefaultModel: "gemini-3.1-flash-lite",
+		DefaultModel: llmroute.DefaultGeminiModel,
 	}
 }
 

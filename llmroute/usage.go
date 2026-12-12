@@ -3,6 +3,8 @@ package llmroute
 import (
 	"bytes"
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"fmt"
 	"log/slog"
@@ -59,12 +61,28 @@ type Sample struct {
 	Requested string
 	// Variant is VariantRoute or VariantCandidate (Route.Variant); empty means VariantRoute.
 	Variant string
+	// InputSHA is PromptSHA(model, prompt) of the call's input; empty prints "-".
+	InputSHA string
+}
+
+// PromptSHA is a 12-hex-character hash of the model and the prompt text. Two calls
+// with the same value sent the same input, so repeat calls can be counted from the
+// LLM_USAGE lines without storing the prompt. A separator that cannot occur in the
+// text keeps ("ab", "c") and ("a", "bc") apart.
+func PromptSHA(model string, parts ...string) string {
+	h := sha256.New()
+	h.Write([]byte(model))
+	for _, p := range parts {
+		h.Write([]byte{0x1f})
+		h.Write([]byte(p))
+	}
+	return hex.EncodeToString(h.Sum(nil))[:12]
 }
 
 // UsageLine renders the one-per-call LLM_USAGE line, the same text the Python
 // llmroute writes:
 //
-//	LLM_USAGE task= service= family= provider= model= requested= variant= in= out= thinking= usd= latency_ms= outcome= fallback=
+//	LLM_USAGE task= service= family= provider= model= requested= variant= in= out= thinking= usd= latency_ms= outcome= fallback= in_sha=
 //
 // The field order is a contract. The "LLM_USAGE task=" prefix feeds the llm_calls
 // log metric, whose label extractors read task= and model=, and "in= out=
@@ -99,9 +117,10 @@ func UsageLine(service string, s Sample) string {
 	}
 	return fmt.Sprintf(
 		"LLM_USAGE task=%s service=%s family=%s provider=%s model=%s requested=%s variant=%s "+
-			"in=%d out=%d thinking=%d usd=%.6f latency_ms=%d outcome=%s fallback=%d",
+			"in=%d out=%d thinking=%d usd=%.6f latency_ms=%d outcome=%s fallback=%d in_sha=%s",
 		logValue(task), logValue(service), logValue(s.Family), logValue(provider), logValue(s.Model), logValue(requested),
 		logValue(variant), s.InputTokens, s.OutputTokens, s.ThinkingTokens, s.USD, s.Latency.Milliseconds(), outcome, fallback,
+		logValue(s.InputSHA),
 	)
 }
 

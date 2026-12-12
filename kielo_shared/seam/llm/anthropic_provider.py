@@ -320,6 +320,9 @@ class AnthropicChatProvider:
             raise Error(ErrorClass.INVALID_REQUEST, RuntimeError("empty prompt"))
         client = self._resolve_client()
         route = self._route(request)
+        llmroute.note_input(
+            route.model, request.system_prompt, request.prompt, request.messages
+        )
         kwargs = self._kwargs(request, route)
         if self._guarded:
             admit_paid_call(

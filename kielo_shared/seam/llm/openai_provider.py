@@ -195,6 +195,9 @@ class OpenAIChatProvider:
             )
         client = self._resolve_client()
         route = self._route(request)
+        llmroute.note_input(
+            route.model, request.system_prompt, request.prompt, request.messages
+        )
         kwargs = self._common_kwargs(request, route)
 
         admit_paid_call(
@@ -255,6 +258,9 @@ class OpenAIChatProvider:
             )
         client = self._resolve_client()
         route = self._route(request)
+        llmroute.note_input(
+            route.model, request.system_prompt, request.prompt, request.messages
+        )
         kwargs = self._common_kwargs(request, route)
         if self._family:
             kwargs["stream_options"] = {"include_usage": True}

@@ -49,6 +49,7 @@ func (d *RoutingDecorator) Generate(ctx context.Context, req Request) (*Result, 
 	sample := llmroute.Sample{
 		Family: req.Family, Model: req.Model, Latency: time.Since(started), Error: err != nil, Fallback: route.Requested != "",
 		Task: req.Task, Provider: route.Provider, Requested: route.Requested, Variant: route.Variant,
+		InputSHA: llmroute.PromptSHA(req.Model, req.SystemPrompt, req.Prompt),
 	}
 	if err != nil {
 		sample.Outcome = llmroute.OutcomeError
