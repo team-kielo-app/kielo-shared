@@ -49,6 +49,9 @@ DEP001 = [
     "redis",
     "starlette",
 ]
+# google-genai is imported lazily as `google.genai` (seam/llm/gemini_provider.py), a namespace deptry cannot
+# map to the distribution; it is declared only in the `test` extra for the seam tests.
+DEP002 = ["google-genai"]
 
 [tool.mypy]
 python_version = "3.11"
