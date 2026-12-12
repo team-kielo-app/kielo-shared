@@ -20921,6 +20921,7 @@ class InboxHandover(BaseModel):
 
 
 class InboxItem(BaseModel):
+    age_hours: int
     assigned_to_me: bool
     assignee: UUID_aliased | None = None
     count: int
@@ -20931,7 +20932,9 @@ class InboxItem(BaseModel):
     key: str
     kind: str
     link: str
+    overdue: bool
     severity: str
+    sla_hours: int | None = None
     snoozed_until: AwareDatetime | None = None
     status: str
     title: str
