@@ -1052,9 +1052,15 @@ def stored_route(family: str) -> Route | None:
 def model_price(model: str) -> tuple[float, float]:
     """USD per 1M tokens (input, output incl. thinking): llm_models first, then the compiled table."""
     info = _client.model_info(model) if _client is not None else None
-    if info is not None:
+    if info is not None and (
+        info.input_usd_per_mtok > 0 or info.output_usd_per_mtok > 0
+    ):
         return (info.input_usd_per_mtok, info.output_usd_per_mtok)
-    return pricing.PRICES.get(model, pricing.FALLBACK_PRICE)
+    # A row with no price (a model the discovery job registered, nobody priced) never books a call at $0.
+    return pricing.fallback_price(
+        model,
+        registry_loaded=_client is not None and bool(getattr(_client, "_models", None)),
+    )
 
 
 def estimate_usd(

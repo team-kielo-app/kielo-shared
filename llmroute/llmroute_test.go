@@ -889,3 +889,46 @@ func TestConfigureDeclaresDriversWhoseKeyIsSet(t *testing.T) {
 		t.Fatal("a service with no seam families declares nothing")
 	}
 }
+
+func priceStoreClient(t *testing.T, models string) *Client {
+	t.Helper()
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if strings.HasSuffix(r.URL.Path, "/llm-models") {
+			_, _ = w.Write([]byte(models))
+			return
+		}
+		_, _ = w.Write([]byte(`{"items":[]}`))
+	}))
+	t.Cleanup(srv.Close)
+	c := NewClient(srv.URL, "k", time.Minute)
+	c.Resolve(context.Background(), "any", Route{Model: "d"})
+	return c
+}
+
+func TestEstimateUSDReadsTheRegistryPriceBeforeTheCompiledTable(t *testing.T) {
+	c := priceStoreClient(t, `{"items":[
+		{"model":"gemini-3.8-flash","provider":"google","input_usd_per_mtok":1.5,"output_usd_per_mtok":7.5},
+		{"model":"claude-new-6","provider":"anthropic","input_usd_per_mtok":0,"output_usd_per_mtok":0}]}`)
+	defaultMu.Lock()
+	defaultClient = c
+	defaultMu.Unlock()
+	t.Cleanup(func() {
+		defaultMu.Lock()
+		defaultClient = nil
+		defaultMu.Unlock()
+		fallbackLogged = sync.Map{}
+	})
+
+	if got := EstimateUSD("gemini-3.8-flash", 1_000_000, 1_000_000, 0); got < 8.9999 || got > 9.0001 {
+		t.Fatalf("the registry price (1.5 + 7.5) wins over the compiled 0.75 + 3.75, got %v", got)
+	}
+	if got := EstimateUSD("claude-new-6", 1_000_000, 0, 0); got != fallbackPrice.in {
+		t.Fatalf("an unpriced registry row books at the dearest rate, never $0, got %v", got)
+	}
+	if got := EstimateUSD("gpt-6-luna", 1_000_000, 1_000_000, 0); got < 0.5999 || got > 0.6001 {
+		t.Fatalf("a model the registry lacks books at the compiled price, got %v", got)
+	}
+	if _, logged := fallbackLogged.Load("gpt-6-luna"); !logged {
+		t.Fatal("the compiled fallback is logged once the registry is loaded")
+	}
+}

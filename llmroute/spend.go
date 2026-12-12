@@ -3,6 +3,7 @@ package llmroute
 import (
 	"errors"
 	"fmt"
+	"log/slog"
 	"sync"
 	"time"
 )
@@ -13,8 +14,9 @@ var ErrFamilyBudgetExceeded = errors.New("llm family daily budget reached")
 // price is USD per million tokens (input, output including thinking).
 type price struct{ in, out float64 }
 
-// prices mirrors the compiled fallback of kielo_shared.llm.pricing; localization.llm_models is the source of truth. An
-// unlisted model books at the dearest listed rate, never $0.
+// prices is the compiled FALLBACK of kielo_shared.llm.pricing, used only when localization.llm_models (the one price
+// list) is not loaded or does not price the model; every use after the registry loaded is logged once per model
+// (LLM_PRICE_FALLBACK). An unlisted model books at the dearest listed rate, never $0.
 var prices = map[string]price{
 	"gemini-3.8-flash":      {0.75, 3.75},
 	"gemini-3.5-flash":      {1.50, 9.00},
@@ -36,12 +38,40 @@ var prices = map[string]price{
 
 var fallbackPrice = price{2.50, 10.00}
 
-// EstimateUSD prices one call; thinking tokens bill as output.
-func EstimateUSD(model string, in, out, thinking int64) float64 {
-	p, ok := prices[model]
-	if !ok {
+var fallbackLogged sync.Map
+
+// priceFor is the registry's price when the process has one for model, else the compiled fallback (logged once per
+// model once the registry is loaded: the price list and the code disagree about which models exist).
+func priceFor(model string) price {
+	defaultMu.RLock()
+	c := defaultClient
+	defaultMu.RUnlock()
+	if c != nil {
+		if in, out, ok := c.modelPrice(model); ok {
+			return price{in, out}
+		}
+	}
+	p, listed := prices[model]
+	if !listed {
 		p = fallbackPrice
 	}
+	if c != nil && c.registryLoaded() {
+		if _, seen := fallbackLogged.LoadOrStore(model, true); !seen {
+			source := "dearest"
+			if listed {
+				source = "compiled"
+			}
+			slog.Warn("LLM_PRICE_FALLBACK llm_models has no price for the model; the compiled price books the call",
+				"model", model, "source", source, "usd_per_mtok_in", p.in, "usd_per_mtok_out", p.out)
+		}
+	}
+	return p
+}
+
+// EstimateUSD prices one call from llm_models (the price list), falling back to the compiled table; thinking tokens
+// bill as output.
+func EstimateUSD(model string, in, out, thinking int64) float64 {
+	p := priceFor(model)
 	return (float64(in)*p.in + float64(out+thinking)*p.out) / 1e6
 }
 
