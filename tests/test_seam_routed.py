@@ -583,3 +583,26 @@ def test_declare_drivable_follows_keys(monkeypatch):
     assert not llmroute.can_drive("web_ingest", "anthropic")
     assert llmroute.declare_drivable(llmroute.ALL_FAMILIES) == ["openai"]
     assert llmroute.can_drive("anything", "openai")
+
+
+def test_pydantic_model_is_the_schema_and_judge(monkeypatch):
+    pydantic = pytest.importorskip("pydantic")
+
+    class Verdict(pydantic.BaseModel):
+        ok: bool
+        note: str | None = None
+
+    _route(monkeypatch, "claude-sonnet-5-5", "anthropic")
+    wire = _Wire(
+        [
+            _anthropic_msg('```json\n{"ok": "maybe"}\n```'),
+            _anthropic_msg('{"ok": true}'),
+        ]
+    )
+    client = RoutedClient(anthropic_client=_anthropic_client(wire))
+    result = run(
+        routed_generate("f", "p", default_model="m", schema=Verdict, client=client)
+    )
+    assert isinstance(result.data, Verdict) and result.data.ok and result.repaired
+    schema = wire.bodies[0]["output_config"]["format"]["schema"]
+    assert schema["properties"]["ok"]["type"] == "boolean"

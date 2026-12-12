@@ -188,17 +188,18 @@ def _schema_dict(schema: Any) -> tuple[Optional[dict], Optional[type]]:
 
 
 def _check(text: str, schema: dict, model: Optional[type]) -> tuple[Any, list[str]]:
+    """The parsed answer and what is wrong with it. A pydantic class is the
+    judge of its own schema (what the caller gets back is an instance)."""
     try:
         value = extract_json(text)
     except ValueError as exc:
         return None, [str(exc)]
-    errors = validate(value, schema)
-    if not errors and model is not None:
+    if model is not None:
         try:
             return model.model_validate(value), []  # type: ignore[attr-defined]
         except Exception as exc:  # pydantic.ValidationError
             return None, [str(exc)[:500]]
-    return value, errors
+    return value, validate(value, schema)
 
 
 def _build_request(
