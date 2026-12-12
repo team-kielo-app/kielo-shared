@@ -257,7 +257,9 @@ _SOURCE_WORD_RULE = (
     "not жар). For a verb in a language with aspect pairs (Russian, Ukrainian, "
     "Polish, Czech) give the imperfective infinitive first, and after a comma the "
     "perfective when the learning-language verb is as often met as one completed "
-    "action (Russian говорить, сказать; брать, взять); never the perfective alone."
+    "action (Russian говорить, сказать; брать, взять); never the perfective alone. "
+    "Never output the learning-language word itself as the gloss; if the target "
+    "language has no native word, give a short description."
 )
 
 _SOURCE_SENTENCE_RULE = (
@@ -382,16 +384,23 @@ _BATCH_HEAD = (
     "You are a translation engine for a language-learning platform. "
     "You will receive a JSON array of items to translate from {source_lang} "
     "to {target_lang}. Each item has an 'id', a 'role' (plain | gloss | "
-    "html), and 'text'. Every translated 'text' must be written in "
-    "{target_lang}, whatever language the surrounding course teaches. "
+    "html), and 'text'. "
+    "Write every `text` in {target_lang} and nothing else, whatever language "
+    "the surrounding course teaches: do not translate into Finnish or Swedish "
+    "unless {target_lang} is that language. "
+    "If a text is already in {target_lang}, return it unchanged. "
+    "Keep unchanged any `{{{{name}}}}`, `{{{{{{{{var}}}}}}}}`, `%s`, `<tag>`, `___` blank "
+    "and quoted learning-language word. "
     "Apply the role-specific translation rules:\n"
 )
+# The formatted prompt is a LangChain template downstream, so a literal brace
+# is written doubled there: `{{name}}` here reads `{name}` to the model.
 
 _BATCH_ROLE_RULES = {
     "plain": (
-        "- plain: natural prose; preserve embedded learning-language material "
-        "exactly (learning-language words, inflected forms, quoted "
-        "learning-language examples, grammar markers like case suffixes). "
+        "- plain: natural prose; learning-language words, inflected forms, quoted "
+        "learning-language examples and grammar markers like case suffixes stay "
+        "as written. "
         "Quoted or parenthesised {source_lang} — glosses and translations — is "
         "{source_lang} content: translate it into {target_lang} and keep the "
         "quotes. "
@@ -403,14 +412,11 @@ _BATCH_ROLE_RULES = {
         + " "
         + _SUPPORT_LANGUAGE_RULE.replace("{lang}", "{target_lang}")
         + " "
-        + _TARGET_RULE.replace("{lang}", "{target_lang}")
-        + " "
         "No commentary.\n"
     ),
     "gloss": (
-        "- gloss: short glossary; output ONLY {target_lang}. Do not output "
-        "{source_lang} or any other language. Preserve slashes, semicolons, "
-        "and commas that separate senses.\n"
+        "- gloss: short glossary; keep slashes, semicolons and commas that "
+        "separate senses.\n"
     ),
     "html": (
         "- html: preserve every HTML tag and attribute exactly; translate "

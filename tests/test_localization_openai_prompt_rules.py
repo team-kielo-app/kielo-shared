@@ -172,9 +172,8 @@ def test_every_prompt_states_the_output_language_and_bars_the_course_language(
     assert op._language_name(code) == name
     batch = op.batch_system_prompt(["plain"], "English", name)
     assert f"translate from English to {name}" in batch.replace("items to ", "")
-    assert f"must be written in {name}" in batch
-    assert f"write every translation in {name} and nothing else" in batch
-    assert "do not translate into Finnish or Swedish" in batch
+    assert f"Write every `text` in {name} and nothing else" in batch
+    assert f"do not translate into Finnish or Swedish unless {name} is that" in batch
     for role in ("plain", "html"):
         single = op._role_prompt(role, name)
         assert f"write every translation in {name} and nothing else" in single
@@ -227,3 +226,26 @@ def test_gloss_only_batch_does_not_carry_the_support_language_rule():
     assert "learner's own language" not in op.batch_system_prompt(
         ["gloss"], "English", "Russian"
     )
+
+
+def test_batch_head_states_the_target_rule_once_for_every_role():
+    system = op.batch_system_prompt(["plain", "gloss", "html"], "English", "Turkish")
+    assert system.count("Write every `text` in Turkish and nothing else") == 1
+    assert "If a text is already in Turkish, return it unchanged." in system
+    assert (
+        "Keep unchanged any `{{name}}`, `{{{{var}}}}`, `%s`, `<tag>`, `___` blank "
+        "and quoted learning-language word." in system
+    )
+    # The engine feeds the system prompt to a LangChain template: no bare
+    # brace may survive one more format pass (a bare `{name}` made every call
+    # fail with "missing variables {'name'}").
+    assert "{name}" in system.format() and "{{var}}" in system.format()
+    assert "OUTPUT LANGUAGE" not in system
+    assert "output ONLY" not in system
+    html = op.batch_system_prompt(["html"], "English", "Turkish")
+    assert "Write every `text` in Turkish" in html
+
+
+def test_gloss_prompt_never_echoes_the_source_word():
+    assert "Never output the learning-language word itself" in op._SOURCE_WORD_RULE
+    assert "short description" in op._SOURCE_WORD_RULE

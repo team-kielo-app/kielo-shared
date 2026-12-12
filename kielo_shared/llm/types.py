@@ -17,6 +17,8 @@
     default "none" never reads or writes the cache. This prevents
     personalized / session / evaluation calls from being silently
     cross-contaminated.
+  * `cache_validator`: optional caller check run before a cache write and on a
+    cache hit; False means "do not cache / do not serve".
   * `cache_key`: optional explicit dedup key. When None, the provider
     derives one from `task + prompt_version + sha256(prompts + variables)`.
 """
@@ -24,7 +26,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import Any, Literal
+from typing import Any, Callable, Literal
 
 
 # Phase D ships only "none" + "read_write". Future expansion candidates:
@@ -50,6 +52,9 @@ class LLMRequest:
     cache_policy: CachePolicy = "none"
     cache_key: str | None = None
     metadata: dict[str, Any] = field(default_factory=dict)
+    # The caller's own check of an answer: the cache writes a result only when
+    # it returns True, and drops a served entry it returns False for.
+    cache_validator: Callable[["LLMResult"], bool] | None = None
 
 
 @dataclass(frozen=True)
