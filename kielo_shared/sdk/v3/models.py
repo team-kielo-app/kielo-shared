@@ -19,6 +19,19 @@ from pydantic import (
 )
 
 
+class AICanaryReveal(BaseModel):
+    candidate: str
+    pair_id: str
+
+
+class AICanaryRevealRequest(BaseModel):
+    pair_ids: list[str]
+
+
+class AICanarySide(BaseModel):
+    output: Any
+
+
 class AICandidate(BaseModel):
     model: str
     share: int
@@ -64,8 +77,10 @@ class AIDailyUsage(BaseModel):
 
 
 class AIEvalRun(BaseModel):
+    accepted: int | None
     created_at: AwareDatetime
     error: str | None
+    eval_set_version: str | None
     family: str
     finished_at: AwareDatetime | None
     id: str
@@ -75,12 +90,15 @@ class AIEvalRun(BaseModel):
     latency_p95: int | None
     max_usd: float
     model: str
+    quality: float | None
     report: Any | None = None
     sensitivity: float | None
     specificity: float | None
     spent_usd: float
     status: str
     thinking_budget: int
+    trigger: str | None = None
+    usd_per_accepted: float | None
     usd_per_item: float | None
 
 
@@ -89,6 +107,31 @@ class AIEvalRunRequest(BaseModel):
     max_usd: float
     model: str
     thinking_budget: int | None = None
+
+
+class AIEvalSet(BaseModel):
+    auto_promote: bool
+    canary_days: int
+    canary_min_outputs: int
+    cases: int
+    cost_tolerance: float
+    enabled: bool
+    eval_version: str
+    family: str
+    golden_ref: str
+    label_source: str
+    latency_budget_ms: int
+    max_usd_per_run: float
+    min_quality_gain: float
+    pass_threshold: float
+    realtime: bool
+    runner: str
+    scorer: str
+    updated_at: AwareDatetime
+
+
+class AIEvalSetsResponse(BaseModel):
+    items: list[AIEvalSet]
 
 
 class AILLMModel(BaseModel):
@@ -130,6 +173,19 @@ class AIModelAddRequest(BaseModel):
     supports_json_schema: bool | None = None
     supports_tools: bool | None = None
     thinking_kind: str | None = None
+
+
+class AIModelEval(BaseModel):
+    accepted: int | None
+    current: bool
+    eval_set_version: str | None
+    finished_at: AwareDatetime | None
+    items: int | None
+    latency_p95: int | None
+    model: str
+    quality: float | None
+    run_id: str
+    usd_per_accepted: float | None
 
 
 class AIModelPrice(BaseModel):
@@ -1503,6 +1559,11 @@ class BillingPlan(BaseModel):
     status: str
     store: str
     subscription_id: UUID_aliased
+
+
+class BlindSide(BaseModel):
+    output: str = Field(..., title="Output")
+    input: str | None = Field(None, title="Input")
 
 
 class BlogDraftDailyRequest(BaseModel):
@@ -7794,6 +7855,33 @@ class KlearnStatusBatchResponse(BaseModel):
     statuses: list[KlearnItemStatus]
 
 
+class LLMAdoptionProposal(BaseModel):
+    created_at: AwareDatetime
+    evidence: Any
+    family: str
+    id: UUID_aliased
+    kind: str
+    model: str
+    resolved_at: AwareDatetime | None = None
+    resolved_by: str | None = None
+
+
+class LLMAdoptionProposalListResponse(BaseModel):
+    items: list[LLMAdoptionProposal]
+    total: int
+
+
+class LLMAdoptionProposalRequest(BaseModel):
+    evidence: Any | None = None
+    family: str
+    kind: str
+    model: str
+
+
+class LLMAdoptionProposalResolveRequest(BaseModel):
+    resolved_by: str
+
+
 class LLMCandidateActionRequest(BaseModel):
     actor: str
     actor_kind: str
@@ -7833,9 +7921,11 @@ class LLMCapabilityRequest(BaseModel):
 
 
 class LLMEvalRun(BaseModel):
+    accepted: int | None = None
     created_at: AwareDatetime
     created_by: UUID_aliased | None = None
     error: str | None = None
+    eval_set_version: str | None = None
     family: str
     finished_at: AwareDatetime | None = None
     id: UUID_aliased
@@ -7845,12 +7935,15 @@ class LLMEvalRun(BaseModel):
     latency_p95: int | None = None
     max_usd: float
     model: str
+    quality: float | None = None
     report: Any | None = None
     sensitivity: float | None = None
     specificity: float | None = None
     spent_usd: float
     status: str
     thinking_budget: int
+    trigger: str
+    usd_per_accepted: float | None = None
     usd_per_item: float | None = None
 
 
@@ -7860,26 +7953,60 @@ class LLMEvalRunListResponse(BaseModel):
 
 
 class LLMEvalRunPatch(BaseModel):
+    accepted: int | None = None
     error: str | None = None
+    eval_set_version: str | None = None
     items: int | None = None
     judge_or_prompt_version: str | None = None
     latency_p50: int | None = None
     latency_p95: int | None = None
+    quality: float | None = None
     report: Any | None = None
     sensitivity: float | None = None
     specificity: float | None = None
     spent_usd: float | None = None
     status: str | None = None
+    usd_per_accepted: float | None = None
     usd_per_item: float | None = None
 
 
 class LLMEvalRunRequest(BaseModel):
     created_by: UUID_aliased | None = None
+    eval_set_version: str | None = None
     family: str
     judge_or_prompt_version: str | None = None
     max_usd: float
     model: str
     thinking_budget: int | None = None
+    trigger: str | None = None
+
+
+class LLMEvalSet(AIEvalSet):
+    pass
+
+
+class LLMEvalSetListResponse(BaseModel):
+    items: list[LLMEvalSet]
+    total: int
+
+
+class LLMEvalSetRequest(BaseModel):
+    auto_promote: bool
+    canary_days: int
+    canary_min_outputs: int
+    cases: int
+    cost_tolerance: float
+    enabled: bool
+    eval_version: str
+    golden_ref: str
+    label_source: str
+    latency_budget_ms: int
+    max_usd_per_run: float
+    min_quality_gain: float
+    pass_threshold: float
+    realtime: bool
+    runner: str
+    scorer: str
 
 
 class LLMModel(AILLMModel):
@@ -9341,6 +9468,11 @@ class MockTask(BaseModel):
     kind: str = Field(..., title="Kind")
     ref: str = Field(..., title="Ref")
     title: str | None = Field(None, title="Title")
+
+
+class ModelAdoptionResponse(BaseModel):
+    mode: str = Field(..., title="Mode")
+    decisions: list[dict[str, Any]] = Field(..., title="Decisions")
 
 
 class ModelAnswer(FlashcardExample):
@@ -11938,6 +12070,21 @@ class RevalidationStartResponse(BaseModel):
     validate_morphology: bool = Field(..., title="Validate Morphology")
 
 
+class RevealItem(BaseModel):
+    pair_id: str = Field(..., title="Pair Id")
+    candidate: str = Field(..., title="Candidate")
+    candidate_model: str = Field(..., title="Candidate Model")
+    route_model: str = Field(..., title="Route Model")
+
+
+class RevealRequest(BaseModel):
+    pair_ids: list[str] = Field(..., max_length=100, min_length=1, title="Pair Ids")
+
+
+class RevealResponse(BaseModel):
+    items: list[RevealItem] = Field(..., title="Items")
+
+
 class RevenueCatUserResponse(BaseModel):
     linked_at: str
     revenue_cat_user_id: str
@@ -13451,6 +13598,10 @@ class SimplifiedArticleTeaserKielolearnEngine(BaseModel):
     title: str = Field(..., title="Title")
 
 
+class SingletonAICanaryRevealList(BaseModel):
+    data: list[AICanaryReveal]
+
+
 class SingletonAIEvalRunList(BaseModel):
     data: list[AIEvalRun]
 
@@ -14427,8 +14578,16 @@ class SingletonKlearnStatusBatchResponse(BaseModel):
     data: KlearnStatusBatchResponse
 
 
+class SingletonLLMAdoptionProposal(BaseModel):
+    data: LLMAdoptionProposal
+
+
 class SingletonLLMEvalRun(BaseModel):
     data: LLMEvalRun
+
+
+class SingletonLLMEvalSet(BaseModel):
+    data: LLMEvalSet
 
 
 class SingletonLLMModel(BaseModel):
@@ -14637,6 +14796,10 @@ class SingletonMessageResponse(BaseModel):
 
 class SingletonMeteringSettings(BaseModel):
     data: MeteringSettings
+
+
+class SingletonModelAdoptionResponse(BaseModel):
+    data: ModelAdoptionResponse
 
 
 class SingletonMorphologyBaseFormResponse(BaseModel):
@@ -19192,6 +19355,13 @@ class UnpauseResponse(UnpauseSessionResponse):
     pass
 
 
+class AICanaryPair(BaseModel):
+    a: AICanarySide
+    b: AICanarySide
+    input: Any
+    pair_id: str
+
+
 class AICapabilitiesRequest(BaseModel):
     providers: list[AICapabilityProvider]
     reason: str
@@ -19221,6 +19391,8 @@ class AIModelFamily(BaseModel):
     daily: list[AIDailyUsage] | None = None
     daily_budget_usd: float | None
     error_rate: float
+    eval_by_model: list[AIModelEval]
+    eval_set: AIEvalSet | None
     family: str
     has_eval_set: bool
     kill_switch_key: str | None
@@ -19557,6 +19729,17 @@ class Beat(BaseModel):
     locked: bool
     minutes: int
     target: BeatTarget
+
+
+class BlindPair(BaseModel):
+    pair_id: str = Field(..., title="Pair Id")
+    input: str | None = Field(None, title="Input")
+    a: BlindSide
+    b: BlindSide
+
+
+class BlindResponse(BaseModel):
+    items: list[BlindPair] = Field(..., title="Items")
 
 
 class BrowseScenariosResponse(BaseModel):
@@ -22561,6 +22744,10 @@ class SessionSentenceConstructionExerciseV3(BaseModel):
     state: SessionExerciseStateV3
     translation_prompt: str | None = None
     validation_signature: str | None = None
+
+
+class SingletonAICanaryPairList(BaseModel):
+    data: list[AICanaryPair]
 
 
 class SingletonAIModelFamily(BaseModel):

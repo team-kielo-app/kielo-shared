@@ -2634,6 +2634,30 @@ const (
 	GetSurfaceNextStepsKlearnApiV3NextStepsGetParamsSourceKindLesson       GetSurfaceNextStepsKlearnApiV3NextStepsGetParamsSourceKind = "lesson"
 )
 
+// AICanaryPair defines model for AICanaryPair.
+type AICanaryPair struct {
+	A      AICanarySide `json:"a"`
+	B      AICanarySide `json:"b"`
+	Input  interface{}  `json:"input"`
+	PairId string       `json:"pair_id"`
+}
+
+// AICanaryReveal defines model for AICanaryReveal.
+type AICanaryReveal struct {
+	Candidate string `json:"candidate"`
+	PairId    string `json:"pair_id"`
+}
+
+// AICanaryRevealRequest defines model for AICanaryRevealRequest.
+type AICanaryRevealRequest struct {
+	PairIds []string `json:"pair_ids"`
+}
+
+// AICanarySide defines model for AICanarySide.
+type AICanarySide struct {
+	Output interface{} `json:"output"`
+}
+
 // AICandidate defines model for AICandidate.
 type AICandidate struct {
 	Model          string `json:"model"`
@@ -2707,8 +2731,10 @@ type AIDailyUsage struct {
 
 // AIEvalRun defines model for AIEvalRun.
 type AIEvalRun struct {
+	Accepted             *int         `json:"accepted"`
 	CreatedAt            time.Time    `json:"created_at"`
 	Error                *string      `json:"error"`
+	EvalSetVersion       *string      `json:"eval_set_version"`
 	Family               string       `json:"family"`
 	FinishedAt           *time.Time   `json:"finished_at"`
 	Id                   string       `json:"id"`
@@ -2718,12 +2744,15 @@ type AIEvalRun struct {
 	LatencyP95           *int         `json:"latency_p95"`
 	MaxUsd               float32      `json:"max_usd"`
 	Model                string       `json:"model"`
+	Quality              *float32     `json:"quality"`
 	Report               *interface{} `json:"report,omitempty"`
 	Sensitivity          *float32     `json:"sensitivity"`
 	Specificity          *float32     `json:"specificity"`
 	SpentUsd             float32      `json:"spent_usd"`
 	Status               string       `json:"status"`
 	ThinkingBudget       int          `json:"thinking_budget"`
+	Trigger              *string      `json:"trigger,omitempty"`
+	UsdPerAccepted       *float32     `json:"usd_per_accepted"`
 	UsdPerItem           *float32     `json:"usd_per_item"`
 }
 
@@ -2733,6 +2762,33 @@ type AIEvalRunRequest struct {
 	MaxUsd               float32 `json:"max_usd"`
 	Model                string  `json:"model"`
 	ThinkingBudget       *int    `json:"thinking_budget,omitempty"`
+}
+
+// AIEvalSet defines model for AIEvalSet.
+type AIEvalSet struct {
+	AutoPromote      bool      `json:"auto_promote"`
+	CanaryDays       int       `json:"canary_days"`
+	CanaryMinOutputs int       `json:"canary_min_outputs"`
+	Cases            int       `json:"cases"`
+	CostTolerance    float32   `json:"cost_tolerance"`
+	Enabled          bool      `json:"enabled"`
+	EvalVersion      string    `json:"eval_version"`
+	Family           string    `json:"family"`
+	GoldenRef        string    `json:"golden_ref"`
+	LabelSource      string    `json:"label_source"`
+	LatencyBudgetMs  int       `json:"latency_budget_ms"`
+	MaxUsdPerRun     float32   `json:"max_usd_per_run"`
+	MinQualityGain   float32   `json:"min_quality_gain"`
+	PassThreshold    float32   `json:"pass_threshold"`
+	Realtime         bool      `json:"realtime"`
+	Runner           string    `json:"runner"`
+	Scorer           string    `json:"scorer"`
+	UpdatedAt        time.Time `json:"updated_at"`
+}
+
+// AIEvalSetsResponse defines model for AIEvalSetsResponse.
+type AIEvalSetsResponse struct {
+	Items []AIEvalSet `json:"items"`
 }
 
 // AILLMModel defines model for AILLMModel.
@@ -2778,6 +2834,20 @@ type AIModelAddRequest struct {
 	ThinkingKind       *string   `json:"thinking_kind"`
 }
 
+// AIModelEval defines model for AIModelEval.
+type AIModelEval struct {
+	Accepted       *int       `json:"accepted"`
+	Current        bool       `json:"current"`
+	EvalSetVersion *string    `json:"eval_set_version"`
+	FinishedAt     *time.Time `json:"finished_at"`
+	Items          *int       `json:"items"`
+	LatencyP95     *int       `json:"latency_p95"`
+	Model          string     `json:"model"`
+	Quality        *float32   `json:"quality"`
+	RunId          string     `json:"run_id"`
+	UsdPerAccepted *float32   `json:"usd_per_accepted"`
+}
+
 // AIModelFamily defines model for AIModelFamily.
 type AIModelFamily struct {
 	ByModel                 []AIModelStat   `json:"by_model"`
@@ -2790,6 +2860,8 @@ type AIModelFamily struct {
 	Daily                   *[]AIDailyUsage `json:"daily,omitempty"`
 	DailyBudgetUsd          *float32        `json:"daily_budget_usd"`
 	ErrorRate               float32         `json:"error_rate"`
+	EvalByModel             []AIModelEval   `json:"eval_by_model"`
+	EvalSet                 *AIEvalSet      `json:"eval_set"`
 	Family                  string          `json:"family"`
 	HasEvalSet              bool            `json:"has_eval_set"`
 	KillSwitchKey           *string         `json:"kill_switch_key"`
@@ -4951,6 +5023,25 @@ type BillingPlan struct {
 	Status         string     `json:"status"`
 	Store          string     `json:"store"`
 	SubscriptionId uuid.UUID  `json:"subscription_id"`
+}
+
+// BlindPair defines model for BlindPair.
+type BlindPair struct {
+	A      BlindSide `json:"a"`
+	B      BlindSide `json:"b"`
+	Input  *string   `json:"input"`
+	PairId string    `json:"pair_id"`
+}
+
+// BlindResponse defines model for BlindResponse.
+type BlindResponse struct {
+	Items []BlindPair `json:"items"`
+}
+
+// BlindSide defines model for BlindSide.
+type BlindSide struct {
+	Input  *string `json:"input"`
+	Output string  `json:"output"`
 }
 
 // BlogDraftDailyRequest defines model for BlogDraftDailyRequest.
@@ -14602,6 +14693,37 @@ type KlearnStatusBatchResponse struct {
 	Statuses []KlearnItemStatus `json:"statuses"`
 }
 
+// LLMAdoptionProposal defines model for LLMAdoptionProposal.
+type LLMAdoptionProposal struct {
+	CreatedAt  time.Time   `json:"created_at"`
+	Evidence   interface{} `json:"evidence"`
+	Family     string      `json:"family"`
+	Id         uuid.UUID   `json:"id"`
+	Kind       string      `json:"kind"`
+	Model      string      `json:"model"`
+	ResolvedAt *time.Time  `json:"resolved_at,omitempty"`
+	ResolvedBy *string     `json:"resolved_by,omitempty"`
+}
+
+// LLMAdoptionProposalListResponse defines model for LLMAdoptionProposalListResponse.
+type LLMAdoptionProposalListResponse struct {
+	Items []LLMAdoptionProposal `json:"items"`
+	Total int                   `json:"total"`
+}
+
+// LLMAdoptionProposalRequest defines model for LLMAdoptionProposalRequest.
+type LLMAdoptionProposalRequest struct {
+	Evidence *interface{} `json:"evidence,omitempty"`
+	Family   string       `json:"family"`
+	Kind     string       `json:"kind"`
+	Model    string       `json:"model"`
+}
+
+// LLMAdoptionProposalResolveRequest defines model for LLMAdoptionProposalResolveRequest.
+type LLMAdoptionProposalResolveRequest struct {
+	ResolvedBy string `json:"resolved_by"`
+}
+
 // LLMCandidateActionRequest defines model for LLMCandidateActionRequest.
 type LLMCandidateActionRequest struct {
 	Actor     string  `json:"actor"`
@@ -14649,9 +14771,11 @@ type LLMCapabilityRequest struct {
 
 // LLMEvalRun defines model for LLMEvalRun.
 type LLMEvalRun struct {
+	Accepted             *int         `json:"accepted,omitempty"`
 	CreatedAt            time.Time    `json:"created_at"`
 	CreatedBy            *uuid.UUID   `json:"created_by,omitempty"`
 	Error                *string      `json:"error,omitempty"`
+	EvalSetVersion       *string      `json:"eval_set_version,omitempty"`
 	Family               string       `json:"family"`
 	FinishedAt           *time.Time   `json:"finished_at,omitempty"`
 	Id                   uuid.UUID    `json:"id"`
@@ -14661,12 +14785,15 @@ type LLMEvalRun struct {
 	LatencyP95           *int         `json:"latency_p95,omitempty"`
 	MaxUsd               float32      `json:"max_usd"`
 	Model                string       `json:"model"`
+	Quality              *float32     `json:"quality,omitempty"`
 	Report               *interface{} `json:"report,omitempty"`
 	Sensitivity          *float32     `json:"sensitivity,omitempty"`
 	Specificity          *float32     `json:"specificity,omitempty"`
 	SpentUsd             float32      `json:"spent_usd"`
 	Status               string       `json:"status"`
 	ThinkingBudget       int          `json:"thinking_budget"`
+	Trigger              string       `json:"trigger"`
+	UsdPerAccepted       *float32     `json:"usd_per_accepted,omitempty"`
 	UsdPerItem           *float32     `json:"usd_per_item,omitempty"`
 }
 
@@ -14678,27 +14805,81 @@ type LLMEvalRunListResponse struct {
 
 // LLMEvalRunPatch defines model for LLMEvalRunPatch.
 type LLMEvalRunPatch struct {
+	Accepted             *int         `json:"accepted,omitempty"`
 	Error                *string      `json:"error,omitempty"`
+	EvalSetVersion       *string      `json:"eval_set_version,omitempty"`
 	Items                *int         `json:"items,omitempty"`
 	JudgeOrPromptVersion *string      `json:"judge_or_prompt_version,omitempty"`
 	LatencyP50           *int         `json:"latency_p50,omitempty"`
 	LatencyP95           *int         `json:"latency_p95,omitempty"`
+	Quality              *float32     `json:"quality,omitempty"`
 	Report               *interface{} `json:"report,omitempty"`
 	Sensitivity          *float32     `json:"sensitivity,omitempty"`
 	Specificity          *float32     `json:"specificity,omitempty"`
 	SpentUsd             *float32     `json:"spent_usd,omitempty"`
 	Status               *string      `json:"status,omitempty"`
+	UsdPerAccepted       *float32     `json:"usd_per_accepted,omitempty"`
 	UsdPerItem           *float32     `json:"usd_per_item,omitempty"`
 }
 
 // LLMEvalRunRequest defines model for LLMEvalRunRequest.
 type LLMEvalRunRequest struct {
 	CreatedBy            *uuid.UUID `json:"created_by,omitempty"`
+	EvalSetVersion       *string    `json:"eval_set_version,omitempty"`
 	Family               string     `json:"family"`
 	JudgeOrPromptVersion *string    `json:"judge_or_prompt_version,omitempty"`
 	MaxUsd               float32    `json:"max_usd"`
 	Model                string     `json:"model"`
 	ThinkingBudget       *int       `json:"thinking_budget,omitempty"`
+	Trigger              *string    `json:"trigger,omitempty"`
+}
+
+// LLMEvalSet defines model for LLMEvalSet.
+type LLMEvalSet struct {
+	AutoPromote      bool      `json:"auto_promote"`
+	CanaryDays       int       `json:"canary_days"`
+	CanaryMinOutputs int       `json:"canary_min_outputs"`
+	Cases            int       `json:"cases"`
+	CostTolerance    float32   `json:"cost_tolerance"`
+	Enabled          bool      `json:"enabled"`
+	EvalVersion      string    `json:"eval_version"`
+	Family           string    `json:"family"`
+	GoldenRef        string    `json:"golden_ref"`
+	LabelSource      string    `json:"label_source"`
+	LatencyBudgetMs  int       `json:"latency_budget_ms"`
+	MaxUsdPerRun     float32   `json:"max_usd_per_run"`
+	MinQualityGain   float32   `json:"min_quality_gain"`
+	PassThreshold    float32   `json:"pass_threshold"`
+	Realtime         bool      `json:"realtime"`
+	Runner           string    `json:"runner"`
+	Scorer           string    `json:"scorer"`
+	UpdatedAt        time.Time `json:"updated_at"`
+}
+
+// LLMEvalSetListResponse defines model for LLMEvalSetListResponse.
+type LLMEvalSetListResponse struct {
+	Items []LLMEvalSet `json:"items"`
+	Total int          `json:"total"`
+}
+
+// LLMEvalSetRequest defines model for LLMEvalSetRequest.
+type LLMEvalSetRequest struct {
+	AutoPromote      bool    `json:"auto_promote"`
+	CanaryDays       int     `json:"canary_days"`
+	CanaryMinOutputs int     `json:"canary_min_outputs"`
+	Cases            int     `json:"cases"`
+	CostTolerance    float32 `json:"cost_tolerance"`
+	Enabled          bool    `json:"enabled"`
+	EvalVersion      string  `json:"eval_version"`
+	GoldenRef        string  `json:"golden_ref"`
+	LabelSource      string  `json:"label_source"`
+	LatencyBudgetMs  int     `json:"latency_budget_ms"`
+	MaxUsdPerRun     float32 `json:"max_usd_per_run"`
+	MinQualityGain   float32 `json:"min_quality_gain"`
+	PassThreshold    float32 `json:"pass_threshold"`
+	Realtime         bool    `json:"realtime"`
+	Runner           string  `json:"runner"`
+	Scorer           string  `json:"scorer"`
 }
 
 // LLMModel defines model for LLMModel.
@@ -16887,6 +17068,12 @@ type MockTestOut struct {
 
 // MockTestOutStatus defines model for MockTestOut.Status.
 type MockTestOutStatus string
+
+// ModelAdoptionResponse defines model for ModelAdoptionResponse.
+type ModelAdoptionResponse struct {
+	Decisions []map[string]interface{} `json:"decisions"`
+	Mode      string                   `json:"mode"`
+}
 
 // ModelAnswer defines model for ModelAnswer.
 type ModelAnswer struct {
@@ -20626,6 +20813,24 @@ type RevalidationStartResponse struct {
 	ValidateMorphology bool                `json:"validate_morphology"`
 }
 
+// RevealItem defines model for RevealItem.
+type RevealItem struct {
+	Candidate      string `json:"candidate"`
+	CandidateModel string `json:"candidate_model"`
+	PairId         string `json:"pair_id"`
+	RouteModel     string `json:"route_model"`
+}
+
+// RevealRequest defines model for RevealRequest.
+type RevealRequest struct {
+	PairIds []string `json:"pair_ids"`
+}
+
+// RevealResponse defines model for RevealResponse.
+type RevealResponse struct {
+	Items []RevealItem `json:"items"`
+}
+
 // RevenueCatUserResponse defines model for RevenueCatUserResponse.
 type RevenueCatUserResponse struct {
 	LinkedAt         string `json:"linked_at"`
@@ -22950,6 +23155,16 @@ type SimplifiedArticleTeaserKielolearnEngine struct {
 	Title                       string     `json:"title"`
 }
 
+// SingletonAICanaryPairList defines model for SingletonAICanaryPairList.
+type SingletonAICanaryPairList struct {
+	Data []AICanaryPair `json:"data"`
+}
+
+// SingletonAICanaryRevealList defines model for SingletonAICanaryRevealList.
+type SingletonAICanaryRevealList struct {
+	Data []AICanaryReveal `json:"data"`
+}
+
 // SingletonAIEvalRunList defines model for SingletonAIEvalRunList.
 type SingletonAIEvalRunList struct {
 	Data []AIEvalRun `json:"data"`
@@ -24880,9 +25095,19 @@ type SingletonKlearnStatusBatchResponse struct {
 	Data KlearnStatusBatchResponse `json:"data"`
 }
 
+// SingletonLLMAdoptionProposal defines model for SingletonLLMAdoptionProposal.
+type SingletonLLMAdoptionProposal struct {
+	Data LLMAdoptionProposal `json:"data"`
+}
+
 // SingletonLLMEvalRun defines model for SingletonLLMEvalRun.
 type SingletonLLMEvalRun struct {
 	Data LLMEvalRun `json:"data"`
+}
+
+// SingletonLLMEvalSet defines model for SingletonLLMEvalSet.
+type SingletonLLMEvalSet struct {
+	Data LLMEvalSet `json:"data"`
 }
 
 // SingletonLLMModel defines model for SingletonLLMModel.
@@ -25248,6 +25473,11 @@ type SingletonMockResult struct {
 // SingletonMockTestOut defines model for SingletonMockTestOut.
 type SingletonMockTestOut struct {
 	Data MockTestOut `json:"data"`
+}
+
+// SingletonModelAdoptionResponse defines model for SingletonModelAdoptionResponse.
+type SingletonModelAdoptionResponse struct {
+	Data ModelAdoptionResponse `json:"data"`
 }
 
 // SingletonMorphologyBaseFormResponse defines model for SingletonMorphologyBaseFormResponse.
@@ -33544,6 +33774,12 @@ type GetApiV3AdminAiModelsModelsParams struct {
 	Include *string `form:"include,omitempty" json:"include,omitempty"`
 }
 
+// GetApiV3AdminAiModelsFamilyCanarySampleParams defines parameters for GetApiV3AdminAiModelsFamilyCanarySample.
+type GetApiV3AdminAiModelsFamilyCanarySampleParams struct {
+	// N Pairs to return, 1-50, default 10
+	N *int `form:"n,omitempty" json:"n,omitempty"`
+}
+
 // DeleteApiV3AdminAiModelsFamilyCandidateParams defines parameters for DeleteApiV3AdminAiModelsFamilyCandidate.
 type DeleteApiV3AdminAiModelsFamilyCandidateParams struct {
 	// Reason Why, when not in the body
@@ -36544,10 +36780,25 @@ type GetInternalApiV3FeedbackFeedbackIdMessagesParams struct {
 	MarkRead *string `form:"mark_read,omitempty" json:"mark_read,omitempty"`
 }
 
+// BlindInternalApiV3KlearnLlmCanaryBlindGetParams defines parameters for BlindInternalApiV3KlearnLlmCanaryBlindGet.
+type BlindInternalApiV3KlearnLlmCanaryBlindGetParams struct {
+	Family string `form:"family" json:"family"`
+	N      *int   `form:"n,omitempty" json:"n,omitempty"`
+}
+
 // GetInternalApiV3LocalizationGlossaryParams defines parameters for GetInternalApiV3LocalizationGlossary.
 type GetInternalApiV3LocalizationGlossaryParams struct {
 	// LanguageCode Only this language
 	LanguageCode *string `form:"language_code,omitempty" json:"language_code,omitempty"`
+}
+
+// GetInternalApiV3LocalizationLlmAdoptionProposalsParams defines parameters for GetInternalApiV3LocalizationLlmAdoptionProposals.
+type GetInternalApiV3LocalizationLlmAdoptionProposalsParams struct {
+	// Family Task family key
+	Family *string `form:"family,omitempty" json:"family,omitempty"`
+
+	// Open Only unresolved proposals when true
+	Open *bool `form:"open,omitempty" json:"open,omitempty"`
 }
 
 // GetInternalApiV3LocalizationLlmEvalRunsParams defines parameters for GetInternalApiV3LocalizationLlmEvalRuns.
@@ -36566,6 +36817,9 @@ type GetInternalApiV3LocalizationLlmEvalRunsParams struct {
 type PostInternalApiV3LocalizationLlmEvalRunsClaimParams struct {
 	// Family Task family key
 	Family *string `form:"family,omitempty" json:"family,omitempty"`
+
+	// Id Eval run UUID: claim exactly this run
+	Id *string `form:"id,omitempty" json:"id,omitempty"`
 }
 
 // GetInternalApiV3LocalizationLlmRoutesFamilyHistoryParams defines parameters for GetInternalApiV3LocalizationLlmRoutesFamilyHistory.
@@ -37993,6 +38247,9 @@ type PatchApiV3AdminAiModelsModelsModelJSONRequestBody = AIModelUpdateRequest
 // PutApiV3AdminAiModelsFamilyJSONRequestBody defines body for PutApiV3AdminAiModelsFamily for application/json ContentType.
 type PutApiV3AdminAiModelsFamilyJSONRequestBody = AIModelRouteRequest
 
+// PostApiV3AdminAiModelsFamilyCanarySampleRevealJSONRequestBody defines body for PostApiV3AdminAiModelsFamilyCanarySampleReveal for application/json ContentType.
+type PostApiV3AdminAiModelsFamilyCanarySampleRevealJSONRequestBody = AICanaryRevealRequest
+
 // DeleteApiV3AdminAiModelsFamilyCandidateJSONRequestBody defines body for DeleteApiV3AdminAiModelsFamilyCandidate for application/json ContentType.
 type DeleteApiV3AdminAiModelsFamilyCandidateJSONRequestBody = AIReasonRequest
 
@@ -39004,6 +39261,9 @@ type PostInternalApiV3FeedbackFeedbackIdMessagesJSONRequestBody = FeedbackMessag
 // PatchInternalApiV3FeedbackFeedbackIdStatusJSONRequestBody defines body for PatchInternalApiV3FeedbackFeedbackIdStatus for application/json ContentType.
 type PatchInternalApiV3FeedbackFeedbackIdStatusJSONRequestBody = AppFeedbackUpdateStatusRequest
 
+// RevealInternalApiV3KlearnLlmCanaryRevealPostJSONRequestBody defines body for RevealInternalApiV3KlearnLlmCanaryRevealPost for application/json ContentType.
+type RevealInternalApiV3KlearnLlmCanaryRevealPostJSONRequestBody = RevealRequest
+
 // PostInternalApiV3LocalizationAuditJSONRequestBody defines body for PostInternalApiV3LocalizationAudit for application/json ContentType.
 type PostInternalApiV3LocalizationAuditJSONRequestBody = CreateAuditLogRequest
 
@@ -39046,6 +39306,12 @@ type PostInternalApiV3LocalizationLanguagesJSONRequestBody = CreateLanguageReque
 // PatchInternalApiV3LocalizationLanguagesCodeJSONRequestBody defines body for PatchInternalApiV3LocalizationLanguagesCode for application/json ContentType.
 type PatchInternalApiV3LocalizationLanguagesCodeJSONRequestBody = UpdateLanguageRequest
 
+// PostInternalApiV3LocalizationLlmAdoptionProposalsJSONRequestBody defines body for PostInternalApiV3LocalizationLlmAdoptionProposals for application/json ContentType.
+type PostInternalApiV3LocalizationLlmAdoptionProposalsJSONRequestBody = LLMAdoptionProposalRequest
+
+// PostInternalApiV3LocalizationLlmAdoptionProposalsIdResolveJSONRequestBody defines body for PostInternalApiV3LocalizationLlmAdoptionProposalsIdResolve for application/json ContentType.
+type PostInternalApiV3LocalizationLlmAdoptionProposalsIdResolveJSONRequestBody = LLMAdoptionProposalResolveRequest
+
 // PostInternalApiV3LocalizationLlmCapabilitiesJSONRequestBody defines body for PostInternalApiV3LocalizationLlmCapabilities for application/json ContentType.
 type PostInternalApiV3LocalizationLlmCapabilitiesJSONRequestBody = LLMCapabilityRequest
 
@@ -39054,6 +39320,9 @@ type PostInternalApiV3LocalizationLlmEvalRunsJSONRequestBody = LLMEvalRunRequest
 
 // PatchInternalApiV3LocalizationLlmEvalRunsRunIdJSONRequestBody defines body for PatchInternalApiV3LocalizationLlmEvalRunsRunId for application/json ContentType.
 type PatchInternalApiV3LocalizationLlmEvalRunsRunIdJSONRequestBody = LLMEvalRunPatch
+
+// PutInternalApiV3LocalizationLlmEvalSetsFamilyJSONRequestBody defines body for PutInternalApiV3LocalizationLlmEvalSetsFamily for application/json ContentType.
+type PutInternalApiV3LocalizationLlmEvalSetsFamilyJSONRequestBody = LLMEvalSetRequest
 
 // PostInternalApiV3LocalizationLlmModelsJSONRequestBody defines body for PostInternalApiV3LocalizationLlmModels for application/json ContentType.
 type PostInternalApiV3LocalizationLlmModelsJSONRequestBody = LLMModelRequest
