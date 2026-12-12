@@ -314,6 +314,19 @@ _TERM_RULE = (
     "meets it in the course (Vietnamese cách adessiivi, not cách adessive)."
 )
 
+# The lessons are written in English, so "In English, line by line:" above a
+# list that is already {lang} reached a Russian learner as "По-английски", and
+# "as natural as English 'yeah'" explained Finnish through a language the
+# learner does not study in (reports 2026-12-11).
+_SUPPORT_LANGUAGE_RULE = (
+    "The source is written for a learner who reads English. Wherever it names "
+    "or compares with the learner's own language ('In English, line by line', "
+    "'the English word', 'as natural as English \"yeah\"'), make it {lang}: "
+    "say 'in {lang}', and compare with the {lang} counterpart only when the "
+    "point is true of {lang}; otherwise state the point without the comparison. "
+    "Never leave English as the learner's language."
+)
+
 _PLAIN_PROMPT = (
     "Translate English educational content into natural {lang} for "
     "language learners. "
@@ -329,6 +342,8 @@ _PLAIN_PROMPT = (
     + " "
     + _TERM_RULE
     + " "
+    + _SUPPORT_LANGUAGE_RULE
+    + " "
     + _TARGET_RULE
     + " Do not add commentary."
 )
@@ -338,7 +353,14 @@ _HTML_PROMPT = (
     "natural {lang} for language learners. Preserve all HTML tags and "
     "attributes exactly. Preserve any embedded non-English tokens "
     "(learning-language words, inflected forms, and grammar markers) "
-    "exactly as written. " + _ADDRESS_RULE + " " + _TERM_RULE + " " + _TARGET_RULE
+    "exactly as written. "
+    + _ADDRESS_RULE
+    + " "
+    + _TERM_RULE
+    + " "
+    + _SUPPORT_LANGUAGE_RULE
+    + " "
+    + _TARGET_RULE
 )
 
 _GLOSS_PROMPT = (
@@ -379,6 +401,8 @@ _BATCH_ROLE_RULES = {
         + " "
         + _TERM_RULE.replace("{lang}", "{target_lang}")
         + " "
+        + _SUPPORT_LANGUAGE_RULE.replace("{lang}", "{target_lang}")
+        + " "
         + _TARGET_RULE.replace("{lang}", "{target_lang}")
         + " "
         "No commentary.\n"
@@ -390,7 +414,9 @@ _BATCH_ROLE_RULES = {
     ),
     "html": (
         "- html: preserve every HTML tag and attribute exactly; translate "
-        "only the visible text. Output must remain valid HTML.\n"
+        "only the visible text. Output must remain valid HTML. "
+        + _SUPPORT_LANGUAGE_RULE.replace("{lang}", "{target_lang}")
+        + "\n"
     ),
 }
 
