@@ -1110,8 +1110,24 @@ def prompt_sha(model: str, *parts: Any) -> str:
     digest.update(str(model).encode("utf-8", "replace"))
     for part in parts:
         digest.update(b"\x1f")
-        digest.update(str(part if part is not None else "").encode("utf-8", "replace"))
+        _feed(digest, part)
     return digest.hexdigest()[:12]
+
+
+def _feed(digest: Any, part: Any) -> None:
+    if isinstance(part, (bytes, bytearray)):
+        digest.update(bytes(part))
+    elif isinstance(part, dict):
+        for key in sorted(part, key=str):
+            digest.update(b"\x1e")
+            digest.update(str(key).encode("utf-8", "replace"))
+            _feed(digest, part[key])
+    elif isinstance(part, (list, tuple)):
+        for item in part:
+            digest.update(b"\x1d")
+            _feed(digest, item)
+    else:
+        digest.update(str(part if part is not None else "").encode("utf-8", "replace"))
 
 
 def note_input(model: str, *parts: Any) -> None:
