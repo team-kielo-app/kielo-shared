@@ -840,3 +840,52 @@ func TestAFailingCapabilityPostIsSwallowed(t *testing.T) {
 		t.Fatal("nil client is a no-op")
 	}
 }
+
+func TestConfigureDeclaresDriversWhoseKeyIsSet(t *testing.T) {
+	saved := drivable
+	savedDrivers := drivers
+	t.Cleanup(func() { drivable, drivers = saved, savedDrivers })
+	drivable = map[string]familySet{}
+	drivers = nil
+	RegisterDriver(ProviderAnthropic, "UNIT_ANTHROPIC_KEY")
+	RegisterDriver(ProviderOpenAI, "UNIT_OPENAI_KEY")
+	t.Setenv("UNIT_ANTHROPIC_KEY", "sk-test")
+	t.Setenv("UNIT_OPENAI_KEY", "")
+
+	Configure("kielo-cms", "", "")
+	if !CanDrive(FamilyKTVAI, ProviderAnthropic) {
+		t.Fatal("anthropic has a driver and a key: ktv_ai must be drivable")
+	}
+	if CanDrive(FamilyKTVAI, ProviderOpenAI) {
+		t.Fatal("openai has no key: it must stay undeclared")
+	}
+	if CanDrive(FamilyJukaHints, ProviderAnthropic) {
+		t.Fatal("only the service's seam families are declared")
+	}
+	report := capabilities("kielo-cms")
+	found := false
+	for _, p := range report.Providers {
+		if p.Provider == ProviderAnthropic {
+			found = len(p.Families) == 1 && p.Families[0] == FamilyKTVAI
+		}
+		if p.Provider == ProviderOpenAI {
+			t.Fatal("openai must not be reported")
+		}
+	}
+	if !found {
+		t.Fatalf("anthropic missing from the report: %+v", report)
+	}
+
+	Configure("kielo-convo", "", "")
+	if !CanDrive(FamilyScenarioAuthoring, ProviderAnthropic) || !CanDrive(FamilyJukaHints, ProviderAnthropic) {
+		t.Fatal("convo serves scenario_authoring and juka_hints through the seam")
+	}
+	if CanDrive(FamilyJukaLive, ProviderAnthropic) {
+		t.Fatal("juka_live is realtime and must not be declared")
+	}
+
+	Configure("some-other-service", "", "")
+	if CanDrive("anything_else", ProviderAnthropic) {
+		t.Fatal("a service with no seam families declares nothing")
+	}
+}

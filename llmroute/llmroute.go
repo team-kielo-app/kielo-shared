@@ -207,6 +207,60 @@ func allowProviders(providers, families []string) {
 	}
 }
 
+// SeamFamilies are the families each Go service's call sites send through the
+// provider-neutral seam (seam/llm Router), so any driver can serve them. A
+// service that moves a family onto the seam adds it here; Configure then
+// declares every provider that has a driver and a key, with no per-service code.
+var SeamFamilies = map[string][]string{
+	"kielo-convo": {FamilyScenarioAuthoring, FamilyJukaHints},
+	"kielo-cms":   {FamilyKTVAI},
+}
+
+type driver struct {
+	provider string
+	keyEnvs  []string
+}
+
+var (
+	driversMu sync.Mutex
+	drivers   []driver
+)
+
+// RegisterDriver records that this binary links a driver for provider, which
+// needs one of keyEnvs set to run. The seam's drivers register themselves at
+// init; Configure declares the ones whose key is present.
+func RegisterDriver(provider string, keyEnvs ...string) {
+	driversMu.Lock()
+	defer driversMu.Unlock()
+	for i := range drivers {
+		if drivers[i].provider == provider {
+			drivers[i].keyEnvs = keyEnvs
+			return
+		}
+	}
+	drivers = append(drivers, driver{provider: provider, keyEnvs: keyEnvs})
+}
+
+// declareDrivers makes every registered driver with a key drivable for the
+// families the service sends through the seam.
+func declareDrivers(service string) {
+	families := SeamFamilies[service]
+	if len(families) == 0 {
+		return
+	}
+	driversMu.Lock()
+	list := append([]driver(nil), drivers...)
+	driversMu.Unlock()
+	for _, d := range list {
+		for _, env := range d.keyEnvs {
+			if strings.TrimSpace(os.Getenv(env)) != "" {
+				allowProviders([]string{d.provider}, families)
+				break
+			}
+		}
+	}
+}
+
 // CanDrive reports whether this process can drive the provider for the family.
 func CanDrive(family, provider string) bool {
 	if provider == ProviderGoogle {
@@ -576,12 +630,15 @@ var (
 
 // Configure installs the process-wide client and service name used by Resolve
 // and the usage recorder, then reports what this service can drive (a background
-// goroutine, best effort). Empty baseURL leaves every family on its default.
+// goroutine, best effort). Every provider with a registered driver and an API key
+// in the environment is declared drivable for the service's SeamFamilies. Empty
+// baseURL leaves every family on its default.
 func Configure(service, baseURL, internalAPIKey string) {
 	defaultMu.Lock()
 	defaultClient = NewClient(baseURL, internalAPIKey, DefaultTTL)
 	defaultSvc = service
 	defaultMu.Unlock()
+	declareDrivers(service)
 	queueCapabilityReport()
 }
 

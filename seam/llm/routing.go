@@ -36,6 +36,7 @@ func (d *RoutingDecorator) Generate(ctx context.Context, req Request) (*Result, 
 	}
 	route := llmroute.ResolveKeyed(ctx, req.Family, def, req.RouteKey)
 	req.Model = route.Model
+	req.Provider = route.Provider
 	if route.ThinkingBudget >= 0 {
 		b := route.ThinkingBudget
 		req.ThinkingBudget = &b
