@@ -133,6 +133,67 @@ def allow_providers(
     _queue_capability_report()
 
 
+ALL_FAMILIES = "*"
+
+# The environment variables that hold each provider's API key.
+PROVIDER_KEY_ENV: dict[str, tuple[str, ...]] = {
+    PROVIDER_GOOGLE: ("GEMINI_API_KEY", "GOOGLE_API_KEY"),
+    PROVIDER_ANTHROPIC: ("ANTHROPIC_API_KEY",),
+    PROVIDER_OPENAI: ("OPENAI_API_KEY",),
+}
+
+# The module a provider's driver (kielo_shared.seam.llm) imports; with it
+# missing the driver cannot run, so the provider is not declared.
+_PROVIDER_SDK = {PROVIDER_ANTHROPIC: "anthropic", PROVIDER_OPENAI: "openai"}
+
+
+def provider_key(provider: str, keys: dict[str, str] | None = None) -> str:
+    """The API key for `provider`: `keys` (a service whose settings object holds
+    it) first, else the environment; empty when none is set."""
+    if keys and keys.get(provider):
+        return str(keys[provider])
+    for name in PROVIDER_KEY_ENV.get(provider, ()):
+        value = (os.environ.get(name) or "").strip()
+        if value:
+            return value
+    return ""
+
+
+def _driver_installed(provider: str) -> bool:
+    module = _PROVIDER_SDK.get(provider)
+    if module is None:
+        return True
+    import importlib.util
+
+    try:
+        return importlib.util.find_spec(module) is not None
+    except (ImportError, ValueError):
+        return False
+
+
+def drivable_providers(keys: dict[str, str] | None = None) -> list[str]:
+    """Providers (besides Google, always drivable) whose driver exists in
+    kielo_shared.seam.llm here and whose API key is set."""
+    return [
+        provider
+        for provider in (PROVIDER_ANTHROPIC, PROVIDER_OPENAI)
+        if _driver_installed(provider) and provider_key(provider, keys)
+    ]
+
+
+def declare_drivable(
+    families: Iterable[str] | str, keys: dict[str, str] | None = None
+) -> list[str]:
+    """Declare every provider this process can drive, for the families it serves
+    (ALL_FAMILIES: every family), so no service declares them by hand. Returns
+    the providers declared."""
+    scoped = None if families == ALL_FAMILIES else list(families)
+    providers = drivable_providers(keys)
+    if providers:
+        allow_providers(providers, scoped)
+    return providers
+
+
 def can_drive(family: str, provider: str) -> bool:
     if provider == PROVIDER_GOOGLE:
         return True
@@ -781,9 +842,20 @@ _service = ""
 _atexit_registered = False
 
 
-def configure(service: str, base_url: str, internal_api_key: str = "") -> None:
+def configure(
+    service: str,
+    base_url: str,
+    internal_api_key: str = "",
+    families: Iterable[str] | str | None = None,
+    provider_keys: dict[str, str] | None = None,
+) -> None:
     """Install the process-wide client + recorder. Empty base_url leaves every family on its default.
-    Registers flush() with atexit (once), so a normal exit sends the pending rollup."""
+    Registers flush() with atexit (once), so a normal exit sends the pending rollup.
+
+    `families` are the families this process serves through the routed client
+    (kielo_shared.seam.llm.routed): every provider whose driver exists and whose
+    key is set is declared for them (see declare_drivable). `provider_keys`
+    carries keys a settings object holds that are not in the environment."""
     global _client, _recorder, _service, _atexit_registered
     _service = service
     _client = RouteClient(base_url, internal_api_key)
@@ -791,6 +863,8 @@ def configure(service: str, base_url: str, internal_api_key: str = "") -> None:
     if not _atexit_registered:
         _atexit_registered = True
         atexit.register(flush)
+    if families is not None:
+        declare_drivable(families, provider_keys)
 
 
 def flush() -> bool:
@@ -855,15 +929,17 @@ def snapshot_json_store(
     return load, save
 
 
-def configure_from_env(service: str) -> None:
+def configure_from_env(
+    service: str, families: Iterable[str] | str | None = None
+) -> None:
     """configure() from the environment, then report what this service can drive
-    (once, from a background thread: fire and forget)."""
+    (once, from a background thread: fire and forget). `families` as in configure()."""
     key = (
         os.environ.get("KIELO_INTERNAL_API_KEY")
         or os.environ.get("INTERNAL_API_KEY")
         or ""
     )
-    configure(service, os.environ.get("LOCALIZATION_SERVICE_URL", ""), key)
+    configure(service, os.environ.get("LOCALIZATION_SERVICE_URL", ""), key, families)
     _queue_capability_report()
 
 
