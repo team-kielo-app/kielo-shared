@@ -9,7 +9,6 @@ import sys
 from typing import Any, Callable
 
 import httpx
-import httpx2
 import pytest
 
 from kielo_shared import llmroute
@@ -132,6 +131,7 @@ def _gemini_msg(text: str, tin=80, tout=20, think=5) -> dict:
 
 def _anthropic_client(wire: _Wire):
     import anthropic
+    import httpx2
 
     def handler(request):
         reply = wire.handle(request)

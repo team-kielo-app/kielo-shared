@@ -16,6 +16,9 @@ dependencies = [
 [project.optional-dependencies]
 http2 = ["httpx[http2]>=0.24"]
 anthropic = ["anthropic>=1.0,<2"]
+openai = ["openai>=1.0"]
+# Provider SDKs the seam tests drive over a mock transport; services install only the SDKs they use.
+test = ["anthropic>=1.0,<2", "openai>=1.0", "google-genai>=1.0"]
 
 [tool.deptry]
 
