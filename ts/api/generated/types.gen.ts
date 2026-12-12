@@ -4,6 +4,26 @@ export type ClientOptions = {
     baseUrl: `${string}://docs` | (string & {});
 };
 
+export type AiCanaryPair = {
+    a: AiCanarySide;
+    b: AiCanarySide;
+    input: unknown;
+    pair_id: string;
+};
+
+export type AiCanaryReveal = {
+    candidate: string;
+    pair_id: string;
+};
+
+export type AiCanaryRevealRequest = {
+    pair_ids: Array<string>;
+};
+
+export type AiCanarySide = {
+    output: unknown;
+};
+
 export type AiCandidate = {
     model: string;
     share: number;
@@ -67,8 +87,10 @@ export type AiDailyUsage = {
 };
 
 export type AiEvalRun = {
+    accepted: number | null;
     created_at: string;
     error: string | null;
+    eval_set_version: string | null;
     family: string;
     finished_at: string | null;
     id: string;
@@ -78,12 +100,15 @@ export type AiEvalRun = {
     latency_p95: number | null;
     max_usd: number;
     model: string;
+    quality: number | null;
     report?: unknown;
     sensitivity: number | null;
     specificity: number | null;
     spent_usd: number;
     status: string;
     thinking_budget: number;
+    trigger?: string;
+    usd_per_accepted: number | null;
     usd_per_item: number | null;
 };
 
@@ -92,6 +117,31 @@ export type AiEvalRunRequest = {
     max_usd: number;
     model: string;
     thinking_budget?: number;
+};
+
+export type AiEvalSet = {
+    auto_promote: boolean;
+    canary_days: number;
+    canary_min_outputs: number;
+    cases: number;
+    cost_tolerance: number;
+    enabled: boolean;
+    eval_version: string;
+    family: string;
+    golden_ref: string;
+    label_source: string;
+    latency_budget_ms: number;
+    max_usd_per_run: number;
+    min_quality_gain: number;
+    pass_threshold: number;
+    realtime: boolean;
+    runner: string;
+    scorer: string;
+    updated_at: string;
+};
+
+export type AiEvalSetsResponse = {
+    items: Array<AiEvalSet>;
 };
 
 export type AillmModel = {
@@ -135,6 +185,19 @@ export type AiModelAddRequest = {
     thinking_kind?: string | null;
 };
 
+export type AiModelEval = {
+    accepted: number | null;
+    current: boolean;
+    eval_set_version: string | null;
+    finished_at: string | null;
+    items: number | null;
+    latency_p95: number | null;
+    model: string;
+    quality: number | null;
+    run_id: string;
+    usd_per_accepted: number | null;
+};
+
 export type AiModelFamily = {
     by_model: Array<AiModelStat>;
     by_model_24h: Array<AiModelStat>;
@@ -146,6 +209,8 @@ export type AiModelFamily = {
     daily?: Array<AiDailyUsage>;
     daily_budget_usd: number | null;
     error_rate: number;
+    eval_by_model: Array<AiModelEval>;
+    eval_set: AiEvalSet | null;
     family: string;
     has_eval_set: boolean;
     kill_switch_key: string | null;
@@ -9314,9 +9379,11 @@ export type LlmCapabilityRequest = {
 };
 
 export type LlmEvalRun = {
+    accepted?: number;
     created_at: string;
     created_by?: string;
     error?: string;
+    eval_set_version?: string;
     family: string;
     finished_at?: string;
     id: string;
@@ -9326,12 +9393,15 @@ export type LlmEvalRun = {
     latency_p95?: number;
     max_usd: number;
     model: string;
+    quality?: number;
     report?: unknown;
     sensitivity?: number;
     specificity?: number;
     spent_usd: number;
     status: string;
     thinking_budget: number;
+    trigger: string;
+    usd_per_accepted?: number;
     usd_per_item?: number;
 };
 
@@ -9341,26 +9411,32 @@ export type LlmEvalRunListResponse = {
 };
 
 export type LlmEvalRunPatch = {
+    accepted?: number;
     error?: string;
+    eval_set_version?: string;
     items?: number;
     judge_or_prompt_version?: string;
     latency_p50?: number;
     latency_p95?: number;
+    quality?: number;
     report?: unknown;
     sensitivity?: number;
     specificity?: number;
     spent_usd?: number;
     status?: string;
+    usd_per_accepted?: number;
     usd_per_item?: number;
 };
 
 export type LlmEvalRunRequest = {
     created_by?: string;
+    eval_set_version?: string;
     family: string;
     judge_or_prompt_version?: string;
     max_usd: number;
     model: string;
     thinking_budget?: number;
+    trigger?: string;
 };
 
 export type LlmModel = {
@@ -15136,6 +15212,14 @@ export type SimplifiedArticleTeaserContentService = {
     simplification_level: string;
     thumbnail_media_id?: string;
     title: string;
+};
+
+export type SingletonAiCanaryPairList = {
+    data: Array<AiCanaryPair>;
+};
+
+export type SingletonAiCanaryRevealList = {
+    data: Array<AiCanaryReveal>;
 };
 
 export type SingletonAiEvalRunList = {
@@ -29097,6 +29181,39 @@ export type PostApiV3AdminAiModelsCapabilitiesResponses = {
 
 export type PostApiV3AdminAiModelsCapabilitiesResponse = PostApiV3AdminAiModelsCapabilitiesResponses[keyof PostApiV3AdminAiModelsCapabilitiesResponses];
 
+export type GetApiV3AdminAiModelsEvalSetsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v3/admin/ai-models/eval-sets';
+};
+
+export type GetApiV3AdminAiModelsEvalSetsErrors = {
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    400: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    401: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    500: CanonicalError;
+};
+
+export type GetApiV3AdminAiModelsEvalSetsError = GetApiV3AdminAiModelsEvalSetsErrors[keyof GetApiV3AdminAiModelsEvalSetsErrors];
+
+export type GetApiV3AdminAiModelsEvalSetsResponses = {
+    /**
+     * Success
+     */
+    200: AiEvalSetsResponse;
+};
+
+export type GetApiV3AdminAiModelsEvalSetsResponse = GetApiV3AdminAiModelsEvalSetsResponses[keyof GetApiV3AdminAiModelsEvalSetsResponses];
+
 export type GetApiV3AdminAiModelsModelsData = {
     body?: never;
     path?: never;
@@ -29206,6 +29323,48 @@ export type PatchApiV3AdminAiModelsModelsModelResponses = {
 
 export type PatchApiV3AdminAiModelsModelsModelResponse = PatchApiV3AdminAiModelsModelsModelResponses[keyof PatchApiV3AdminAiModelsModelsModelResponses];
 
+export type GetApiV3AdminAiModelsFamilyData = {
+    body?: never;
+    path: {
+        /**
+         * LLM task family key
+         */
+        family: string;
+    };
+    query?: never;
+    url: '/api/v3/admin/ai-models/{family}';
+};
+
+export type GetApiV3AdminAiModelsFamilyErrors = {
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    400: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    401: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    404: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    500: CanonicalError;
+};
+
+export type GetApiV3AdminAiModelsFamilyError = GetApiV3AdminAiModelsFamilyErrors[keyof GetApiV3AdminAiModelsFamilyErrors];
+
+export type GetApiV3AdminAiModelsFamilyResponses = {
+    /**
+     * Success
+     */
+    200: SingletonAiModelFamily;
+};
+
+export type GetApiV3AdminAiModelsFamilyResponse = GetApiV3AdminAiModelsFamilyResponses[keyof GetApiV3AdminAiModelsFamilyResponses];
+
 export type PutApiV3AdminAiModelsFamilyData = {
     body: AiModelRouteRequest;
     path: {
@@ -29243,6 +29402,95 @@ export type PutApiV3AdminAiModelsFamilyResponses = {
 };
 
 export type PutApiV3AdminAiModelsFamilyResponse = PutApiV3AdminAiModelsFamilyResponses[keyof PutApiV3AdminAiModelsFamilyResponses];
+
+export type GetApiV3AdminAiModelsFamilyCanarySampleData = {
+    body?: never;
+    path: {
+        /**
+         * LLM task family key
+         */
+        family: string;
+    };
+    query?: {
+        /**
+         * Pairs to return, 1-50, default 10
+         */
+        n?: number;
+    };
+    url: '/api/v3/admin/ai-models/{family}/canary-sample';
+};
+
+export type GetApiV3AdminAiModelsFamilyCanarySampleErrors = {
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    400: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    401: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    404: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    500: CanonicalError;
+};
+
+export type GetApiV3AdminAiModelsFamilyCanarySampleError = GetApiV3AdminAiModelsFamilyCanarySampleErrors[keyof GetApiV3AdminAiModelsFamilyCanarySampleErrors];
+
+export type GetApiV3AdminAiModelsFamilyCanarySampleResponses = {
+    /**
+     * Success
+     */
+    200: SingletonAiCanaryPairList;
+};
+
+export type GetApiV3AdminAiModelsFamilyCanarySampleResponse = GetApiV3AdminAiModelsFamilyCanarySampleResponses[keyof GetApiV3AdminAiModelsFamilyCanarySampleResponses];
+
+export type PostApiV3AdminAiModelsFamilyCanarySampleRevealData = {
+    body: AiCanaryRevealRequest;
+    path: {
+        /**
+         * LLM task family key
+         */
+        family: string;
+    };
+    query?: never;
+    url: '/api/v3/admin/ai-models/{family}/canary-sample/reveal';
+};
+
+export type PostApiV3AdminAiModelsFamilyCanarySampleRevealErrors = {
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    400: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    401: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    404: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    500: CanonicalError;
+};
+
+export type PostApiV3AdminAiModelsFamilyCanarySampleRevealError = PostApiV3AdminAiModelsFamilyCanarySampleRevealErrors[keyof PostApiV3AdminAiModelsFamilyCanarySampleRevealErrors];
+
+export type PostApiV3AdminAiModelsFamilyCanarySampleRevealResponses = {
+    /**
+     * Success
+     */
+    200: SingletonAiCanaryRevealList;
+};
+
+export type PostApiV3AdminAiModelsFamilyCanarySampleRevealResponse = PostApiV3AdminAiModelsFamilyCanarySampleRevealResponses[keyof PostApiV3AdminAiModelsFamilyCanarySampleRevealResponses];
 
 export type DeleteApiV3AdminAiModelsFamilyCandidateData = {
     body: AiReasonRequest;
