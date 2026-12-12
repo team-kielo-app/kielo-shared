@@ -380,6 +380,7 @@ def _role_prompt(role: str, lang: str) -> str:
     return _PLAIN_PROMPT.format(lang=lang)
 
 
+# uu-bias-exempt: names both course languages so neither is taken as the output; no Finnish default.
 _BATCH_HEAD = (
     "You are a translation engine for a language-learning platform. "
     "You will receive a JSON array of items to translate from {source_lang} "
