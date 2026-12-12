@@ -1313,3 +1313,63 @@ def test_a_refresh_that_cannot_decode_the_routes_keeps_the_old_candidates(monkey
     now[0] += 60
     client._refresh()
     assert client.resolve("scene_pack", "d", key="k").model == "m-b"
+
+
+def _price_client(monkeypatch, models):
+    monkeypatch.setattr(httpx, "get", _fake_store({"items": []}, {"items": models}))
+    client = llmroute.RouteClient("http://loc")
+    client.resolve("any", "compiled")
+    llmroute.set_client_for_test(client)
+
+
+def test_compiled_price_fallback_logs_once_when_the_registry_lacks_the_model(monkeypatch, caplog):
+    from kielo_shared.llm import pricing
+
+    pricing._logged.clear()
+    _price_client(
+        monkeypatch,
+        [{"model": "gemini-3.8-flash", "provider": "google", "input_usd_per_mtok": 0.75, "output_usd_per_mtok": 3.75}],
+    )
+    try:
+        with caplog.at_level("WARNING", logger=pricing.logger.name):
+            assert llmroute.model_price("gemini-3.8-flash") == (0.75, 3.75)
+            assert not caplog.records, "the registry's own price is not a fallback"
+            assert llmroute.model_price("gpt-6-luna") == (0.10, 0.50)
+            assert llmroute.model_price("gpt-6-luna") == (0.10, 0.50)
+            assert llmroute.model_price("never-heard-of-it") == pricing.FALLBACK_PRICE
+    finally:
+        llmroute.set_client_for_test(None)
+    lines = [r.getMessage() for r in caplog.records]
+    assert len(lines) == 2, "once per model"
+    assert "LLM_PRICE_FALLBACK" in lines[0] and "model=gpt-6-luna source=compiled" in lines[0]
+    assert "model=never-heard-of-it source=dearest" in lines[1]
+
+
+def test_an_unpriced_registry_row_never_books_a_call_at_zero(monkeypatch):
+    from kielo_shared.llm import pricing
+
+    pricing._logged.clear()
+    _price_client(
+        monkeypatch,
+        [
+            {"model": "claude-new-6", "provider": "anthropic", "input_usd_per_mtok": 0, "output_usd_per_mtok": 0},
+            {"model": "gpt-6-luna", "provider": "openai", "input_usd_per_mtok": 0, "output_usd_per_mtok": 0},
+        ],
+    )
+    try:
+        assert llmroute.model_price("claude-new-6") == pricing.FALLBACK_PRICE
+        assert llmroute.model_price("gpt-6-luna") == (0.10, 0.50)
+        assert llmroute.estimate_usd("claude-new-6", 1_000_000, 0) > 0
+    finally:
+        llmroute.set_client_for_test(None)
+
+
+def test_compiled_price_is_quiet_with_no_control_plane(caplog):
+    from kielo_shared.llm import pricing
+
+    pricing._logged.clear()
+    llmroute.set_client_for_test(None)
+    with caplog.at_level("WARNING", logger=pricing.logger.name):
+        assert llmroute.model_price("gpt-6-luna") == (0.10, 0.50)
+        assert llmroute.model_price("never-heard-of-it") == pricing.FALLBACK_PRICE
+    assert not caplog.records

@@ -30,6 +30,24 @@ class Request:
     response_schema: Optional[dict] = None
     temperature: Optional[float] = None
     metadata: dict = field(default_factory=dict)
+    # Chat turns ({"role": "user"|"assistant", "content": str}); replaces
+    # ``prompt`` as the conversation when set.
+    messages: Optional[list] = None
+    max_tokens: Optional[int] = None
+    # Per provider ("google", "anthropic", "openai"): settings only that
+    # provider understands, e.g. {"google": {"safety_settings": [...]}}.
+    provider_options: dict = field(default_factory=dict)
+
+
+def has_input(request: "Request") -> bool:
+    return bool(request.prompt) or bool(request.messages)
+
+
+def chat_turns(request: "Request") -> list[dict]:
+    """The conversation as role/content turns (the prompt is one user turn)."""
+    if request.messages:
+        return [dict(m) for m in request.messages]
+    return [{"role": "user", "content": request.prompt}]
 
 
 @dataclass(frozen=True)

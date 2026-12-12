@@ -93,29 +93,62 @@ class AIEvalRunRequest(BaseModel):
 
 class AILLMModel(BaseModel):
     active: bool
+    context_tokens: int | None
+    deprecated_at: AwareDatetime | None
+    discovered_at: AwareDatetime | None
+    input_modalities: list[str]
     input_usd_per_mtok: float
+    max_output_tokens: int | None
     model: str
     note: str | None = None
+    output_modalities: list[str]
     output_usd_per_mtok: float
     price_verified: bool
     provider: str
+    rejects_temperature: bool
+    retire_at: AwareDatetime | None
+    source: str
+    supports_json_schema: bool
+    supports_tools: bool
+    thinking_kind: str
 
 
 class AIModelAddRequest(BaseModel):
     active: bool
+    context_tokens: int | None = None
+    input_modalities: list[str] | None = None
     input_usd_per_mtok: float | None = None
+    max_output_tokens: int | None = None
     model: str
     note: str | None = None
+    output_modalities: list[str] | None = None
     output_usd_per_mtok: float | None = None
     price_verified: bool
     provider: str
     reason: str
+    rejects_temperature: bool | None = None
+    supports_json_schema: bool | None = None
+    supports_tools: bool | None = None
+    thinking_kind: str | None = None
 
 
 class AIModelPrice(BaseModel):
+    active: bool
+    context_tokens: int | None
+    deprecated_at: AwareDatetime | None
+    discovered_at: AwareDatetime | None
+    input_modalities: list[str]
+    max_output_tokens: int | None
     model: str
+    output_modalities: list[str]
     price_verified: bool
     provider: str
+    rejects_temperature: bool
+    retire_at: AwareDatetime | None
+    source: str
+    supports_json_schema: bool
+    supports_tools: bool
+    thinking_kind: str
     usd_per_m_input: float
     usd_per_m_output: float
 
@@ -146,12 +179,23 @@ class AIModelStat(BaseModel):
 
 class AIModelUpdateRequest(BaseModel):
     active: bool | None = None
+    clear_deprecation: bool | None = None
+    context_tokens: int | None = None
+    deprecated_at: AwareDatetime | None = None
+    input_modalities: list[str] | None = None
     input_usd_per_mtok: float | None = None
+    max_output_tokens: int | None = None
     note: str | None = None
+    output_modalities: list[str] | None = None
     output_usd_per_mtok: float | None = None
     price_verified: bool | None = None
     provider: str | None = None
     reason: str
+    rejects_temperature: bool | None = None
+    retire_at: AwareDatetime | None = None
+    supports_json_schema: bool | None = None
+    supports_tools: bool | None = None
+    thinking_kind: str | None = None
 
 
 class AIModelsListResponse(BaseModel):
@@ -7851,14 +7895,25 @@ class LLMModelRequest(BaseModel):
     active: bool | None = None
     actor: str
     actor_kind: str
+    clear_deprecation: bool | None = None
+    context_tokens: int | None = None
+    deprecated_at: AwareDatetime | None = None
     evidence: str | None = None
+    input_modalities: list[str] | None = None
     input_usd_per_mtok: float | None = None
+    max_output_tokens: int | None = None
     model: str
     note: str | None = None
+    output_modalities: list[str] | None = None
     output_usd_per_mtok: float | None = None
     price_verified: bool | None = None
     provider: str
     reason: str
+    rejects_temperature: bool | None = None
+    retire_at: AwareDatetime | None = None
+    supports_json_schema: bool | None = None
+    supports_tools: bool | None = None
+    thinking_kind: str | None = None
 
 
 class LLMRevertRequest(BaseModel):
@@ -7876,7 +7931,9 @@ class LLMRoute(BaseModel):
     daily_budget_usd: float | None
     family: str
     label: str
+    label_route: bool
     model: str
+    requires: list[str]
     service: str
     switch_key: str | None = None
     thinking_budget: int
@@ -19158,6 +19215,8 @@ class AIModelFamily(BaseModel):
     by_model_24h: list[AIModelStat]
     calls_today: int
     candidate: AICandidate | None
+    capabilities_note: str | None
+    capabilities_unavailable: bool
     cost_per_good_item_usd: float | None
     daily: list[AIDailyUsage] | None = None
     daily_budget_usd: float | None
@@ -19166,6 +19225,7 @@ class AIModelFamily(BaseModel):
     has_eval_set: bool
     kill_switch_key: str | None
     label: str
+    label_route: bool
     latency_p50_ms: int
     latency_p95_ms: int
     model: str
@@ -19174,6 +19234,7 @@ class AIModelFamily(BaseModel):
     paused_message: str | None
     quality: AIQuality
     recent_changes: list[AIRouteChange]
+    requires: list[str]
     retry_rate: float
     service: str
     spend_24h_usd: float

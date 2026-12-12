@@ -112,14 +112,20 @@ func InferProvider(model string) string {
 }
 
 type modelRow struct {
-	Model    string `json:"model"`
-	Provider string `json:"provider"`
-	Active   *bool  `json:"active"`
+	Model            string   `json:"model"`
+	Provider         string   `json:"provider"`
+	Active           *bool    `json:"active"`
+	InputUSDPerMTok  *float64 `json:"input_usd_per_mtok"`
+	OutputUSDPerMTok *float64 `json:"output_usd_per_mtok"`
 }
 
 type modelInfo struct {
 	provider string
 	active   bool
+	// in and out are USD per million tokens; priced is false for a row nobody priced (both 0, as the discovery job
+	// registers a new provider model), which must never book a call at $0.
+	in, out float64
+	priced  bool
 }
 
 type row struct {
@@ -204,6 +210,60 @@ func allowProviders(providers, families []string) {
 			next[f] = true
 		}
 		drivable[p] = familySet{families: next}
+	}
+}
+
+// SeamFamilies are the families each Go service's call sites send through the
+// provider-neutral seam (seam/llm Router), so any driver can serve them. A
+// service that moves a family onto the seam adds it here; Configure then
+// declares every provider that has a driver and a key, with no per-service code.
+var SeamFamilies = map[string][]string{
+	"kielo-convo": {FamilyScenarioAuthoring, FamilyJukaHints},
+	"kielo-cms":   {FamilyKTVAI},
+}
+
+type driver struct {
+	provider string
+	keyEnvs  []string
+}
+
+var (
+	driversMu sync.Mutex
+	drivers   []driver
+)
+
+// RegisterDriver records that this binary links a driver for provider, which
+// needs one of keyEnvs set to run. The seam's drivers register themselves at
+// init; Configure declares the ones whose key is present.
+func RegisterDriver(provider string, keyEnvs ...string) {
+	driversMu.Lock()
+	defer driversMu.Unlock()
+	for i := range drivers {
+		if drivers[i].provider == provider {
+			drivers[i].keyEnvs = keyEnvs
+			return
+		}
+	}
+	drivers = append(drivers, driver{provider: provider, keyEnvs: keyEnvs})
+}
+
+// declareDrivers makes every registered driver with a key drivable for the
+// families the service sends through the seam.
+func declareDrivers(service string) {
+	families := SeamFamilies[service]
+	if len(families) == 0 {
+		return
+	}
+	driversMu.Lock()
+	list := append([]driver(nil), drivers...)
+	driversMu.Unlock()
+	for _, d := range list {
+		for _, env := range d.keyEnvs {
+			if strings.TrimSpace(os.Getenv(env)) != "" {
+				allowProviders([]string{d.provider}, families)
+				break
+			}
+		}
 	}
 }
 
@@ -339,6 +399,30 @@ func (c *Client) warnOnce(key, msg string, args ...any) {
 	if !seen {
 		slog.Error(msg, args...)
 	}
+}
+
+// modelPrice is the registry's price of model (USD per million tokens), when the table is loaded and the row is
+// priced.
+func (c *Client) modelPrice(model string) (in, out float64, ok bool) {
+	c.mu.Lock()
+	data := c.data
+	c.mu.Unlock()
+	if !data.modelsLoaded {
+		return 0, 0, false
+	}
+	info, found := data.models[model]
+	if !found || !info.priced {
+		return 0, 0, false
+	}
+	return info.in, info.out, true
+}
+
+// registryLoaded says whether a store is configured and its model table has been read, so a model the table
+// does not price is news (the compiled fallback answered), not just a service with no control plane.
+func (c *Client) registryLoaded() bool {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	return c.data.modelsLoaded
 }
 
 func (c *Client) servable(family string, r Route) (Route, bool) {
@@ -518,7 +602,15 @@ func decodeModels(body []byte) (map[string]modelInfo, error) {
 		if m.Model == "" || m.Provider == "" {
 			continue
 		}
-		out[m.Model] = modelInfo{provider: m.Provider, active: m.Active == nil || *m.Active}
+		info := modelInfo{provider: m.Provider, active: m.Active == nil || *m.Active}
+		if m.InputUSDPerMTok != nil {
+			info.in = *m.InputUSDPerMTok
+		}
+		if m.OutputUSDPerMTok != nil {
+			info.out = *m.OutputUSDPerMTok
+		}
+		info.priced = info.in > 0 || info.out > 0
+		out[m.Model] = info
 	}
 	return out, nil
 }
@@ -576,12 +668,15 @@ var (
 
 // Configure installs the process-wide client and service name used by Resolve
 // and the usage recorder, then reports what this service can drive (a background
-// goroutine, best effort). Empty baseURL leaves every family on its default.
+// goroutine, best effort). Every provider with a registered driver and an API key
+// in the environment is declared drivable for the service's SeamFamilies. Empty
+// baseURL leaves every family on its default.
 func Configure(service, baseURL, internalAPIKey string) {
 	defaultMu.Lock()
 	defaultClient = NewClient(baseURL, internalAPIKey, DefaultTTL)
 	defaultSvc = service
 	defaultMu.Unlock()
+	declareDrivers(service)
 	queueCapabilityReport()
 }
 
