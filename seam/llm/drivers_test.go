@@ -1,6 +1,7 @@
 package llm
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"io"
@@ -454,7 +455,7 @@ func TestRouterSendsGeminiTheSameRequestAsTheBareDriver(t *testing.T) {
 	}
 	a, _ := json.Marshal(bare.bodies[0])
 	b, _ := json.Marshal(viaRouter.bodies[0])
-	if string(a) != string(b) || bare.paths[0] != viaRouter.paths[0] || bare.headers[0].Get("x-goog-api-key") != viaRouter.headers[0].Get("x-goog-api-key") {
+	if !bytes.Equal(a, b) || bare.paths[0] != viaRouter.paths[0] || bare.headers[0].Get("x-goog-api-key") != viaRouter.headers[0].Get("x-goog-api-key") {
 		t.Fatalf("gemini request changed:\n%s\n%s", a, b)
 	}
 	if _, has := bare.bodies[0]["generationConfig"].(map[string]any)["temperature"]; !has {
