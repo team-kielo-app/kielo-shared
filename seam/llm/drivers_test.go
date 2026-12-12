@@ -430,3 +430,34 @@ func TestWithRoutingSendsTheRoutedProviderToTheDriver(t *testing.T) {
 		t.Fatalf("route not applied to the Claude request: %v", cla.bodies[0])
 	}
 }
+
+func TestRouterSendsGeminiTheSameRequestAsTheBareDriver(t *testing.T) {
+	req := Request{
+		SystemPrompt: "sys", Prompt: "hint", Model: "gemini-3.1-flash-lite", Task: "convo_hint",
+		ResponseSchema: hintSchema, Temperature: Temp(0.7),
+	}
+	budget := 0
+	req.ThinkingBudget = &budget
+	canned := `{"candidates":[{"content":{"parts":[{"text":"{}"}]}}]}`
+	bare, viaRouter := newReplay(t, nil, canned), newReplay(t, nil, canned)
+	direct := NewGeminiJSONProvider("k", bare.Client())
+	direct.Endpoint = bare.URL
+	routedGemini := NewGeminiJSONProvider("k", viaRouter.Client())
+	routedGemini.Endpoint = viaRouter.URL
+	router := &Router{Drivers: map[string]Provider{llmroute.ProviderGoogle: routedGemini}}
+	if _, err := direct.Generate(context.Background(), req); err != nil {
+		t.Fatal(err)
+	}
+	req.Provider = llmroute.ProviderGoogle
+	if _, err := router.Generate(context.Background(), req); err != nil {
+		t.Fatal(err)
+	}
+	a, _ := json.Marshal(bare.bodies[0])
+	b, _ := json.Marshal(viaRouter.bodies[0])
+	if string(a) != string(b) || bare.paths[0] != viaRouter.paths[0] || bare.headers[0].Get("x-goog-api-key") != viaRouter.headers[0].Get("x-goog-api-key") {
+		t.Fatalf("gemini request changed:\n%s\n%s", a, b)
+	}
+	if _, has := bare.bodies[0]["generationConfig"].(map[string]any)["temperature"]; !has {
+		t.Fatal("gemini must still receive its temperature")
+	}
+}
