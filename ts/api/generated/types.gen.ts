@@ -96,23 +96,43 @@ export type AiEvalRunRequest = {
 
 export type AillmModel = {
     active: boolean;
+    context_tokens: number | null;
+    deprecated_at: string | null;
+    discovered_at: string | null;
+    input_modalities: Array<string>;
     input_usd_per_mtok: number;
+    max_output_tokens: number | null;
     model: string;
     note?: string;
+    output_modalities: Array<string>;
     output_usd_per_mtok: number;
     price_verified: boolean;
     provider: string;
+    rejects_temperature: boolean;
+    retire_at: string | null;
+    source: string;
+    supports_json_schema: boolean;
+    supports_tools: boolean;
+    thinking_kind: string;
 };
 
 export type AiModelAddRequest = {
     active: boolean;
+    context_tokens?: number | null;
+    input_modalities?: Array<string>;
     input_usd_per_mtok?: number | null;
+    max_output_tokens?: number | null;
     model: string;
     note?: string;
+    output_modalities?: Array<string>;
     output_usd_per_mtok?: number | null;
     price_verified: boolean;
     provider: string;
     reason: string;
+    rejects_temperature?: boolean | null;
+    supports_json_schema?: boolean | null;
+    supports_tools?: boolean | null;
+    thinking_kind?: string | null;
 };
 
 export type AiModelFamily = {
@@ -120,6 +140,8 @@ export type AiModelFamily = {
     by_model_24h: Array<AiModelStat>;
     calls_today: number;
     candidate: AiCandidate | null;
+    capabilities_note: string | null;
+    capabilities_unavailable: boolean;
     cost_per_good_item_usd: number | null;
     daily?: Array<AiDailyUsage>;
     daily_budget_usd: number | null;
@@ -128,6 +150,7 @@ export type AiModelFamily = {
     has_eval_set: boolean;
     kill_switch_key: string | null;
     label: string;
+    label_route: boolean;
     latency_p50_ms: number;
     latency_p95_ms: number;
     model: string;
@@ -136,6 +159,7 @@ export type AiModelFamily = {
     paused_message: string | null;
     quality: AiQuality;
     recent_changes: Array<AiRouteChange>;
+    requires: Array<string>;
     retry_rate: number;
     service: string;
     spend_24h_usd: number;
@@ -145,9 +169,22 @@ export type AiModelFamily = {
 };
 
 export type AiModelPrice = {
+    active: boolean;
+    context_tokens: number | null;
+    deprecated_at: string | null;
+    discovered_at: string | null;
+    input_modalities: Array<string>;
+    max_output_tokens: number | null;
     model: string;
+    output_modalities: Array<string>;
     price_verified: boolean;
     provider: string;
+    rejects_temperature: boolean;
+    retire_at: string | null;
+    source: string;
+    supports_json_schema: boolean;
+    supports_tools: boolean;
+    thinking_kind: string;
     usd_per_m_input: number;
     usd_per_m_output: number;
 };
@@ -178,12 +215,23 @@ export type AiModelStat = {
 
 export type AiModelUpdateRequest = {
     active?: boolean;
+    clear_deprecation?: boolean | null;
+    context_tokens?: number | null;
+    deprecated_at?: string | null;
+    input_modalities?: Array<string>;
     input_usd_per_mtok?: number;
+    max_output_tokens?: number | null;
     note?: string;
+    output_modalities?: Array<string>;
     output_usd_per_mtok?: number;
     price_verified?: boolean;
     provider?: string;
     reason: string;
+    rejects_temperature?: boolean | null;
+    retire_at?: string | null;
+    supports_json_schema?: boolean | null;
+    supports_tools?: boolean | null;
+    thinking_kind?: string | null;
 };
 
 export type AiModelsListResponse = {
@@ -9317,12 +9365,24 @@ export type LlmEvalRunRequest = {
 
 export type LlmModel = {
     active: boolean;
+    context_tokens: number | null;
+    deprecated_at: string | null;
+    discovered_at: string | null;
+    input_modalities: Array<string>;
     input_usd_per_mtok: number;
+    max_output_tokens: number | null;
     model: string;
     note?: string;
+    output_modalities: Array<string>;
     output_usd_per_mtok: number;
     price_verified: boolean;
     provider: string;
+    rejects_temperature: boolean;
+    retire_at: string | null;
+    source: string;
+    supports_json_schema: boolean;
+    supports_tools: boolean;
+    thinking_kind: string;
 };
 
 export type LlmModelListResponse = {
@@ -9334,14 +9394,25 @@ export type LlmModelRequest = {
     active?: boolean | null;
     actor: string;
     actor_kind: string;
+    clear_deprecation?: boolean | null;
+    context_tokens?: number | null;
+    deprecated_at?: string | null;
     evidence?: string;
+    input_modalities?: Array<string>;
     input_usd_per_mtok?: number | null;
+    max_output_tokens?: number | null;
     model: string;
     note?: string | null;
+    output_modalities?: Array<string>;
     output_usd_per_mtok?: number | null;
     price_verified?: boolean | null;
     provider: string;
     reason: string;
+    rejects_temperature?: boolean | null;
+    retire_at?: string | null;
+    supports_json_schema?: boolean | null;
+    supports_tools?: boolean | null;
+    thinking_kind?: string | null;
 };
 
 export type LlmRevertRequest = {
@@ -9359,7 +9430,9 @@ export type LlmRoute = {
     daily_budget_usd: number | null;
     family: string;
     label: string;
+    label_route: boolean;
     model: string;
+    requires: Array<string>;
     service: string;
     switch_key?: string;
     thinking_budget: number;
@@ -29027,7 +29100,12 @@ export type PostApiV3AdminAiModelsCapabilitiesResponse = PostApiV3AdminAiModelsC
 export type GetApiV3AdminAiModelsModelsData = {
     body?: never;
     path?: never;
-    query?: never;
+    query?: {
+        /**
+         * all: include inactive models
+         */
+        include?: string;
+    };
     url: '/api/v3/admin/ai-models/models';
 };
 

@@ -6,9 +6,11 @@
 // into raw model output. Caching, breakers, retry, prompt-rendering
 // live in the caller.
 //
-// Vertical slice today:
+// Drivers (Router dispatches on the routed provider):
 //   - GeminiJSONProvider — generativelanguage.googleapis.com structured
 //     JSON output (responseMimeType=application/json + responseSchema).
+//   - AnthropicProvider  — Messages API; ResponseSchema via output_config.format.
+//   - OpenAIProvider     — Responses API; ResponseSchema via strict json_schema.
 //   - MetricsDecorator   — emits `kielo_llm_calls_total` and
 //     `kielo_llm_latency_seconds` mirroring the Python-side label
 //     shape so dashboards can aggregate across processes.
@@ -65,6 +67,14 @@ type Request struct {
 	// ThinkingBudget is the Gemini thinking token budget. nil or negative
 	// leaves the model's default; 0 turns thinking off.
 	ThinkingBudget *int
+	// Provider names the driver that serves the call (llmroute.Provider*).
+	// WithRouting sets it from the resolved route; empty means the provider
+	// the Model name implies, Gemini when it names none.
+	Provider string
+	// MaxOutputTokens caps the reply for the drivers that require a cap
+	// (Anthropic) or honor one (OpenAI). 0 uses the driver's default; the
+	// Gemini driver ignores it so its request stays as it was.
+	MaxOutputTokens int
 }
 
 // Temp is a convenience constructor for the optional temperature
@@ -107,6 +117,14 @@ const (
 	ErrorClassDecode         ErrorClass = "decode"
 	ErrorClassEmptyResponse  ErrorClass = "empty_response"
 	ErrorClassMissingPayload ErrorClass = "missing_payload"
+	// ErrorClassRefused is a model that declined to answer (Claude stop_reason
+	// refusal, an OpenAI refusal part).
+	ErrorClassRefused ErrorClass = "refused"
+	// ErrorClassTruncated is a reply cut off at the output cap or context window.
+	ErrorClassTruncated ErrorClass = "truncated"
+	// ErrorClassInvalidOutput is a reply that still broke the ResponseSchema
+	// after the one repair retry.
+	ErrorClassInvalidOutput ErrorClass = "invalid_output"
 )
 
 // Error is the seam's standard provider error.

@@ -840,3 +840,95 @@ func TestAFailingCapabilityPostIsSwallowed(t *testing.T) {
 		t.Fatal("nil client is a no-op")
 	}
 }
+
+func TestConfigureDeclaresDriversWhoseKeyIsSet(t *testing.T) {
+	saved := drivable
+	savedDrivers := drivers
+	t.Cleanup(func() { drivable, drivers = saved, savedDrivers })
+	drivable = map[string]familySet{}
+	drivers = nil
+	RegisterDriver(ProviderAnthropic, "UNIT_ANTHROPIC_KEY")
+	RegisterDriver(ProviderOpenAI, "UNIT_OPENAI_KEY")
+	t.Setenv("UNIT_ANTHROPIC_KEY", "sk-test")
+	t.Setenv("UNIT_OPENAI_KEY", "")
+
+	Configure("kielo-cms", "", "")
+	if !CanDrive(FamilyKTVAI, ProviderAnthropic) {
+		t.Fatal("anthropic has a driver and a key: ktv_ai must be drivable")
+	}
+	if CanDrive(FamilyKTVAI, ProviderOpenAI) {
+		t.Fatal("openai has no key: it must stay undeclared")
+	}
+	if CanDrive(FamilyJukaHints, ProviderAnthropic) {
+		t.Fatal("only the service's seam families are declared")
+	}
+	report := capabilities("kielo-cms")
+	found := false
+	for _, p := range report.Providers {
+		if p.Provider == ProviderAnthropic {
+			found = len(p.Families) == 1 && p.Families[0] == FamilyKTVAI
+		}
+		if p.Provider == ProviderOpenAI {
+			t.Fatal("openai must not be reported")
+		}
+	}
+	if !found {
+		t.Fatalf("anthropic missing from the report: %+v", report)
+	}
+
+	Configure("kielo-convo", "", "")
+	if !CanDrive(FamilyScenarioAuthoring, ProviderAnthropic) || !CanDrive(FamilyJukaHints, ProviderAnthropic) {
+		t.Fatal("convo serves scenario_authoring and juka_hints through the seam")
+	}
+	if CanDrive(FamilyJukaLive, ProviderAnthropic) {
+		t.Fatal("juka_live is realtime and must not be declared")
+	}
+
+	Configure("some-other-service", "", "")
+	if CanDrive("anything_else", ProviderAnthropic) {
+		t.Fatal("a service with no seam families declares nothing")
+	}
+}
+
+func priceStoreClient(t *testing.T, models string) *Client {
+	t.Helper()
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if strings.HasSuffix(r.URL.Path, "/llm-models") {
+			_, _ = w.Write([]byte(models))
+			return
+		}
+		_, _ = w.Write([]byte(`{"items":[]}`))
+	}))
+	t.Cleanup(srv.Close)
+	c := NewClient(srv.URL, "k", time.Minute)
+	c.Resolve(context.Background(), "any", Route{Model: "d"})
+	return c
+}
+
+func TestEstimateUSDReadsTheRegistryPriceBeforeTheCompiledTable(t *testing.T) {
+	c := priceStoreClient(t, `{"items":[
+		{"model":"gemini-3.8-flash","provider":"google","input_usd_per_mtok":1.5,"output_usd_per_mtok":7.5},
+		{"model":"claude-new-6","provider":"anthropic","input_usd_per_mtok":0,"output_usd_per_mtok":0}]}`)
+	defaultMu.Lock()
+	defaultClient = c
+	defaultMu.Unlock()
+	t.Cleanup(func() {
+		defaultMu.Lock()
+		defaultClient = nil
+		defaultMu.Unlock()
+		fallbackLogged = sync.Map{}
+	})
+
+	if got := EstimateUSD("gemini-3.8-flash", 1_000_000, 1_000_000, 0); got < 8.9999 || got > 9.0001 {
+		t.Fatalf("the registry price (1.5 + 7.5) wins over the compiled 0.75 + 3.75, got %v", got)
+	}
+	if got := EstimateUSD("claude-new-6", 1_000_000, 0, 0); got != fallbackPrice.in {
+		t.Fatalf("an unpriced registry row books at the dearest rate, never $0, got %v", got)
+	}
+	if got := EstimateUSD("gpt-6-luna", 1_000_000, 1_000_000, 0); got < 0.5999 || got > 0.6001 {
+		t.Fatalf("a model the registry lacks books at the compiled price, got %v", got)
+	}
+	if _, logged := fallbackLogged.Load("gpt-6-luna"); !logged {
+		t.Fatal("the compiled fallback is logged once the registry is loaded")
+	}
+}
