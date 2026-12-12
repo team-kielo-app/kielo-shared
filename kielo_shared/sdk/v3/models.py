@@ -41,6 +41,7 @@ class AICandidate(BaseModel):
 class AICandidateRequest(BaseModel):
     evidence: str | None = None
     model: str
+    override_reason: str | None = None
     reason: str
     share: int
     thinking_budget: int | None = None
@@ -113,12 +114,15 @@ class AIEvalSet(BaseModel):
     auto_promote: bool
     canary_days: int
     canary_min_outputs: int
+    cap_reserve_share: float
     cases: int
     cost_tolerance: float
     enabled: bool
     eval_version: str
     family: str
+    fast_tier_model: str
     golden_ref: str
+    inline: bool
     label_source: str
     latency_budget_ms: int
     max_usd_per_run: float
@@ -213,6 +217,7 @@ class AIModelRouteRequest(BaseModel):
     daily_budget_usd: Any | None = None
     evidence: str | None = None
     model: str | None = None
+    override_reason: str | None = None
     reason: str
     thinking_budget: int | None = None
 
@@ -266,6 +271,7 @@ class AIQuality(BaseModel):
 
 
 class AIReasonRequest(BaseModel):
+    override_reason: str | None = None
     reason: str
 
 
@@ -2477,8 +2483,8 @@ class CommsNotificationBackoffReset(BaseModel):
     reset_at: AwareDatetime
 
 
-class CommsNotificationBackoffResetRequest(AIReasonRequest):
-    pass
+class CommsNotificationBackoffResetRequest(BaseModel):
+    reason: str
 
 
 class Status5(StrEnum):
@@ -7886,6 +7892,7 @@ class LLMCandidateActionRequest(BaseModel):
     actor: str
     actor_kind: str
     evidence: str | None = None
+    override_reason: str | None = None
     reason: str
 
 
@@ -7894,6 +7901,7 @@ class LLMCandidateRequest(BaseModel):
     actor_kind: str
     evidence: str | None = None
     model: str
+    override_reason: str | None = None
     reason: str
     share: int | None = None
     thinking_budget: int | None = None
@@ -7994,11 +8002,14 @@ class LLMEvalSetRequest(BaseModel):
     auto_promote: bool
     canary_days: int
     canary_min_outputs: int
+    cap_reserve_share: float | None = None
     cases: int
     cost_tolerance: float
     enabled: bool
     eval_version: str
+    fast_tier_model: str | None = None
     golden_ref: str
+    inline: bool | None = None
     label_source: str
     latency_budget_ms: int
     max_usd_per_run: float
@@ -8066,6 +8077,7 @@ class LLMRoute(BaseModel):
     thinking_budget: int
     updated_at: AwareDatetime
     updated_by: UUID_aliased | None = None
+    warnings: list[str] | None = None
 
 
 class LLMRouteChange(AIRouteChange):
@@ -8088,6 +8100,7 @@ class LLMRouteRequest(BaseModel):
     daily_budget_usd: Any | None = None
     evidence: str | None = None
     model: str | None = None
+    override_reason: str | None = None
     reason: str
     thinking_budget: int | None = None
 
@@ -9670,7 +9683,7 @@ class NotificationBackoffReset(CommsNotificationBackoffReset):
     pass
 
 
-class NotificationBackoffResetRequest(AIReasonRequest):
+class NotificationBackoffResetRequest(CommsNotificationBackoffResetRequest):
     pass
 
 
@@ -9818,7 +9831,7 @@ class OfferCohort(BaseModel):
     updated_at: AwareDatetime
 
 
-class OfferCohortActionRequest(AIReasonRequest):
+class OfferCohortActionRequest(CommsNotificationBackoffResetRequest):
     pass
 
 
@@ -10093,7 +10106,7 @@ class ParagraphListResponse(BaseModel):
     paragraphs: list[ArticleParagraphCms]
 
 
-class ParagraphRevertRequest(AIReasonRequest):
+class ParagraphRevertRequest(CommsNotificationBackoffResetRequest):
     pass
 
 
@@ -19413,6 +19426,7 @@ class AIModelFamily(BaseModel):
     spend_7d: list[AIUsageDay]
     spend_today_usd: float
     thinking_budget: int
+    warnings: list[str] | None = None
 
 
 class ActiveCampaign(BaseModel):
