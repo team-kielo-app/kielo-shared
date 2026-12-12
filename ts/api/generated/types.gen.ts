@@ -7884,6 +7884,7 @@ export type InboxHandover = {
 };
 
 export type InboxItem = {
+    age_hours: number;
     assigned_to_me: boolean;
     assignee?: string;
     count: number;
@@ -7894,7 +7895,9 @@ export type InboxItem = {
     key: string;
     kind: string;
     link: string;
+    overdue: boolean;
     severity: string;
+    sla_hours?: number;
     snoozed_until?: string;
     status: string;
     title: string;

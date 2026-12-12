@@ -13004,6 +13004,7 @@ type InboxHandover struct {
 
 // InboxItem defines model for InboxItem.
 type InboxItem struct {
+	AgeHours     int            `json:"age_hours"`
 	AssignedToMe bool           `json:"assigned_to_me"`
 	Assignee     *uuid.UUID     `json:"assignee,omitempty"`
 	Count        int            `json:"count"`
@@ -13014,7 +13015,9 @@ type InboxItem struct {
 	Key          string         `json:"key"`
 	Kind         string         `json:"kind"`
 	Link         string         `json:"link"`
+	Overdue      bool           `json:"overdue"`
 	Severity     string         `json:"severity"`
+	SlaHours     *int           `json:"sla_hours,omitempty"`
 	SnoozedUntil *time.Time     `json:"snoozed_until,omitempty"`
 	Status       string         `json:"status"`
 	Title        string         `json:"title"`
