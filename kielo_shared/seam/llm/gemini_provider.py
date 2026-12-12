@@ -19,6 +19,8 @@ from kielo_shared.seam.llm.types import (
     ErrorClass,
     Request,
     Result,
+    chat_turns,
+    has_input,
 )
 
 
@@ -39,6 +41,7 @@ class GeminiSDKProvider:
         client: Optional[Any] = None,
         default_model: str = _DEFAULT_MODEL,
         family: str = "",
+        http_timeout_ms: int = 0,
     ) -> None:
         """``family`` (kielo_shared.llmroute) puts the provider under the AI-models
         control plane: the model and thinking budget resolve through llmroute
@@ -49,11 +52,15 @@ class GeminiSDKProvider:
         self._client = client
         self._default_model = default_model
         self._family = family
+        self._http_timeout_ms = http_timeout_ms
 
     def _route(self, request: Request) -> "llmroute.Route":
         default = request.model or self._default_model
         if not self._family:
             return llmroute.Route(default)
+        pinned = (request.metadata or {}).get("resolved_route")
+        if isinstance(pinned, llmroute.Route):
+            return pinned
         # A stable key (request.metadata["route_key"]: deck, learner or item id)
         # keeps one unit on one model while the family runs a canary.
         key = (request.metadata or {}).get("route_key")
@@ -131,7 +138,17 @@ class GeminiSDKProvider:
                 RuntimeError("Gemini API key not configured"),
             )
         try:
-            self._client = genai.Client(api_key=self._api_key)
+            if self._http_timeout_ms:
+                from google.genai import types as _genai_types  # type: ignore[import-not-found]
+
+                self._client = genai.Client(
+                    api_key=self._api_key,
+                    http_options=_genai_types.HttpOptions(
+                        timeout=self._http_timeout_ms
+                    ),
+                )
+            else:
+                self._client = genai.Client(api_key=self._api_key)
         except Exception as exc:
             raise Error(ErrorClass.PROVIDER_ERROR, exc) from exc
         return self._client
@@ -151,13 +168,22 @@ class GeminiSDKProvider:
             config_kwargs["temperature"] = request.temperature
         if request.system_prompt:
             config_kwargs["system_instruction"] = request.system_prompt
+        if request.max_tokens:
+            config_kwargs["max_output_tokens"] = request.max_tokens
+        options = (request.provider_options or {}).get("google") or {}
+        safety = options.get("safety_settings")
+        if safety:
+            config_kwargs["safety_settings"] = [
+                _genai_types.SafetySetting(**item) if isinstance(item, dict) else item
+                for item in safety
+            ]
 
         if not config_kwargs:
             return None
         return _genai_types.GenerateContentConfig(**config_kwargs)
 
     async def generate(self, request: Request) -> Result:
-        if not request.prompt:
+        if not has_input(request):
             raise Error(
                 ErrorClass.INVALID_REQUEST,
                 RuntimeError("empty prompt"),
@@ -176,7 +202,7 @@ class GeminiSDKProvider:
         try:
             response = await client.aio.models.generate_content(
                 model=model,
-                contents=request.prompt,
+                contents=_contents(request),
                 config=config,
             )
         except Error:
@@ -211,7 +237,7 @@ class GeminiSDKProvider:
         upstream produces them. Status / transport errors raise the
         same `Error` taxonomy as one-shot `generate`.
         """
-        if not request.prompt:
+        if not has_input(request):
             raise Error(
                 ErrorClass.INVALID_REQUEST,
                 RuntimeError("empty prompt"),
@@ -231,7 +257,7 @@ class GeminiSDKProvider:
         try:
             async_stream = await client.aio.models.generate_content_stream(
                 model=model,
-                contents=request.prompt,
+                contents=_contents(request),
                 config=config,
             )
         except Error:
@@ -252,6 +278,19 @@ class GeminiSDKProvider:
             self._record(route, usage, started, True, task=request.task)
             raise Error(_classify_genai_exception(exc), exc) from exc
         self._record(route, usage, started, False, task=request.task)
+
+
+def _contents(request: Request) -> Any:
+    """The prompt as is, or the chat turns as genai Content dicts."""
+    if not request.messages:
+        return request.prompt
+    return [
+        {
+            "role": "model" if turn.get("role") == "assistant" else "user",
+            "parts": [{"text": str(turn.get("content", ""))}],
+        }
+        for turn in chat_turns(request)
+    ]
 
 
 def _classify_genai_exception(exc: BaseException) -> ErrorClass:

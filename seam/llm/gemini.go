@@ -1,12 +1,9 @@
 package llm
 
 import (
-	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
-	"fmt"
-	"io"
 	"net/http"
 	"strings"
 	"time"
@@ -25,6 +22,8 @@ type GeminiJSONProvider struct {
 	HTTPClient   *http.Client
 	Endpoint     string // override for tests; defaults to Gemini prod base URL
 	DefaultModel string // applied when Request.Model is empty
+	// Retry is the transient-failure policy; the zero value makes one try.
+	Retry Retry
 }
 
 // NewGeminiJSONProvider builds a provider with Gemini production
@@ -83,37 +82,16 @@ func (p *GeminiJSONProvider) Generate(ctx context.Context, req Request) (*Result
 	}
 	endpoint = strings.TrimRight(endpoint, "/") + "/" + model + ":generateContent"
 
-	httpReq, err := http.NewRequestWithContext(ctx, http.MethodPost, endpoint, bytes.NewReader(body))
-	if err != nil {
-		return nil, &Error{Class: ErrorClassMarshal, Err: err}
-	}
-	httpReq.Header.Set("Content-Type", "application/json")
-	// The key travels in a header: net/http puts the request URL in every
-	// transport error, and callers log those errors.
-	httpReq.Header.Set("x-goog-api-key", p.APIKey)
-
 	started := time.Now()
-	resp, err := p.HTTPClient.Do(httpReq)
+	respBytes, err := postJSON(ctx, p.HTTPClient, postSpec{
+		label:   "gemini",
+		url:     endpoint,
+		headers: map[string]string{"x-goog-api-key": p.APIKey},
+		body:    body,
+		retry:   p.Retry,
+	})
 	if err != nil {
-		return nil, &Error{Class: classifyTransportError(ctx, err), Err: err}
-	}
-	defer resp.Body.Close()
-
-	if resp.StatusCode != http.StatusOK {
-		respBody, _ := io.ReadAll(resp.Body)
-		class := ErrorClassClientError
-		if resp.StatusCode >= 500 {
-			class = ErrorClassServerError
-		}
-		return nil, &Error{
-			Class: class,
-			Err:   fmt.Errorf("gemini status=%d body=%s", resp.StatusCode, string(respBody)),
-		}
-	}
-
-	respBytes, readErr := io.ReadAll(resp.Body)
-	if readErr != nil {
-		return nil, &Error{Class: ErrorClassReadBody, Err: readErr}
+		return nil, err
 	}
 	rawText, decodeErr := decodeGeminiResponse(respBytes)
 	if decodeErr != nil {

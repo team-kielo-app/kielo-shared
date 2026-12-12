@@ -46,7 +46,18 @@ from kielo_shared.seam.llm.anthropic_provider import (
 )
 from kielo_shared.seam.llm.gemini_provider import GeminiSDKProvider
 from kielo_shared.seam.llm.openai_provider import OpenAIChatProvider
+from kielo_shared.seam.llm.effort import openai_effort
 from kielo_shared.seam.llm.metrics import MetricsDecorator, with_metrics
+from kielo_shared.seam.llm.routed import (
+    RoutedClient,
+    RoutedResult,
+    SchemaMismatch,
+    get_client,
+    routed_generate,
+    routed_generate_sync,
+    routed_stream,
+    set_client,
+)
 
 
 __all__ = [
@@ -61,9 +72,18 @@ __all__ = [
     "ProviderUnavailable",
     "Request",
     "Result",
+    "RoutedClient",
+    "RoutedResult",
+    "SchemaMismatch",
     "StreamingProvider",
     "class_of",
     "claude_effort",
+    "get_client",
+    "openai_effort",
+    "routed_generate",
+    "routed_generate_sync",
+    "routed_stream",
+    "set_client",
     "strip_json_fence",
     "with_metrics",
 ]

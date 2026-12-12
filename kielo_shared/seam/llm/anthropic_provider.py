@@ -10,11 +10,16 @@ Mapping:
   ``Request.system_prompt``  -> ``system``
   ``Request.prompt``         -> one user message
   ``Request.model``          -> required; the llm route supplies it
-  ``Request.response_mime_type="application/json"`` -> a JSON-only line appended
-      to the system prompt (Claude has no JSON mode), and a wrapping code fence
-      stripped from a one-shot answer
-  ``Request.temperature`` / ``response_schema`` -> not sent: current Claude
-      models reject sampling parameters
+  ``Request.response_schema`` -> ``output_config.format`` (native JSON-schema
+      output, which holds with thinking on; forced tool use does not), the schema
+      rewritten to the strict subset (``native_schema``). A schema-less
+      ``response_mime_type="application/json"`` request gets a JSON-only line
+      appended to the system prompt, and a wrapping code fence stripped from a
+      one-shot answer
+  ``Request.temperature`` -> not sent: current Claude models reject sampling
+      parameters
+  ``Request.messages`` -> the conversation (instead of one user message)
+  ``Request.max_tokens`` -> overrides the provider's default cap
 
 A route's thinking budget is a Gemini token budget. Claude takes an effort level
 instead (``claude_effort``): -1 keeps the model's default, up to 1024 asks for
@@ -37,18 +42,21 @@ from typing import Any, AsyncIterator, Callable, Optional
 from kielo_shared import llmroute
 from kielo_shared.llm.pricing import estimate_usd
 from kielo_shared.llm.spend_guard import admit_paid_call, record_actual_usd
+from kielo_shared.seam.llm.effort import claude_effort
+from kielo_shared.seam.llm.schema import native_schema
 from kielo_shared.seam.llm.types import (
     Error,
     ErrorClass,
     Request,
     Result,
+    chat_turns,
+    has_input,
 )
 
 DEFAULT_MAX_TOKENS = 16000
 DEFAULT_TIMEOUT_SECONDS = 60.0
 DEFAULT_MAX_RETRIES = 1
 
-_LOW_EFFORT_MAX_BUDGET = 1024
 _REFUSAL = "refusal"
 _CUT_OFF = ("max_tokens", "model_context_window_exceeded")
 _JSON_ONLY = (
@@ -78,13 +86,6 @@ class ProviderStopped(RuntimeError):
         self.model = model
         self.reason = reason
         self.category = category
-
-
-def claude_effort(thinking_budget: Optional[int]) -> Optional[str]:
-    """The effort level a route's thinking budget asks for; None leaves the model's default."""
-    if thinking_budget is None or thinking_budget < 0:
-        return None
-    return "low" if thinking_budget <= _LOW_EFFORT_MAX_BUDGET else "medium"
 
 
 def message_usage(message: Any) -> tuple[int, int, int]:
@@ -185,13 +186,11 @@ class AnthropicChatProvider:
         default = request.model or self._default_model
         if not self._family:
             return llmroute.Route(default, self._thinking_budget)
-        key = (request.metadata or {}).get("route_key")
-        route = llmroute.resolve(
-            self._family,
-            default,
-            self._thinking_budget,
-            key=str(key) if key else None,
-        )
+        pinned = (request.metadata or {}).get("resolved_route")
+        if isinstance(pinned, llmroute.Route):
+            route = pinned
+        else:
+            route = self._resolve(request, default)
         if route.provider and route.provider != llmroute.PROVIDER_ANTHROPIC:
             raise Error(
                 ErrorClass.INVALID_REQUEST,
@@ -202,6 +201,16 @@ class AnthropicChatProvider:
             )
         return route
 
+    def _resolve(self, request: Request, default: str) -> "llmroute.Route":
+        key = (request.metadata or {}).get("route_key")
+        route = llmroute.resolve(
+            self._family,
+            default,
+            self._thinking_budget,
+            key=str(key) if key else None,
+        )
+        return route
+
     def _kwargs(self, request: Request, route: "llmroute.Route") -> dict[str, Any]:
         if not route.model:
             raise Error(
@@ -209,18 +218,29 @@ class AnthropicChatProvider:
                 RuntimeError("no Anthropic model: the llm route supplies it"),
             )
         system = request.system_prompt
-        if request.response_mime_type == "application/json":
+        if (
+            request.response_mime_type == "application/json"
+            and request.response_schema is None
+        ):
             system = f"{system}\n\n{_JSON_ONLY}" if system else _JSON_ONLY
         kwargs: dict[str, Any] = {
             "model": route.model,
-            "max_tokens": self._max_tokens,
-            "messages": [{"role": "user", "content": request.prompt}],
+            "max_tokens": request.max_tokens or self._max_tokens,
+            "messages": chat_turns(request),
         }
         if system:
             kwargs["system"] = system
+        output_config: dict[str, Any] = {}
         effort = claude_effort(route.thinking_budget)
         if effort:
-            kwargs["output_config"] = {"effort": effort}
+            output_config["effort"] = effort
+        if request.response_schema is not None:
+            output_config["format"] = {
+                "type": "json_schema",
+                "schema": native_schema(request.response_schema, all_required=False),
+            }
+        if output_config:
+            kwargs["output_config"] = output_config
         return kwargs
 
     def _settle(
@@ -296,7 +316,7 @@ class AnthropicChatProvider:
     def _prepare(
         self, request: Request
     ) -> tuple[Any, "llmroute.Route", dict[str, Any]]:
-        if not request.prompt:
+        if not has_input(request):
             raise Error(ErrorClass.INVALID_REQUEST, RuntimeError("empty prompt"))
         client = self._resolve_client()
         route = self._route(request)
@@ -325,7 +345,7 @@ class AnthropicChatProvider:
         except Exception as exc:
             raise self._failed(exc, route, started, request.task) from exc
         text = self._settle(route, message, started, request.task)
-        if request.response_mime_type == "application/json":
+        if request.response_mime_type == "application/json" or request.response_schema:
             text = strip_json_fence(text)
         return Result(
             raw_text=text,

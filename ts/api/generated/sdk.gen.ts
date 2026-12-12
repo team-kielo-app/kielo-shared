@@ -1494,7 +1494,7 @@ export const postApiV3AchievementsUsersUserIdCode = <ThrowOnError extends boolea
 /**
  * List LLM task families with model, budget, spend, latency and quality
  *
- * One row per family. Rates are fractions 0-1. daily_budget_usd null means no per-family budget. candidate is the model on trial for a share of traffic (null when none). by_model (last 7 days) and by_model_24h (last 24 hours) say how each model that ran did: calls, usd, accepted, rejected, usd_per_accepted, accept_rate, p50_ms, p95_ms, errors, fallbacks, thinking_share. models lists the active models the family's service can drive. recent_changes are the last 5 route changes. With days=7..30 each family also carries daily: one entry per UTC day, oldest first, {day, usd, calls, accepted, rejected, errors, by_model[{model, provider, usd, calls}]}; the last day is today and has partial=true.
+ * One row per family. Rates are fractions 0-1. daily_budget_usd null means no per-family budget. candidate is the model on trial for a share of traffic (null when none). by_model (last 7 days) and by_model_24h (last 24 hours) say how each model that ran did: calls, usd, accepted, rejected, usd_per_accepted, accept_rate, p50_ms, p95_ms, errors, fallbacks, thinking_share. models lists the active models the family's service can drive. requires lists the capabilities a model needs for the family (json_schema, tools, image_input, audio_input, image_output, audio_output) and models offers only those that qualify; label_route marks a family whose model is only a label for the spend (word_image, scene_art). capabilities_unavailable is true, with capabilities_note, when the providers each service can drive could not be read: models is then empty rather than a Google-only list. recent_changes are the last 5 route changes. With days=7..30 each family also carries daily: one entry per UTC day, oldest first, {day, usd, calls, accepted, rejected, errors, by_model[{model, provider, usd, calls}]}; the last day is today and has partial=true.
  */
 export const getApiV3AdminAiModels = <ThrowOnError extends boolean = false>(options?: Options<GetApiV3AdminAiModelsData, ThrowOnError>) => (options?.client ?? client).get<GetApiV3AdminAiModelsResponses, GetApiV3AdminAiModelsErrors, ThrowOnError>({ url: '/api/v3/admin/ai-models', ...options });
 
@@ -1518,14 +1518,16 @@ export const postApiV3AdminAiModelsCapabilities = <ThrowOnError extends boolean 
 });
 
 /**
- * List active models with prices and provider
+ * List active models with prices, provider and capabilities
+ *
+ * include=all also lists inactive rows (discovered models awaiting a price, retired ones) with source, discovered_at, deprecated_at and retire_at.
  */
 export const getApiV3AdminAiModelsModels = <ThrowOnError extends boolean = false>(options?: Options<GetApiV3AdminAiModelsModelsData, ThrowOnError>) => (options?.client ?? client).get<GetApiV3AdminAiModelsModelsResponses, GetApiV3AdminAiModelsModelsErrors, ThrowOnError>({ url: '/api/v3/admin/ai-models/models', ...options });
 
 /**
  * Register a model with its prices
  *
- * reason is required. A model is not selectable until it is active. Recorded in the route history and the audit log.
+ * reason is required. A model is not selectable until it is active. Capabilities left out take the provider's default. Recorded in the route history and the audit log.
  */
 export const postApiV3AdminAiModelsModels = <ThrowOnError extends boolean = false>(options: Options<PostApiV3AdminAiModelsModelsData, ThrowOnError>) => (options.client ?? client).post<PostApiV3AdminAiModelsModelsResponses, PostApiV3AdminAiModelsModelsErrors, ThrowOnError>({
     url: '/api/v3/admin/ai-models/models',
@@ -1539,7 +1541,7 @@ export const postApiV3AdminAiModelsModels = <ThrowOnError extends boolean = fals
 /**
  * Reprice, verify or (de)activate a model
  *
- * reason is required. Fields left out stay as they are. Recorded in the route history and the audit log.
+ * reason is required. Fields left out stay as they are. A discovered model cannot be activated until its price is verified; clear_deprecation undoes a deprecation mark. Recorded in the route history and the audit log.
  */
 export const patchApiV3AdminAiModelsModelsModel = <ThrowOnError extends boolean = false>(options: Options<PatchApiV3AdminAiModelsModelsModelData, ThrowOnError>) => (options.client ?? client).patch<PatchApiV3AdminAiModelsModelsModelResponses, PatchApiV3AdminAiModelsModelsModelErrors, ThrowOnError>({
     url: '/api/v3/admin/ai-models/models/{model}',
