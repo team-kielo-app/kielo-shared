@@ -24,6 +24,7 @@ ENV_KEYS = (
     "LLM_GUARD_EST_USD_PER_CALL",
     "LLM_GLOBAL_LEARNER_RESERVE_SHARE",
     "LLM_LEARNER_FAMILIES",
+    "LLM_GUARD_SHADOW_RULES",
 )
 
 
@@ -57,6 +58,7 @@ def _clean(monkeypatch):
     for k in ENV_KEYS:
         monkeypatch.delenv(k, raising=False)
     sg.set_clock(lambda: NOW)
+    sg._would_refuse_state.clear()
     yield
     sg.set_redis_factory(None)
     sg.set_clock(None)
@@ -254,6 +256,49 @@ SCENARIOS = {
         "bg",
         0,
         None,
+        3,
+    ),
+    "shadow_reserve_books_and_passes": (
+        DEV | RESERVE | {"LLM_GUARD_SHADOW_RULES": "daily_budget_reserve"},
+        "bg",
+        0,
+        {sg._usd_key(B): "5000"},
+        6,
+    ),
+    "shadow_family_budget_books_and_passes": (
+        DEV
+        | {
+            "LLM_DAILY_BUDGET_USD": "0.01",
+            "LLM_HOURLY_CALL_CAP": "0",
+            "LLM_GUARD_SHADOW_RULES": "family_daily_budget",
+        },
+        "chat",
+        0.005,
+        {sg._family_usd_key("chat", B): "5000"},
+        3,
+    ),
+    "shadow_hourly_cap_passes": (
+        DEV
+        | {
+            "LLM_DAILY_BUDGET_USD": "0",
+            "LLM_HOURLY_CALL_CAP": "2",
+            "LLM_GUARD_SHADOW_RULES": "hourly_cap",
+        },
+        "",
+        0,
+        None,
+        4,
+    ),
+    "hard_cap_ignores_shadow": (
+        DEV
+        | {
+            "LLM_DAILY_BUDGET_USD": "0.01",
+            "LLM_HOURLY_CALL_CAP": "0",
+            "LLM_GUARD_SHADOW_RULES": "daily_budget,daily_budget_reserve",
+        },
+        "",
+        0,
+        {sg._usd_key(B): "9000"},
         3,
     ),
     "paid_calls_disabled": (
@@ -475,3 +520,17 @@ def test_headroom_reserve_matches_between_paths(monkeypatch):
     _setup(monkeypatch, DEV | RESERVE, 0, {sg._usd_key(B): "10000"})
     assert sg.session_headroom("bg") == sg.HEADROOM_GLOBAL_OVER
     assert sg.session_headroom("learner_a") == sg.HEADROOM_GLOBAL_OVER
+
+
+def test_shadow_rules_log_would_refuse_through_the_script(monkeypatch, caplog):
+    _setup(
+        monkeypatch,
+        DEV | RESERVE | {"LLM_GUARD_SHADOW_RULES": "daily_budget_reserve"},
+        0,
+        {sg._usd_key(B): "5000"},
+    )
+    with caplog.at_level("ERROR", logger=sg.logger.name):
+        assert _run(2, "bg") == ["ok", "ok"]
+    lines = [r.getMessage() for r in caplog.records]
+    assert len([x for x in lines if "LLM_GUARD_WOULD_REFUSE" in x]) == 1
+    assert not any("LLM_GUARD_REFUSED" in x for x in lines)

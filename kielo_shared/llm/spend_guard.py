@@ -26,6 +26,15 @@ Env (read at call time):
                             person waits on). An allow-list: every other family,
                             and an unattributed call, is background. The reserve
                             is inactive while the list is empty.
+  LLM_GUARD_SHADOW_RULES    list (same separators) of refusal rules that run in
+                            shadow: the rule does not refuse, it logs
+                            LLM_GUARD_WOULD_REFUSE (at most once a minute per
+                            reason and task, with a count). Shadowable:
+                            daily_budget_reserve, family_daily_budget,
+                            hourly_cap. daily_budget (the hard global cap) is
+                            never shadowable and is ignored here. A change to a
+                            refusal rule ships in shadow for 24 h, is read, then
+                            enforced (decision D-khanh-ltr).
   LLM_GUARD_EST_USD_PER_CALL  cost booked at admission (default 0.002) and
                             corrected by `record_actual_usd` when known.
   REDIS_URL | REDIS_HOST[:port] | REDIS_HOST + REDIS_PORT, REDIS_PASSWORD
@@ -41,6 +50,7 @@ import asyncio
 import logging
 import re
 import os
+import threading
 import time
 from collections.abc import Callable, Mapping
 from concurrent.futures import ThreadPoolExecutor
@@ -61,6 +71,21 @@ llm_family_var: ContextVar[str] = ContextVar("llm_family", default="")
 llm_learner_waiting_var: ContextVar[Optional[bool]] = ContextVar(
     "llm_learner_waiting", default=None
 )
+
+RULE_DAILY_BUDGET = "daily_budget"
+RULE_DAILY_BUDGET_RESERVE = "daily_budget_reserve"
+RULE_FAMILY_DAILY_BUDGET = "family_daily_budget"
+RULE_HOURLY_CAP = "hourly_cap"
+
+# The refusal rules that may run in shadow. RULE_DAILY_BUDGET, the hard global
+# cap, is deliberately absent: it must never be shadowable, whatever
+# LLM_GUARD_SHADOW_RULES says. paid_calls_disabled and guard_unavailable are
+# safety refusals and are not shadowable either.
+SHADOWABLE_RULES = frozenset(
+    {RULE_DAILY_BUDGET_RESERVE, RULE_FAMILY_DAILY_BUDGET, RULE_HOURLY_CAP}
+)
+
+_WOULD_REFUSE_INTERVAL_SECONDS = 60.0
 
 _PROD_NAMES = {"production", "prod"}
 _KEY_PREFIX = "kielo:llmguard"
@@ -223,14 +248,75 @@ def _client() -> Any:
     return _redis_client
 
 
+def _learner_waiting_label() -> str:
+    waiting = llm_learner_waiting_var.get()
+    if waiting is None:
+        return "unset"
+    return "true" if waiting else "false"
+
+
 def _refuse(exc: PaidLLMCallRefused) -> PaidLLMCallRefused:
     logger.error(
-        "LLM_GUARD_REFUSED reason=%s task=%s detail=%s",
+        "LLM_GUARD_REFUSED reason=%s task=%s learner_waiting=%s detail=%s",
         exc.reason,
         exc.task or "-",
+        _learner_waiting_label(),
         exc,
     )
     return exc
+
+
+_would_refuse_lock = threading.Lock()
+_would_refuse_state: dict[tuple[str, str], list[float]] = {}
+_warned_unshadowable: set[str] = set()
+_mono: Callable[[], float] = time.monotonic
+
+
+def _shadow_rules(e: Mapping[str, str] | None = None) -> frozenset[str]:
+    """Rules named in LLM_GUARD_SHADOW_RULES that may be shadowed."""
+    env = e if e is not None else os.environ
+    named = set(_LIST_SPLIT_RE.split(env.get("LLM_GUARD_SHADOW_RULES") or "")) - {""}
+    for name in sorted(named - SHADOWABLE_RULES):
+        if name not in _warned_unshadowable:
+            _warned_unshadowable.add(name)
+            logger.warning(
+                "LLM_GUARD_SHADOW_IGNORED rule=%s is not shadowable (shadowable: %s)",
+                name,
+                ",".join(sorted(SHADOWABLE_RULES)),
+            )
+    return frozenset(named & SHADOWABLE_RULES)
+
+
+def _would_refuse(reason: str, task: str, family: str, spent: str, line: str) -> None:
+    """Shadow-mode stand-in for `_refuse`: log, never raise. At most one line a
+    minute per (reason, task); `count` is the would-refusals since the last line."""
+    key = (reason, task or "-")
+    now = _mono()
+    with _would_refuse_lock:
+        state = _would_refuse_state.setdefault(
+            key, [-_WOULD_REFUSE_INTERVAL_SECONDS, 0]
+        )
+        state[1] += 1
+        if now - state[0] < _WOULD_REFUSE_INTERVAL_SECONDS:
+            return
+        count = int(state[1])
+        state[0] = now
+        state[1] = 0
+    logger.error(
+        "LLM_GUARD_WOULD_REFUSE reason=%s task=%s family=%s learner_waiting=%s "
+        "spent=%s line=%s count=%d",
+        reason,
+        key[1],
+        family or "-",
+        _learner_waiting_label(),
+        spent,
+        line,
+        count,
+    )
+
+
+def _usd(micro: int | float) -> str:
+    return f"{micro / _MICRO:.2f}"
 
 
 def _bucket(now: float) -> int:
@@ -303,7 +389,7 @@ def _reserve_refusal(
         LLMBudgetExceeded(
             f"rolling 24h LLM budget reserved for learner-facing work: background family "
             f"{family or '-'} refused at ${spent_micro / _MICRO:.2f} of ${budget:.2f}",
-            reason="daily_budget_reserve",
+            reason=RULE_DAILY_BUDGET_RESERVE,
             task=task,
         )
     )
@@ -320,13 +406,22 @@ def _admit_family(family: str, task: str, est_micro: int, prod: bool) -> None:
         keys = [_family_usd_key(family, current - i) for i in range(_WINDOW_BUCKETS)]
         spent_micro = sum(int(v or 0) for v in r.mget(keys))
         if spent_micro >= int(budget * _MICRO):
-            raise _refuse(
-                LLMBudgetExceeded(
-                    f"family {family} daily budget reached (${spent_micro / _MICRO:.2f} of ${budget:.2f})",
-                    reason="family_daily_budget",
-                    task=task,
+            if RULE_FAMILY_DAILY_BUDGET in _shadow_rules():
+                _would_refuse(
+                    RULE_FAMILY_DAILY_BUDGET,
+                    task,
+                    family,
+                    _usd(spent_micro),
+                    _usd(budget * _MICRO),
                 )
-            )
+            else:
+                raise _refuse(
+                    LLMBudgetExceeded(
+                        f"family {family} daily budget reached (${spent_micro / _MICRO:.2f} of ${budget:.2f})",
+                        reason=RULE_FAMILY_DAILY_BUDGET,
+                        task=task,
+                    )
+                )
         key = _family_usd_key(family, current)
         r.incrby(key, est_micro)
         r.expire(key, _BUCKET_SECONDS * (_WINDOW_BUCKETS + 1))
@@ -352,31 +447,37 @@ _ADMIT_SCRIPT_SRC = """
 local nfam = tonumber(ARGV[1])
 local est = tonumber(ARGV[2])
 local ttl = tonumber(ARGV[3])
+local wf, wh, wr = -1, -1, -1
 if nfam > 0 then
   local spent = 0
   for i = 1, nfam do
     spent = spent + (tonumber(redis.call('GET', KEYS[i])) or 0)
   end
-  if spent >= tonumber(ARGV[4]) then return {1, spent} end
+  if spent >= tonumber(ARGV[4]) then
+    if ARGV[12] == '1' then wf = spent else return {1, spent, -1, -1, -1} end
+  end
   redis.call('INCRBY', KEYS[1], est)
   redis.call('EXPIRE', KEYS[1], ttl)
 end
-if ARGV[5] == '0' then return {0, 0} end
+if ARGV[5] == '0' then return {0, 0, wf, -1, -1} end
 local calls = redis.call('INCR', KEYS[nfam + 1])
 if calls == 1 then redis.call('EXPIRE', KEYS[nfam + 1], tonumber(ARGV[6])) end
 local cap = tonumber(ARGV[7])
-if cap > 0 and calls > cap then return {2, calls} end
+if cap > 0 and calls > cap then
+  if ARGV[13] == '1' then wh = calls else return {2, calls, wf, -1, -1} end
+end
 if ARGV[8] == '1' then
   local spent = 0
   for i = nfam + 2, nfam + 1 + tonumber(ARGV[9]) do
     spent = spent + (tonumber(redis.call('GET', KEYS[i])) or 0)
   end
-  if spent >= tonumber(ARGV[10]) then return {3, spent} end
-  if tonumber(ARGV[11]) >= 0 and spent >= tonumber(ARGV[11]) then return {4, spent} end
+  if spent >= tonumber(ARGV[10]) then return {3, spent, wf, wh, -1} end
+  if tonumber(ARGV[11]) >= 0 and spent >= tonumber(ARGV[11]) then return {4, spent, wf, wh, -1} end
+  if tonumber(ARGV[14]) >= 0 and spent >= tonumber(ARGV[14]) then wr = spent end
   redis.call('INCRBY', KEYS[nfam + 2], est)
   redis.call('EXPIRE', KEYS[nfam + 2], ttl)
 end
-return {0, 0}
+return {0, 0, wf, wh, wr}
 """
 
 _admit_script: Any = None
@@ -408,6 +509,7 @@ def _admit_scripted(
     hourly_cap: int,
     prod: bool,
     reserve_micro: int = -1,
+    reserve_shadow_micro: int = -1,
 ) -> bool:
     """The admission checks as ONE Redis round trip (same commands, same order,
     same early exits as `_admit_sequential`; the script makes them atomic too).
@@ -417,6 +519,7 @@ def _admit_scripted(
     global _admit_script, _admit_script_client
     current = _bucket(_clock())
     fam_on = family_budget > 0
+    shadow = _shadow_rules()
     try:
         r = _client()
         if not hasattr(r, "register_script"):
@@ -444,8 +547,13 @@ def _admit_scripted(
             _WINDOW_BUCKETS,
             int(budget * _MICRO) if budget > 0 else 0,
             reserve_micro,
+            1 if RULE_FAMILY_DAILY_BUDGET in shadow else 0,
+            1 if RULE_HOURLY_CAP in shadow else 0,
+            reserve_shadow_micro,
         ]
-        code, spent = (int(x) for x in _admit_script(keys=keys, args=args))
+        code, spent, would_family, would_hourly, would_reserve = (
+            int(x) for x in _admit_script(keys=keys, args=args)
+        )
     except _script_unsupported() as exc:
         # Only "this store cannot run scripts" falls back. Any other error may
         # come from a script that already booked part of the estimate, and the
@@ -480,7 +588,7 @@ def _admit_scripted(
         raise _refuse(
             LLMBudgetExceeded(
                 f"family {family} daily budget reached (${spent / _MICRO:.2f} of ${family_budget:.2f})",
-                reason="family_daily_budget",
+                reason=RULE_FAMILY_DAILY_BUDGET,
                 task=task,
             )
         )
@@ -488,7 +596,7 @@ def _admit_scripted(
         raise _refuse(
             LLMBudgetExceeded(
                 f"hourly LLM call cap reached ({hourly_cap}/h)",
-                reason="hourly_cap",
+                reason=RULE_HOURLY_CAP,
                 task=task,
             )
         )
@@ -496,12 +604,30 @@ def _admit_scripted(
         raise _refuse(
             LLMBudgetExceeded(
                 f"rolling 24h LLM budget reached (${spent / _MICRO:.2f} of ${budget:.2f})",
-                reason="daily_budget",
+                reason=RULE_DAILY_BUDGET,
                 task=task,
             )
         )
     if code == 4:
         raise _reserve_refusal(spent, budget, family, task)
+    if would_family >= 0:
+        _would_refuse(
+            RULE_FAMILY_DAILY_BUDGET,
+            task,
+            family,
+            _usd(would_family),
+            _usd(family_budget * _MICRO),
+        )
+    if would_hourly >= 0:
+        _would_refuse(RULE_HOURLY_CAP, task, family, str(would_hourly), str(hourly_cap))
+    if would_reserve >= 0:
+        _would_refuse(
+            RULE_DAILY_BUDGET_RESERVE,
+            task,
+            family,
+            _usd(would_reserve),
+            _usd(reserve_shadow_micro),
+        )
     return True
 
 
@@ -544,6 +670,9 @@ def admit_paid_call(
         return
 
     reserve_micro = _learner_reserve_threshold_micro(family, budget, e)
+    reserve_shadow_micro = -1
+    if reserve_micro >= 0 and RULE_DAILY_BUDGET_RESERVE in _shadow_rules(e):
+        reserve_micro, reserve_shadow_micro = -1, reserve_micro
     if _admit_scripted(
         family,
         family_budget,
@@ -553,9 +682,19 @@ def admit_paid_call(
         hourly_cap,
         prod,
         reserve_micro,
+        reserve_shadow_micro,
     ):
         return
-    _admit_sequential(family, task, est_micro, budget, hourly_cap, prod, reserve_micro)
+    _admit_sequential(
+        family,
+        task,
+        est_micro,
+        budget,
+        hourly_cap,
+        prod,
+        reserve_micro,
+        reserve_shadow_micro,
+    )
 
 
 def _admit_sequential(
@@ -566,6 +705,7 @@ def _admit_sequential(
     hourly_cap: int,
     prod: bool,
     reserve_micro: int = -1,
+    reserve_shadow_micro: int = -1,
 ) -> None:
     """One Redis round trip per command. Used when the store cannot run the
     admission script (a stub client, a cluster that rejects cross-slot keys)."""
@@ -582,13 +722,18 @@ def _admit_sequential(
         if calls == 1:
             r.expire(calls_key, _BUCKET_SECONDS * 2)
         if hourly_cap > 0 and calls > hourly_cap:
-            raise _refuse(
-                LLMBudgetExceeded(
-                    f"hourly LLM call cap reached ({hourly_cap}/h)",
-                    reason="hourly_cap",
-                    task=task,
+            if RULE_HOURLY_CAP in _shadow_rules():
+                _would_refuse(
+                    RULE_HOURLY_CAP, task, family, str(calls), str(hourly_cap)
                 )
-            )
+            else:
+                raise _refuse(
+                    LLMBudgetExceeded(
+                        f"hourly LLM call cap reached ({hourly_cap}/h)",
+                        reason=RULE_HOURLY_CAP,
+                        task=task,
+                    )
+                )
         if budget > 0:
             keys = [_usd_key(current - i) for i in range(_WINDOW_BUCKETS)]
             spent_micro = sum(int(v or 0) for v in r.mget(keys))
@@ -596,12 +741,20 @@ def _admit_sequential(
                 raise _refuse(
                     LLMBudgetExceeded(
                         f"rolling 24h LLM budget reached (${spent_micro / _MICRO:.2f} of ${budget:.2f})",
-                        reason="daily_budget",
+                        reason=RULE_DAILY_BUDGET,
                         task=task,
                     )
                 )
             if reserve_micro >= 0 and spent_micro >= reserve_micro:
                 raise _reserve_refusal(spent_micro, budget, family, task)
+            if reserve_shadow_micro >= 0 and spent_micro >= reserve_shadow_micro:
+                _would_refuse(
+                    RULE_DAILY_BUDGET_RESERVE,
+                    task,
+                    family,
+                    _usd(spent_micro),
+                    _usd(reserve_shadow_micro),
+                )
             usd_key = _usd_key(current)
             r.incrby(usd_key, est_micro)
             r.expire(usd_key, _BUCKET_SECONDS * (_WINDOW_BUCKETS + 1))
@@ -678,6 +831,7 @@ HEADROOM_UNAVAILABLE = "guard_unavailable"
 
 def _headroom_blocking(family: str, prod: bool) -> str:
     e = os.environ
+    shadow = _shadow_rules(e)
     budget = _float(
         e, "LLM_DAILY_BUDGET_USD", 0.0 if prod else _DEFAULT_NONPROD_BUDGET_USD
     )
@@ -708,12 +862,29 @@ def _headroom_blocking(family: str, prod: bool) -> str:
             return HEADROOM_GLOBAL_OVER
         reserve_micro = _learner_reserve_threshold_micro(family, budget, e)
         if reserve_micro >= 0 and global_spent >= reserve_micro:
-            return HEADROOM_RESERVE
+            if RULE_DAILY_BUDGET_RESERVE not in shadow:
+                return HEADROOM_RESERVE
+            _would_refuse(
+                RULE_DAILY_BUDGET_RESERVE,
+                "session_headroom",
+                family,
+                _usd(global_spent),
+                _usd(reserve_micro),
+            )
     if family_keys:
         if family_vals is None:
             family_vals = r.mget(family_keys)
-        if sum(int(v or 0) for v in family_vals) >= int(family_budget * _MICRO):
-            return HEADROOM_FAMILY_OVER
+        family_spent = sum(int(v or 0) for v in family_vals)
+        if family_spent >= int(family_budget * _MICRO):
+            if RULE_FAMILY_DAILY_BUDGET not in shadow:
+                return HEADROOM_FAMILY_OVER
+            _would_refuse(
+                RULE_FAMILY_DAILY_BUDGET,
+                "session_headroom",
+                family,
+                _usd(family_spent),
+                _usd(family_budget * _MICRO),
+            )
     return HEADROOM_OK
 
 
@@ -817,6 +988,11 @@ __all__ = [
     "LLMGuardUnavailable",
     "PaidLLMCallRefused",
     "PaidLLMCallsDisabled",
+    "RULE_DAILY_BUDGET",
+    "RULE_DAILY_BUDGET_RESERVE",
+    "RULE_FAMILY_DAILY_BUDGET",
+    "RULE_HOURLY_CAP",
+    "SHADOWABLE_RULES",
     "admit_paid_call",
     "HEADROOM_DISABLED",
     "HEADROOM_FAMILY_OVER",
