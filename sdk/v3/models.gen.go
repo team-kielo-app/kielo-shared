@@ -3873,10 +3873,18 @@ type AgentMergeItem struct {
 	Into uuid.UUID `json:"into"`
 }
 
+// AgentOptionText defines model for AgentOptionText.
+type AgentOptionText struct {
+	Correct *bool  `json:"correct,omitempty"`
+	Id      string `json:"id"`
+	Text    string `json:"text"`
+}
+
 // AgentPatchItem defines model for AgentPatchItem.
 type AgentPatchItem struct {
-	Id  uuid.UUID         `json:"id"`
-	Set map[string]string `json:"set"`
+	Id      uuid.UUID          `json:"id"`
+	Options *[]AgentOptionText `json:"options,omitempty"`
+	Set     *map[string]string `json:"set,omitempty"`
 }
 
 // AgentPronunciationJudgement defines model for AgentPronunciationJudgement.
@@ -10671,6 +10679,12 @@ type Event struct {
 	Detail    string    `json:"detail"`
 	Id        int       `json:"id"`
 	ProfileId *string   `json:"profile_id"`
+}
+
+// EvictExercisesRequest defines model for EvictExercisesRequest.
+type EvictExercisesRequest struct {
+	ExerciseIds *[]uuid.UUID `json:"exercise_ids,omitempty"`
+	VariantIds  *[]uuid.UUID `json:"variant_ids,omitempty"`
 }
 
 // EvictRetiredResponse defines model for EvictRetiredResponse.
@@ -40047,6 +40061,9 @@ type CreateConversationDrillsInternalKlearnConversationDrillsPostJSONRequestBody
 
 // CreateCustomExerciseDeckInternalKlearnExerciseDecksPostJSONRequestBody defines body for CreateCustomExerciseDeckInternalKlearnExerciseDecksPost for application/json ContentType.
 type CreateCustomExerciseDeckInternalKlearnExerciseDecksPostJSONRequestBody = CreateCustomDeckRequest
+
+// EvictExerciseCacheInternalKlearnExercisesCacheEvictPostJSONRequestBody defines body for EvictExerciseCacheInternalKlearnExercisesCacheEvictPost for application/json ContentType.
+type EvictExerciseCacheInternalKlearnExercisesCacheEvictPostJSONRequestBody = EvictExercisesRequest
 
 // PostInternalKlearnLexiconCandidatesJSONRequestBody defines body for PostInternalKlearnLexiconCandidates for application/json ContentType.
 type PostInternalKlearnLexiconCandidatesJSONRequestBody = LexiconCandidatesBody
