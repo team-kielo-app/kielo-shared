@@ -71,10 +71,20 @@ const (
 	BaseWordReviewResultStatusRetired     BaseWordReviewResultStatus = "retired"
 )
 
+// Defines values for BranchingDialogueStepV3Type.
+const (
+	BranchingDialogueStepV3TypeBranchingDialogue BranchingDialogueStepV3Type = "branching_dialogue"
+)
+
 // Defines values for BriefTargetType.
 const (
 	BriefTargetTypeBaseWord       BriefTargetType = "BaseWord"
 	BriefTargetTypeGrammarConcept BriefTargetType = "GrammarConcept"
+)
+
+// Defines values for CategorizationStepV3Type.
+const (
+	Categorization CategorizationStepV3Type = "categorization"
 )
 
 // Defines values for ChallengeSectionSectionType.
@@ -578,6 +588,11 @@ const (
 	ExperimentArmConfigLayoutProofFirst   ExperimentArmConfigLayout = "proof_first"
 )
 
+// Defines values for ExplanationStepV3Type.
+const (
+	ExplanationStepV3TypeExplanation ExplanationStepV3Type = "explanation"
+)
+
 // Defines values for FeedbackStatus.
 const (
 	FeedbackStatusDismissed FeedbackStatus = "dismissed"
@@ -634,6 +649,11 @@ const (
 	FeedbackUpdateRequestStatusNew       FeedbackUpdateRequestStatus = "new"
 	FeedbackUpdateRequestStatusResolved  FeedbackUpdateRequestStatus = "resolved"
 	FeedbackUpdateRequestStatusReviewed  FeedbackUpdateRequestStatus = "reviewed"
+)
+
+// Defines values for FillBlankStepV3Type.
+const (
+	FillBlank FillBlankStepV3Type = "fill_blank"
 )
 
 // Defines values for FillInTheBlankExerciseItemTypeFk.
@@ -732,6 +752,11 @@ const (
 	IdentifyConceptExerciseSourceTypeLlm        IdentifyConceptExerciseSourceType = "llm"
 	IdentifyConceptExerciseSourceTypeRepository IdentifyConceptExerciseSourceType = "repository"
 	IdentifyConceptExerciseSourceTypeRuleBased  IdentifyConceptExerciseSourceType = "rule_based"
+)
+
+// Defines values for InfoCardStepV3Type.
+const (
+	InfoCard InfoCardStepV3Type = "info_card"
 )
 
 // Defines values for IssueRowSeverity.
@@ -962,6 +987,19 @@ const (
 	Translated       LessonLearnerPreviewTranslationStatus = "translated"
 )
 
+// Defines values for LessonSceneV3Illustration.
+const (
+	LessonSceneV3IllustrationCafe     LessonSceneV3Illustration = "cafe"
+	LessonSceneV3IllustrationGreeting LessonSceneV3Illustration = "greeting"
+	LessonSceneV3IllustrationHealth   LessonSceneV3Illustration = "health"
+	LessonSceneV3IllustrationHome     LessonSceneV3Illustration = "home"
+	LessonSceneV3IllustrationReading  LessonSceneV3Illustration = "reading"
+	LessonSceneV3IllustrationSchool   LessonSceneV3Illustration = "school"
+	LessonSceneV3IllustrationShop     LessonSceneV3Illustration = "shop"
+	LessonSceneV3IllustrationTravel   LessonSceneV3Illustration = "travel"
+	LessonSceneV3IllustrationWork     LessonSceneV3Illustration = "work"
+)
+
 // Defines values for LevelCheckResponseDirection.
 const (
 	LevelCheckResponseDirectionDown LevelCheckResponseDirection = "down"
@@ -972,6 +1010,11 @@ const (
 const (
 	LevelCheckV3DirectionDown LevelCheckV3Direction = "down"
 	LevelCheckV3DirectionUp   LevelCheckV3Direction = "up"
+)
+
+// Defines values for ListenRepeatStepV3Type.
+const (
+	ListenRepeat ListenRepeatStepV3Type = "listen_repeat"
 )
 
 // Defines values for ListeningComprehensionExerciseItemTypeFk.
@@ -995,10 +1038,20 @@ const (
 	ListeningComprehensionExerciseSourceTypeRuleBased  ListeningComprehensionExerciseSourceType = "rule_based"
 )
 
+// Defines values for ListeningComprehensionStepV3Type.
+const (
+	ListeningComprehensionStepV3TypeListeningComprehension ListeningComprehensionStepV3Type = "listening_comprehension"
+)
+
 // Defines values for LocalizationStatusKielolearnEngineStatus.
 const (
 	LocalizationStatusKielolearnEngineStatusPending LocalizationStatusKielolearnEngineStatus = "pending"
 	LocalizationStatusKielolearnEngineStatusReady   LocalizationStatusKielolearnEngineStatus = "ready"
+)
+
+// Defines values for MatchPairsStepV3Type.
+const (
+	MatchPairs MatchPairsStepV3Type = "match_pairs"
 )
 
 // Defines values for MockPartOutStatus.
@@ -1278,6 +1331,11 @@ const (
 	PronunciationFetchRunRequestLanguageSv PronunciationFetchRunRequestLanguage = "sv"
 )
 
+// Defines values for QuizStepV3Type.
+const (
+	Quiz QuizStepV3Type = "quiz"
+)
+
 // Defines values for RecapNextUpKind.
 const (
 	RecapNextUpKindArticle      RecapNextUpKind = "article"
@@ -1409,6 +1467,29 @@ const (
 	RoadmapCompleteLessonV3PracticeTargetSourceUnavailable RoadmapCompleteLessonV3PracticeTargetSource = "unavailable"
 )
 
+// Defines values for RoadmapLessonContentV3Kind.
+const (
+	RoadmapLessonContentV3KindLesson  RoadmapLessonContentV3Kind = "lesson"
+	RoadmapLessonContentV3KindReading RoadmapLessonContentV3Kind = "reading"
+	RoadmapLessonContentV3KindScene   RoadmapLessonContentV3Kind = "scene"
+	RoadmapLessonContentV3KindVideo   RoadmapLessonContentV3Kind = "video"
+)
+
+// Defines values for RoadmapLessonContentV3PracticeTargetSource.
+const (
+	RoadmapLessonContentV3PracticeTargetSourceExplicit    RoadmapLessonContentV3PracticeTargetSource = "explicit"
+	RoadmapLessonContentV3PracticeTargetSourceFallback    RoadmapLessonContentV3PracticeTargetSource = "fallback"
+	RoadmapLessonContentV3PracticeTargetSourceUnavailable RoadmapLessonContentV3PracticeTargetSource = "unavailable"
+)
+
+// Defines values for RoadmapLessonContentV3Shape.
+const (
+	RoadmapLessonContentV3ShapeDiscovery RoadmapLessonContentV3Shape = "discovery"
+	RoadmapLessonContentV3ShapeDrill     RoadmapLessonContentV3Shape = "drill"
+	RoadmapLessonContentV3ShapeMixed     RoadmapLessonContentV3Shape = "mixed"
+	RoadmapLessonContentV3ShapeScenario  RoadmapLessonContentV3Shape = "scenario"
+)
+
 // Defines values for RoadmapLessonDetailResponsePracticeStatus.
 const (
 	RoadmapLessonDetailResponsePracticeStatusAvailable   RoadmapLessonDetailResponsePracticeStatus = "available"
@@ -1440,9 +1521,9 @@ const (
 
 // Defines values for RoadmapLessonDetailV3PracticeTargetSource.
 const (
-	Explicit    RoadmapLessonDetailV3PracticeTargetSource = "explicit"
-	Fallback    RoadmapLessonDetailV3PracticeTargetSource = "fallback"
-	Unavailable RoadmapLessonDetailV3PracticeTargetSource = "unavailable"
+	RoadmapLessonDetailV3PracticeTargetSourceExplicit    RoadmapLessonDetailV3PracticeTargetSource = "explicit"
+	RoadmapLessonDetailV3PracticeTargetSourceFallback    RoadmapLessonDetailV3PracticeTargetSource = "fallback"
+	RoadmapLessonDetailV3PracticeTargetSourceUnavailable RoadmapLessonDetailV3PracticeTargetSource = "unavailable"
 )
 
 // Defines values for RoadmapLessonDetailV3State.
@@ -1492,6 +1573,29 @@ const (
 	RoadmapLessonPickV3ReasonPath       RoadmapLessonPickV3Reason = "path"
 )
 
+// Defines values for RoadmapLessonStepsContentV3Kind.
+const (
+	RoadmapLessonStepsContentV3KindLesson  RoadmapLessonStepsContentV3Kind = "lesson"
+	RoadmapLessonStepsContentV3KindReading RoadmapLessonStepsContentV3Kind = "reading"
+	RoadmapLessonStepsContentV3KindScene   RoadmapLessonStepsContentV3Kind = "scene"
+	RoadmapLessonStepsContentV3KindVideo   RoadmapLessonStepsContentV3Kind = "video"
+)
+
+// Defines values for RoadmapLessonStepsContentV3PracticeTargetSource.
+const (
+	RoadmapLessonStepsContentV3PracticeTargetSourceExplicit    RoadmapLessonStepsContentV3PracticeTargetSource = "explicit"
+	RoadmapLessonStepsContentV3PracticeTargetSourceFallback    RoadmapLessonStepsContentV3PracticeTargetSource = "fallback"
+	RoadmapLessonStepsContentV3PracticeTargetSourceUnavailable RoadmapLessonStepsContentV3PracticeTargetSource = "unavailable"
+)
+
+// Defines values for RoadmapLessonStepsContentV3Shape.
+const (
+	RoadmapLessonStepsContentV3ShapeDiscovery RoadmapLessonStepsContentV3Shape = "discovery"
+	RoadmapLessonStepsContentV3ShapeDrill     RoadmapLessonStepsContentV3Shape = "drill"
+	RoadmapLessonStepsContentV3ShapeMixed     RoadmapLessonStepsContentV3Shape = "mixed"
+	RoadmapLessonStepsContentV3ShapeScenario  RoadmapLessonStepsContentV3Shape = "scenario"
+)
+
 // Defines values for RoadmapLessonSummaryV3State.
 const (
 	RoadmapLessonSummaryV3StateActive    RoadmapLessonSummaryV3State = "active"
@@ -1515,6 +1619,12 @@ const (
 	Advanced     RoadmapLessonUpsertRequestKielolearnEngineDifficultyLevel = "advanced"
 	Beginner     RoadmapLessonUpsertRequestKielolearnEngineDifficultyLevel = "beginner"
 	Intermediate RoadmapLessonUpsertRequestKielolearnEngineDifficultyLevel = "intermediate"
+)
+
+// Defines values for RoadmapPracticeTargetV3ItemType.
+const (
+	RoadmapPracticeTargetV3ItemTypeBaseWord       RoadmapPracticeTargetV3ItemType = "BaseWord"
+	RoadmapPracticeTargetV3ItemTypeGrammarConcept RoadmapPracticeTargetV3ItemType = "GrammarConcept"
 )
 
 // Defines values for RunStatus.
@@ -1554,6 +1664,16 @@ const (
 	ScenarioChoiceExerciseSourceTypeRuleBased  ScenarioChoiceExerciseSourceType = "rule_based"
 )
 
+// Defines values for ScenarioPromptStepV3Type.
+const (
+	ScenarioPrompt ScenarioPromptStepV3Type = "scenario_prompt"
+)
+
+// Defines values for SentenceBuilderStepV3Type.
+const (
+	SentenceBuilder SentenceBuilderStepV3Type = "sentence_builder"
+)
+
 // Defines values for SentenceConstructionExerciseItemTypeFk.
 const (
 	SentenceConstructionExerciseItemTypeFkBaseWord       SentenceConstructionExerciseItemTypeFk = "BaseWord"
@@ -1567,6 +1687,11 @@ const (
 	SentenceConstructionExerciseSourceTypeLlm        SentenceConstructionExerciseSourceType = "llm"
 	SentenceConstructionExerciseSourceTypeRepository SentenceConstructionExerciseSourceType = "repository"
 	SentenceConstructionExerciseSourceTypeRuleBased  SentenceConstructionExerciseSourceType = "rule_based"
+)
+
+// Defines values for SentenceTransformationStepV3Type.
+const (
+	SentenceTransformation SentenceTransformationStepV3Type = "sentence_transformation"
 )
 
 // Defines values for SessionContentRefV3Kind.
@@ -2151,6 +2276,11 @@ const (
 	SpellingChallengeExerciseSourceTypeRuleBased  SpellingChallengeExerciseSourceType = "rule_based"
 )
 
+// Defines values for SpotErrorStepV3Type.
+const (
+	SpotError SpotErrorStepV3Type = "spot_error"
+)
+
 // Defines values for StoreReviewFiledKind.
 const (
 	StoreReviewFiledKindBug     StoreReviewFiledKind = "bug"
@@ -2526,9 +2656,9 @@ const (
 
 // Defines values for TrackRoadmapLevelV3Status.
 const (
-	Active    TrackRoadmapLevelV3Status = "active"
-	Completed TrackRoadmapLevelV3Status = "completed"
-	Locked    TrackRoadmapLevelV3Status = "locked"
+	TrackRoadmapLevelV3StatusActive    TrackRoadmapLevelV3Status = "active"
+	TrackRoadmapLevelV3StatusCompleted TrackRoadmapLevelV3Status = "completed"
+	TrackRoadmapLevelV3StatusLocked    TrackRoadmapLevelV3Status = "locked"
 )
 
 // Defines values for TransactionKind.
@@ -2550,6 +2680,11 @@ const (
 	Evaluating TranscriptResponseStatus = "evaluating"
 	Pending    TranscriptResponseStatus = "pending"
 	Ready      TranscriptResponseStatus = "ready"
+)
+
+// Defines values for TrueFalseStepV3Type.
+const (
+	TrueFalse TrueFalseStepV3Type = "true_false"
 )
 
 // Defines values for UpdateDevicePreferencesRequestSupportLanguageSource.
@@ -2598,6 +2733,11 @@ const (
 	UserProfileSupportLanguageSourceUnknown           UserProfileSupportLanguageSource = "unknown"
 	UserProfileSupportLanguageSourceV062Normalization UserProfileSupportLanguageSource = "v062_normalization"
 	UserProfileSupportLanguageSourceV064Backfill      UserProfileSupportLanguageSource = "v064_backfill"
+)
+
+// Defines values for VideoStepV3Type.
+const (
+	VideoStepV3TypeVideo VideoStepV3Type = "video"
 )
 
 // Defines values for WordDeckItemCreateItemType.
@@ -3864,27 +4004,27 @@ type AgentRoadmapLesson struct {
 
 // AgentRoadmapLessonDetail defines model for AgentRoadmapLessonDetail.
 type AgentRoadmapLessonDetail struct {
-	Category                 string              `json:"category"`
-	CefrLevel                *string             `json:"cefr_level"`
-	ChapterId                *uuid.UUID          `json:"chapter_id"`
-	ChapterTitle             *string             `json:"chapter_title"`
-	Description              *string             `json:"description"`
-	DifficultyLevel          string              `json:"difficulty_level"`
-	EstimatedDurationMinutes int                 `json:"estimated_duration_minutes"`
-	Id                       uuid.UUID           `json:"id"`
-	ItemKind                 *string             `json:"item_kind,omitempty"`
-	ItemRef                  *string             `json:"item_ref,omitempty"`
-	Kind                     string              `json:"kind"`
-	LessonContent            interface{}         `json:"lesson_content"`
-	LevelId                  *uuid.UUID          `json:"level_id"`
-	LevelTitle               *string             `json:"level_title"`
-	Position                 int                 `json:"position"`
-	Status                   string              `json:"status"`
-	StepCount                int                 `json:"step_count"`
-	Title                    string              `json:"title"`
-	TrackId                  *uuid.UUID          `json:"track_id"`
-	TrackTitle               *string             `json:"track_title"`
-	Videos                   []AgentRoadmapVideo `json:"videos"`
+	Category                 string                      `json:"category"`
+	CefrLevel                *string                     `json:"cefr_level"`
+	ChapterId                *uuid.UUID                  `json:"chapter_id"`
+	ChapterTitle             *string                     `json:"chapter_title"`
+	Description              *string                     `json:"description"`
+	DifficultyLevel          string                      `json:"difficulty_level"`
+	EstimatedDurationMinutes int                         `json:"estimated_duration_minutes"`
+	Id                       uuid.UUID                   `json:"id"`
+	ItemKind                 *string                     `json:"item_kind,omitempty"`
+	ItemRef                  *string                     `json:"item_ref,omitempty"`
+	Kind                     string                      `json:"kind"`
+	LessonContent            RoadmapLessonStepsContentV3 `json:"lesson_content"`
+	LevelId                  *uuid.UUID                  `json:"level_id"`
+	LevelTitle               *string                     `json:"level_title"`
+	Position                 int                         `json:"position"`
+	Status                   string                      `json:"status"`
+	StepCount                int                         `json:"step_count"`
+	Title                    string                      `json:"title"`
+	TrackId                  *uuid.UUID                  `json:"track_id"`
+	TrackTitle               *string                     `json:"track_title"`
+	Videos                   []AgentRoadmapVideo         `json:"videos"`
 }
 
 // AgentRoadmapLevel defines model for AgentRoadmapLevel.
@@ -5084,6 +5224,22 @@ type BodyTranscribeLongTakeKlearnApiV3ExamPrepLongTasksSpeechPost struct {
 	File File `json:"file"`
 }
 
+// BranchingDialogueStepV3 defines model for BranchingDialogueStepV3.
+type BranchingDialogueStepV3 struct {
+	Emoji                *string                     `json:"emoji,omitempty"`
+	Id                   string                      `json:"id"`
+	LearningLanguageCode *string                     `json:"learning_language_code,omitempty"`
+	Persona              LessonPersonaV3             `json:"persona"`
+	Scenario             string                      `json:"scenario"`
+	Title                string                      `json:"title"`
+	TtsLanguage          *string                     `json:"tts_language,omitempty"`
+	Turns                []LessonBranchingTurnV3     `json:"turns"`
+	Type                 BranchingDialogueStepV3Type `json:"type"`
+}
+
+// BranchingDialogueStepV3Type defines model for BranchingDialogueStepV3.Type.
+type BranchingDialogueStepV3Type string
+
 // Brand defines model for Brand.
 type Brand struct {
 	DisplayName              string  `json:"display_name"`
@@ -5098,9 +5254,9 @@ type Brand struct {
 
 // BriefTarget defines model for BriefTarget.
 type BriefTarget struct {
-	Concept *string          `json:"concept"`
-	Text    string           `json:"text"`
-	Type    *BriefTargetType `json:"type,omitempty"`
+	Concept *string         `json:"concept"`
+	Text    string          `json:"text"`
+	Type    BriefTargetType `json:"type"`
 }
 
 // BriefTargetType defines model for BriefTarget.Type.
@@ -5523,6 +5679,22 @@ type CardCheckoutStatus struct {
 	StuckAfterMinutes    int                `json:"stuck_after_minutes"`
 	StuckReports         int                `json:"stuck_reports"`
 }
+
+// CategorizationStepV3 defines model for CategorizationStepV3.
+type CategorizationStepV3 struct {
+	Categories           []LessonCategoryV3       `json:"categories"`
+	Emoji                *string                  `json:"emoji,omitempty"`
+	Id                   string                   `json:"id"`
+	Instruction          string                   `json:"instruction"`
+	Items                []LessonCategoryItemV3   `json:"items"`
+	LearningLanguageCode *string                  `json:"learning_language_code,omitempty"`
+	Title                string                   `json:"title"`
+	TtsLanguage          *string                  `json:"tts_language,omitempty"`
+	Type                 CategorizationStepV3Type `json:"type"`
+}
+
+// CategorizationStepV3Type defines model for CategorizationStepV3.Type.
+type CategorizationStepV3Type string
 
 // CategoryProgress defines model for CategoryProgress.
 type CategoryProgress struct {
@@ -8360,7 +8532,7 @@ type Correction struct {
 	Fixed    *string `json:"fixed,omitempty"`
 	Original *string `json:"original,omitempty"`
 	Priority *bool   `json:"priority,omitempty"`
-	Type     *string `json:"type,omitempty"`
+	Type     string  `json:"type"`
 	Why      *string `json:"why,omitempty"`
 }
 
@@ -11376,6 +11548,22 @@ type ExperimentWrite struct {
 	TrafficPct    *int             `json:"traffic_pct"`
 }
 
+// ExplanationStepV3 defines model for ExplanationStepV3.
+type ExplanationStepV3 struct {
+	ContentHtml          string                  `json:"content_html"`
+	Emoji                *string                 `json:"emoji,omitempty"`
+	Id                   string                  `json:"id"`
+	LearningLanguageCode *string                 `json:"learning_language_code,omitempty"`
+	Title                string                  `json:"title"`
+	TtsLanguage          *string                 `json:"tts_language,omitempty"`
+	TtsText              *string                 `json:"tts_text,omitempty"`
+	Turns                *[]LessonDialogueTurnV3 `json:"turns,omitempty"`
+	Type                 ExplanationStepV3Type   `json:"type"`
+}
+
+// ExplanationStepV3Type defines model for ExplanationStepV3.Type.
+type ExplanationStepV3Type string
+
 // FSMLogResponse defines model for FSMLogResponse.
 type FSMLogResponse struct {
 	Count     int                      `json:"count"`
@@ -11860,6 +12048,24 @@ type FieldSpec struct {
 	Options *[]Option `json:"options,omitempty"`
 	Value   string    `json:"value"`
 }
+
+// FillBlankStepV3 defines model for FillBlankStepV3.
+type FillBlankStepV3 struct {
+	CorrectFeedback      string              `json:"correct_feedback"`
+	Emoji                *string             `json:"emoji,omitempty"`
+	Id                   string              `json:"id"`
+	IncorrectFeedback    string              `json:"incorrect_feedback"`
+	LearningLanguageCode *string             `json:"learning_language_code,omitempty"`
+	Options              []LessonOptionV3    `json:"options"`
+	SentenceTemplate     string              `json:"sentence_template"`
+	Title                string              `json:"title"`
+	TranslationHint      string              `json:"translation_hint"`
+	TtsLanguage          *string             `json:"tts_language,omitempty"`
+	Type                 FillBlankStepV3Type `json:"type"`
+}
+
+// FillBlankStepV3Type defines model for FillBlankStepV3.Type.
+type FillBlankStepV3Type string
 
 // FillInTheBlankExercise defines model for FillInTheBlankExercise.
 type FillInTheBlankExercise struct {
@@ -13228,6 +13434,21 @@ type Inflection struct {
 	Tense      *string `json:"tense,omitempty"`
 	Voice      *string `json:"voice,omitempty"`
 }
+
+// InfoCardStepV3 defines model for InfoCardStepV3.
+type InfoCardStepV3 struct {
+	ContentHtml          string             `json:"content_html"`
+	Emoji                *string            `json:"emoji,omitempty"`
+	Id                   string             `json:"id"`
+	LearningLanguageCode *string            `json:"learning_language_code,omitempty"`
+	Title                string             `json:"title"`
+	TtsLanguage          *string            `json:"tts_language,omitempty"`
+	TtsText              *string            `json:"tts_text,omitempty"`
+	Type                 InfoCardStepV3Type `json:"type"`
+}
+
+// InfoCardStepV3Type defines model for InfoCardStepV3.Type.
+type InfoCardStepV3Type string
 
 // IngestResponse defines model for IngestResponse.
 type IngestResponse struct {
@@ -16033,12 +16254,41 @@ type LegalHoldResult struct {
 	MediaId   string `json:"media_id"`
 }
 
+// LessonBranchingTurnV3 defines model for LessonBranchingTurnV3.
+type LessonBranchingTurnV3 struct {
+	Options     []LessonOptionV3 `json:"options"`
+	Phrase      string           `json:"phrase"`
+	Speaker     string           `json:"speaker"`
+	Translation string           `json:"translation"`
+	TurnId      string           `json:"turn_id"`
+}
+
+// LessonCategoryItemV3 defines model for LessonCategoryItemV3.
+type LessonCategoryItemV3 struct {
+	CategoryId string `json:"category_id"`
+	Text       string `json:"text"`
+}
+
+// LessonCategoryV3 defines model for LessonCategoryV3.
+type LessonCategoryV3 struct {
+	Id    string `json:"id"`
+	Label string `json:"label"`
+}
+
 // LessonChange defines model for LessonChange.
 type LessonChange struct {
 	After  *interface{} `json:"after,omitempty"`
 	Before *interface{} `json:"before,omitempty"`
 	Field  string       `json:"field"`
 	Note   *string      `json:"note,omitempty"`
+}
+
+// LessonDialogueTurnV3 defines model for LessonDialogueTurnV3.
+type LessonDialogueTurnV3 struct {
+	Phrase      string `json:"phrase"`
+	Speaker     string `json:"speaker"`
+	Translation string `json:"translation"`
+	TurnId      string `json:"turn_id"`
 }
 
 // LessonDraftRequest defines model for LessonDraftRequest.
@@ -16124,6 +16374,19 @@ type LessonLearnerPreviewTranslation struct {
 // LessonLearnerPreviewTranslationStatus defines model for LessonLearnerPreviewTranslation.Status.
 type LessonLearnerPreviewTranslationStatus string
 
+// LessonMatchPairV3 defines model for LessonMatchPairV3.
+type LessonMatchPairV3 struct {
+	Left  string `json:"left"`
+	Right string `json:"right"`
+}
+
+// LessonOptionV3 defines model for LessonOptionV3.
+type LessonOptionV3 struct {
+	Feedback  *string `json:"feedback,omitempty"`
+	IsCorrect bool    `json:"is_correct"`
+	Text      string  `json:"text"`
+}
+
 // LessonOverviewResponse defines model for LessonOverviewResponse.
 type LessonOverviewResponse struct {
 	Days    int                 `json:"days"`
@@ -16160,6 +16423,13 @@ type LessonOverviewRow struct {
 	UpdatedAt      *time.Time `json:"updated_at"`
 }
 
+// LessonPersonaV3 defines model for LessonPersonaV3.
+type LessonPersonaV3 struct {
+	Age     *int    `json:"age,omitempty"`
+	Context *string `json:"context,omitempty"`
+	Name    string  `json:"name"`
+}
+
 // LessonReport defines model for LessonReport.
 type LessonReport struct {
 	Category   *string   `json:"category"`
@@ -16170,6 +16440,25 @@ type LessonReport struct {
 	StepIndex  *int      `json:"step_index"`
 }
 
+// LessonSceneLineV3 defines model for LessonSceneLineV3.
+type LessonSceneLineV3 struct {
+	Text        string `json:"text"`
+	Translation string `json:"translation"`
+}
+
+// LessonSceneV3 defines model for LessonSceneV3.
+type LessonSceneV3 struct {
+	Illustration LessonSceneV3Illustration `json:"illustration"`
+	Opener       LessonSceneLineV3         `json:"opener"`
+	Place        string                    `json:"place"`
+	Reply        LessonSceneLineV3         `json:"reply"`
+	Task         string                    `json:"task"`
+	Who          string                    `json:"who"`
+}
+
+// LessonSceneV3Illustration defines model for LessonSceneV3.Illustration.
+type LessonSceneV3Illustration string
+
 // LessonSignals defines model for LessonSignals.
 type LessonSignals struct {
 	Completed int            `json:"completed"`
@@ -16178,6 +16467,11 @@ type LessonSignals struct {
 	Reports   []LessonReport `json:"reports"`
 	Starts    int            `json:"starts"`
 	Stops     []StepStop     `json:"stops"`
+}
+
+// LessonStepV3 defines model for LessonStepV3.
+type LessonStepV3 struct {
+	union json.RawMessage
 }
 
 // LevelCheckResponse defines model for LevelCheckResponse.
@@ -16302,6 +16596,24 @@ type ListVideoItem struct {
 	VideoUrl                           string     `json:"video_url"`
 }
 
+// ListenRepeatStepV3 defines model for ListenRepeatStepV3.
+type ListenRepeatStepV3 struct {
+	Emoji                *string                `json:"emoji,omitempty"`
+	Id                   string                 `json:"id"`
+	LearningLanguageCode *string                `json:"learning_language_code,omitempty"`
+	Phonetic             *string                `json:"phonetic,omitempty"`
+	Phrase               string                 `json:"phrase"`
+	Scene                *LessonSceneV3         `json:"scene,omitempty"`
+	Title                string                 `json:"title"`
+	Translation          string                 `json:"translation"`
+	TtsLanguage          string                 `json:"tts_language"`
+	TtsText              string                 `json:"tts_text"`
+	Type                 ListenRepeatStepV3Type `json:"type"`
+}
+
+// ListenRepeatStepV3Type defines model for ListenRepeatStepV3.Type.
+type ListenRepeatStepV3Type string
+
 // ListeningComprehensionExercise defines model for ListeningComprehensionExercise.
 type ListeningComprehensionExercise struct {
 	AudioText    *string     `json:"audio_text,omitempty"`
@@ -16353,6 +16665,26 @@ type ListeningComprehensionExerciseOptionKind string
 
 // ListeningComprehensionExerciseSourceType defines model for ListeningComprehensionExercise.SourceType.
 type ListeningComprehensionExerciseSourceType string
+
+// ListeningComprehensionStepV3 defines model for ListeningComprehensionStepV3.
+type ListeningComprehensionStepV3 struct {
+	CorrectFeedback       *string                          `json:"correct_feedback,omitempty"`
+	Emoji                 *string                          `json:"emoji,omitempty"`
+	Id                    string                           `json:"id"`
+	IncorrectFeedback     *string                          `json:"incorrect_feedback,omitempty"`
+	LearningLanguageCode  string                           `json:"learning_language_code"`
+	Options               []LessonOptionV3                 `json:"options"`
+	Question              string                           `json:"question"`
+	RevealTextAfterAnswer *bool                            `json:"reveal_text_after_answer,omitempty"`
+	ShowText              *bool                            `json:"show_text,omitempty"`
+	Title                 string                           `json:"title"`
+	TtsLanguage           string                           `json:"tts_language"`
+	TtsText               string                           `json:"tts_text"`
+	Type                  ListeningComprehensionStepV3Type `json:"type"`
+}
+
+// ListeningComprehensionStepV3Type defines model for ListeningComprehensionStepV3.Type.
+type ListeningComprehensionStepV3Type string
 
 // LiveKitExhaustRequest defines model for LiveKitExhaustRequest.
 type LiveKitExhaustRequest struct {
@@ -16701,6 +17033,21 @@ type MarketingTickResponse struct {
 	Processed int  `json:"processed"`
 	SentToday int  `json:"sent_today"`
 }
+
+// MatchPairsStepV3 defines model for MatchPairsStepV3.
+type MatchPairsStepV3 struct {
+	Emoji                *string              `json:"emoji,omitempty"`
+	Id                   string               `json:"id"`
+	Instruction          string               `json:"instruction"`
+	LearningLanguageCode *string              `json:"learning_language_code,omitempty"`
+	Pairs                []LessonMatchPairV3  `json:"pairs"`
+	Title                string               `json:"title"`
+	TtsLanguage          *string              `json:"tts_language,omitempty"`
+	Type                 MatchPairsStepV3Type `json:"type"`
+}
+
+// MatchPairsStepV3Type defines model for MatchPairsStepV3.Type.
+type MatchPairsStepV3Type string
 
 // MediaAsset defines model for MediaAsset.
 type MediaAsset struct {
@@ -19689,6 +20036,23 @@ type QuickAddToStudyListRequest struct {
 	BaseWordId string `json:"base_word_id"`
 }
 
+// QuizStepV3 defines model for QuizStepV3.
+type QuizStepV3 struct {
+	CorrectFeedback      string           `json:"correct_feedback"`
+	Emoji                *string          `json:"emoji,omitempty"`
+	Id                   string           `json:"id"`
+	IncorrectFeedback    string           `json:"incorrect_feedback"`
+	LearningLanguageCode *string          `json:"learning_language_code,omitempty"`
+	Options              []LessonOptionV3 `json:"options"`
+	Question             string           `json:"question"`
+	Title                string           `json:"title"`
+	TtsLanguage          *string          `json:"tts_language,omitempty"`
+	Type                 QuizStepV3Type   `json:"type"`
+}
+
+// QuizStepV3Type defines model for QuizStepV3.Type.
+type QuizStepV3Type string
+
 // RateLimitResponse defines model for RateLimitResponse.
 type RateLimitResponse struct {
 	Org  RateLimitSlot `json:"org"`
@@ -21015,7 +21379,7 @@ type RoadmapAdminLessonResponse struct {
 	DifficultyLevel          string                 `json:"difficulty_level"`
 	EstimatedDurationMinutes int                    `json:"estimated_duration_minutes"`
 	IsPublished              bool                   `json:"is_published"`
-	LessonContent            map[string]interface{} `json:"lesson_content"`
+	LessonContent            RoadmapLessonContentV3 `json:"lesson_content"`
 	LessonId                 uuid.UUID              `json:"lesson_id"`
 	OrderIndex               int                    `json:"order_index"`
 	ThumbnailMediaId         *string                `json:"thumbnail_media_id,omitempty"`
@@ -21082,6 +21446,28 @@ type RoadmapCompleteLessonV3PracticeStatus string
 // RoadmapCompleteLessonV3PracticeTargetSource defines model for RoadmapCompleteLessonV3.PracticeTargetSource.
 type RoadmapCompleteLessonV3PracticeTargetSource string
 
+// RoadmapLessonContentV3 defines model for RoadmapLessonContentV3.
+type RoadmapLessonContentV3 struct {
+	GrammarConcepts      *[]string                                  `json:"grammar_concepts,omitempty"`
+	Kind                 *RoadmapLessonContentV3Kind                `json:"kind,omitempty"`
+	LearningLanguageCode *string                                    `json:"learning_language_code,omitempty"`
+	PracticeTargetSource RoadmapLessonContentV3PracticeTargetSource `json:"practice_target_source"`
+	PracticeTargets      []RoadmapPracticeTargetV3                  `json:"practice_targets"`
+	PracticeTargetsBasis *string                                    `json:"practice_targets_basis,omitempty"`
+	PracticeWords        *[]string                                  `json:"practice_words,omitempty"`
+	Shape                *RoadmapLessonContentV3Shape               `json:"shape,omitempty"`
+	Steps                []LessonStepV3                             `json:"steps"`
+}
+
+// RoadmapLessonContentV3Kind defines model for RoadmapLessonContentV3.Kind.
+type RoadmapLessonContentV3Kind string
+
+// RoadmapLessonContentV3PracticeTargetSource defines model for RoadmapLessonContentV3.PracticeTargetSource.
+type RoadmapLessonContentV3PracticeTargetSource string
+
+// RoadmapLessonContentV3Shape defines model for RoadmapLessonContentV3.Shape.
+type RoadmapLessonContentV3Shape string
+
 // RoadmapLessonDetailResponse defines model for RoadmapLessonDetailResponse.
 type RoadmapLessonDetailResponse struct {
 	Category                 string                                           `json:"category"`
@@ -21126,7 +21512,7 @@ type RoadmapLessonDetailV3 struct {
 	DifficultyLevel          string                                    `json:"difficulty_level"`
 	EstimatedDurationMinutes int                                       `json:"estimated_duration_minutes"`
 	IsLastInChapter          bool                                      `json:"is_last_in_chapter"`
-	LessonContent            map[string]interface{}                    `json:"lesson_content"`
+	LessonContent            RoadmapLessonContentV3                    `json:"lesson_content"`
 	LessonId                 string                                    `json:"lesson_id"`
 	NextLessonInChapterId    *string                                   `json:"next_lesson_in_chapter_id,omitempty"`
 	NextLessonInChapterTitle *string                                   `json:"next_lesson_in_chapter_title,omitempty"`
@@ -21185,19 +21571,19 @@ type RoadmapLessonDraftRequest struct {
 
 // RoadmapLessonDraftResponse defines model for RoadmapLessonDraftResponse.
 type RoadmapLessonDraftResponse struct {
-	Category                 string                 `json:"category"`
-	CefrLevel                string                 `json:"cefr_level"`
-	Description              *string                `json:"description,omitempty"`
-	DifficultyLevel          string                 `json:"difficulty_level"`
-	EstimatedDurationMinutes int                    `json:"estimated_duration_minutes"`
-	GrammarConcepts          []string               `json:"grammar_concepts"`
-	LearningLanguageCode     string                 `json:"learning_language_code"`
-	LessonContent            map[string]interface{} `json:"lesson_content"`
-	PracticeTargets          []RoadmapBriefTarget   `json:"practice_targets"`
-	PracticeWords            []string               `json:"practice_words"`
-	Review                   string                 `json:"review"`
-	Shape                    string                 `json:"shape"`
-	Title                    string                 `json:"title"`
+	Category                 string                      `json:"category"`
+	CefrLevel                string                      `json:"cefr_level"`
+	Description              *string                     `json:"description,omitempty"`
+	DifficultyLevel          string                      `json:"difficulty_level"`
+	EstimatedDurationMinutes int                         `json:"estimated_duration_minutes"`
+	GrammarConcepts          []string                    `json:"grammar_concepts"`
+	LearningLanguageCode     string                      `json:"learning_language_code"`
+	LessonContent            RoadmapLessonStepsContentV3 `json:"lesson_content"`
+	PracticeTargets          []RoadmapBriefTarget        `json:"practice_targets"`
+	PracticeWords            []string                    `json:"practice_words"`
+	Review                   string                      `json:"review"`
+	Shape                    string                      `json:"shape"`
+	Title                    string                      `json:"title"`
 }
 
 // RoadmapLessonGenerationSettings defines model for RoadmapLessonGenerationSettings.
@@ -21253,7 +21639,7 @@ type RoadmapLessonLearnerPreviewResponse struct {
 	EstimatedDurationMinutes int                             `json:"estimated_duration_minutes"`
 	IsPublished              bool                            `json:"is_published"`
 	LearningLanguageCode     string                          `json:"learning_language_code"`
-	LessonContent            map[string]interface{}          `json:"lesson_content"`
+	LessonContent            RoadmapLessonContentV3          `json:"lesson_content"`
 	LessonId                 uuid.UUID                       `json:"lesson_id"`
 	SupportLanguageCode      string                          `json:"support_language_code"`
 	Targets                  []RoadmapLessonTarget           `json:"targets"`
@@ -21427,6 +21813,28 @@ type RoadmapLessonStepStop struct {
 	StepIndex int `json:"step_index"`
 }
 
+// RoadmapLessonStepsContentV3 defines model for RoadmapLessonStepsContentV3.
+type RoadmapLessonStepsContentV3 struct {
+	GrammarConcepts      *[]string                                        `json:"grammar_concepts,omitempty"`
+	Kind                 *RoadmapLessonStepsContentV3Kind                 `json:"kind,omitempty"`
+	LearningLanguageCode *string                                          `json:"learning_language_code,omitempty"`
+	PracticeTargetSource *RoadmapLessonStepsContentV3PracticeTargetSource `json:"practice_target_source,omitempty"`
+	PracticeTargets      *[]RoadmapPracticeTargetV3                       `json:"practice_targets,omitempty"`
+	PracticeTargetsBasis *string                                          `json:"practice_targets_basis,omitempty"`
+	PracticeWords        *[]string                                        `json:"practice_words,omitempty"`
+	Shape                *RoadmapLessonStepsContentV3Shape                `json:"shape,omitempty"`
+	Steps                []LessonStepV3                                   `json:"steps"`
+}
+
+// RoadmapLessonStepsContentV3Kind defines model for RoadmapLessonStepsContentV3.Kind.
+type RoadmapLessonStepsContentV3Kind string
+
+// RoadmapLessonStepsContentV3PracticeTargetSource defines model for RoadmapLessonStepsContentV3.PracticeTargetSource.
+type RoadmapLessonStepsContentV3PracticeTargetSource string
+
+// RoadmapLessonStepsContentV3Shape defines model for RoadmapLessonStepsContentV3.Shape.
+type RoadmapLessonStepsContentV3Shape string
+
 // RoadmapLessonSummaryV3 defines model for RoadmapLessonSummaryV3.
 type RoadmapLessonSummaryV3 struct {
 	Category                 string                      `json:"category"`
@@ -21549,6 +21957,19 @@ type RoadmapPracticeTargetBackfillResponse struct {
 	UpdatedCount         *int         `json:"updated_count,omitempty"`
 	UpdatedLessonIds     *[]uuid.UUID `json:"updated_lesson_ids,omitempty"`
 }
+
+// RoadmapPracticeTargetV3 defines model for RoadmapPracticeTargetV3.
+type RoadmapPracticeTargetV3 struct {
+	DisplayText          string                          `json:"display_text"`
+	ItemId               string                          `json:"item_id"`
+	ItemType             RoadmapPracticeTargetV3ItemType `json:"item_type"`
+	LearningLanguageCode string                          `json:"learning_language_code"`
+	SupportLanguageCode  string                          `json:"support_language_code"`
+	SupportText          string                          `json:"support_text"`
+}
+
+// RoadmapPracticeTargetV3ItemType defines model for RoadmapPracticeTargetV3.ItemType.
+type RoadmapPracticeTargetV3ItemType string
 
 // RoadmapProgressV3 defines model for RoadmapProgressV3.
 type RoadmapProgressV3 struct {
@@ -21968,6 +22389,25 @@ type ScenarioListItem struct {
 	Title                    string                  `json:"title"`
 }
 
+// ScenarioPromptStepV3 defines model for ScenarioPromptStepV3.
+type ScenarioPromptStepV3 struct {
+	CorrectFeedback      *string                  `json:"correct_feedback,omitempty"`
+	Emoji                *string                  `json:"emoji,omitempty"`
+	Id                   string                   `json:"id"`
+	IncorrectFeedback    *string                  `json:"incorrect_feedback,omitempty"`
+	LearningLanguageCode *string                  `json:"learning_language_code,omitempty"`
+	Options              []LessonOptionV3         `json:"options"`
+	Persona              *LessonPersonaV3         `json:"persona,omitempty"`
+	Prompt               string                   `json:"prompt"`
+	Scenario             string                   `json:"scenario"`
+	Title                string                   `json:"title"`
+	TtsLanguage          *string                  `json:"tts_language,omitempty"`
+	Type                 ScenarioPromptStepV3Type `json:"type"`
+}
+
+// ScenarioPromptStepV3Type defines model for ScenarioPromptStepV3.Type.
+type ScenarioPromptStepV3Type string
+
 // SceneArtRequest defines model for SceneArtRequest.
 type SceneArtRequest struct {
 	// DryRun Draw and check, but store and attach nothing.
@@ -22155,6 +22595,28 @@ type Sentence struct {
 	Translation string  `json:"translation"`
 }
 
+// SentenceBuilderStepV3 defines model for SentenceBuilderStepV3.
+type SentenceBuilderStepV3 struct {
+	AcceptedAnswers      *[]string                 `json:"accepted_answers,omitempty"`
+	CorrectFeedback      string                    `json:"correct_feedback"`
+	Emoji                *string                   `json:"emoji,omitempty"`
+	Id                   string                    `json:"id"`
+	IncorrectFeedback    string                    `json:"incorrect_feedback"`
+	LearningLanguageCode *string                   `json:"learning_language_code,omitempty"`
+	Prompt               string                    `json:"prompt"`
+	TargetPhrase         string                    `json:"target_phrase"`
+	Title                string                    `json:"title"`
+	Translation          string                    `json:"translation"`
+	TranslationHint      *string                   `json:"translation_hint,omitempty"`
+	TtsLanguage          string                    `json:"tts_language"`
+	TtsText              string                    `json:"tts_text"`
+	Type                 SentenceBuilderStepV3Type `json:"type"`
+	WordTiles            []string                  `json:"word_tiles"`
+}
+
+// SentenceBuilderStepV3Type defines model for SentenceBuilderStepV3.Type.
+type SentenceBuilderStepV3Type string
+
 // SentenceConstructionExercise defines model for SentenceConstructionExercise.
 type SentenceConstructionExercise struct {
 	AcceptedAnswers *[]string   `json:"accepted_answers,omitempty"`
@@ -22196,6 +22658,24 @@ type SentenceConstructionExerciseItemTypeFk string
 
 // SentenceConstructionExerciseSourceType defines model for SentenceConstructionExercise.SourceType.
 type SentenceConstructionExerciseSourceType string
+
+// SentenceTransformationStepV3 defines model for SentenceTransformationStepV3.
+type SentenceTransformationStepV3 struct {
+	CorrectFeedback      string                           `json:"correct_feedback"`
+	Emoji                *string                          `json:"emoji,omitempty"`
+	Id                   string                           `json:"id"`
+	IncorrectFeedback    string                           `json:"incorrect_feedback"`
+	Instruction          string                           `json:"instruction"`
+	LearningLanguageCode *string                          `json:"learning_language_code,omitempty"`
+	Options              []LessonOptionV3                 `json:"options"`
+	SourceSentence       string                           `json:"source_sentence"`
+	Title                string                           `json:"title"`
+	TtsLanguage          *string                          `json:"tts_language,omitempty"`
+	Type                 SentenceTransformationStepV3Type `json:"type"`
+}
+
+// SentenceTransformationStepV3Type defines model for SentenceTransformationStepV3.Type.
+type SentenceTransformationStepV3Type string
 
 // SessionAnswerFormV3 defines model for SessionAnswerFormV3.
 type SessionAnswerFormV3 struct {
@@ -28821,6 +29301,24 @@ type SpokenForm struct {
 	Standard string `json:"standard"`
 }
 
+// SpotErrorStepV3 defines model for SpotErrorStepV3.
+type SpotErrorStepV3 struct {
+	Context              string              `json:"context"`
+	CorrectFeedback      string              `json:"correct_feedback"`
+	Emoji                *string             `json:"emoji,omitempty"`
+	Id                   string              `json:"id"`
+	IncorrectFeedback    string              `json:"incorrect_feedback"`
+	LearningLanguageCode *string             `json:"learning_language_code,omitempty"`
+	Options              []LessonOptionV3    `json:"options"`
+	Sentence             string              `json:"sentence"`
+	Title                string              `json:"title"`
+	TtsLanguage          *string             `json:"tts_language,omitempty"`
+	Type                 SpotErrorStepV3Type `json:"type"`
+}
+
+// SpotErrorStepV3Type defines model for SpotErrorStepV3.Type.
+type SpotErrorStepV3Type string
+
 // StaleRow defines model for StaleRow.
 type StaleRow struct {
 	CreatedAt        time.Time `json:"created_at"`
@@ -31980,6 +32478,22 @@ type TriggerEventOption struct {
 	Label     string `json:"label"`
 }
 
+// TrueFalseStepV3 defines model for TrueFalseStepV3.
+type TrueFalseStepV3 struct {
+	Emoji                *string             `json:"emoji,omitempty"`
+	Explanation          string              `json:"explanation"`
+	Id                   string              `json:"id"`
+	IsTrue               bool                `json:"is_true"`
+	LearningLanguageCode *string             `json:"learning_language_code,omitempty"`
+	Statement            string              `json:"statement"`
+	Title                string              `json:"title"`
+	TtsLanguage          *string             `json:"tts_language,omitempty"`
+	Type                 TrueFalseStepV3Type `json:"type"`
+}
+
+// TrueFalseStepV3Type defines model for TrueFalseStepV3.Type.
+type TrueFalseStepV3Type string
+
 // TunableField defines model for TunableField.
 type TunableField struct {
 	Help  string  `json:"help"`
@@ -32746,6 +33260,21 @@ type VideoListPage struct {
 	Items        []ListVideoItem               `json:"items"`
 	NextPageKey  *string                       `json:"next_page_key,omitempty"`
 }
+
+// VideoStepV3 defines model for VideoStepV3.
+type VideoStepV3 struct {
+	Emoji                *string         `json:"emoji,omitempty"`
+	Id                   string          `json:"id"`
+	LearningLanguageCode *string         `json:"learning_language_code,omitempty"`
+	Title                string          `json:"title"`
+	TtsLanguage          *string         `json:"tts_language,omitempty"`
+	Type                 VideoStepV3Type `json:"type"`
+	VideoId              string          `json:"video_id"`
+	VideoIdNonEn         *string         `json:"video_id_non_en,omitempty"`
+}
+
+// VideoStepV3Type defines model for VideoStepV3.Type.
+type VideoStepV3Type string
 
 // VoiceAgent defines model for VoiceAgent.
 type VoiceAgent struct {
@@ -40423,6 +40952,290 @@ func (t LearningSessionKielolearnEngine_Exercises_Item) MarshalJSON() ([]byte, e
 }
 
 func (t *LearningSessionKielolearnEngine_Exercises_Item) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsInfoCardStepV3 returns the union data inside the LessonStepV3 as a InfoCardStepV3
+func (t LessonStepV3) AsInfoCardStepV3() (InfoCardStepV3, error) {
+	var body InfoCardStepV3
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromInfoCardStepV3 overwrites any union data inside the LessonStepV3 as the provided InfoCardStepV3
+func (t *LessonStepV3) FromInfoCardStepV3(v InfoCardStepV3) error {
+	v.Type = "info_card"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// AsExplanationStepV3 returns the union data inside the LessonStepV3 as a ExplanationStepV3
+func (t LessonStepV3) AsExplanationStepV3() (ExplanationStepV3, error) {
+	var body ExplanationStepV3
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromExplanationStepV3 overwrites any union data inside the LessonStepV3 as the provided ExplanationStepV3
+func (t *LessonStepV3) FromExplanationStepV3(v ExplanationStepV3) error {
+	v.Type = "explanation"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// AsListenRepeatStepV3 returns the union data inside the LessonStepV3 as a ListenRepeatStepV3
+func (t LessonStepV3) AsListenRepeatStepV3() (ListenRepeatStepV3, error) {
+	var body ListenRepeatStepV3
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromListenRepeatStepV3 overwrites any union data inside the LessonStepV3 as the provided ListenRepeatStepV3
+func (t *LessonStepV3) FromListenRepeatStepV3(v ListenRepeatStepV3) error {
+	v.Type = "listen_repeat"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// AsQuizStepV3 returns the union data inside the LessonStepV3 as a QuizStepV3
+func (t LessonStepV3) AsQuizStepV3() (QuizStepV3, error) {
+	var body QuizStepV3
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromQuizStepV3 overwrites any union data inside the LessonStepV3 as the provided QuizStepV3
+func (t *LessonStepV3) FromQuizStepV3(v QuizStepV3) error {
+	v.Type = "quiz"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// AsFillBlankStepV3 returns the union data inside the LessonStepV3 as a FillBlankStepV3
+func (t LessonStepV3) AsFillBlankStepV3() (FillBlankStepV3, error) {
+	var body FillBlankStepV3
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromFillBlankStepV3 overwrites any union data inside the LessonStepV3 as the provided FillBlankStepV3
+func (t *LessonStepV3) FromFillBlankStepV3(v FillBlankStepV3) error {
+	v.Type = "fill_blank"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// AsSentenceBuilderStepV3 returns the union data inside the LessonStepV3 as a SentenceBuilderStepV3
+func (t LessonStepV3) AsSentenceBuilderStepV3() (SentenceBuilderStepV3, error) {
+	var body SentenceBuilderStepV3
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromSentenceBuilderStepV3 overwrites any union data inside the LessonStepV3 as the provided SentenceBuilderStepV3
+func (t *LessonStepV3) FromSentenceBuilderStepV3(v SentenceBuilderStepV3) error {
+	v.Type = "sentence_builder"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// AsTrueFalseStepV3 returns the union data inside the LessonStepV3 as a TrueFalseStepV3
+func (t LessonStepV3) AsTrueFalseStepV3() (TrueFalseStepV3, error) {
+	var body TrueFalseStepV3
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromTrueFalseStepV3 overwrites any union data inside the LessonStepV3 as the provided TrueFalseStepV3
+func (t *LessonStepV3) FromTrueFalseStepV3(v TrueFalseStepV3) error {
+	v.Type = "true_false"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// AsMatchPairsStepV3 returns the union data inside the LessonStepV3 as a MatchPairsStepV3
+func (t LessonStepV3) AsMatchPairsStepV3() (MatchPairsStepV3, error) {
+	var body MatchPairsStepV3
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromMatchPairsStepV3 overwrites any union data inside the LessonStepV3 as the provided MatchPairsStepV3
+func (t *LessonStepV3) FromMatchPairsStepV3(v MatchPairsStepV3) error {
+	v.Type = "match_pairs"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// AsListeningComprehensionStepV3 returns the union data inside the LessonStepV3 as a ListeningComprehensionStepV3
+func (t LessonStepV3) AsListeningComprehensionStepV3() (ListeningComprehensionStepV3, error) {
+	var body ListeningComprehensionStepV3
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromListeningComprehensionStepV3 overwrites any union data inside the LessonStepV3 as the provided ListeningComprehensionStepV3
+func (t *LessonStepV3) FromListeningComprehensionStepV3(v ListeningComprehensionStepV3) error {
+	v.Type = "listening_comprehension"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// AsScenarioPromptStepV3 returns the union data inside the LessonStepV3 as a ScenarioPromptStepV3
+func (t LessonStepV3) AsScenarioPromptStepV3() (ScenarioPromptStepV3, error) {
+	var body ScenarioPromptStepV3
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromScenarioPromptStepV3 overwrites any union data inside the LessonStepV3 as the provided ScenarioPromptStepV3
+func (t *LessonStepV3) FromScenarioPromptStepV3(v ScenarioPromptStepV3) error {
+	v.Type = "scenario_prompt"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// AsCategorizationStepV3 returns the union data inside the LessonStepV3 as a CategorizationStepV3
+func (t LessonStepV3) AsCategorizationStepV3() (CategorizationStepV3, error) {
+	var body CategorizationStepV3
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromCategorizationStepV3 overwrites any union data inside the LessonStepV3 as the provided CategorizationStepV3
+func (t *LessonStepV3) FromCategorizationStepV3(v CategorizationStepV3) error {
+	v.Type = "categorization"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// AsSpotErrorStepV3 returns the union data inside the LessonStepV3 as a SpotErrorStepV3
+func (t LessonStepV3) AsSpotErrorStepV3() (SpotErrorStepV3, error) {
+	var body SpotErrorStepV3
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromSpotErrorStepV3 overwrites any union data inside the LessonStepV3 as the provided SpotErrorStepV3
+func (t *LessonStepV3) FromSpotErrorStepV3(v SpotErrorStepV3) error {
+	v.Type = "spot_error"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// AsBranchingDialogueStepV3 returns the union data inside the LessonStepV3 as a BranchingDialogueStepV3
+func (t LessonStepV3) AsBranchingDialogueStepV3() (BranchingDialogueStepV3, error) {
+	var body BranchingDialogueStepV3
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromBranchingDialogueStepV3 overwrites any union data inside the LessonStepV3 as the provided BranchingDialogueStepV3
+func (t *LessonStepV3) FromBranchingDialogueStepV3(v BranchingDialogueStepV3) error {
+	v.Type = "branching_dialogue"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// AsSentenceTransformationStepV3 returns the union data inside the LessonStepV3 as a SentenceTransformationStepV3
+func (t LessonStepV3) AsSentenceTransformationStepV3() (SentenceTransformationStepV3, error) {
+	var body SentenceTransformationStepV3
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromSentenceTransformationStepV3 overwrites any union data inside the LessonStepV3 as the provided SentenceTransformationStepV3
+func (t *LessonStepV3) FromSentenceTransformationStepV3(v SentenceTransformationStepV3) error {
+	v.Type = "sentence_transformation"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// AsVideoStepV3 returns the union data inside the LessonStepV3 as a VideoStepV3
+func (t LessonStepV3) AsVideoStepV3() (VideoStepV3, error) {
+	var body VideoStepV3
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromVideoStepV3 overwrites any union data inside the LessonStepV3 as the provided VideoStepV3
+func (t *LessonStepV3) FromVideoStepV3(v VideoStepV3) error {
+	v.Type = "video"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+func (t LessonStepV3) Discriminator() (string, error) {
+	var discriminator struct {
+		Discriminator string `json:"type"`
+	}
+	err := json.Unmarshal(t.union, &discriminator)
+	return discriminator.Discriminator, err
+}
+
+func (t LessonStepV3) ValueByDiscriminator() (interface{}, error) {
+	discriminator, err := t.Discriminator()
+	if err != nil {
+		return nil, err
+	}
+	switch discriminator {
+	case "branching_dialogue":
+		return t.AsBranchingDialogueStepV3()
+	case "categorization":
+		return t.AsCategorizationStepV3()
+	case "explanation":
+		return t.AsExplanationStepV3()
+	case "fill_blank":
+		return t.AsFillBlankStepV3()
+	case "info_card":
+		return t.AsInfoCardStepV3()
+	case "listen_repeat":
+		return t.AsListenRepeatStepV3()
+	case "listening_comprehension":
+		return t.AsListeningComprehensionStepV3()
+	case "match_pairs":
+		return t.AsMatchPairsStepV3()
+	case "quiz":
+		return t.AsQuizStepV3()
+	case "scenario_prompt":
+		return t.AsScenarioPromptStepV3()
+	case "sentence_builder":
+		return t.AsSentenceBuilderStepV3()
+	case "sentence_transformation":
+		return t.AsSentenceTransformationStepV3()
+	case "spot_error":
+		return t.AsSpotErrorStepV3()
+	case "true_false":
+		return t.AsTrueFalseStepV3()
+	case "video":
+		return t.AsVideoStepV3()
+	default:
+		return nil, errors.New("unknown discriminator value: " + discriminator)
+	}
+}
+
+func (t LessonStepV3) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *LessonStepV3) UnmarshalJSON(b []byte) error {
 	err := t.union.UnmarshalJSON(b)
 	return err
 }

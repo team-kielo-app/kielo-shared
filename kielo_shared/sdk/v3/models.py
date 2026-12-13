@@ -1607,11 +1607,15 @@ class BodyTranscribeLongTakeKlearnApiV3ExamPrepLongTasksSpeechPost(
     pass
 
 
+class Type(StrEnum):
+    branching_dialogue = "branching_dialogue"
+
+
 class Brand(ArticleBrand):
     pass
 
 
-class Type(StrEnum):
+class Type1(StrEnum):
     BaseWord = "BaseWord"
     GrammarConcept = "GrammarConcept"
 
@@ -1619,7 +1623,7 @@ class Type(StrEnum):
 class BriefTarget(BaseModel):
     concept: constr(max_length=200) | None = Field(None, title="Concept")
     text: constr(min_length=1, max_length=200) = Field(..., title="Text")
-    type: Type | None = Field("BaseWord", title="Type")
+    type: Type1 | None = Field("BaseWord", title="Type")
 
 
 class BroadcastNotificationRequest(BaseModel):
@@ -1855,6 +1859,10 @@ class CardCheckoutStatus(BaseModel):
     plans_check: CardCheckoutPlans | None = None
     stuck_after_minutes: int
     stuck_reports: int
+
+
+class Type2(StrEnum):
+    categorization = "categorization"
 
 
 class CategoryProgress(BaseModel):
@@ -2325,7 +2333,7 @@ class CommsJourneyTemplateExit(BaseModel):
     left_audience: bool
 
 
-class Type1(StrEnum):
+class Type3(StrEnum):
     event = "event"
     audience_entry = "audience_entry"
     plus_ended = "plus_ended"
@@ -2334,7 +2342,7 @@ class Type1(StrEnum):
 class CommsJourneyTrigger(BaseModel):
     event_type: str | None = None
     props: dict[str, Any] | None = None
-    type: Type1
+    type: Type3
 
 
 class CommsJourneyTriggerEvent(BaseModel):
@@ -3178,7 +3186,7 @@ class ContextualLearningOpportunity(BaseModel):
     suggested_exercise_types: list[str] | None = None
     target_item_display_text: str
     target_item_id: UUID_aliased
-    target_item_type: Type
+    target_item_type: Type1
     user_id: UUID_aliased
 
 
@@ -3192,7 +3200,7 @@ class ContextualLearningOpportunityKielolearnEngine(BaseModel):
     )
     target_item_display_text: str = Field(..., title="Target Item Display Text")
     target_item_id: UUID_aliased = Field(..., title="Target Item Id")
-    target_item_type: Type = Field(..., title="Target Item Type")
+    target_item_type: Type1 = Field(..., title="Target Item Type")
     user_id: UUID_aliased = Field(..., title="User Id")
 
 
@@ -5623,6 +5631,10 @@ class ExperimentVsControl(BaseModel):
     points: float
 
 
+class Type4(StrEnum):
+    explanation = "explanation"
+
+
 class FSMLogResponse(BaseModel):
     count: int
     items: list[dict[str, Any]]
@@ -5938,6 +5950,10 @@ class FieldLimit(BaseModel):
     required: bool
 
 
+class Type5(StrEnum):
+    fill_blank = "fill_blank"
+
+
 class FillInTheBlankExercise(BaseModel):
     answer_form: AnswerForm | None = None
     cache_entry_id: str | None = Field(None, title="Cache Entry Id")
@@ -5964,7 +5980,7 @@ class FillInTheBlankExercise(BaseModel):
     generation_provenance: ExerciseGenerationProvenance | None = None
     is_placeholder: bool | None = Field(False, title="Is Placeholder")
     item_id_fk: UUID_aliased | None = Field(..., title="Item Id Fk")
-    item_type_fk: Type | None = Field(..., title="Item Type Fk")
+    item_type_fk: Type1 | None = Field(..., title="Item Type Fk")
     objective_id: UUID_aliased | None = Field(None, title="Objective Id")
     option_feedback: dict[str, str] | None = Field(None, title="Option Feedback")
     options: list[str] | None = Field(None, title="Options")
@@ -6101,7 +6117,7 @@ class FlashcardExercise(BaseModel):
     )
     is_placeholder: bool | None = Field(False, title="Is Placeholder")
     item_id_fk: UUID_aliased | None = Field(..., title="Item Id Fk")
-    item_type_fk: Type | None = Field(..., title="Item Type Fk")
+    item_type_fk: Type1 | None = Field(..., title="Item Type Fk")
     objective_id: UUID_aliased | None = Field(None, title="Objective Id")
     option_feedback: dict[str, str] | None = Field(None, title="Option Feedback")
     prompt: str = Field(..., title="Prompt")
@@ -6225,7 +6241,7 @@ class ForgotPasswordResponse(BaseModel):
 
 class GeneralScheduleUpdateItem(BaseModel):
     item_id: UUID_aliased = Field(..., title="Item Id")
-    item_type: Type = Field(..., title="Item Type")
+    item_type: Type1 = Field(..., title="Item Type")
     next_review_at: AwareDatetime = Field(..., title="Next Review At")
 
 
@@ -6750,7 +6766,7 @@ class IdentifyConceptExercise(BaseModel):
     generation_provenance: ExerciseGenerationProvenance | None = None
     is_placeholder: bool | None = Field(False, title="Is Placeholder")
     item_id_fk: UUID_aliased | None = Field(..., title="Item Id Fk")
-    item_type_fk: Type | None = Field(..., title="Item Type Fk")
+    item_type_fk: Type1 | None = Field(..., title="Item Type Fk")
     objective_id: UUID_aliased | None = Field(None, title="Objective Id")
     option_feedback: dict[str, str] | None = Field(None, title="Option Feedback")
     options: list[dict[str, str]] = Field(
@@ -6912,6 +6928,21 @@ class Inflection(BaseModel):
     voice: str | None = None
 
 
+class Type6(StrEnum):
+    info_card = "info_card"
+
+
+class InfoCardStepV3(BaseModel):
+    content_html: str
+    emoji: str | None = None
+    id: str
+    learning_language_code: str | None = None
+    title: str
+    tts_language: str | None = None
+    tts_text: str | None = None
+    type: Literal["info_card"]
+
+
 class IngestResponse(BaseModel):
     event_id: str
     idempotent: bool
@@ -6970,7 +7001,7 @@ class IssueRow(BaseModel):
 class ItemDelta(BaseModel):
     created: bool | None = Field(None, title="Created")
     item_id: UUID_aliased = Field(..., title="Item Id")
-    item_type: Type = Field(..., title="Item Type")
+    item_type: Type1 = Field(..., title="Item Type")
     proficiency_after: float = Field(..., title="Proficiency After")
     proficiency_before: float = Field(..., title="Proficiency Before")
     status_after: str = Field(..., title="Status After")
@@ -6987,7 +7018,7 @@ class StatusAfter(StrEnum):
 class ItemDeltaV3(BaseModel):
     created: bool | None = None
     item_id: str
-    item_type: Type
+    item_type: Type1
     proficiency_after: float
     proficiency_before: float
     status_after: StatusAfter
@@ -7003,7 +7034,7 @@ class ItemDone(BaseModel):
 class ItemStanding(BaseModel):
     confidence_score: confloat(ge=0.0, le=1.0) = Field(..., title="Confidence Score")
     item_id: UUID_aliased = Field(..., title="Item Id")
-    item_type: Type = Field(..., title="Item Type")
+    item_type: Type1 = Field(..., title="Item Type")
     mastery_score: confloat(ge=0.0, le=1.0) = Field(..., title="Mastery Score")
     next_review_at: AwareDatetime | None = Field(None, title="Next Review At")
     proficiency: confloat(ge=0.0, le=1.0) = Field(..., title="Proficiency")
@@ -7013,7 +7044,7 @@ class ItemStanding(BaseModel):
 class ItemStandingV3(BaseModel):
     confidence_score: float
     item_id: str
-    item_type: Type
+    item_type: Type1
     mastery_score: float
     next_review_at: str | None = None
     proficiency: float
@@ -8691,7 +8722,7 @@ class LearningObjective(BaseModel):
     support_language_code: str | None = Field("", title="Support Language Code")
     support_text: str | None = Field("", title="Support Text")
     target_item_id: UUID_aliased = Field(..., title="Target Item Id")
-    target_item_type: Type = Field(..., title="Target Item Type")
+    target_item_type: Type1 = Field(..., title="Target Item Type")
 
 
 class SessionBackend(StrEnum):
@@ -8803,11 +8834,28 @@ class LegalHoldResult(BaseModel):
     media_id: str
 
 
+class LessonCategoryItemV3(BaseModel):
+    category_id: str
+    text: str
+
+
+class LessonCategoryV3(BaseModel):
+    id: str
+    label: str
+
+
 class LessonChange(BaseModel):
     after: Any | None = None
     before: Any | None = None
     field: str
     note: str | None = None
+
+
+class LessonDialogueTurnV3(BaseModel):
+    phrase: str
+    speaker: str
+    translation: str
+    turn_id: str
 
 
 class DifficultyLevel(StrEnum):
@@ -8901,6 +8949,17 @@ class LessonLearnerPreviewTranslation(BaseModel):
     title_translated: bool = Field(..., title="Title Translated")
 
 
+class LessonMatchPairV3(BaseModel):
+    left: str
+    right: str
+
+
+class LessonOptionV3(BaseModel):
+    feedback: str | None = None
+    is_correct: bool
+    text: str
+
+
 class LessonOverviewRow(BaseModel):
     attention: float = Field(..., title="Attention")
     cefr_level: str | None = Field(None, title="Cefr Level")
@@ -8930,6 +8989,12 @@ class LessonOverviewRow(BaseModel):
     updated_at: AwareDatetime | None = Field(None, title="Updated At")
 
 
+class LessonPersonaV3(BaseModel):
+    age: int | None = None
+    context: str | None = None
+    name: str
+
+
 class LessonReport(BaseModel):
     category: str | None = Field(None, title="Category")
     created_at: AwareDatetime = Field(..., title="Created At")
@@ -8937,6 +9002,31 @@ class LessonReport(BaseModel):
     message: str = Field(..., title="Message")
     status: str = Field(..., title="Status")
     step_index: int | None = Field(None, title="Step Index")
+
+
+class LessonSceneLineV3(Example):
+    pass
+
+
+class Illustration(StrEnum):
+    work = "work"
+    home = "home"
+    school = "school"
+    health = "health"
+    cafe = "cafe"
+    travel = "travel"
+    shop = "shop"
+    greeting = "greeting"
+    reading = "reading"
+
+
+class LessonSceneV3(BaseModel):
+    illustration: Illustration
+    opener: LessonSceneLineV3
+    place: str
+    reply: LessonSceneLineV3
+    task: str
+    who: str
 
 
 class Direction(StrEnum):
@@ -9014,6 +9104,24 @@ class ListVideoItem(KieloTVVideo):
     pass
 
 
+class Type7(StrEnum):
+    listen_repeat = "listen_repeat"
+
+
+class ListenRepeatStepV3(BaseModel):
+    emoji: str | None = None
+    id: str
+    learning_language_code: str | None = None
+    phonetic: str | None = None
+    phrase: str
+    scene: LessonSceneV3 | None = None
+    title: str
+    translation: str
+    tts_language: str
+    tts_text: str
+    type: Literal["listen_repeat"]
+
+
 class OptionKind1(StrEnum):
     meaning = "meaning"
     word = "word"
@@ -9050,7 +9158,7 @@ class ListeningComprehensionExercise(BaseModel):
     generation_provenance: ExerciseGenerationProvenance | None = None
     is_placeholder: bool | None = Field(False, title="Is Placeholder")
     item_id_fk: UUID_aliased | None = Field(..., title="Item Id Fk")
-    item_type_fk: Type | None = Field(..., title="Item Type Fk")
+    item_type_fk: Type1 | None = Field(..., title="Item Type Fk")
     objective_id: UUID_aliased | None = Field(None, title="Objective Id")
     option_feedback: dict[str, str] | None = Field(None, title="Option Feedback")
     option_kind: OptionKind1 | None = Field("meaning", title="Option Kind")
@@ -9069,6 +9177,26 @@ class ListeningComprehensionExercise(BaseModel):
     source_type: SourceType | None = Field(None, title="Source Type")
     state: ExerciseState | None = None
     validation_signature: str | None = Field(None, title="Validation Signature")
+
+
+class Type8(StrEnum):
+    listening_comprehension = "listening_comprehension"
+
+
+class ListeningComprehensionStepV3(BaseModel):
+    correct_feedback: str | None = None
+    emoji: str | None = None
+    id: str
+    incorrect_feedback: str | None = None
+    learning_language_code: str
+    options: list[LessonOptionV3]
+    question: str
+    reveal_text_after_answer: bool | None = None
+    show_text: bool | None = None
+    title: str
+    tts_language: str
+    tts_text: str
+    type: Literal["listening_comprehension"]
 
 
 class LiveKitExhaustRequest(BaseModel):
@@ -9253,6 +9381,21 @@ class MarketingTickResponse(BaseModel):
     completed: int
     processed: int
     sent_today: int
+
+
+class Type9(StrEnum):
+    match_pairs = "match_pairs"
+
+
+class MatchPairsStepV3(BaseModel):
+    emoji: str | None = None
+    id: str
+    instruction: str
+    learning_language_code: str | None = None
+    pairs: list[LessonMatchPairV3]
+    title: str
+    tts_language: str | None = None
+    type: Literal["match_pairs"]
 
 
 class MediaAsset(BaseModel):
@@ -9559,7 +9702,7 @@ class MultipleChoiceTranslationExercise(BaseModel):
     generation_provenance: ExerciseGenerationProvenance | None = None
     is_placeholder: bool | None = Field(False, title="Is Placeholder")
     item_id_fk: UUID_aliased | None = Field(..., title="Item Id Fk")
-    item_type_fk: Type | None = Field(..., title="Item Type Fk")
+    item_type_fk: Type1 | None = Field(..., title="Item Type Fk")
     objective_id: UUID_aliased | None = Field(None, title="Objective Id")
     option_feedback: dict[str, str] | None = Field(None, title="Option Feedback")
     options: list[dict[str, str]] = Field(
@@ -9640,7 +9783,7 @@ class Intent1(StrEnum):
     explore = "explore"
 
 
-class Type2(StrEnum):
+class Type10(StrEnum):
     micro_drill = "micro_drill"
     custom_deck = "custom_deck"
     article = "article"
@@ -10372,7 +10515,7 @@ class PlaceholderExercise(BaseModel):
     generation_provenance: ExerciseGenerationProvenance | None = None
     is_placeholder: bool | None = Field(True, title="Is Placeholder")
     item_id_fk: UUID_aliased | None = Field(..., title="Item Id Fk")
-    item_type_fk: Type | None = Field(..., title="Item Type Fk")
+    item_type_fk: Type1 | None = Field(..., title="Item Type Fk")
     objective_id: UUID_aliased | None = Field(None, title="Objective Id")
     option_feedback: dict[str, str] | None = Field(None, title="Option Feedback")
     planned_exercise_type: str | None = Field(
@@ -11284,6 +11427,23 @@ class QuickAddToStudyListRequest(AddTopicListItemRequest):
     pass
 
 
+class Type12(StrEnum):
+    quiz = "quiz"
+
+
+class QuizStepV3(BaseModel):
+    correct_feedback: str
+    emoji: str | None = None
+    id: str
+    incorrect_feedback: str
+    learning_language_code: str | None = None
+    options: list[LessonOptionV3]
+    question: str
+    title: str
+    tts_language: str | None = None
+    type: Literal["quiz"]
+
+
 class RateLimitSlot(BaseModel):
     remaining_sec: Any
 
@@ -11602,7 +11762,7 @@ class RecommendationLaunchParams(BaseModel):
     form_review: bool | None = Field(False, title="Form Review")
     item_id: UUID_aliased | None = Field(None, title="Item Id")
     item_ids: list[UUID_aliased] | None = Field(None, title="Item Ids")
-    item_type: Type | None = Field(None, title="Item Type")
+    item_type: Type1 | None = Field(None, title="Item Type")
     lesson_id: UUID_aliased | None = Field(None, title="Lesson Id")
     scenario_id: str | None = Field(None, title="Scenario Id")
     source_session_id: UUID_aliased | None = Field(None, title="Source Session Id")
@@ -11620,7 +11780,7 @@ class RecommendationLaunchParamsV3(BaseModel):
     form_review: bool
     item_id: str | None = None
     item_ids: list[str]
-    item_type: Type | None = None
+    item_type: Type1 | None = None
     lesson_id: str | None = None
     scenario_id: str | None = None
     source_session_id: str | None = None
@@ -12186,24 +12346,6 @@ class RevokeSubscriptionResponse(CancelSubscriptionResponse):
     pass
 
 
-class RoadmapAdminLessonResponse(BaseModel):
-    category: str
-    cefr_level: str | None = None
-    chapter_id: UUID_aliased | None = None
-    created_at: AwareDatetime
-    description: str | None = None
-    difficulty_level: str
-    estimated_duration_minutes: int
-    is_published: bool
-    lesson_content: dict[str, Any]
-    lesson_id: UUID_aliased
-    order_index: int
-    thumbnail_media_id: str | None = None
-    thumbnail_url: str | None = None
-    title: str
-    updated_at: AwareDatetime
-
-
 class RoadmapAdminLessonResponseKielolearnEngine(BaseModel):
     category: str = Field(..., title="Category")
     cefr_level: str | None = Field(None, title="Cefr Level")
@@ -12241,6 +12383,20 @@ class PracticeTargetSource(StrEnum):
     unavailable = "unavailable"
 
 
+class Kind7(StrEnum):
+    lesson = "lesson"
+    video = "video"
+    scene = "scene"
+    reading = "reading"
+
+
+class Shape(StrEnum):
+    mixed = "mixed"
+    discovery = "discovery"
+    drill = "drill"
+    scenario = "scenario"
+
+
 class State1(StrEnum):
     active = "active"
     completed = "completed"
@@ -12266,22 +12422,6 @@ class RoadmapLessonDraftRequest(BaseModel):
     track_context: str | None = None
     tts_language: str | None = None
     vocabulary: list[str] | None = None
-
-
-class RoadmapLessonDraftResponse(BaseModel):
-    category: str
-    cefr_level: str
-    description: str | None = None
-    difficulty_level: str
-    estimated_duration_minutes: int
-    grammar_concepts: list[str]
-    learning_language_code: str
-    lesson_content: dict[str, Any]
-    practice_targets: list[RoadmapBriefTarget]
-    practice_words: list[str]
-    review: str
-    shape: str
-    title: str
 
 
 class RoadmapLessonGenerationSettings(BaseModel):
@@ -12529,6 +12669,15 @@ class RoadmapPracticeTargetBackfillResponse(BaseModel):
     updated_lesson_ids: list[UUID_aliased] | None = Field(
         None, title="Updated Lesson Ids"
     )
+
+
+class RoadmapPracticeTargetV3(BaseModel):
+    display_text: str
+    item_id: str
+    item_type: Type1
+    learning_language_code: str
+    support_language_code: str
+    support_text: str
 
 
 class RoadmapProgressV3(BaseModel):
@@ -12825,7 +12974,7 @@ class ScenarioChoiceExercise(BaseModel):
     generation_provenance: ExerciseGenerationProvenance | None = None
     is_placeholder: bool | None = Field(False, title="Is Placeholder")
     item_id_fk: UUID_aliased | None = Field(..., title="Item Id Fk")
-    item_type_fk: Type | None = Field(..., title="Item Type Fk")
+    item_type_fk: Type1 | None = Field(..., title="Item Type Fk")
     objective_id: UUID_aliased | None = Field(None, title="Objective Id")
     option_feedback: dict[str, str] | None = Field(None, title="Option Feedback")
     phrase_options: list[str] = Field(..., title="Phrase Options")
@@ -12863,6 +13012,25 @@ class ScenarioListItem(BaseModel):
     tags: list[str] | None = None
     thumbnail_url: str | None = None
     title: str
+
+
+class Type13(StrEnum):
+    scenario_prompt = "scenario_prompt"
+
+
+class ScenarioPromptStepV3(BaseModel):
+    correct_feedback: str | None = None
+    emoji: str | None = None
+    id: str
+    incorrect_feedback: str | None = None
+    learning_language_code: str | None = None
+    options: list[LessonOptionV3]
+    persona: LessonPersonaV3 | None = None
+    prompt: str
+    scenario: str
+    title: str
+    tts_language: str | None = None
+    type: Literal["scenario_prompt"]
 
 
 class SceneArtRequest(BaseModel):
@@ -13006,6 +13174,46 @@ class Sense(BaseModel):
     usage_notes_html: str | None = None
 
 
+class Type14(StrEnum):
+    sentence_builder = "sentence_builder"
+
+
+class SentenceBuilderStepV3(BaseModel):
+    accepted_answers: list[str] | None = None
+    correct_feedback: str
+    emoji: str | None = None
+    id: str
+    incorrect_feedback: str
+    learning_language_code: str | None = None
+    prompt: str
+    target_phrase: str
+    title: str
+    translation: str
+    translation_hint: str | None = None
+    tts_language: str
+    tts_text: str
+    type: Literal["sentence_builder"]
+    word_tiles: list[str]
+
+
+class Type15(StrEnum):
+    sentence_transformation = "sentence_transformation"
+
+
+class SentenceTransformationStepV3(BaseModel):
+    correct_feedback: str
+    emoji: str | None = None
+    id: str
+    incorrect_feedback: str
+    instruction: str
+    learning_language_code: str | None = None
+    options: list[LessonOptionV3]
+    source_sentence: str
+    title: str
+    tts_language: str | None = None
+    type: Literal["sentence_transformation"]
+
+
 class SessionAnswerFormV3(BaseModel):
     form: str
     lemma: str
@@ -13128,7 +13336,7 @@ class SessionIdentifyConceptExerciseV3(BaseModel):
     generation_provenance: SessionGenerationProvenanceV3 | None = None
     is_placeholder: bool
     item_id_fk: str | None = None
-    item_type_fk: Type | None = None
+    item_type_fk: Type1 | None = None
     objective_id: str | None = None
     option_feedback: dict[str, str] | None = None
     options: list[SessionConceptOptionV3]
@@ -13162,11 +13370,7 @@ class SessionLearningObjectiveV3(BaseModel):
     support_language_code: str
     support_text: str
     target_item_id: str
-    target_item_type: Type
-
-
-class ExerciseType5(StrEnum):
-    listening_comprehension = "listening_comprehension"
+    target_item_type: Type1
 
 
 class SessionListeningComprehensionExerciseV3(BaseModel):
@@ -13186,7 +13390,7 @@ class SessionListeningComprehensionExerciseV3(BaseModel):
     generation_provenance: SessionGenerationProvenanceV3 | None = None
     is_placeholder: bool
     item_id_fk: str | None = None
-    item_type_fk: Type | None = None
+    item_type_fk: Type1 | None = None
     objective_id: str | None = None
     option_feedback: dict[str, str] | None = None
     option_kind: OptionKind1
@@ -13222,7 +13426,7 @@ class SessionMultipleChoiceTranslationExerciseV3(BaseModel):
     generation_provenance: SessionGenerationProvenanceV3 | None = None
     is_placeholder: bool
     item_id_fk: str | None = None
-    item_type_fk: Type | None = None
+    item_type_fk: Type1 | None = None
     objective_id: str | None = None
     option_feedback: dict[str, str] | None = None
     options: list[SessionChoiceOptionV3]
@@ -13265,7 +13469,7 @@ class SessionPlaceholderExerciseV3(BaseModel):
     generation_provenance: SessionGenerationProvenanceV3 | None = None
     is_placeholder: bool
     item_id_fk: str | None = None
-    item_type_fk: Type | None = None
+    item_type_fk: Type1 | None = None
     objective_id: str | None = None
     option_feedback: dict[str, str] | None = None
     planned_exercise_type: str | None = None
@@ -13352,7 +13556,7 @@ class SessionScenarioChoiceExerciseV3(BaseModel):
     generation_provenance: SessionGenerationProvenanceV3 | None = None
     is_placeholder: bool
     item_id_fk: str | None = None
-    item_type_fk: Type | None = None
+    item_type_fk: Type1 | None = None
     objective_id: str | None = None
     option_feedback: dict[str, str] | None = None
     phrase_options: list[str]
@@ -13397,7 +13601,7 @@ class SessionSpeakLineExerciseV3(BaseModel):
     generation_provenance: SessionGenerationProvenanceV3 | None = None
     is_placeholder: bool
     item_id_fk: str | None = None
-    item_type_fk: Type | None = None
+    item_type_fk: Type1 | None = None
     line_text: str
     objective_id: str | None = None
     option_feedback: dict[str, str] | None = None
@@ -13435,7 +13639,7 @@ class SessionSpellingChallengeExerciseV3(BaseModel):
     hint: str
     is_placeholder: bool
     item_id_fk: str | None = None
-    item_type_fk: Type | None = None
+    item_type_fk: Type1 | None = None
     objective_id: str | None = None
     option_feedback: dict[str, str] | None = None
     prompt: str
@@ -15199,16 +15403,8 @@ class SingletonRevokeSubscriptionResponse(BaseModel):
     data: RevokeSubscriptionResponse
 
 
-class SingletonRoadmapAdminLessonResponse(BaseModel):
-    data: RoadmapAdminLessonResponse
-
-
 class SingletonRoadmapAdminLessonResponseKielolearnEngine(BaseModel):
     data: RoadmapAdminLessonResponseKielolearnEngine
-
-
-class SingletonRoadmapLessonDraftResponse(BaseModel):
-    data: RoadmapLessonDraftResponse
 
 
 class SingletonRoadmapLessonsV3(BaseModel):
@@ -15769,7 +15965,7 @@ class SocialPhoneFinishRequest(BaseModel):
     submitted: bool | None = None
 
 
-class Kind10(StrEnum):
+class Kind12(StrEnum):
     carousel = "carousel"
     story = "story"
     verify = "verify"
@@ -15786,7 +15982,7 @@ class SocialPhoneJob(BaseModel):
     caption: str
     due_at: AwareDatetime
     images: list[str]
-    kind: Kind10
+    kind: Kind12
     language: str
     platform: Platform2
     post_id: UUID_aliased
@@ -15809,7 +16005,7 @@ class Format(StrEnum):
     text = "text"
 
 
-class Kind11(StrEnum):
+class Kind13(StrEnum):
     word = "word"
     custom = "custom"
 
@@ -16013,7 +16209,7 @@ class SocialSoundJob(BaseModel):
     video_url: str
 
 
-class Kind12(StrEnum):
+class Kind14(StrEnum):
     own = "own"
     library = "library"
     video = "video"
@@ -16022,7 +16218,7 @@ class Kind12(StrEnum):
 
 
 class SocialSoundPlan(BaseModel):
-    kind: Kind12
+    kind: Kind14
     note: str
     plays: str
 
@@ -16109,7 +16305,7 @@ class SpeakLineExercise(BaseModel):
     generation_provenance: ExerciseGenerationProvenance | None = None
     is_placeholder: bool | None = Field(False, title="Is Placeholder")
     item_id_fk: UUID_aliased | None = Field(..., title="Item Id Fk")
-    item_type_fk: Type | None = Field(..., title="Item Type Fk")
+    item_type_fk: Type1 | None = Field(..., title="Item Type Fk")
     line_text: str = Field(..., title="Line Text")
     objective_id: UUID_aliased | None = Field(None, title="Objective Id")
     option_feedback: dict[str, str] | None = Field(None, title="Option Feedback")
@@ -16180,7 +16376,7 @@ class SpellingChallengeExercise(BaseModel):
     hint: str | None = Field("", title="Hint")
     is_placeholder: bool | None = Field(False, title="Is Placeholder")
     item_id_fk: UUID_aliased | None = Field(..., title="Item Id Fk")
-    item_type_fk: Type | None = Field(..., title="Item Type Fk")
+    item_type_fk: Type1 | None = Field(..., title="Item Type Fk")
     objective_id: UUID_aliased | None = Field(None, title="Objective Id")
     option_feedback: dict[str, str] | None = Field(None, title="Option Feedback")
     prompt: str = Field(..., title="Prompt")
@@ -16195,6 +16391,24 @@ class SpellingChallengeExercise(BaseModel):
 
 class SpokenForm(DictionarySpokenForm):
     pass
+
+
+class Type16(StrEnum):
+    spot_error = "spot_error"
+
+
+class SpotErrorStepV3(BaseModel):
+    context: str
+    correct_feedback: str
+    emoji: str | None = None
+    id: str
+    incorrect_feedback: str
+    learning_language_code: str | None = None
+    options: list[LessonOptionV3]
+    sentence: str
+    title: str
+    tts_language: str | None = None
+    type: Literal["spot_error"]
 
 
 class StaleRow(BaseModel):
@@ -16598,13 +16812,13 @@ class StoreReview(BaseModel):
     translation: str
 
 
-class Kind13(StrEnum):
+class Kind15(StrEnum):
     bug = "bug"
     feature = "feature"
 
 
 class StoreReviewFileRequest(BaseModel):
-    kind: Kind13
+    kind: Kind15
 
 
 class StoreReviewReplyPreview(BaseModel):
@@ -18091,7 +18305,7 @@ class TrackRoadmapEntryV3(BaseModel):
     total_count: int | None = None
 
 
-class Kind14(StrEnum):
+class Kind16(StrEnum):
     reading = "reading"
     text = "text"
     scene = "scene"
@@ -18100,7 +18314,7 @@ class Kind14(StrEnum):
 class TrackRoadmapItem(BaseModel):
     description: str | None = Field(None, title="Description")
     done_count: int | None = Field(None, title="Done Count")
-    kind: Kind14 = Field(..., title="Kind")
+    kind: Kind16 = Field(..., title="Kind")
     lesson_id: UUID_aliased = Field(..., title="Lesson Id")
     optional: Literal[True] = Field(True, title="Optional")
     order_index: int = Field(..., title="Order Index")
@@ -18193,7 +18407,7 @@ class TrackedLinkTotals(BaseModel):
     store_taps: int
 
 
-class Kind15(StrEnum):
+class Kind17(StrEnum):
     purchase = "purchase"
     renewal = "renewal"
     gift = "gift"
@@ -18212,7 +18426,7 @@ class Transaction(BaseModel):
     first_date: str | None = None
     id: str
     is_test: bool | None = None
-    kind: Kind15 | None = None
+    kind: Kind17 | None = None
     plan: Plan2 | None = None
     product_id: str
     renewal_count: int | None = None
@@ -18396,6 +18610,22 @@ class Trigger(BaseModel):
 
 class TriggerEventOption(CommsJourneyTriggerEvent):
     pass
+
+
+class Type17(StrEnum):
+    true_false = "true_false"
+
+
+class TrueFalseStepV3(BaseModel):
+    emoji: str | None = None
+    explanation: str
+    id: str
+    is_true: bool
+    learning_language_code: str | None = None
+    statement: str
+    title: str
+    tts_language: str | None = None
+    type: Literal["true_false"]
 
 
 class TunableField(CommsLaneRuleField):
@@ -18939,6 +19169,21 @@ class VideoListPage(BaseModel):
     next_page_key: str | None = None
 
 
+class Type18(StrEnum):
+    video = "video"
+
+
+class VideoStepV3(BaseModel):
+    emoji: str | None = None
+    id: str
+    learning_language_code: str | None = None
+    title: str
+    tts_language: str | None = None
+    type: Literal["video"]
+    video_id: str
+    video_id_non_en: str | None = None
+
+
 class VoiceAgent(BaseModel):
     avatar_media_id: UUID_aliased | None = None
     avatar_url: str | None = None
@@ -19116,7 +19361,7 @@ class WordDeckCreate(BaseModel):
 
 class WordDeckItemCreate(BaseModel):
     item_id: UUID_aliased = Field(..., title="Item Id")
-    item_type: Type = Field(..., title="Item Type")
+    item_type: Type1 = Field(..., title="Item Type")
 
 
 class WordDeckItemResponse(BaseModel):
@@ -19305,7 +19550,7 @@ class SrcKielolearnengineCoreSchemasEventsItemSummary(BaseModel):
     display_text: str = Field(..., title="Display Text")
     grammar_concept_id: UUID_aliased | None = Field(None, title="Grammar Concept Id")
     item_id: UUID_aliased = Field(..., title="Item Id")
-    item_type: Type = Field(..., title="Item Type")
+    item_type: Type1 = Field(..., title="Item Type")
     learning_language_code: str | None = Field("", title="Learning Language Code")
     support_language_code: str | None = Field("", title="Support Language Code")
     support_text: str | None = Field(None, title="Support Text")
@@ -19526,30 +19771,6 @@ class AgentChangeSetResult(BaseModel):
 class AgentClaimsResponse(BaseModel):
     claims: list[AgentClaim]
     refused: list[AgentRefusedItem]
-
-
-class AgentRoadmapLessonDetail(BaseModel):
-    category: str
-    cefr_level: str | None
-    chapter_id: UUID_aliased | None
-    chapter_title: str | None
-    description: str | None
-    difficulty_level: str
-    estimated_duration_minutes: int
-    id: UUID_aliased
-    item_kind: str | None = None
-    item_ref: str | None = None
-    kind: str
-    lesson_content: Any
-    level_id: UUID_aliased | None
-    level_title: str | None
-    position: int
-    status: str
-    step_count: int
-    title: str
-    track_id: UUID_aliased | None
-    track_title: str | None
-    videos: list[AgentRoadmapVideo]
 
 
 class AgentRoadmapOutlineChapter(BaseModel):
@@ -19854,6 +20075,18 @@ class Captions(BaseModel):
     translation_status: TranslationStatus | None = None
     updated_at: AwareDatetime
     video_id: UUID_aliased
+
+
+class CategorizationStepV3(BaseModel):
+    categories: list[LessonCategoryV3]
+    emoji: str | None = None
+    id: str
+    instruction: str
+    items: list[LessonCategoryItemV3]
+    learning_language_code: str | None = None
+    title: str
+    tts_language: str | None = None
+    type: Literal["categorization"]
 
 
 class CheckedSentence(BaseModel):
@@ -20209,7 +20442,7 @@ class ContextMatchingExercise(BaseModel):
     generation_provenance: ExerciseGenerationProvenance | None = None
     is_placeholder: bool | None = Field(False, title="Is Placeholder")
     item_id_fk: UUID_aliased | None = Field(..., title="Item Id Fk")
-    item_type_fk: Type | None = Field(..., title="Item Type Fk")
+    item_type_fk: Type1 | None = Field(..., title="Item Type Fk")
     objective_id: UUID_aliased | None = Field(None, title="Objective Id")
     option_feedback: dict[str, str] | None = Field(None, title="Option Feedback")
     option_kind: OptionKind | None = Field("scenario", title="Option Kind")
@@ -20913,6 +21146,18 @@ class ExperimentResults(BaseModel):
     verdict: ExperimentVerdict
 
 
+class ExplanationStepV3(BaseModel):
+    content_html: str
+    emoji: str | None = None
+    id: str
+    learning_language_code: str | None = None
+    title: str
+    tts_language: str | None = None
+    tts_text: str | None = None
+    turns: list[LessonDialogueTurnV3] | None = None
+    type: Literal["explanation"]
+
+
 class FeedbackMessage(BaseModel):
     body: str
     created_at: str
@@ -20982,6 +21227,20 @@ class FieldSpec(BaseModel):
     ops: list[OpSpec]
     options: list[Option] | None = None
     value: str
+
+
+class FillBlankStepV3(BaseModel):
+    correct_feedback: str
+    emoji: str | None = None
+    id: str
+    incorrect_feedback: str
+    learning_language_code: str | None = None
+    options: list[LessonOptionV3]
+    sentence_template: str
+    title: str
+    translation_hint: str
+    tts_language: str | None = None
+    type: Literal["fill_blank"]
 
 
 class FindBySourceResponse(BaseModel):
@@ -21571,6 +21830,14 @@ class LearningSession(BaseModel):
     user_id: UUID_aliased | None = None
 
 
+class LessonBranchingTurnV3(BaseModel):
+    options: list[LessonOptionV3]
+    phrase: str
+    speaker: str
+    translation: str
+    turn_id: str
+
+
 class LessonLearnerPreview(BaseModel):
     category: str = Field(..., title="Category")
     cefr_level: str | None = Field(None, title="Cefr Level")
@@ -21774,14 +22041,14 @@ class NextStepRecommendation(BaseModel):
     intent: Intent1 | None = Field(None, title="Intent")
     item_id: UUID_aliased | None = Field(None, title="Item Id")
     item_ids: list[UUID_aliased] | None = Field(None, title="Item Ids")
-    item_type: Type | None = Field(None, title="Item Type")
+    item_type: Type1 | None = Field(None, title="Item Type")
     launch_params: RecommendationLaunchParams | None = None
     path_step: PathStep | None = None
     rationale: str | None = Field(None, title="Rationale")
     session_mode: str | None = Field(None, title="Session Mode")
     subtitle: str | None = Field(None, title="Subtitle")
     title: str = Field(..., title="Title")
-    type: Type2 = Field(..., title="Type")
+    type: Type10 = Field(..., title="Type")
     words: list[str] | None = Field(None, title="Words")
 
 
@@ -21794,14 +22061,14 @@ class NextStepRecommendationV3(BaseModel):
     intent: Intent1 | None = None
     item_id: str | None = None
     item_ids: list[str]
-    item_type: Type | None = None
+    item_type: Type1 | None = None
     launch_params: RecommendationLaunchParamsV3 | None = None
     path_step: PathStepV3 | None = None
     rationale: str | None = None
     session_mode: str | None = None
     subtitle: str | None = None
     title: str
-    type: Type2
+    type: Type10
     words: list[str] | None = None
 
 
@@ -22410,49 +22677,8 @@ class RoadmapLessonDetailResponse(BaseModel):
     title: str = Field(..., title="Title")
 
 
-class RoadmapLessonDetailV3(BaseModel):
-    category: str
-    cefr_level: str | None = None
-    chapter_title: str | None = None
-    description: str | None = None
-    difficulty_level: str
-    estimated_duration_minutes: int
-    is_last_in_chapter: bool
-    lesson_content: dict[str, Any]
-    lesson_id: str
-    next_lesson_in_chapter_id: str | None = None
-    next_lesson_in_chapter_title: str | None = None
-    order_index: int
-    picks: list[RoadmapLessonPickV3] | None = None
-    practice_recommendation: NextStepRecommendationV3 | None = None
-    practice_status: PracticeStatus
-    practice_target_source: PracticeTargetSource
-    progress: RoadmapLessonProgressV3
-    state: State1
-    targets: list[RoadmapLessonTargetV3]
-    thumbnail_media_id: str | None = None
-    thumbnail_url: str | None = None
-    title: str
-
-
 class RoadmapLessonHistoryResponse(BaseModel):
     items: list[RoadmapLessonRevision]
-
-
-class RoadmapLessonLearnerPreviewResponse(BaseModel):
-    category: str
-    cefr_level: str | None = None
-    chapter_title: str | None = None
-    description: str | None = None
-    estimated_duration_minutes: int
-    is_published: bool
-    learning_language_code: str
-    lesson_content: dict[str, Any]
-    lesson_id: UUID_aliased
-    support_language_code: str
-    targets: list[RoadmapLessonTarget]
-    title: str
-    translation: RoadmapLessonPreviewTranslation
 
 
 class RoadmapLessonListItem(BaseModel):
@@ -22580,7 +22806,7 @@ class SentenceConstructionExercise(BaseModel):
     generation_provenance: ExerciseGenerationProvenance | None = None
     is_placeholder: bool | None = Field(False, title="Is Placeholder")
     item_id_fk: UUID_aliased | None = Field(..., title="Item Id Fk")
-    item_type_fk: Type | None = Field(..., title="Item Type Fk")
+    item_type_fk: Type1 | None = Field(..., title="Item Type Fk")
     objective_id: UUID_aliased | None = Field(None, title="Objective Id")
     option_feedback: dict[str, str] | None = Field(None, title="Option Feedback")
     prompt: str = Field(..., title="Prompt")
@@ -22610,7 +22836,7 @@ class SessionContextMatchingExerciseV3(BaseModel):
     generation_provenance: SessionGenerationProvenanceV3 | None = None
     is_placeholder: bool
     item_id_fk: str | None = None
-    item_type_fk: Type | None = None
+    item_type_fk: Type1 | None = None
     objective_id: str | None = None
     option_feedback: dict[str, str] | None = None
     option_kind: OptionKind
@@ -22675,7 +22901,7 @@ class SessionFillInTheBlankExerciseV3(BaseModel):
     generation_provenance: SessionGenerationProvenanceV3 | None = None
     is_placeholder: bool
     item_id_fk: str | None = None
-    item_type_fk: Type | None = None
+    item_type_fk: Type1 | None = None
     objective_id: str | None = None
     option_feedback: dict[str, str] | None = None
     options: list[str] | None = None
@@ -22712,7 +22938,7 @@ class SessionFlashcardExerciseV3(BaseModel):
     image_url: str | None = None
     is_placeholder: bool
     item_id_fk: str | None = None
-    item_type_fk: Type | None = None
+    item_type_fk: Type1 | None = None
     objective_id: str | None = None
     option_feedback: dict[str, str] | None = None
     prompt: str
@@ -22745,7 +22971,7 @@ class SessionSentenceConstructionExerciseV3(BaseModel):
     generation_provenance: SessionGenerationProvenanceV3 | None = None
     is_placeholder: bool
     item_id_fk: str | None = None
-    item_type_fk: Type | None = None
+    item_type_fk: Type1 | None = None
     objective_id: str | None = None
     option_feedback: dict[str, str] | None = None
     prompt: str
@@ -22782,10 +23008,6 @@ class SingletonAgentBriefList(BaseModel):
 
 class SingletonAgentClaimsResponse(BaseModel):
     data: AgentClaimsResponse
-
-
-class SingletonAgentRoadmapLessonDetail(BaseModel):
-    data: AgentRoadmapLessonDetail
 
 
 class SingletonAgentsAtWork(BaseModel):
@@ -23338,14 +23560,6 @@ class SingletonRoadmapCompleteLessonV3(BaseModel):
 
 class SingletonRoadmapLessonDetailResponse(BaseModel):
     data: RoadmapLessonDetailResponse
-
-
-class SingletonRoadmapLessonDetailV3(BaseModel):
-    data: RoadmapLessonDetailV3
-
-
-class SingletonRoadmapLessonLearnerPreviewResponse(BaseModel):
-    data: RoadmapLessonLearnerPreviewResponse
 
 
 class SingletonRoadmapLessonOverviewResponse(BaseModel):
@@ -24165,7 +24379,7 @@ class SocialPost(BaseModel):
     id: UUID_aliased
     images: list[SocialImage]
     in_buffer: bool
-    kind: Kind11
+    kind: Kind13
     label: str
     language: str
     last_error: str
@@ -25215,6 +25429,18 @@ class AudienceFields(BaseModel):
     fields: list[FieldSpec]
 
 
+class BranchingDialogueStepV3(BaseModel):
+    emoji: str | None = None
+    id: str
+    learning_language_code: str | None = None
+    persona: LessonPersonaV3
+    scenario: str
+    title: str
+    tts_language: str | None = None
+    turns: list[LessonBranchingTurnV3]
+    type: Literal["branching_dialogue"]
+
+
 class BulkApplyResult(BaseModel):
     action: str
     applicable: int
@@ -26071,11 +26297,114 @@ class ReviewMissesResponse(BaseModel):
     status: Status30 = Field(..., title="Status")
 
 
+class RoadmapLessonContentV3(BaseModel):
+    grammar_concepts: list[str] | None = None
+    kind: Kind7 | None = None
+    learning_language_code: str | None = None
+    practice_target_source: PracticeTargetSource
+    practice_targets: list[RoadmapPracticeTargetV3]
+    practice_targets_basis: str | None = None
+    practice_words: list[str] | None = None
+    shape: Shape | None = None
+    steps: list[
+        Annotated[
+            InfoCardStepV3
+            | ExplanationStepV3
+            | ListenRepeatStepV3
+            | QuizStepV3
+            | FillBlankStepV3
+            | SentenceBuilderStepV3
+            | TrueFalseStepV3
+            | MatchPairsStepV3
+            | ListeningComprehensionStepV3
+            | ScenarioPromptStepV3
+            | CategorizationStepV3
+            | SpotErrorStepV3
+            | BranchingDialogueStepV3
+            | SentenceTransformationStepV3
+            | VideoStepV3,
+            Field(discriminator="type"),
+        ]
+    ]
+
+
+class RoadmapLessonDetailV3(BaseModel):
+    category: str
+    cefr_level: str | None = None
+    chapter_title: str | None = None
+    description: str | None = None
+    difficulty_level: str
+    estimated_duration_minutes: int
+    is_last_in_chapter: bool
+    lesson_content: RoadmapLessonContentV3
+    lesson_id: str
+    next_lesson_in_chapter_id: str | None = None
+    next_lesson_in_chapter_title: str | None = None
+    order_index: int
+    picks: list[RoadmapLessonPickV3] | None = None
+    practice_recommendation: NextStepRecommendationV3 | None = None
+    practice_status: PracticeStatus
+    practice_target_source: PracticeTargetSource
+    progress: RoadmapLessonProgressV3
+    state: State1
+    targets: list[RoadmapLessonTargetV3]
+    thumbnail_media_id: str | None = None
+    thumbnail_url: str | None = None
+    title: str
+
+
 class RoadmapLessonDiffResponse(BaseModel):
     fields: list[FieldDiff]
     from_: str = Field(..., alias="from")
     lesson_id: UUID_aliased
     to: str
+
+
+class RoadmapLessonLearnerPreviewResponse(BaseModel):
+    category: str
+    cefr_level: str | None = None
+    chapter_title: str | None = None
+    description: str | None = None
+    estimated_duration_minutes: int
+    is_published: bool
+    learning_language_code: str
+    lesson_content: RoadmapLessonContentV3
+    lesson_id: UUID_aliased
+    support_language_code: str
+    targets: list[RoadmapLessonTarget]
+    title: str
+    translation: RoadmapLessonPreviewTranslation
+
+
+class RoadmapLessonStepsContentV3(BaseModel):
+    grammar_concepts: list[str] | None = None
+    kind: Kind7 | None = None
+    learning_language_code: str | None = None
+    practice_target_source: PracticeTargetSource | None = "unavailable"
+    practice_targets: list[RoadmapPracticeTargetV3] | None = None
+    practice_targets_basis: str | None = None
+    practice_words: list[str] | None = None
+    shape: Shape | None = None
+    steps: list[
+        Annotated[
+            InfoCardStepV3
+            | ExplanationStepV3
+            | ListenRepeatStepV3
+            | QuizStepV3
+            | FillBlankStepV3
+            | SentenceBuilderStepV3
+            | TrueFalseStepV3
+            | MatchPairsStepV3
+            | ListeningComprehensionStepV3
+            | ScenarioPromptStepV3
+            | CategorizationStepV3
+            | SpotErrorStepV3
+            | BranchingDialogueStepV3
+            | SentenceTransformationStepV3
+            | VideoStepV3,
+            Field(discriminator="type"),
+        ]
+    ]
 
 
 class RoadmapRevisionDetailResponse(BaseModel):
@@ -26354,8 +26683,16 @@ class SingletonReviewMissesResponse(BaseModel):
     data: ReviewMissesResponse
 
 
+class SingletonRoadmapLessonDetailV3(BaseModel):
+    data: RoadmapLessonDetailV3
+
+
 class SingletonRoadmapLessonDiffResponse(BaseModel):
     data: RoadmapLessonDiffResponse
+
+
+class SingletonRoadmapLessonLearnerPreviewResponse(BaseModel):
+    data: RoadmapLessonLearnerPreviewResponse
 
 
 class SingletonRoadmapRevisionDetailResponse(BaseModel):
@@ -26693,6 +27030,30 @@ class SrcKielolearnengineServicesExamPrepAttemptsReadinessResponse(BaseModel):
     exams: list[ExamReadiness] = Field(..., title="Exams")
 
 
+class AgentRoadmapLessonDetail(BaseModel):
+    category: str
+    cefr_level: str | None
+    chapter_id: UUID_aliased | None
+    chapter_title: str | None
+    description: str | None
+    difficulty_level: str
+    estimated_duration_minutes: int
+    id: UUID_aliased
+    item_kind: str | None = None
+    item_ref: str | None = None
+    kind: str
+    lesson_content: RoadmapLessonStepsContentV3
+    level_id: UUID_aliased | None
+    level_title: str | None
+    position: int
+    status: str
+    step_count: int
+    title: str
+    track_id: UUID_aliased | None
+    track_title: str | None
+    videos: list[AgentRoadmapVideo]
+
+
 class ArticleParagraph(BaseModel):
     audio_url: str | None = None
     content_locale: str | None = None
@@ -26927,9 +27288,47 @@ class ReviewMissesResponseV3(BaseModel):
     status: Status30
 
 
+class RoadmapAdminLessonResponse(BaseModel):
+    category: str
+    cefr_level: str | None = None
+    chapter_id: UUID_aliased | None = None
+    created_at: AwareDatetime
+    description: str | None = None
+    difficulty_level: str
+    estimated_duration_minutes: int
+    is_published: bool
+    lesson_content: RoadmapLessonContentV3
+    lesson_id: UUID_aliased
+    order_index: int
+    thumbnail_media_id: str | None = None
+    thumbnail_url: str | None = None
+    title: str
+    updated_at: AwareDatetime
+
+
+class RoadmapLessonDraftResponse(BaseModel):
+    category: str
+    cefr_level: str
+    description: str | None = None
+    difficulty_level: str
+    estimated_duration_minutes: int
+    grammar_concepts: list[str]
+    learning_language_code: str
+    lesson_content: RoadmapLessonStepsContentV3
+    practice_targets: list[RoadmapBriefTarget]
+    practice_words: list[str]
+    review: str
+    shape: str
+    title: str
+
+
 class SessionReconcileResponseV3(BaseModel):
     results: list[SessionReconcileItemResultV3]
     session: LearningSessionV3
+
+
+class SingletonAgentRoadmapLessonDetail(BaseModel):
+    data: AgentRoadmapLessonDetail
 
 
 class SingletonArticleVersion(BaseModel):
@@ -26978,6 +27377,14 @@ class SingletonLearningSessionV3(BaseModel):
 
 class SingletonReviewMissesResponseV3(BaseModel):
     data: ReviewMissesResponseV3
+
+
+class SingletonRoadmapAdminLessonResponse(BaseModel):
+    data: RoadmapAdminLessonResponse
+
+
+class SingletonRoadmapLessonDraftResponse(BaseModel):
+    data: RoadmapLessonDraftResponse
 
 
 class SingletonSessionReconcileResponseV3(BaseModel):
