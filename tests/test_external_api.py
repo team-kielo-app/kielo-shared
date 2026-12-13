@@ -108,3 +108,32 @@ def test_emit_uses_seam_error_class_when_no_status(caplog):
 
 def test_emit_never_raises_on_garbage():
     external_api_failure_emit(provider="", operation="", exc=None, status=None)
+
+
+def test_guard_refusals_are_not_provider_failures(caplog):
+    from kielo_shared.llm.spend_guard import (
+        LLMBudgetExceeded,
+        PaidLLMCallRefused,
+        PaidLLMCallsDisabled,
+    )
+
+    wrapped = RuntimeError("seam wrapper")
+    wrapped.__cause__ = LLMBudgetExceeded("x", reason="daily_budget", task="t")
+    refusals = [
+        LLMBudgetExceeded("cap", reason="daily_budget_reserve", task="t"),
+        PaidLLMCallsDisabled("off", reason="paid_calls_disabled", task="t"),
+        PaidLLMCallRefused("no", reason="other"),
+        wrapped,
+    ]
+    with caplog.at_level(
+        logging.WARNING, logger="kielo_shared.observability.external_api"
+    ):
+        for exc in refusals:
+            external_api_failure_emit(
+                provider="gemini:x", operation="llm.translation_warm", exc=exc
+            )
+        external_api_failure_emit(
+            provider="gemini:x", operation="llm.t", exc=RuntimeError("boom")
+        )
+    lines = [r.getMessage() for r in caplog.records if LOG_TOKEN in r.getMessage()]
+    assert len(lines) == 1 and "RuntimeError" in lines[0]

@@ -41,6 +41,8 @@ def _clean(monkeypatch):
         "LLM_DAILY_BUDGET_USD",
         "LLM_HOURLY_CALL_CAP",
         "LLM_GUARD_EST_USD_PER_CALL",
+        "LLM_GLOBAL_LEARNER_RESERVE_SHARE",
+        "LLM_LEARNER_FAMILIES",
     ):
         monkeypatch.delenv(k, raising=False)
     sg.set_clock(lambda: 1_000_000.0)
@@ -139,7 +141,6 @@ def test_env_spelling_also_marks_production():
     assert not is_production({"ENVIRONMENT": "development", "ENV": "production"})
 
 
-
 def test_legacy_env_spelling_counts_as_the_environment(monkeypatch):
     # The convo VM set only ENV=production; it must count as production, and
     # an explicit non-prod ENV (a test runner) must not be overridden by
@@ -184,7 +185,9 @@ def test_redis_target_parses_host_port_and_urls(env, want):
 
 
 def test_redis_target_carries_the_password_and_needs_a_host():
-    assert sg.redis_target({"REDIS_HOST": "h:1", "REDIS_PASSWORD": "pw"}).password == "pw"
+    assert (
+        sg.redis_target({"REDIS_HOST": "h:1", "REDIS_PASSWORD": "pw"}).password == "pw"
+    )
     with pytest.raises(RuntimeError):
         sg.redis_target({})
 
@@ -312,3 +315,88 @@ def test_record_usd_never_raises_after_the_executor_shuts_down(monkeypatch, capl
     with caplog.at_level(logging.WARNING):
         asyncio.run(main())
     assert "dropped" in caplog.text
+
+
+def _reserve_env(monkeypatch, share="0.25", families="translation_batch, dictionary"):
+    monkeypatch.setenv("ENVIRONMENT", "production")
+    monkeypatch.setenv("LLM_DAILY_BUDGET_USD", "0.01")
+    monkeypatch.setenv("LLM_GUARD_EST_USD_PER_CALL", "0.001")
+    monkeypatch.setenv("LLM_GLOBAL_LEARNER_RESERVE_SHARE", share)
+    monkeypatch.setenv("LLM_LEARNER_FAMILIES", families)
+    sg.set_redis_factory(FakeRedis)
+
+
+def test_reserve_refuses_background_but_not_learner_families(monkeypatch, caplog):
+    _reserve_env(monkeypatch)
+    for _ in range(8):
+        sg.admit_paid_call("t", family="word_image")
+    with caplog.at_level("ERROR", logger=sg.logger.name):
+        with pytest.raises(sg.LLMBudgetExceeded) as ei:
+            sg.admit_paid_call("t", family="word_image")
+    assert ei.value.reason == "daily_budget_reserve"
+    assert (
+        sum("reason=daily_budget_reserve" in r.getMessage() for r in caplog.records)
+        == 1
+    )
+    for _ in range(2):
+        sg.admit_paid_call("t", family="translation_batch")
+    with pytest.raises(sg.LLMBudgetExceeded) as ei:
+        sg.admit_paid_call("t", family="dictionary")
+    assert ei.value.reason == "daily_budget"
+
+
+def test_reserve_context_var_family_and_unattributed_are_background(monkeypatch):
+    _reserve_env(monkeypatch, share="0.5")
+    for _ in range(5):
+        sg.admit_paid_call("t", family="dictionary")
+    with pytest.raises(sg.LLMBudgetExceeded) as ei:
+        sg.admit_paid_call("t")
+    assert ei.value.reason == "daily_budget_reserve"
+    token = sg.llm_family_var.set("dictionary")
+    try:
+        sg.admit_paid_call("t")
+    finally:
+        sg.llm_family_var.reset(token)
+
+
+def test_reserve_off_by_default_and_without_learner_list(monkeypatch):
+    _reserve_env(monkeypatch, share="0")
+    for _ in range(10):
+        sg.admit_paid_call("t", family="word_image")
+    _reserve_env(monkeypatch, families="")
+    for _ in range(10):
+        sg.admit_paid_call("t", family="word_image")
+
+
+def test_reserve_headroom_is_no_headroom_for_background(monkeypatch):
+    _reserve_env(monkeypatch)
+    for _ in range(8):
+        sg.admit_paid_call("t", family="translation_batch")
+    assert sg.session_headroom("word_image") == sg.HEADROOM_RESERVE
+    assert sg.has_headroom("word_image") is False
+    assert sg.has_headroom("translation_batch") is True
+    for _ in range(2):
+        sg.admit_paid_call("t", family="translation_batch")
+    assert sg.session_headroom("translation_batch") == sg.HEADROOM_GLOBAL_OVER
+    assert sg.session_headroom("word_image") == sg.HEADROOM_GLOBAL_OVER
+
+
+def test_reserve_threshold_clamps_share():
+    e = {
+        "LLM_GLOBAL_LEARNER_RESERVE_SHARE": "7",
+        "LLM_LEARNER_FAMILIES": "a",
+    }
+    assert sg._learner_reserve_threshold_micro("b", 10.0, e) == 0
+    assert sg._learner_reserve_threshold_micro("a", 10.0, e) == -1
+    e["LLM_GLOBAL_LEARNER_RESERVE_SHARE"] = "junk"
+    assert sg._learner_reserve_threshold_micro("b", 10.0, e) == -1
+
+
+@pytest.mark.parametrize("sep", [",", ", ", "|", ";", " "])
+def test_learner_families_accept_deploy_safe_separators(sep):
+    e = {
+        "LLM_GLOBAL_LEARNER_RESERVE_SHARE": "0.5",
+        "LLM_LEARNER_FAMILIES": sep.join(["a", "b"]),
+    }
+    assert sg._learner_reserve_threshold_micro("b", 10.0, e) == -1
+    assert sg._learner_reserve_threshold_micro("c", 10.0, e) == 5_000_000
