@@ -251,11 +251,12 @@ type SentenceTransformationStepV3 struct {
 	IncorrectFeedback string           `json:"incorrect_feedback"`
 }
 
+// VideoStepV3 may also carry video_id_non_en, the video a non-English support language plays. It stays
+// out of the schema: a language-suffixed property is what _lint-oas-language-suffixed-props rejects.
 type VideoStepV3 struct {
 	LessonStepBaseV3
-	Type         string `json:"type" enum:"video"`
-	VideoID      string `json:"video_id"`
-	VideoIDNonEN string `json:"video_id_non_en,omitempty"`
+	Type    string `json:"type" enum:"video"`
+	VideoID string `json:"video_id"`
 }
 
 func (InfoCardStepV3) lessonStepV3()               {}
