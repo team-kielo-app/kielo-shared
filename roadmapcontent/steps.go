@@ -50,7 +50,7 @@ type LessonStepBaseV3 struct {
 }
 
 // LessonOptionV3 is one answer. feedback is the support language. text is in the learning language on fill_blank,
-// scenario_prompt, branching_dialogue and sentence_transformation, and in the support language on spot_error. On quiz
+// scenario_prompt, branching scenes and sentence_transformation, and in the support language on spot_error. On quiz
 // and listening_comprehension it is either, so lang says which: "target" is learning-language text the lesson
 // localizer never translates, "support" is text it translates. An option without lang is read by language detection.
 type LessonOptionV3 struct {
