@@ -1053,7 +1053,7 @@ export type AgentRoadmapEdit = {
     item_kind?: string;
     item_ref?: string;
     learning_objectives?: Array<string>;
-    lesson_content?: unknown;
+    lesson_content?: AgentRoadmapLessonContentPatchV3;
     level_id?: string;
     level_ref?: string;
     order_index?: number;
@@ -1084,6 +1084,15 @@ export type AgentRoadmapLesson = {
     status: string;
     step_count: number;
     title: string;
+};
+
+export type AgentRoadmapLessonContentPatchV3 = {
+    grammar_concepts?: Array<string>;
+    kind?: 'lesson' | 'video' | 'scene' | 'reading' | 'text';
+    learning_language_code?: string;
+    practice_words?: Array<string>;
+    shape?: 'mixed' | 'discovery' | 'drill' | 'scenario';
+    steps: Array<LessonStepV3>;
 };
 
 export type AgentRoadmapLessonDetail = {
@@ -13972,6 +13981,17 @@ export type RoadmapCompleteLessonV3 = {
     progress: RoadmapLessonProgressV3;
 };
 
+export type RoadmapLessonContentPatchV3 = {
+    grammar_concepts?: Array<string>;
+    kind?: 'lesson' | 'video' | 'scene' | 'reading' | 'text';
+    learning_language_code?: string;
+    practice_target_source?: 'explicit' | 'fallback' | 'unavailable';
+    practice_targets?: Array<RoadmapPracticeTargetV3>;
+    practice_words?: Array<string>;
+    shape?: 'mixed' | 'discovery' | 'drill' | 'scenario';
+    steps: Array<LessonStepV3>;
+};
+
 export type RoadmapLessonContentV3 = {
     grammar_concepts?: Array<string>;
     kind?: 'lesson' | 'video' | 'scene' | 'reading' | 'text';
@@ -14245,9 +14265,7 @@ export type RoadmapLessonUpsertRequest = {
     insert_after_lesson_id?: string;
     insert_position?: number;
     is_published: boolean;
-    lesson_content: {
-        [key: string]: unknown;
-    };
+    lesson_content: RoadmapLessonContentPatchV3;
     order_index: number;
     thumbnail_media_id?: string;
     thumbnail_url?: string;

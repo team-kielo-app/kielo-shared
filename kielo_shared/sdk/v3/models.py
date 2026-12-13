@@ -924,38 +924,6 @@ class AgentRoadmapChapter(BaseModel):
     title: str
 
 
-class AgentRoadmapEdit(BaseModel):
-    audience: str | None = None
-    category: str | None = None
-    cefr_level: str | None = None
-    chapter_id: UUID_aliased | None = None
-    chapter_ref: str | None = None
-    color_hex: str | None = None
-    description: str | None = None
-    difficulty_level: str | None = None
-    estimated_duration_minutes: int | None = None
-    icon_emoji: str | None = None
-    id: UUID_aliased | None = None
-    item_kind: str | None = None
-    item_ref: str | None = None
-    learning_objectives: list[str] | None = None
-    lesson_content: Any | None = None
-    level_id: UUID_aliased | None = None
-    level_ref: str | None = None
-    order_index: int | None = None
-    position: int | None = None
-    ref: str | None = None
-    slug: str | None = None
-    target: str | None = None
-    thumbnail_media_id: UUID_aliased | None = None
-    thumbnail_url: str | None = None
-    title: str | None = None
-    track_id: UUID_aliased | None = None
-    track_ref: str | None = None
-    track_type: str | None = None
-    video_id: UUID_aliased | None = None
-
-
 class AgentRoadmapLesson(BaseModel):
     category: str
     cefr_level: str | None
@@ -970,6 +938,21 @@ class AgentRoadmapLesson(BaseModel):
     status: str
     step_count: int
     title: str
+
+
+class Kind1(StrEnum):
+    lesson = "lesson"
+    video = "video"
+    scene = "scene"
+    reading = "reading"
+    text = "text"
+
+
+class Shape(StrEnum):
+    mixed = "mixed"
+    discovery = "discovery"
+    drill = "drill"
+    scenario = "scenario"
 
 
 class AgentRoadmapLevel(BaseModel):
@@ -3144,7 +3127,7 @@ class ContentQueueItem(BaseModel):
     uncertainty: float
 
 
-class Kind1(StrEnum):
+class Kind2(StrEnum):
     roadmap_lesson = "roadmap_lesson"
     ktv_video = "ktv_video"
     article = "article"
@@ -3156,7 +3139,7 @@ class Kind1(StrEnum):
 
 class ContentRef(BaseModel):
     content_id: str = Field(..., title="Content Id")
-    kind: Kind1 = Field(..., title="Kind")
+    kind: Kind2 = Field(..., title="Kind")
     locator: str | None = Field(None, title="Locator")
     version_id: str | None = Field(None, title="Version Id")
 
@@ -3222,7 +3205,7 @@ class ContinueEntry(BaseModel):
     updated_at: AwareDatetime
 
 
-class Kind2(StrEnum):
+class Kind3(StrEnum):
     lesson = "lesson"
     article = "article"
     reader = "reader"
@@ -3233,7 +3216,7 @@ class ContinueRequest(BaseModel):
     finished: bool
     image_url: str | None = None
     item_id: str
-    kind: Kind2
+    kind: Kind3
     position: Any
     progress: float
     subtitle: str | None = None
@@ -5884,14 +5867,14 @@ class FeedbackReplyDraftApproveRequest(BaseModel):
     body: str | None = None
 
 
-class Kind3(StrEnum):
+class Kind4(StrEnum):
     api_key = "api_key"
     user = "user"
 
 
 class FeedbackReplyDraftAuthor(BaseModel):
     id: UUID_aliased | None = None
-    kind: Kind3
+    kind: Kind4
     name: str
 
 
@@ -8373,7 +8356,7 @@ class LearnerDevice(BaseModel):
     updated_at: AwareDatetime
 
 
-class Kind4(StrEnum):
+class Kind5(StrEnum):
     word = "word"
     grammar = "grammar"
     item = "item"
@@ -8382,7 +8365,7 @@ class Kind4(StrEnum):
 class LearnerExportItem(BaseModel):
     first_seen_at: str | None = Field(None, title="First Seen At")
     item_id: str = Field(..., title="Item Id")
-    kind: Kind4 = Field(..., title="Kind")
+    kind: Kind5 = Field(..., title="Kind")
     next_review_at: str | None = Field(None, title="Next Review At")
     proficiency: float | None = Field(None, title="Proficiency")
     status: str | None = Field(None, title="Status")
@@ -11611,7 +11594,7 @@ class RecapMistakesV3(BaseModel):
     missed: int
 
 
-class Kind5(StrEnum):
+class Kind6(StrEnum):
     article = "article"
     ktv_video = "ktv_video"
     conversation = "conversation"
@@ -11622,7 +11605,7 @@ class Kind5(StrEnum):
 class RecapNextUp(BaseModel):
     cta_label: str = Field(..., title="Cta Label")
     deep_link: str = Field(..., title="Deep Link")
-    kind: Kind5 = Field(..., title="Kind")
+    kind: Kind6 = Field(..., title="Kind")
     subtitle: str | None = Field(None, title="Subtitle")
     title: str = Field(..., title="Title")
 
@@ -11630,7 +11613,7 @@ class RecapNextUp(BaseModel):
 class RecapNextUpV3(BaseModel):
     cta_label: str
     deep_link: str
-    kind: Kind5
+    kind: Kind6
     subtitle: str | None = None
     title: str
 
@@ -12348,21 +12331,6 @@ class PracticeTargetSource(StrEnum):
     unavailable = "unavailable"
 
 
-class Kind7(StrEnum):
-    lesson = "lesson"
-    video = "video"
-    scene = "scene"
-    reading = "reading"
-    text = "text"
-
-
-class Shape(StrEnum):
-    mixed = "mixed"
-    discovery = "discovery"
-    drill = "drill"
-    scenario = "scenario"
-
-
 class State1(StrEnum):
     active = "active"
     completed = "completed"
@@ -12569,23 +12537,6 @@ class RoadmapLessonTargetV3(BaseModel):
     item_id: str
     kind: ItemType10
     term: str
-
-
-class RoadmapLessonUpsertRequest(BaseModel):
-    category: str
-    cefr_level: str | None = None
-    chapter_id: UUID_aliased | None = None
-    description: str | None = None
-    difficulty_level: str
-    estimated_duration_minutes: int
-    insert_after_lesson_id: UUID_aliased | None = None
-    insert_position: int | None = None
-    is_published: bool
-    lesson_content: dict[str, Any]
-    order_index: int
-    thumbnail_media_id: str | None = None
-    thumbnail_url: str | None = None
-    title: str
 
 
 class RoadmapLessonsV3(BaseModel):
@@ -13218,7 +13169,7 @@ class SessionConceptOptionV3(BaseModel):
 
 class SessionContentRefV3(BaseModel):
     content_id: str
-    kind: Kind1
+    kind: Kind2
     locator: str | None = None
     version_id: str | None = None
 
@@ -15904,7 +15855,7 @@ class SocialPhoneFinishRequest(BaseModel):
     submitted: bool | None = None
 
 
-class Kind12(StrEnum):
+class Kind14(StrEnum):
     carousel = "carousel"
     story = "story"
     verify = "verify"
@@ -15921,7 +15872,7 @@ class SocialPhoneJob(BaseModel):
     caption: str
     due_at: AwareDatetime
     images: list[str]
-    kind: Kind12
+    kind: Kind14
     language: str
     platform: Platform2
     post_id: UUID_aliased
@@ -15944,7 +15895,7 @@ class Format(StrEnum):
     text = "text"
 
 
-class Kind13(StrEnum):
+class Kind15(StrEnum):
     word = "word"
     custom = "custom"
 
@@ -16148,7 +16099,7 @@ class SocialSoundJob(BaseModel):
     video_url: str
 
 
-class Kind14(StrEnum):
+class Kind16(StrEnum):
     own = "own"
     library = "library"
     video = "video"
@@ -16157,7 +16108,7 @@ class Kind14(StrEnum):
 
 
 class SocialSoundPlan(BaseModel):
-    kind: Kind14
+    kind: Kind16
     note: str
     plays: str
 
@@ -16751,13 +16702,13 @@ class StoreReview(BaseModel):
     translation: str
 
 
-class Kind15(StrEnum):
+class Kind17(StrEnum):
     bug = "bug"
     feature = "feature"
 
 
 class StoreReviewFileRequest(BaseModel):
-    kind: Kind15
+    kind: Kind17
 
 
 class StoreReviewReplyPreview(BaseModel):
@@ -18244,7 +18195,7 @@ class TrackRoadmapEntryV3(BaseModel):
     total_count: int | None = None
 
 
-class Kind16(StrEnum):
+class Kind18(StrEnum):
     reading = "reading"
     text = "text"
     scene = "scene"
@@ -18253,7 +18204,7 @@ class Kind16(StrEnum):
 class TrackRoadmapItem(BaseModel):
     description: str | None = Field(None, title="Description")
     done_count: int | None = Field(None, title="Done Count")
-    kind: Kind16 = Field(..., title="Kind")
+    kind: Kind18 = Field(..., title="Kind")
     lesson_id: UUID_aliased = Field(..., title="Lesson Id")
     optional: Literal[True] = Field(True, title="Optional")
     order_index: int = Field(..., title="Order Index")
@@ -18346,7 +18297,7 @@ class TrackedLinkTotals(BaseModel):
     store_taps: int
 
 
-class Kind17(StrEnum):
+class Kind19(StrEnum):
     purchase = "purchase"
     renewal = "renewal"
     gift = "gift"
@@ -18365,7 +18316,7 @@ class Transaction(BaseModel):
     first_date: str | None = None
     id: str
     is_test: bool | None = None
-    kind: Kind17 | None = None
+    kind: Kind19 | None = None
     plan: Plan2 | None = None
     product_id: str
     renewal_count: int | None = None
@@ -19674,27 +19625,6 @@ class AgentBriefCreateRequest(BaseModel):
     brief: str
     items: list[AgentBriefItem]
     learning_language_code: str
-
-
-class AgentChangeOp(BaseModel):
-    captions: list[AgentCaptionPatch] | None = None
-    ids: list[UUID_aliased] | None = None
-    items: list[AgentPatchItem] | None = None
-    merges: list[AgentMergeItem] | None = None
-    op: str
-    pronunciation: list[AgentPronunciationJudgement] | None = None
-    reader: list[AgentReaderEdit] | None = None
-    retired_reason: str | None = None
-    roadmap: list[AgentRoadmapEdit] | None = None
-
-
-class AgentChangeSetRequest(BaseModel):
-    brief_id: UUID_aliased | None = None
-    confidence: str
-    dry_run: bool | None = None
-    ops: list[AgentChangeOp]
-    reason: str
-    reverts_change_set_id: UUID_aliased | None = None
 
 
 class AgentChangeSetResult(BaseModel):
@@ -24260,7 +24190,7 @@ class SocialPost(BaseModel):
     id: UUID_aliased
     images: list[SocialImage]
     in_buffer: bool
-    kind: Kind13
+    kind: Kind15
     label: str
     language: str
     last_error: str
@@ -26178,9 +26108,39 @@ class ReviewMissesResponse(BaseModel):
     status: Status30 = Field(..., title="Status")
 
 
+class RoadmapLessonContentPatchV3(BaseModel):
+    grammar_concepts: list[str] | None = None
+    kind: Kind1 | None = None
+    learning_language_code: str | None = None
+    practice_target_source: PracticeTargetSource | None = "unavailable"
+    practice_targets: list[RoadmapPracticeTargetV3] | None = None
+    practice_words: list[str] | None = None
+    shape: Shape | None = None
+    steps: list[
+        Annotated[
+            InfoCardStepV3
+            | ExplanationStepV3
+            | ListenRepeatStepV3
+            | QuizStepV3
+            | FillBlankStepV3
+            | SentenceBuilderStepV3
+            | TrueFalseStepV3
+            | MatchPairsStepV3
+            | ListeningComprehensionStepV3
+            | ScenarioPromptStepV3
+            | CategorizationStepV3
+            | SpotErrorStepV3
+            | BranchingDialogueStepV3
+            | SentenceTransformationStepV3
+            | VideoStepV3,
+            Field(discriminator="type"),
+        ]
+    ]
+
+
 class RoadmapLessonContentV3(BaseModel):
     grammar_concepts: list[str] | None = None
-    kind: Kind7 | None = None
+    kind: Kind1 | None = None
     learning_language_code: str | None = None
     practice_target_source: PracticeTargetSource
     practice_targets: list[RoadmapPracticeTargetV3]
@@ -26292,7 +26252,7 @@ class RoadmapLessonLearnerPreviewResponse(BaseModel):
 
 class RoadmapLessonStepsContentV3(BaseModel):
     grammar_concepts: list[str] | None = None
-    kind: Kind7 | None = None
+    kind: Kind1 | None = None
     learning_language_code: str | None = None
     practice_target_source: PracticeTargetSource | None = "unavailable"
     practice_targets: list[RoadmapPracticeTargetV3] | None = None
@@ -26319,6 +26279,23 @@ class RoadmapLessonStepsContentV3(BaseModel):
             Field(discriminator="type"),
         ]
     ]
+
+
+class RoadmapLessonUpsertRequest(BaseModel):
+    category: str
+    cefr_level: str | None = None
+    chapter_id: UUID_aliased | None = None
+    description: str | None = None
+    difficulty_level: str
+    estimated_duration_minutes: int
+    insert_after_lesson_id: UUID_aliased | None = None
+    insert_position: int | None = None
+    is_published: bool
+    lesson_content: RoadmapLessonContentPatchV3
+    order_index: int
+    thumbnail_media_id: str | None = None
+    thumbnail_url: str | None = None
+    title: str
 
 
 class RoadmapLessonUpsertRequestKielolearnEngine(BaseModel):
@@ -26967,6 +26944,34 @@ class SrcKielolearnengineServicesExamPrepAttemptsReadinessResponse(BaseModel):
     exams: list[ExamReadiness] = Field(..., title="Exams")
 
 
+class AgentRoadmapLessonContentPatchV3(BaseModel):
+    grammar_concepts: list[str] | None = None
+    kind: Kind1 | None = None
+    learning_language_code: str | None = None
+    practice_words: list[str] | None = None
+    shape: Shape | None = None
+    steps: list[
+        Annotated[
+            InfoCardStepV3
+            | ExplanationStepV3
+            | ListenRepeatStepV3
+            | QuizStepV3
+            | FillBlankStepV3
+            | SentenceBuilderStepV3
+            | TrueFalseStepV3
+            | MatchPairsStepV3
+            | ListeningComprehensionStepV3
+            | ScenarioPromptStepV3
+            | CategorizationStepV3
+            | SpotErrorStepV3
+            | BranchingDialogueStepV3
+            | SentenceTransformationStepV3
+            | VideoStepV3,
+            Field(discriminator="type"),
+        ]
+    ]
+
+
 class AgentRoadmapLessonDetail(BaseModel):
     category: str
     cefr_level: str | None
@@ -27417,8 +27422,61 @@ class SituationMap(BaseModel):
     total: int
 
 
+class AgentRoadmapEdit(BaseModel):
+    audience: str | None = None
+    category: str | None = None
+    cefr_level: str | None = None
+    chapter_id: UUID_aliased | None = None
+    chapter_ref: str | None = None
+    color_hex: str | None = None
+    description: str | None = None
+    difficulty_level: str | None = None
+    estimated_duration_minutes: int | None = None
+    icon_emoji: str | None = None
+    id: UUID_aliased | None = None
+    item_kind: str | None = None
+    item_ref: str | None = None
+    learning_objectives: list[str] | None = None
+    lesson_content: AgentRoadmapLessonContentPatchV3 | None = None
+    level_id: UUID_aliased | None = None
+    level_ref: str | None = None
+    order_index: int | None = None
+    position: int | None = None
+    ref: str | None = None
+    slug: str | None = None
+    target: str | None = None
+    thumbnail_media_id: UUID_aliased | None = None
+    thumbnail_url: str | None = None
+    title: str | None = None
+    track_id: UUID_aliased | None = None
+    track_ref: str | None = None
+    track_type: str | None = None
+    video_id: UUID_aliased | None = None
+
+
 class SingletonSituationMap(BaseModel):
     data: SituationMap
+
+
+class AgentChangeOp(BaseModel):
+    captions: list[AgentCaptionPatch] | None = None
+    ids: list[UUID_aliased] | None = None
+    items: list[AgentPatchItem] | None = None
+    merges: list[AgentMergeItem] | None = None
+    op: str
+    pronunciation: list[AgentPronunciationJudgement] | None = None
+    reader: list[AgentReaderEdit] | None = None
+    retired_reason: str | None = None
+    roadmap: list[AgentRoadmapEdit] | None = None
+
+
+class AgentChangeSetRequest(BaseModel):
+    brief_id: UUID_aliased | None = None
+    confidence: str
+    dry_run: bool | None = None
+    ops: list[AgentChangeOp]
+    reason: str
+    reverts_change_set_id: UUID_aliased | None = None
 
 
 CommsJourneyEmailCopy.model_rebuild()
