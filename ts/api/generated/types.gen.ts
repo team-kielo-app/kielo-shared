@@ -22105,7 +22105,6 @@ export type VideoStepV3 = {
     tts_language?: string;
     type: 'video';
     video_id: string;
-    video_id_non_en?: string;
 };
 
 export type VoiceAgent = {

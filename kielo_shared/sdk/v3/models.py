@@ -19181,7 +19181,6 @@ class VideoStepV3(BaseModel):
     tts_language: str | None = None
     type: Literal["video"]
     video_id: str
-    video_id_non_en: str | None = None
 
 
 class VoiceAgent(BaseModel):

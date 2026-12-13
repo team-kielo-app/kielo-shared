@@ -33270,7 +33270,6 @@ type VideoStepV3 struct {
 	TtsLanguage          *string         `json:"tts_language,omitempty"`
 	Type                 VideoStepV3Type `json:"type"`
 	VideoId              string          `json:"video_id"`
-	VideoIdNonEn         *string         `json:"video_id_non_en,omitempty"`
 }
 
 // VideoStepV3Type defines model for VideoStepV3.Type.
