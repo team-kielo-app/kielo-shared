@@ -12532,6 +12532,7 @@ type GenerateScenarioResponse struct {
 
 // GenerateTopicListRequest defines model for GenerateTopicListRequest.
 type GenerateTopicListRequest struct {
+	Count       *int      `json:"count,omitempty"`
 	MustInclude *[]string `json:"must_include,omitempty"`
 	Prompt      string    `json:"prompt"`
 	UserId      *string   `json:"user_id,omitempty"`
@@ -31643,6 +31644,7 @@ type TopicListClusteringRequest struct {
 
 // TopicListGenerateRequest defines model for TopicListGenerateRequest.
 type TopicListGenerateRequest struct {
+	Count       *int      `json:"count,omitempty"`
 	Lang        *string   `json:"lang,omitempty"`
 	MustInclude *[]string `json:"must_include,omitempty"`
 	Prompt      string    `json:"prompt"`

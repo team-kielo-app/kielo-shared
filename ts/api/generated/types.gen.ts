@@ -7416,6 +7416,7 @@ export type GenerateScenarioResponse = {
 };
 
 export type GenerateTopicListRequest = {
+    count?: number;
     must_include?: Array<string>;
     prompt: string;
     user_id?: string;

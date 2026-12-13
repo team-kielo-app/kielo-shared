@@ -6293,6 +6293,7 @@ class GenerateResponse(BaseModel):
 
 
 class GenerateTopicListRequest(BaseModel):
+    count: int | None = None
     must_include: list[str] | None = None
     prompt: str
     user_id: str | None = None
@@ -18028,6 +18029,7 @@ class TopicListClusteringRequest(BaseModel):
 
 
 class TopicListGenerateRequest(BaseModel):
+    count: int | None = Field(None, ge=5, le=30, title="Count")
     lang: str | None = Field("", title="Lang")
     must_include: list[str] | None = Field(None, title="Must Include")
     prompt: str = Field(..., title="Prompt")
