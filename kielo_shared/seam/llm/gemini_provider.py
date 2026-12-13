@@ -24,7 +24,7 @@ from kielo_shared.seam.llm.types import (
 )
 
 
-_DEFAULT_MODEL = "gemini-3.1-flash-lite"
+_DEFAULT_MODEL = llmroute.DEFAULT_GEMINI_MODEL
 
 
 class GeminiSDKProvider:
@@ -190,6 +190,13 @@ class GeminiSDKProvider:
             )
         client = self._resolve_client()
         route = self._route(request)
+        llmroute.note_input(
+            route.model,
+            request.system_prompt,
+            request.prompt,
+            request.messages,
+            request.media,
+        )
         config = self._config(request, route.thinking_budget)
         model = route.model
 
@@ -244,6 +251,13 @@ class GeminiSDKProvider:
             )
         client = self._resolve_client()
         route = self._route(request)
+        llmroute.note_input(
+            route.model,
+            request.system_prompt,
+            request.prompt,
+            request.messages,
+            request.media,
+        )
         config = self._config(request, route.thinking_budget)
         model = route.model
 
@@ -281,7 +295,16 @@ class GeminiSDKProvider:
 
 
 def _contents(request: Request) -> Any:
-    """The prompt as is, or the chat turns as genai Content dicts."""
+    """The prompt as is, or the chat turns as genai Content dicts (media first,
+    then the prompt, when the request carries binary input)."""
+    if request.media:
+        parts: list[Any] = [
+            {"inline_data": {"mime_type": m["mime_type"], "data": m["data"]}}
+            for m in request.media
+        ]
+        if request.prompt:
+            parts.append({"text": request.prompt})
+        return [{"role": "user", "parts": parts}]
     if not request.messages:
         return request.prompt
     return [

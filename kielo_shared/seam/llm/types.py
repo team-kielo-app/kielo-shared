@@ -37,10 +37,13 @@ class Request:
     # Per provider ("google", "anthropic", "openai"): settings only that
     # provider understands, e.g. {"google": {"safety_settings": [...]}}.
     provider_options: dict = field(default_factory=dict)
+    # Binary inputs sent with the prompt ({"mime_type": "audio/mpeg", "data":
+    # bytes}); only the Gemini driver sends them (audio and image input).
+    media: Optional[list] = None
 
 
 def has_input(request: "Request") -> bool:
-    return bool(request.prompt) or bool(request.messages)
+    return bool(request.prompt) or bool(request.messages) or bool(request.media)
 
 
 def chat_turns(request: "Request") -> list[dict]:

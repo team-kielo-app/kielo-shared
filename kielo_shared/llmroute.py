@@ -31,7 +31,9 @@ from __future__ import annotations
 import asyncio
 import atexit
 import calendar
+import contextvars
 import dataclasses
+import hashlib
 import json
 import logging
 import os
@@ -47,6 +49,10 @@ import httpx
 from kielo_shared.llm import pricing
 
 logger = logging.getLogger(__name__)
+
+# The fail-open Gemini model: what a call runs when no route names one. Every
+# compiled default of this model reads this constant (Go: llmroute.DefaultGeminiModel).
+DEFAULT_GEMINI_MODEL = "gemini-3.1-flash-lite"
 
 FAMILY_JUKA_LIVE = "juka_live"
 # The model a live call fails over to (the convo agent uses it when the live
@@ -1090,6 +1096,49 @@ def _log_value(value: Any) -> str:
     return "_".join(text.split()) or "-"
 
 
+_in_sha_var: contextvars.ContextVar[str] = contextvars.ContextVar(
+    "llm_in_sha", default=""
+)
+
+
+def prompt_sha(model: str, *parts: Any) -> str:
+    """A 12-hex-character hash of the model and the prompt text: two calls with
+    the same in_sha sent the same input, so repeats are countable from the logs
+    without storing the prompt. Parts are joined with a separator that cannot
+    occur inside the text, so ("ab", "c") and ("a", "bc") differ."""
+    digest = hashlib.sha256()
+    digest.update(str(model).encode("utf-8", "replace"))
+    for part in parts:
+        digest.update(b"\x1f")
+        _feed(digest, part)
+    return digest.hexdigest()[:12]
+
+
+def _feed(digest: Any, part: Any) -> None:
+    if isinstance(part, (bytes, bytearray)):
+        digest.update(bytes(part))
+    elif isinstance(part, dict):
+        for key in sorted(part, key=str):
+            digest.update(b"\x1e")
+            digest.update(str(key).encode("utf-8", "replace"))
+            _feed(digest, part[key])
+    elif isinstance(part, (list, tuple)):
+        for item in part:
+            digest.update(b"\x1d")
+            _feed(digest, item)
+    else:
+        digest.update(str(part if part is not None else "").encode("utf-8", "replace"))
+
+
+def note_input(model: str, *parts: Any) -> None:
+    """Remember the input of the call about to run in this context; the next
+    ``record_call`` here writes its hash as ``in_sha`` and clears it."""
+    try:
+        _in_sha_var.set(prompt_sha(model, *parts))
+    except Exception:
+        pass
+
+
 def usage_line(
     *,
     task: str,
@@ -1106,16 +1155,18 @@ def usage_line(
     latency_ms: float,
     outcome: str,
     fallback: bool,
+    in_sha: str = "",
 ) -> str:
     """The one-per-call LLM_USAGE line. Field order is a contract: the
     ``LLM_USAGE task=`` prefix feeds the llm_calls log metric (label extractors
     read ``task=`` and ``model=``), and ``in= out= thinking= usd=`` stay
     contiguous for the regexes that tally spend from log text. ``model`` is the
     model that ran, ``requested`` the one the route asked for (the same unless
-    the call fell back)."""
+    the call fell back). ``in_sha`` (last field) is prompt_sha(model, prompt) or
+    "-" when the caller did not say."""
     return (
         "LLM_USAGE task=%s service=%s family=%s provider=%s model=%s requested=%s "
-        "variant=%s in=%d out=%d thinking=%d usd=%.6f latency_ms=%d outcome=%s fallback=%d"
+        "variant=%s in=%d out=%d thinking=%d usd=%.6f latency_ms=%d outcome=%s fallback=%d in_sha=%s"
     ) % (
         _log_value(task),
         _log_value(service),
@@ -1131,6 +1182,7 @@ def usage_line(
         int(latency_ms),
         outcome,
         1 if fallback else 0,
+        _log_value(in_sha),
     )
 
 
@@ -1150,6 +1202,7 @@ def record_call(
     variant: str | None = None,
     task: str | None = None,
     requested: str | None = None,
+    in_sha: str | None = None,
     **_ignored: Any,
 ) -> None:
     """Add one finished call to the process-wide rollup and log its LLM_USAGE
@@ -1164,6 +1217,9 @@ def record_call(
     resolve of the family in this process."""
     client = _client
     outcome = _normalize_outcome(outcome, bool(error))
+    if in_sha is None:
+        in_sha = _in_sha_var.get()
+    _in_sha_var.set("")
     try:
         if fallback is None:
             fallback = client.fell_back(family, model) if client is not None else False
@@ -1196,6 +1252,7 @@ def record_call(
                 latency_ms=latency_ms,
                 outcome=outcome,
                 fallback=bool(fallback),
+                in_sha=in_sha,
             )
         )
     except Exception as exc:

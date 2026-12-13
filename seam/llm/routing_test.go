@@ -237,7 +237,7 @@ func TestRoutingLogsOneUsageLineNamingTaskRequestedAndEffectiveModel(t *testing.
 			t.Fatalf("line %d = %q, want prefix %q", i, got[i], want)
 		}
 	}
-	if !strings.HasSuffix(got[0], "outcome=ok fallback=1") || !strings.HasSuffix(got[2], "outcome=error fallback=0") {
+	if !strings.Contains(got[0], "outcome=ok fallback=1 in_sha=") || !strings.Contains(got[2], "outcome=error fallback=0 in_sha=") {
 		t.Fatalf("outcome and fallback: %q / %q", got[0], got[2])
 	}
 }

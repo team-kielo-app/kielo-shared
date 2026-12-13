@@ -965,7 +965,7 @@ def test_every_call_logs_one_llm_usage_line(monkeypatch, caplog, drives_claude):
             (
                 "LLM_USAGE task=scene_practice_pack service=kielolearn-engine family=scene_pack "
                 "provider=anthropic model=claude-haiku-5-5 requested=claude-haiku-5-5 variant=candidate "
-                "in=120 out=45 thinking=7 usd=0.001235 latency_ms=842 outcome=ok fallback=0"
+                "in=120 out=45 thinking=7 usd=0.001235 latency_ms=842 outcome=ok fallback=0 in_sha=-"
             )
         ]
     finally:
@@ -983,7 +983,7 @@ def test_the_task_defaults_to_the_family_and_the_line_needs_no_store(
         (
             "LLM_USAGE task=exercise_judge service=kielo-cms family=exercise_judge "
             "provider=google model=gemini-3.8-flash requested=gemini-3.8-flash variant=route "
-            "in=0 out=0 thinking=0 usd=0.500000 latency_ms=0 outcome=ok fallback=0"
+            "in=0 out=0 thinking=0 usd=0.500000 latency_ms=0 outcome=ok fallback=0 in_sha=-"
         )
     ]
 
@@ -1008,6 +1008,23 @@ def test_the_usage_line_keeps_the_contract_the_log_consumers_parse(
     assert re.search(r"model=([^ ]+)", line).group(1) == "gemini-3.8-flash"
 
 
+def test_the_usage_line_ends_with_the_input_hash(monkeypatch, caplog):
+    monkeypatch.setattr(llmroute, "_service", "svc")
+    llmroute.set_client_for_test(None)
+    sha = llmroute.prompt_sha("gemini-3.8-flash", "sys", "prompt")
+    assert len(sha) == 12
+    assert sha != llmroute.prompt_sha("gemini-3.8-flash", "sy", "sprompt")
+    with caplog.at_level("INFO", logger="kielo_shared.llmroute"):
+        llmroute.note_input("gemini-3.8-flash", "sys", "prompt")
+        llmroute.record_call("f", "gemini-3.8-flash")
+        llmroute.record_call("f", "gemini-3.8-flash")
+        llmroute.record_call("f", "gemini-3.8-flash", in_sha="abc")
+    first, second, third = _usage_lines(caplog)
+    assert first.endswith(" in_sha=" + sha)
+    assert second.endswith(" in_sha=-")
+    assert third.endswith(" in_sha=abc")
+
+
 def test_the_llm_usage_line_names_errors_fallbacks_and_unknowns(monkeypatch, caplog):
     monkeypatch.setattr(llmroute, "_service", "")
     llmroute.set_client_for_test(None)
@@ -1019,7 +1036,7 @@ def test_the_llm_usage_line_names_errors_fallbacks_and_unknowns(monkeypatch, cap
     lines = _usage_lines(caplog)
     assert lines[0] == (
         "LLM_USAGE task=- service=- family=- provider=- model=weird_model requested=weird_model "
-        "variant=route in=0 out=0 thinking=0 usd=0.000000 latency_ms=0 outcome=error fallback=1"
+        "variant=route in=0 out=0 thinking=0 usd=0.000000 latency_ms=0 outcome=error fallback=1 in_sha=-"
     )
     assert (
         "provider=openai model=gpt-6-luna requested=gpt-6-luna variant=candidate" in lines[1]
@@ -1042,7 +1059,7 @@ def test_a_refused_route_logs_what_was_asked_for_and_what_ran(
             llmroute.record_call("scene_pack", "gemini-default", requested="claude-explicit")
         first, second = _usage_lines(caplog)
         assert "model=gemini-default requested=claude-haiku-5-5 variant=route" in first
-        assert first.endswith("outcome=ok fallback=1")
+        assert "outcome=ok fallback=1 in_sha=" in first
         assert "model=gemini-default requested=claude-explicit " in second
     finally:
         llmroute.set_client_for_test(None)

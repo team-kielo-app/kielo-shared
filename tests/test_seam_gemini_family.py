@@ -229,7 +229,7 @@ async def test_a_refused_route_records_the_default_run_as_a_fallback(
     assert (model, kw["fallback"]) == ("gemini-default", True)
     (line,) = _call_lines(caplog)
     assert "model=gemini-default requested=claude-haiku-5-5 variant=route" in line
-    assert line.endswith("fallback=1")
+    assert "fallback=1 in_sha=" in line
 
 
 @pytest.mark.asyncio
@@ -283,3 +283,48 @@ async def test_a_route_key_in_the_request_metadata_reaches_resolve(
     await p.generate(Request(prompt="x", task="t", metadata={"route_key": "deck-7"}))
     await p.generate(Request(prompt="x", task="t"))
     assert seen == [{"key": "deck-7"}, {}]
+
+
+@pytest.mark.asyncio
+async def test_media_goes_out_as_inline_data_before_the_prompt_and_hashes_into_in_sha(
+    monkeypatch, recorder, caplog
+):
+    _route(monkeypatch, "gemini-3.8-flash", -1)
+    sent = []
+
+    class _Capture(_Models):
+        async def generate_content(self, *, model, contents, config=None):
+            sent.append(contents)
+            return await super().generate_content(
+                model=model, contents=contents, config=config
+            )
+
+    p = GeminiSDKProvider(
+        "k", client=_client(_Capture()), family="pronunciation_judge"
+    )
+    clip = {"mime_type": "audio/mpeg", "data": b"clip-1"}
+    with caplog.at_level("INFO", logger="kielo_shared.llmroute"):
+        await p.generate(Request(prompt="judge", task="t", media=[clip]))
+        await p.generate(
+            Request(
+                prompt="judge",
+                task="t",
+                media=[{"mime_type": "audio/mpeg", "data": b"clip-2"}],
+            )
+        )
+        await p.generate(Request(prompt="judge", task="t", media=[clip]))
+    assert sent[0] == [
+        {
+            "role": "user",
+            "parts": [
+                {"inline_data": {"mime_type": "audio/mpeg", "data": b"clip-1"}},
+                {"text": "judge"},
+            ],
+        }
+    ]
+    shas = [
+        r.getMessage().rsplit("in_sha=", 1)[1]
+        for r in caplog.records
+        if r.getMessage().startswith("LLM_USAGE ")
+    ]
+    assert shas[0] == shas[2] != shas[1]

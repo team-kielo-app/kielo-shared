@@ -34,6 +34,11 @@ import (
 )
 
 // Task family keys. One per row of localization.llm_routes.
+// DefaultGeminiModel is the fail-open Gemini model: what a call runs when no
+// route names one (the control plane is unreachable or has no row). Every
+// compiled default of this model reads this constant, so retiring it is one edit.
+const DefaultGeminiModel = "gemini-3.1-flash-lite"
+
 const (
 	FamilyJukaLive = "juka_live"
 	// FamilyJukaLiveFailover names the model a live call fails over to (the
