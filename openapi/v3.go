@@ -795,6 +795,9 @@ func structSchema(t reflect.Type, r *Registry) any {
 		schema := fieldSchema(f.Type, r)
 		applyEnumTag(schema, f.Type, f.Tag.Get("enum"))
 		kt := f.Tag.Get("kielo")
+		if as, ok := kieloAsDirective(kt); ok {
+			schema = asTypeSchema(as, f, r)
+		}
 		// `kielo:"deprecated"` struct tag flows through to the OpenAPI
 		// spec's per-field `deprecated: true` (OpenAPI 3.0+ supports
 		// this on schema objects). Optionally include a sunset date /
@@ -822,6 +825,16 @@ func structSchema(t reflect.Type, r *Registry) any {
 		out["required"] = required
 	}
 	return out
+}
+
+// asTypeSchema is the schema of a field tagged `kielo:"as=<TypeName>"`: a $ref to
+// the type registered with RegisterSchemaType. An unregistered name panics so a typo cannot silently untype a field.
+func asTypeSchema(name string, f reflect.StructField, r *Registry) any {
+	t, ok := schemaTypeFor(name)
+	if !ok {
+		panic("openapi: kielo as=" + name + " on " + f.Name + " names no RegisterSchemaType type")
+	}
+	return map[string]any{"$ref": "#/components/schemas/" + r.refFor(t)}
 }
 
 // isFreeFormInterface reports an interface type that carries no schema of its
