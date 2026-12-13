@@ -49,12 +49,15 @@ type LessonStepBaseV3 struct {
 	TTSLanguage          string `json:"tts_language,omitempty"`
 }
 
-// LessonOptionV3 is one answer. text is in the learning language, except on
-// spot_error where it is in the support language; feedback is the support language.
+// LessonOptionV3 is one answer. feedback is the support language. text is in the learning language on fill_blank,
+// scenario_prompt, branching_dialogue and sentence_transformation, and in the support language on spot_error. On quiz
+// and listening_comprehension it is either, so lang says which: "target" is learning-language text the lesson
+// localizer never translates, "support" is text it translates. An option without lang is read by language detection.
 type LessonOptionV3 struct {
 	Text      string `json:"text"`
 	IsCorrect bool   `json:"is_correct"`
 	Feedback  string `json:"feedback,omitempty"`
+	Lang      string `json:"lang,omitempty" enum:"target,support"`
 }
 
 // LessonDialogueTurnV3 is one glossed line of an explanation scene: phrase in
@@ -102,9 +105,11 @@ type LessonMatchPairV3 struct {
 	Right string `json:"right"`
 }
 
+// LessonCategoryV3 label is in either language; lang says which, as on LessonOptionV3.
 type LessonCategoryV3 struct {
 	ID    string `json:"id"`
 	Label string `json:"label"`
+	Lang  string `json:"lang,omitempty" enum:"target,support"`
 }
 
 type LessonCategoryItemV3 struct {
@@ -175,12 +180,15 @@ type SentenceBuilderStepV3 struct {
 	IncorrectFeedback string   `json:"incorrect_feedback"`
 }
 
+// TrueFalseStepV3 statement is a sentence about the language or a sentence in it to judge against a text;
+// statement_lang says which, as lang does on LessonOptionV3.
 type TrueFalseStepV3 struct {
 	LessonStepBaseV3
-	Type        string `json:"type" enum:"true_false"`
-	Statement   string `json:"statement"`
-	IsTrue      bool   `json:"is_true"`
-	Explanation string `json:"explanation"`
+	Type          string `json:"type" enum:"true_false"`
+	Statement     string `json:"statement"`
+	StatementLang string `json:"statement_lang,omitempty" enum:"target,support"`
+	IsTrue        bool   `json:"is_true"`
+	Explanation   string `json:"explanation"`
 }
 
 type MatchPairsStepV3 struct {
