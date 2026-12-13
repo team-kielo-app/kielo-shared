@@ -949,6 +949,12 @@ const (
 	ReaderPickPath    LearningStatusUpdateRequestSource = "reader_pick_path"
 )
 
+// Defines values for LessonCategoryV3Lang.
+const (
+	LessonCategoryV3LangSupport LessonCategoryV3Lang = "support"
+	LessonCategoryV3LangTarget  LessonCategoryV3Lang = "target"
+)
+
 // Defines values for LessonDraftRequestDifficultyLevel.
 const (
 	LessonDraftRequestDifficultyLevelAdvanced     LessonDraftRequestDifficultyLevel = "advanced"
@@ -985,6 +991,12 @@ const (
 	NotTranslatedYet LessonLearnerPreviewTranslationStatus = "not_translated_yet"
 	SourceLanguage   LessonLearnerPreviewTranslationStatus = "source_language"
 	Translated       LessonLearnerPreviewTranslationStatus = "translated"
+)
+
+// Defines values for LessonOptionV3Lang.
+const (
+	LessonOptionV3LangSupport LessonOptionV3Lang = "support"
+	LessonOptionV3LangTarget  LessonOptionV3Lang = "target"
 )
 
 // Defines values for LessonSceneV3Illustration.
@@ -2682,6 +2694,12 @@ const (
 	Evaluating TranscriptResponseStatus = "evaluating"
 	Pending    TranscriptResponseStatus = "pending"
 	Ready      TranscriptResponseStatus = "ready"
+)
+
+// Defines values for TrueFalseStepV3StatementLang.
+const (
+	Support TrueFalseStepV3StatementLang = "support"
+	Target  TrueFalseStepV3StatementLang = "target"
 )
 
 // Defines values for TrueFalseStepV3Type.
@@ -16287,9 +16305,13 @@ type LessonCategoryItemV3 struct {
 
 // LessonCategoryV3 defines model for LessonCategoryV3.
 type LessonCategoryV3 struct {
-	Id    string `json:"id"`
-	Label string `json:"label"`
+	Id    string                `json:"id"`
+	Label string                `json:"label"`
+	Lang  *LessonCategoryV3Lang `json:"lang,omitempty"`
 }
+
+// LessonCategoryV3Lang defines model for LessonCategoryV3.Lang.
+type LessonCategoryV3Lang string
 
 // LessonChange defines model for LessonChange.
 type LessonChange struct {
@@ -16398,10 +16420,14 @@ type LessonMatchPairV3 struct {
 
 // LessonOptionV3 defines model for LessonOptionV3.
 type LessonOptionV3 struct {
-	Feedback  *string `json:"feedback,omitempty"`
-	IsCorrect bool    `json:"is_correct"`
-	Text      string  `json:"text"`
+	Feedback  *string             `json:"feedback,omitempty"`
+	IsCorrect bool                `json:"is_correct"`
+	Lang      *LessonOptionV3Lang `json:"lang,omitempty"`
+	Text      string              `json:"text"`
 }
+
+// LessonOptionV3Lang defines model for LessonOptionV3.Lang.
+type LessonOptionV3Lang string
 
 // LessonOverviewResponse defines model for LessonOverviewResponse.
 type LessonOverviewResponse struct {
@@ -32496,16 +32522,20 @@ type TriggerEventOption struct {
 
 // TrueFalseStepV3 defines model for TrueFalseStepV3.
 type TrueFalseStepV3 struct {
-	Emoji                *string             `json:"emoji,omitempty"`
-	Explanation          string              `json:"explanation"`
-	Id                   string              `json:"id"`
-	IsTrue               bool                `json:"is_true"`
-	LearningLanguageCode *string             `json:"learning_language_code,omitempty"`
-	Statement            string              `json:"statement"`
-	Title                string              `json:"title"`
-	TtsLanguage          *string             `json:"tts_language,omitempty"`
-	Type                 TrueFalseStepV3Type `json:"type"`
+	Emoji                *string                       `json:"emoji,omitempty"`
+	Explanation          string                        `json:"explanation"`
+	Id                   string                        `json:"id"`
+	IsTrue               bool                          `json:"is_true"`
+	LearningLanguageCode *string                       `json:"learning_language_code,omitempty"`
+	Statement            string                        `json:"statement"`
+	StatementLang        *TrueFalseStepV3StatementLang `json:"statement_lang,omitempty"`
+	Title                string                        `json:"title"`
+	TtsLanguage          *string                       `json:"tts_language,omitempty"`
+	Type                 TrueFalseStepV3Type           `json:"type"`
 }
+
+// TrueFalseStepV3StatementLang defines model for TrueFalseStepV3.StatementLang.
+type TrueFalseStepV3StatementLang string
 
 // TrueFalseStepV3Type defines model for TrueFalseStepV3.Type.
 type TrueFalseStepV3Type string

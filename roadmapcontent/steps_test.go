@@ -132,3 +132,25 @@ func TestStepTypesMatchTheRegisteredUnion(t *testing.T) {
 		t.Fatalf("wantRequired has %d types, StepTypes %d", len(wantRequired), len(roadmapcontent.StepTypes))
 	}
 }
+
+func TestLanguageMarkersAreOptionalTargetOrSupport(t *testing.T) {
+	s := schemas(t)
+	for schema, field := range map[string]string{
+		"LessonOptionV3":   "lang",
+		"LessonCategoryV3": "lang",
+		"TrueFalseStepV3":  "statement_lang",
+	} {
+		prop, ok := s[schema]["properties"].(map[string]any)[field].(map[string]any)
+		if !ok {
+			t.Fatalf("%s has no %s", schema, field)
+		}
+		if enum := prop["enum"].([]any); len(enum) != 2 || enum[0] != "target" || enum[1] != "support" {
+			t.Errorf("%s.%s enum = %v", schema, field, enum)
+		}
+		for _, name := range required(s[schema]) {
+			if name == field {
+				t.Errorf("%s.%s is required", schema, field)
+			}
+		}
+	}
+}

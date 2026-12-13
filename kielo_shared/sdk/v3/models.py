@@ -8855,9 +8855,15 @@ class LessonCategoryItemV3(BaseModel):
     text: str
 
 
+class Lang(StrEnum):
+    target = "target"
+    support = "support"
+
+
 class LessonCategoryV3(BaseModel):
     id: str
     label: str
+    lang: Lang | None = None
 
 
 class LessonChange(BaseModel):
@@ -8956,6 +8962,7 @@ class LessonMatchPairV3(BaseModel):
 class LessonOptionV3(BaseModel):
     feedback: str | None = None
     is_correct: bool
+    lang: Lang | None = None
     text: str
 
 
@@ -18578,6 +18585,7 @@ class TrueFalseStepV3(BaseModel):
     is_true: bool
     learning_language_code: str | None = None
     statement: str
+    statement_lang: Lang | None = None
     title: str
     tts_language: str | None = None
     type: Literal["true_false"]
