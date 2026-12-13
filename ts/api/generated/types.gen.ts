@@ -10380,6 +10380,7 @@ export type LessonCategoryItemV3 = {
 export type LessonCategoryV3 = {
     id: string;
     label: string;
+    lang?: 'target' | 'support';
 };
 
 export type LessonChange = {
@@ -10404,6 +10405,7 @@ export type LessonMatchPairV3 = {
 export type LessonOptionV3 = {
     feedback?: string;
     is_correct: boolean;
+    lang?: 'target' | 'support';
     text: string;
 };
 
@@ -21470,6 +21472,7 @@ export type TrueFalseStepV3 = {
     is_true: boolean;
     learning_language_code?: string;
     statement: string;
+    statement_lang?: 'target' | 'support';
     title: string;
     tts_language?: string;
     type: 'true_false';
