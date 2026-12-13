@@ -1098,7 +1098,7 @@ export type AgentRoadmapLessonDetail = {
     item_kind?: string;
     item_ref?: string;
     kind: string;
-    lesson_content: unknown;
+    lesson_content: RoadmapLessonStepsContentV3;
     level_id: string | null;
     level_title: string | null;
     position: number;
@@ -2017,6 +2017,18 @@ export type BillingPlan = {
     subscription_id: string;
 };
 
+export type BranchingDialogueStepV3 = {
+    emoji?: string;
+    id: string;
+    learning_language_code?: string;
+    persona: LessonPersonaV3;
+    scenario: string;
+    title: string;
+    tts_language?: string;
+    turns: Array<LessonBranchingTurnV3>;
+    type: 'branching_dialogue';
+};
+
 export type Brand = {
     display_name: string;
     logo_url?: string;
@@ -2376,6 +2388,18 @@ export type CardCheckoutStatus = {
     plans_check?: CardCheckoutPlans;
     stuck_after_minutes: number;
     stuck_reports: number;
+};
+
+export type CategorizationStepV3 = {
+    categories: Array<LessonCategoryV3>;
+    emoji?: string;
+    id: string;
+    instruction: string;
+    items: Array<LessonCategoryItemV3>;
+    learning_language_code?: string;
+    title: string;
+    tts_language?: string;
+    type: 'categorization';
 };
 
 export type CategoryProgress = {
@@ -6712,6 +6736,18 @@ export type ExperimentWrite = {
     traffic_pct?: number | null;
 };
 
+export type ExplanationStepV3 = {
+    content_html: string;
+    emoji?: string;
+    id: string;
+    learning_language_code?: string;
+    title: string;
+    tts_language?: string;
+    tts_text?: string;
+    turns?: Array<LessonDialogueTurnV3>;
+    type: 'explanation';
+};
+
 export type FsmLogResponse = {
     count: number;
     items: Array<{
@@ -7130,6 +7166,20 @@ export type FieldSpec = {
     ops: Array<OpSpec>;
     options?: Array<Option>;
     value: string;
+};
+
+export type FillBlankStepV3 = {
+    correct_feedback: string;
+    emoji?: string;
+    id: string;
+    incorrect_feedback: string;
+    learning_language_code?: string;
+    options: Array<LessonOptionV3>;
+    sentence_template: string;
+    title: string;
+    translation_hint: string;
+    tts_language?: string;
+    type: 'fill_blank';
 };
 
 export type FindBySourceResponse = {
@@ -8076,6 +8126,17 @@ export type Inflection = {
     person?: string;
     tense?: string;
     voice?: string;
+};
+
+export type InfoCardStepV3 = {
+    content_html: string;
+    emoji?: string;
+    id: string;
+    learning_language_code?: string;
+    title: string;
+    tts_language?: string;
+    tts_text?: string;
+    type: 'info_card';
 };
 
 export type IngestResponse = {
@@ -10303,12 +10364,100 @@ export type LegalHoldResult = {
     media_id: string;
 };
 
+export type LessonBranchingTurnV3 = {
+    options: Array<LessonOptionV3>;
+    phrase: string;
+    speaker: string;
+    translation: string;
+    turn_id: string;
+};
+
+export type LessonCategoryItemV3 = {
+    category_id: string;
+    text: string;
+};
+
+export type LessonCategoryV3 = {
+    id: string;
+    label: string;
+};
+
 export type LessonChange = {
     after?: unknown;
     before?: unknown;
     field: string;
     note?: string;
 };
+
+export type LessonDialogueTurnV3 = {
+    phrase: string;
+    speaker: string;
+    translation: string;
+    turn_id: string;
+};
+
+export type LessonMatchPairV3 = {
+    left: string;
+    right: string;
+};
+
+export type LessonOptionV3 = {
+    feedback?: string;
+    is_correct: boolean;
+    text: string;
+};
+
+export type LessonPersonaV3 = {
+    age?: number;
+    context?: string;
+    name: string;
+};
+
+export type LessonSceneLineV3 = {
+    text: string;
+    translation: string;
+};
+
+export type LessonSceneV3 = {
+    illustration: 'work' | 'home' | 'school' | 'health' | 'cafe' | 'travel' | 'shop' | 'greeting' | 'reading';
+    opener: LessonSceneLineV3;
+    place: string;
+    reply: LessonSceneLineV3;
+    task: string;
+    who: string;
+};
+
+export type LessonStepV3 = ({
+    type: 'info_card';
+} & InfoCardStepV3) | ({
+    type: 'explanation';
+} & ExplanationStepV3) | ({
+    type: 'listen_repeat';
+} & ListenRepeatStepV3) | ({
+    type: 'quiz';
+} & QuizStepV3) | ({
+    type: 'fill_blank';
+} & FillBlankStepV3) | ({
+    type: 'sentence_builder';
+} & SentenceBuilderStepV3) | ({
+    type: 'true_false';
+} & TrueFalseStepV3) | ({
+    type: 'match_pairs';
+} & MatchPairsStepV3) | ({
+    type: 'listening_comprehension';
+} & ListeningComprehensionStepV3) | ({
+    type: 'scenario_prompt';
+} & ScenarioPromptStepV3) | ({
+    type: 'categorization';
+} & CategorizationStepV3) | ({
+    type: 'spot_error';
+} & SpotErrorStepV3) | ({
+    type: 'branching_dialogue';
+} & BranchingDialogueStepV3) | ({
+    type: 'sentence_transformation';
+} & SentenceTransformationStepV3) | ({
+    type: 'video';
+} & VideoStepV3);
 
 export type LevelCheckV3 = {
     current_level?: string;
@@ -10396,6 +10545,36 @@ export type ListVideoItem = {
     transcription_status?: string;
     updated_at: string;
     video_url: string;
+};
+
+export type ListenRepeatStepV3 = {
+    emoji?: string;
+    id: string;
+    learning_language_code?: string;
+    phonetic?: string;
+    phrase: string;
+    scene?: LessonSceneV3;
+    title: string;
+    translation: string;
+    tts_language: string;
+    tts_text: string;
+    type: 'listen_repeat';
+};
+
+export type ListeningComprehensionStepV3 = {
+    correct_feedback?: string;
+    emoji?: string;
+    id: string;
+    incorrect_feedback?: string;
+    learning_language_code: string;
+    options: Array<LessonOptionV3>;
+    question: string;
+    reveal_text_after_answer?: boolean;
+    show_text?: boolean;
+    title: string;
+    tts_language: string;
+    tts_text: string;
+    type: 'listening_comprehension';
 };
 
 export type LiveKitExhaustRequest = {
@@ -10651,6 +10830,17 @@ export type MarketingTickResponse = {
     completed: number;
     processed: number;
     sent_today: number;
+};
+
+export type MatchPairsStepV3 = {
+    emoji?: string;
+    id: string;
+    instruction: string;
+    learning_language_code?: string;
+    pairs: Array<LessonMatchPairV3>;
+    title: string;
+    tts_language?: string;
+    type: 'match_pairs';
 };
 
 export type MediaAsset = {
@@ -12799,6 +12989,19 @@ export type QuickAddToStudyListRequest = {
     base_word_id: string;
 };
 
+export type QuizStepV3 = {
+    correct_feedback: string;
+    emoji?: string;
+    id: string;
+    incorrect_feedback: string;
+    learning_language_code?: string;
+    options: Array<LessonOptionV3>;
+    question: string;
+    title: string;
+    tts_language?: string;
+    type: 'quiz';
+};
+
 export type RateLimitResponse = {
     org: RateLimitSlot;
     user: RateLimitSlot;
@@ -13745,9 +13948,7 @@ export type RoadmapAdminLessonResponse = {
     difficulty_level: string;
     estimated_duration_minutes: number;
     is_published: boolean;
-    lesson_content: {
-        [key: string]: unknown;
-    };
+    lesson_content: RoadmapLessonContentV3;
     lesson_id: string;
     order_index: number;
     thumbnail_media_id?: string;
@@ -13771,6 +13972,18 @@ export type RoadmapCompleteLessonV3 = {
     progress: RoadmapLessonProgressV3;
 };
 
+export type RoadmapLessonContentV3 = {
+    grammar_concepts?: Array<string>;
+    kind?: 'lesson' | 'video' | 'scene' | 'reading' | 'text';
+    learning_language_code?: string;
+    practice_target_source: 'explicit' | 'fallback' | 'unavailable';
+    practice_targets: Array<RoadmapPracticeTargetV3>;
+    practice_targets_basis?: string;
+    practice_words?: Array<string>;
+    shape?: 'mixed' | 'discovery' | 'drill' | 'scenario';
+    steps: Array<LessonStepV3>;
+};
+
 export type RoadmapLessonDetailV3 = {
     category: string;
     cefr_level?: string;
@@ -13779,9 +13992,7 @@ export type RoadmapLessonDetailV3 = {
     difficulty_level: string;
     estimated_duration_minutes: number;
     is_last_in_chapter: boolean;
-    lesson_content: {
-        [key: string]: unknown;
-    };
+    lesson_content: RoadmapLessonContentV3;
     lesson_id: string;
     next_lesson_in_chapter_id?: string;
     next_lesson_in_chapter_title?: string;
@@ -13835,9 +14046,7 @@ export type RoadmapLessonDraftResponse = {
     estimated_duration_minutes: number;
     grammar_concepts: Array<string>;
     learning_language_code: string;
-    lesson_content: {
-        [key: string]: unknown;
-    };
+    lesson_content: RoadmapLessonStepsContentV3;
     practice_targets: Array<RoadmapBriefTarget>;
     practice_words: Array<string>;
     review: string;
@@ -13868,9 +14077,7 @@ export type RoadmapLessonLearnerPreviewResponse = {
     estimated_duration_minutes: number;
     is_published: boolean;
     learning_language_code: string;
-    lesson_content: {
-        [key: string]: unknown;
-    };
+    lesson_content: RoadmapLessonContentV3;
     lesson_id: string;
     support_language_code: string;
     targets: Array<RoadmapLessonTarget>;
@@ -13985,6 +14192,18 @@ export type RoadmapLessonStepStop = {
     step_index: number;
 };
 
+export type RoadmapLessonStepsContentV3 = {
+    grammar_concepts?: Array<string>;
+    kind?: 'lesson' | 'video' | 'scene' | 'reading' | 'text';
+    learning_language_code?: string;
+    practice_target_source?: 'explicit' | 'fallback' | 'unavailable';
+    practice_targets?: Array<RoadmapPracticeTargetV3>;
+    practice_targets_basis?: string;
+    practice_words?: Array<string>;
+    shape?: 'mixed' | 'discovery' | 'drill' | 'scenario';
+    steps: Array<LessonStepV3>;
+};
+
 export type RoadmapLessonSummaryV3 = {
     category: string;
     cefr_level?: string;
@@ -14038,6 +14257,15 @@ export type RoadmapLessonUpsertRequest = {
 export type RoadmapLessonsV3 = {
     lessons: Array<RoadmapLessonSummaryV3>;
     user_id: string;
+};
+
+export type RoadmapPracticeTargetV3 = {
+    display_text: string;
+    item_id: string;
+    item_type: 'BaseWord' | 'GrammarConcept';
+    learning_language_code: string;
+    support_language_code: string;
+    support_text: string;
 };
 
 export type RoadmapProgressV3 = {
@@ -14335,6 +14563,21 @@ export type ScenarioListItem = {
     title: string;
 };
 
+export type ScenarioPromptStepV3 = {
+    correct_feedback?: string;
+    emoji?: string;
+    id: string;
+    incorrect_feedback?: string;
+    learning_language_code?: string;
+    options: Array<LessonOptionV3>;
+    persona?: LessonPersonaV3;
+    prompt: string;
+    scenario: string;
+    title: string;
+    tts_language?: string;
+    type: 'scenario_prompt';
+};
+
 export type ScheduledCommunication = {
     body?: string;
     completed_at?: string;
@@ -14482,6 +14725,38 @@ export type Sentence = {
     text: string;
     tokens: Array<Token>;
     translation: string;
+};
+
+export type SentenceBuilderStepV3 = {
+    accepted_answers?: Array<string>;
+    correct_feedback: string;
+    emoji?: string;
+    id: string;
+    incorrect_feedback: string;
+    learning_language_code?: string;
+    prompt: string;
+    target_phrase: string;
+    title: string;
+    translation: string;
+    translation_hint?: string;
+    tts_language: string;
+    tts_text: string;
+    type: 'sentence_builder';
+    word_tiles: Array<string>;
+};
+
+export type SentenceTransformationStepV3 = {
+    correct_feedback: string;
+    emoji?: string;
+    id: string;
+    incorrect_feedback: string;
+    instruction: string;
+    learning_language_code?: string;
+    options: Array<LessonOptionV3>;
+    source_sentence: string;
+    title: string;
+    tts_language?: string;
+    type: 'sentence_transformation';
 };
 
 export type SessionAnswerFormV3 = {
@@ -19048,6 +19323,20 @@ export type SpokenForm = {
     standard: string;
 };
 
+export type SpotErrorStepV3 = {
+    context: string;
+    correct_feedback: string;
+    emoji?: string;
+    id: string;
+    incorrect_feedback: string;
+    learning_language_code?: string;
+    options: Array<LessonOptionV3>;
+    sentence: string;
+    title: string;
+    tts_language?: string;
+    type: 'spot_error';
+};
+
 export type StaleRow = {
     created_at: string;
     has_owner: boolean;
@@ -21174,6 +21463,18 @@ export type TriggerEventOption = {
     label: string;
 };
 
+export type TrueFalseStepV3 = {
+    emoji?: string;
+    explanation: string;
+    id: string;
+    is_true: boolean;
+    learning_language_code?: string;
+    statement: string;
+    title: string;
+    tts_language?: string;
+    type: 'true_false';
+};
+
 export type TunableField = {
     help: string;
     key: string;
@@ -21794,6 +22095,16 @@ export type VideoListPage = {
     };
     items: Array<ListVideoItem>;
     next_page_key?: string;
+};
+
+export type VideoStepV3 = {
+    emoji?: string;
+    id: string;
+    learning_language_code?: string;
+    title: string;
+    tts_language?: string;
+    type: 'video';
+    video_id: string;
 };
 
 export type VoiceAgent = {
