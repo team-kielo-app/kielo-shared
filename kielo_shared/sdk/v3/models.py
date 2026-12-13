@@ -853,9 +853,16 @@ class AgentMergeItem(BaseModel):
     into: UUID_aliased
 
 
+class AgentOptionText(BaseModel):
+    correct: bool | None = None
+    id: str
+    text: str
+
+
 class AgentPatchItem(BaseModel):
     id: UUID_aliased
-    set: dict[str, str]
+    options: list[AgentOptionText] | None = None
+    set: dict[str, str] | None = None
 
 
 class AgentPronunciationJudgement(BaseModel):
@@ -5083,6 +5090,15 @@ class Event(BaseModel):
     detail: str
     id: int
     profile_id: str | None
+
+
+class EvictExercisesRequest(BaseModel):
+    exercise_ids: list[UUID_aliased] | None = Field(
+        None, max_length=2000, title="Exercise Ids"
+    )
+    variant_ids: list[UUID_aliased] | None = Field(
+        None, max_length=2000, title="Variant Ids"
+    )
 
 
 class EvictRetiredResponse(BaseModel):

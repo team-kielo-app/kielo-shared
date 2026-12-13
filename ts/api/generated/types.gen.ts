@@ -965,9 +965,16 @@ export type AgentMergeItem = {
     into: string;
 };
 
+export type AgentOptionText = {
+    correct?: boolean;
+    id: string;
+    text: string;
+};
+
 export type AgentPatchItem = {
     id: string;
-    set: {
+    options?: Array<AgentOptionText>;
+    set?: {
         [key: string]: string;
     };
 };
