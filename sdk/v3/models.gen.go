@@ -16328,20 +16328,20 @@ type LessonDraftRequestStepTypes string
 
 // LessonDraftResponse defines model for LessonDraftResponse.
 type LessonDraftResponse struct {
-	Category                 string                    `json:"category"`
-	CefrLevel                string                    `json:"cefr_level"`
-	Description              *string                   `json:"description"`
-	DifficultyLevel          string                    `json:"difficulty_level"`
-	EstimatedDurationMinutes int                       `json:"estimated_duration_minutes"`
-	GrammarConcepts          []string                  `json:"grammar_concepts"`
-	LearningLanguageCode     string                    `json:"learning_language_code"`
-	LessonContent            map[string]interface{}    `json:"lesson_content"`
-	PracticeTargets          []BriefTarget             `json:"practice_targets"`
-	PracticeWords            []string                  `json:"practice_words"`
-	Review                   LessonDraftResponseReview `json:"review"`
-	Shape                    string                    `json:"shape"`
-	StoryFacts               *[]string                 `json:"story_facts,omitempty"`
-	Title                    string                    `json:"title"`
+	Category                 string                      `json:"category"`
+	CefrLevel                string                      `json:"cefr_level"`
+	Description              *string                     `json:"description"`
+	DifficultyLevel          string                      `json:"difficulty_level"`
+	EstimatedDurationMinutes int                         `json:"estimated_duration_minutes"`
+	GrammarConcepts          []string                    `json:"grammar_concepts"`
+	LearningLanguageCode     string                      `json:"learning_language_code"`
+	LessonContent            RoadmapLessonStepsContentV3 `json:"lesson_content"`
+	PracticeTargets          []BriefTarget               `json:"practice_targets"`
+	PracticeWords            []string                    `json:"practice_words"`
+	Review                   LessonDraftResponseReview   `json:"review"`
+	Shape                    string                      `json:"shape"`
+	StoryFacts               *[]string                   `json:"story_facts,omitempty"`
+	Title                    string                      `json:"title"`
 }
 
 // LessonDraftResponseReview defines model for LessonDraftResponse.Review.
@@ -16356,7 +16356,7 @@ type LessonLearnerPreview struct {
 	EstimatedDurationMinutes int                             `json:"estimated_duration_minutes"`
 	IsPublished              bool                            `json:"is_published"`
 	LearningLanguageCode     string                          `json:"learning_language_code"`
-	LessonContent            map[string]interface{}          `json:"lesson_content"`
+	LessonContent            RoadmapLessonContentV3          `json:"lesson_content"`
 	LessonId                 uuid.UUID                       `json:"lesson_id"`
 	SupportLanguageCode      string                          `json:"support_language_code"`
 	Targets                  *[]RoadmapLessonTargetItem      `json:"targets,omitempty"`
@@ -21400,7 +21400,7 @@ type RoadmapAdminLessonResponseKielolearnEngine struct {
 	DifficultyLevel          string                 `json:"difficulty_level"`
 	EstimatedDurationMinutes int                    `json:"estimated_duration_minutes"`
 	IsPublished              bool                   `json:"is_published"`
-	LessonContent            map[string]interface{} `json:"lesson_content"`
+	LessonContent            RoadmapLessonContentV3 `json:"lesson_content"`
 	LessonId                 uuid.UUID              `json:"lesson_id"`
 	OrderIndex               int                    `json:"order_index"`
 	ThumbnailMediaId         *uuid.UUID             `json:"thumbnail_media_id"`
@@ -21479,7 +21479,7 @@ type RoadmapLessonDetailResponse struct {
 	DifficultyLevel          string                                           `json:"difficulty_level"`
 	EstimatedDurationMinutes int                                              `json:"estimated_duration_minutes"`
 	IsLastInChapter          *bool                                            `json:"is_last_in_chapter,omitempty"`
-	LessonContent            map[string]interface{}                           `json:"lesson_content"`
+	LessonContent            RoadmapLessonContentV3                           `json:"lesson_content"`
 	LessonId                 uuid.UUID                                        `json:"lesson_id"`
 	NextLessonInChapterId    *uuid.UUID                                       `json:"next_lesson_in_chapter_id"`
 	NextLessonInChapterTitle *string                                          `json:"next_lesson_in_chapter_title"`
@@ -21915,7 +21915,7 @@ type RoadmapLessonUpsertRequestKielolearnEngine struct {
 	DifficultyLevel          *RoadmapLessonUpsertRequestKielolearnEngineDifficultyLevel `json:"difficulty_level,omitempty"`
 	EstimatedDurationMinutes *int                                                       `json:"estimated_duration_minutes,omitempty"`
 	IsPublished              *bool                                                      `json:"is_published,omitempty"`
-	LessonContent            map[string]interface{}                                     `json:"lesson_content"`
+	LessonContent            RoadmapLessonStepsContentV3                                `json:"lesson_content"`
 	OrderIndex               *int                                                       `json:"order_index,omitempty"`
 	ThumbnailMediaId         *uuid.UUID                                                 `json:"thumbnail_media_id"`
 	ThumbnailUrl             *string                                                    `json:"thumbnail_url"`
