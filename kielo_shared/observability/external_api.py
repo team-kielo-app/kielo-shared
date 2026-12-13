@@ -153,6 +153,21 @@ def status_of(exc: BaseException | None) -> int | None:
     return None
 
 
+def _is_guard_refusal(exc: BaseException | None) -> bool:
+    """Our own spend guard said no (budget, reserve, switch): no provider was
+    called, so it is not a provider failure. The guard already logged
+    LLM_GUARD_REFUSED; a second line here would page the provider alert."""
+    from kielo_shared.llm.spend_guard import PaidLLMCallRefused
+
+    seen: set[int] = set()
+    while exc is not None and id(exc) not in seen:
+        if isinstance(exc, PaidLLMCallRefused):
+            return True
+        seen.add(id(exc))
+        exc = exc.__cause__ or exc.__context__
+    return False
+
+
 def external_api_failure_emit(
     *,
     provider: str,
@@ -169,8 +184,12 @@ def external_api_failure_emit(
 
     Pass ``exc`` and let this classify, or pass ``kind`` explicitly when the
     caller already knows (e.g. a provider payload with an ``errors`` array).
+    A ``PaidLLMCallRefused`` (our own guard) is not a provider failure and is
+    never emitted.
     """
     try:
+        if _is_guard_refusal(exc):
+            return
         if status is None:
             status = status_of(exc)
         text = detail or (f"{type(exc).__name__}: {exc}" if exc is not None else "")

@@ -10,6 +10,16 @@ Env (read at call time):
   LLM_ALLOW_PAID_CALLS      non-prod only: must be "true" to call a paid model.
   LLM_DAILY_BUDGET_USD      rolling 24h cap. Default 2.00 non-prod, 0 (off) prod.
   LLM_HOURLY_CALL_CAP       calls per clock hour. Default 200 non-prod, 0 (off) prod.
+  LLM_GLOBAL_LEARNER_RESERVE_SHARE  0..1 (default 0 = off). Share of the global
+                            rolling cap kept for learner-facing families: a
+                            background family is refused (reason
+                            daily_budget_reserve) once global spend reaches
+                            cap * (1 - share); learner families use the full cap.
+  LLM_LEARNER_FAMILIES      list (separated by , ; | or space; "|" survives
+                            `gcloud run --set-env-vars`) of learner-facing families (the ones a
+                            person waits on). An allow-list: every other family,
+                            and an unattributed call, is background. The reserve
+                            is inactive while the list is empty.
   LLM_GUARD_EST_USD_PER_CALL  cost booked at admission (default 0.002) and
                             corrected by `record_actual_usd` when known.
   REDIS_URL | REDIS_HOST[:port] | REDIS_HOST + REDIS_PORT, REDIS_PASSWORD
@@ -246,6 +256,40 @@ def _family_budget(family: str) -> float:
         return 0.0
 
 
+# `gcloud run --set-env-vars` splits on commas, so a list passed through a deploy
+# line uses "|" (or ";") between names.
+_LIST_SPLIT_RE = re.compile(r"[,;|\s]+")
+
+
+def _learner_reserve_threshold_micro(
+    family: str, budget: float, e: Mapping[str, str]
+) -> int:
+    """Global spend (micro-USD) at which `family` is refused to keep the rest of
+    the cap for learner-facing families; -1 when no reserve applies to it."""
+    if budget <= 0:
+        return -1
+    share = min(1.0, max(0.0, _float(e, "LLM_GLOBAL_LEARNER_RESERVE_SHARE", 0.0)))
+    if share <= 0:
+        return -1
+    learner = set(_LIST_SPLIT_RE.split(e.get("LLM_LEARNER_FAMILIES") or "")) - {""}
+    if not learner or family in learner:
+        return -1
+    return int(budget * (1.0 - share) * _MICRO)
+
+
+def _reserve_refusal(
+    spent_micro: int, budget: float, family: str, task: str
+) -> PaidLLMCallRefused:
+    return _refuse(
+        LLMBudgetExceeded(
+            f"rolling 24h LLM budget reserved for learner-facing work: background family "
+            f"{family or '-'} refused at ${spent_micro / _MICRO:.2f} of ${budget:.2f}",
+            reason="daily_budget_reserve",
+            task=task,
+        )
+    )
+
+
 def _admit_family(family: str, task: str, est_micro: int, prod: bool) -> None:
     """Rolling-24h per-family cap from the control plane; books the estimate."""
     budget = _family_budget(family)
@@ -309,6 +353,7 @@ if ARGV[8] == '1' then
     spent = spent + (tonumber(redis.call('GET', KEYS[i])) or 0)
   end
   if spent >= tonumber(ARGV[10]) then return {3, spent} end
+  if tonumber(ARGV[11]) >= 0 and spent >= tonumber(ARGV[11]) then return {4, spent} end
   redis.call('INCRBY', KEYS[nfam + 2], est)
   redis.call('EXPIRE', KEYS[nfam + 2], ttl)
 end
@@ -343,6 +388,7 @@ def _admit_scripted(
     budget: float,
     hourly_cap: int,
     prod: bool,
+    reserve_micro: int = -1,
 ) -> bool:
     """The admission checks as ONE Redis round trip (same commands, same order,
     same early exits as `_admit_sequential`; the script makes them atomic too).
@@ -378,6 +424,7 @@ def _admit_scripted(
             1 if budget > 0 else 0,
             _WINDOW_BUCKETS,
             int(budget * _MICRO) if budget > 0 else 0,
+            reserve_micro,
         ]
         code, spent = (int(x) for x in _admit_script(keys=keys, args=args))
     except _script_unsupported() as exc:
@@ -434,6 +481,8 @@ def _admit_scripted(
                 task=task,
             )
         )
+    if code == 4:
+        raise _reserve_refusal(spent, budget, family, task)
     return True
 
 
@@ -475,11 +524,19 @@ def admit_paid_call(
     if family_budget <= 0 and budget <= 0 and hourly_cap <= 0:
         return
 
+    reserve_micro = _learner_reserve_threshold_micro(family, budget, e)
     if _admit_scripted(
-        family, family_budget, task, est_micro, budget, hourly_cap, prod
+        family,
+        family_budget,
+        task,
+        est_micro,
+        budget,
+        hourly_cap,
+        prod,
+        reserve_micro,
     ):
         return
-    _admit_sequential(family, task, est_micro, budget, hourly_cap, prod)
+    _admit_sequential(family, task, est_micro, budget, hourly_cap, prod, reserve_micro)
 
 
 def _admit_sequential(
@@ -489,6 +546,7 @@ def _admit_sequential(
     budget: float,
     hourly_cap: int,
     prod: bool,
+    reserve_micro: int = -1,
 ) -> None:
     """One Redis round trip per command. Used when the store cannot run the
     admission script (a stub client, a cluster that rejects cross-slot keys)."""
@@ -523,6 +581,8 @@ def _admit_sequential(
                         task=task,
                     )
                 )
+            if reserve_micro >= 0 and spent_micro >= reserve_micro:
+                raise _reserve_refusal(spent_micro, budget, family, task)
             usd_key = _usd_key(current)
             r.incrby(usd_key, est_micro)
             r.expire(usd_key, _BUCKET_SECONDS * (_WINDOW_BUCKETS + 1))
@@ -592,6 +652,7 @@ def record_actual_usd(actual_usd: float, *, family: str = "") -> None:
 HEADROOM_OK = "ok"
 HEADROOM_FAMILY_OVER = "family_daily_budget"
 HEADROOM_GLOBAL_OVER = "daily_budget"
+HEADROOM_RESERVE = "daily_budget_reserve"
 HEADROOM_DISABLED = "paid_calls_disabled"
 HEADROOM_UNAVAILABLE = "guard_unavailable"
 
@@ -622,8 +683,13 @@ def _headroom_blocking(family: str, prod: bool) -> str:
     else:
         global_vals = r.mget(global_keys) if global_keys else None
         family_vals = None
-    if global_keys and sum(int(v or 0) for v in global_vals) >= int(budget * _MICRO):
-        return HEADROOM_GLOBAL_OVER
+    if global_keys:
+        global_spent = sum(int(v or 0) for v in global_vals)
+        if global_spent >= int(budget * _MICRO):
+            return HEADROOM_GLOBAL_OVER
+        reserve_micro = _learner_reserve_threshold_micro(family, budget, e)
+        if reserve_micro >= 0 and global_spent >= reserve_micro:
+            return HEADROOM_RESERVE
     if family_keys:
         if family_vals is None:
             family_vals = r.mget(family_keys)
@@ -737,6 +803,7 @@ __all__ = [
     "HEADROOM_FAMILY_OVER",
     "HEADROOM_GLOBAL_OVER",
     "HEADROOM_OK",
+    "HEADROOM_RESERVE",
     "HEADROOM_UNAVAILABLE",
     "asession_headroom",
     "has_headroom",

@@ -22,6 +22,8 @@ ENV_KEYS = (
     "LLM_DAILY_BUDGET_USD",
     "LLM_HOURLY_CALL_CAP",
     "LLM_GUARD_EST_USD_PER_CALL",
+    "LLM_GLOBAL_LEARNER_RESERVE_SHARE",
+    "LLM_LEARNER_FAMILIES",
 )
 
 
@@ -91,6 +93,13 @@ def _run(calls: int, family: str) -> list[str]:
 B = sg._bucket(NOW)
 PROD = {"ENVIRONMENT": "production"}
 DEV = {"ENVIRONMENT": "development", "LLM_ALLOW_PAID_CALLS": "true"}
+
+RESERVE = {
+    "LLM_DAILY_BUDGET_USD": "0.01",
+    "LLM_HOURLY_CALL_CAP": "0",
+    "LLM_GLOBAL_LEARNER_RESERVE_SHARE": "0.5",
+    "LLM_LEARNER_FAMILIES": "learner_a, learner_b",
+}
 
 SCENARIOS = {
     "under_caps": (
@@ -191,6 +200,62 @@ SCENARIOS = {
         None,
         4,
     ),
+    "reserve_background_crossed": (
+        DEV | RESERVE,
+        "bg",
+        0,
+        {sg._usd_key(B): "4000"},
+        3,
+    ),
+    "reserve_learner_uses_full_cap": (
+        DEV | RESERVE,
+        "learner_a",
+        0,
+        {sg._usd_key(B): "4000"},
+        5,
+    ),
+    "reserve_unattributed_call_is_background": (
+        DEV | RESERVE,
+        "",
+        0,
+        {sg._usd_key(B): "6000"},
+        2,
+    ),
+    "reserve_inactive_without_learner_list": (
+        DEV | RESERVE | {"LLM_LEARNER_FAMILIES": ""},
+        "bg",
+        0,
+        {sg._usd_key(B): "6000"},
+        3,
+    ),
+    "reserve_share_zero_is_off": (
+        DEV | RESERVE | {"LLM_GLOBAL_LEARNER_RESERVE_SHARE": "0"},
+        "bg",
+        0,
+        {sg._usd_key(B): "9000"},
+        2,
+    ),
+    "reserve_over_full_cap_reports_daily_budget": (
+        DEV | RESERVE,
+        "bg",
+        0,
+        {sg._usd_key(B): "10000"},
+        2,
+    ),
+    "reserve_with_family_cap": (
+        DEV | RESERVE,
+        "bg",
+        1.0,
+        {sg._usd_key(B): "5000"},
+        2,
+    ),
+    "reserve_off_when_global_budget_off": (
+        PROD | {"LLM_GLOBAL_LEARNER_RESERVE_SHARE": "0.5", "LLM_LEARNER_FAMILIES": "x"},
+        "bg",
+        0,
+        None,
+        3,
+    ),
     "paid_calls_disabled": (
         {"ENVIRONMENT": "development", "LLM_DAILY_BUDGET_USD": "1"},
         "chat",
@@ -236,6 +301,7 @@ def test_scenario_table_covers_every_decision(monkeypatch):
         "LLMBudgetExceeded:hourly_cap",
         "LLMBudgetExceeded:daily_budget",
         "LLMBudgetExceeded:family_daily_budget",
+        "LLMBudgetExceeded:daily_budget_reserve",
         "PaidLLMCallsDisabled:paid_calls_disabled",
     }
 
@@ -390,3 +456,22 @@ def test_an_error_inside_the_script_fails_open_in_production(monkeypatch):
     _script_error(monkeypatch, r)
     sg.admit_paid_call("t")
     assert r.get(sg._calls_key(sg._bucket(sg._clock()))) is None
+
+
+def test_scripted_reserve_refuses_background_and_serves_learner(monkeypatch):
+    r = _setup(monkeypatch, DEV | RESERVE, 0, {sg._usd_key(B): "5000"})
+    out = _run(1, "bg")
+    assert out[0].startswith("LLMBudgetExceeded:daily_budget_reserve:")
+    assert r.get(sg._usd_key(B)) == "5000"
+    assert _run(2, "learner_b") == ["ok", "ok"]
+
+
+def test_headroom_reserve_matches_between_paths(monkeypatch):
+    _setup(monkeypatch, DEV | RESERVE, 0, {sg._usd_key(B): "5000"})
+    assert sg.session_headroom("bg") == sg.HEADROOM_RESERVE
+    assert sg.has_headroom("bg") is False
+    assert sg.session_headroom("") == sg.HEADROOM_RESERVE
+    assert sg.session_headroom("learner_a") == sg.HEADROOM_OK
+    _setup(monkeypatch, DEV | RESERVE, 0, {sg._usd_key(B): "10000"})
+    assert sg.session_headroom("bg") == sg.HEADROOM_GLOBAL_OVER
+    assert sg.session_headroom("learner_a") == sg.HEADROOM_GLOBAL_OVER
