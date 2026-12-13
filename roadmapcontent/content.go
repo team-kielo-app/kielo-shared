@@ -1,6 +1,6 @@
 package roadmapcontent
 
-// RoadmapPracticeTargetV3 is one word or grammar concept a lesson practises.
+// RoadmapPracticeTargetV3 is one word or grammar concept a lesson practices.
 // support_language_code is an empty string in stored data.
 type RoadmapPracticeTargetV3 struct {
 	ItemID               string `json:"item_id"`

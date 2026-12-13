@@ -66,7 +66,7 @@ type LessonDialogueTurnV3 struct {
 	Translation string `json:"translation"`
 }
 
-// LessonBranchingTurnV3 is one line of a branching dialogue with the replies the
+// LessonBranchingTurnV3 is one line of a branching scene with the replies the
 // learner can pick.
 type LessonBranchingTurnV3 struct {
 	TurnID      string           `json:"turn_id"`
@@ -120,7 +120,7 @@ type InfoCardStepV3 struct {
 }
 
 // ExplanationStepV3 turns are the glossed lines of a scene. tts_text is the audio
-// script and is not a substitute for turns; the lesson_dialogue_unglossed engine
+// script and is not a substitute for turns; the engine's unglossed-scene
 // invariant, not this schema, decides when a scene needs them.
 type ExplanationStepV3 struct {
 	LessonStepBaseV3
