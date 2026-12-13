@@ -13425,7 +13425,9 @@ export type RecommendationLaunchParamsV3 = {
     source_session_id?: string;
     source_session_mode?: string;
     topic_list_id?: string;
+    video_caption?: string;
     video_id?: string;
+    video_start_seconds?: number;
 };
 
 export type RecordingQueue = {
