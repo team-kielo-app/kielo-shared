@@ -20647,7 +20647,9 @@ type RecommendationLaunchParams struct {
 	SourceSessionId   *uuid.UUID                          `json:"source_session_id"`
 	SourceSessionMode *string                             `json:"source_session_mode"`
 	TopicListId       *uuid.UUID                          `json:"topic_list_id"`
+	VideoCaption      *string                             `json:"video_caption"`
 	VideoId           *uuid.UUID                          `json:"video_id"`
+	VideoStartSeconds *float32                            `json:"video_start_seconds"`
 }
 
 // RecommendationLaunchParamsItemType defines model for RecommendationLaunchParams.ItemType.
@@ -20669,7 +20671,9 @@ type RecommendationLaunchParamsV3 struct {
 	SourceSessionId   *string                               `json:"source_session_id,omitempty"`
 	SourceSessionMode *string                               `json:"source_session_mode,omitempty"`
 	TopicListId       *string                               `json:"topic_list_id,omitempty"`
+	VideoCaption      *string                               `json:"video_caption,omitempty"`
 	VideoId           *string                               `json:"video_id,omitempty"`
+	VideoStartSeconds *float32                              `json:"video_start_seconds,omitempty"`
 }
 
 // RecommendationLaunchParamsV3ItemType defines model for RecommendationLaunchParamsV3.ItemType.
@@ -20931,6 +20935,16 @@ type RefreshTokenResponse struct {
 	RefreshToken *string `json:"refresh_token,omitempty"`
 	TokenType    string  `json:"token_type"`
 	UserId       string  `json:"user_id"`
+}
+
+// RefundFeatureUseRequest defines model for RefundFeatureUseRequest.
+type RefundFeatureUseRequest struct {
+	ItemId string `json:"item_id"`
+}
+
+// RefundFeatureUseResponse defines model for RefundFeatureUseResponse.
+type RefundFeatureUseResponse struct {
+	Refunded bool `json:"refunded"`
 }
 
 // RegenerateLanguageBundlesResponse defines model for RegenerateLanguageBundlesResponse.
@@ -26588,6 +26602,11 @@ type SingletonRefreshTokenResponse struct {
 	Data RefreshTokenResponse `json:"data"`
 }
 
+// SingletonRefundFeatureUseResponse defines model for SingletonRefundFeatureUseResponse.
+type SingletonRefundFeatureUseResponse struct {
+	Data RefundFeatureUseResponse `json:"data"`
+}
+
 // SingletonRegenerateLanguageBundlesResponse defines model for SingletonRegenerateLanguageBundlesResponse.
 type SingletonRegenerateLanguageBundlesResponse struct {
 	Data RegenerateLanguageBundlesResponse `json:"data"`
@@ -31644,7 +31663,7 @@ type TopicListClusteringRequest struct {
 
 // TopicListGenerateRequest defines model for TopicListGenerateRequest.
 type TopicListGenerateRequest struct {
-	Count       *int      `json:"count,omitempty"`
+	Count       *int      `json:"count"`
 	Lang        *string   `json:"lang,omitempty"`
 	MustInclude *[]string `json:"must_include,omitempty"`
 	Prompt      string    `json:"prompt"`
@@ -39997,6 +40016,9 @@ type PostInternalApiV3UsersUserIdFeaturesFeatureCheckAndIncrementJSONRequestBody
 
 // PostInternalApiV3UsersUserIdFeaturesFeatureCheckUniqueJSONRequestBody defines body for PostInternalApiV3UsersUserIdFeaturesFeatureCheckUnique for application/json ContentType.
 type PostInternalApiV3UsersUserIdFeaturesFeatureCheckUniqueJSONRequestBody = CheckFeatureUniqueRequest
+
+// PostInternalApiV3UsersUserIdFeaturesFeatureRefundJSONRequestBody defines body for PostInternalApiV3UsersUserIdFeaturesFeatureRefund for application/json ContentType.
+type PostInternalApiV3UsersUserIdFeaturesFeatureRefundJSONRequestBody = RefundFeatureUseRequest
 
 // PostInternalApiV3UsersUserIdFeaturesFeatureReserveJSONRequestBody defines body for PostInternalApiV3UsersUserIdFeaturesFeatureReserve for application/json ContentType.
 type PostInternalApiV3UsersUserIdFeaturesFeatureReserveJSONRequestBody = ReserveFeatureBudgetRequest

@@ -11775,7 +11775,9 @@ class RecommendationLaunchParams(BaseModel):
     source_session_id: UUID_aliased | None = Field(None, title="Source Session Id")
     source_session_mode: str | None = Field(None, title="Source Session Mode")
     topic_list_id: UUID_aliased | None = Field(None, title="Topic List Id")
+    video_caption: str | None = Field(None, title="Video Caption")
     video_id: UUID_aliased | None = Field(None, title="Video Id")
+    video_start_seconds: float | None = Field(None, title="Video Start Seconds")
 
 
 class RecommendationLaunchParamsV3(BaseModel):
@@ -11793,7 +11795,9 @@ class RecommendationLaunchParamsV3(BaseModel):
     source_session_id: str | None = None
     source_session_mode: str | None = None
     topic_list_id: str | None = None
+    video_caption: str | None = None
     video_id: str | None = None
+    video_start_seconds: float | None = None
 
 
 class RecordingWord(BaseModel):
@@ -12001,6 +12005,14 @@ class RefreshTokenRequest(BaseModel):
 
 class RefreshTokenResponse(LoginResponse):
     pass
+
+
+class RefundFeatureUseRequest(BaseModel):
+    item_id: str
+
+
+class RefundFeatureUseResponse(BaseModel):
+    refunded: bool
 
 
 class RegenerateLanguageBundlesResponse(BaseModel):
@@ -15286,6 +15298,10 @@ class SingletonRefreshTokenResponse(BaseModel):
     data: RefreshTokenResponse
 
 
+class SingletonRefundFeatureUseResponse(BaseModel):
+    data: RefundFeatureUseResponse
+
+
 class SingletonRegenerateLanguageBundlesResponse(BaseModel):
     data: RegenerateLanguageBundlesResponse
 
@@ -18029,7 +18045,7 @@ class TopicListClusteringRequest(BaseModel):
 
 
 class TopicListGenerateRequest(BaseModel):
-    count: int | None = Field(None, ge=5, le=30, title="Count")
+    count: conint(ge=5, le=30) | None = Field(None, title="Count")
     lang: str | None = Field("", title="Lang")
     must_include: list[str] | None = Field(None, title="Must Include")
     prompt: str = Field(..., title="Prompt")
