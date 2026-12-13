@@ -1472,6 +1472,7 @@ const (
 	RoadmapLessonContentV3KindLesson  RoadmapLessonContentV3Kind = "lesson"
 	RoadmapLessonContentV3KindReading RoadmapLessonContentV3Kind = "reading"
 	RoadmapLessonContentV3KindScene   RoadmapLessonContentV3Kind = "scene"
+	RoadmapLessonContentV3KindText    RoadmapLessonContentV3Kind = "text"
 	RoadmapLessonContentV3KindVideo   RoadmapLessonContentV3Kind = "video"
 )
 
@@ -1578,6 +1579,7 @@ const (
 	RoadmapLessonStepsContentV3KindLesson  RoadmapLessonStepsContentV3Kind = "lesson"
 	RoadmapLessonStepsContentV3KindReading RoadmapLessonStepsContentV3Kind = "reading"
 	RoadmapLessonStepsContentV3KindScene   RoadmapLessonStepsContentV3Kind = "scene"
+	RoadmapLessonStepsContentV3KindText    RoadmapLessonStepsContentV3Kind = "text"
 	RoadmapLessonStepsContentV3KindVideo   RoadmapLessonStepsContentV3Kind = "video"
 )
 

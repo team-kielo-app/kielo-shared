@@ -12388,6 +12388,7 @@ class Kind7(StrEnum):
     video = "video"
     scene = "scene"
     reading = "reading"
+    text = "text"
 
 
 class Shape(StrEnum):

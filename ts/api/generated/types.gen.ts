@@ -13974,7 +13974,7 @@ export type RoadmapCompleteLessonV3 = {
 
 export type RoadmapLessonContentV3 = {
     grammar_concepts?: Array<string>;
-    kind?: 'lesson' | 'video' | 'scene' | 'reading';
+    kind?: 'lesson' | 'video' | 'scene' | 'reading' | 'text';
     learning_language_code?: string;
     practice_target_source: 'explicit' | 'fallback' | 'unavailable';
     practice_targets: Array<RoadmapPracticeTargetV3>;
@@ -14194,7 +14194,7 @@ export type RoadmapLessonStepStop = {
 
 export type RoadmapLessonStepsContentV3 = {
     grammar_concepts?: Array<string>;
-    kind?: 'lesson' | 'video' | 'scene' | 'reading';
+    kind?: 'lesson' | 'video' | 'scene' | 'reading' | 'text';
     learning_language_code?: string;
     practice_target_source?: 'explicit' | 'fallback' | 'unavailable';
     practice_targets?: Array<RoadmapPracticeTargetV3>;
