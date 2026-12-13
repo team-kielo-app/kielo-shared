@@ -167,3 +167,26 @@ func TestSocialPostCarouselProfiles(t *testing.T) {
 		t.Fatalf("social-post-audio = %+v %v", aud, ok)
 	}
 }
+
+// A video asset's webp preview is its only still: the full-screen reel poster
+// and the grid card. A 300 px or quality-0 (processor default) preview showed
+// as a smear on phones.
+func TestVideoProfilesShipASharpPoster(t *testing.T) {
+	for key, p := range profiles {
+		var hasHLS bool
+		for _, v := range p.Variants {
+			hasHLS = hasHLS || v.Format == "hls"
+		}
+		if !hasHLS {
+			continue
+		}
+		for _, v := range p.Variants {
+			if v.Name != "preview" {
+				continue
+			}
+			if v.MaxWidth < 720 || v.Quality < 70 || v.Quality > 100 {
+				t.Errorf("%s preview = %+v, want MaxWidth >= 720 and webp Quality 70..100", key, v)
+			}
+		}
+	}
+}
