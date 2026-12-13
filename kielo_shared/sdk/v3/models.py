@@ -8918,23 +8918,6 @@ class Review(StrEnum):
     skipped = "skipped"
 
 
-class LessonDraftResponse(BaseModel):
-    category: str = Field(..., title="Category")
-    cefr_level: str = Field(..., title="Cefr Level")
-    description: str | None = Field(None, title="Description")
-    difficulty_level: str = Field(..., title="Difficulty Level")
-    estimated_duration_minutes: int = Field(..., title="Estimated Duration Minutes")
-    grammar_concepts: list[str] = Field(..., title="Grammar Concepts")
-    learning_language_code: str = Field(..., title="Learning Language Code")
-    lesson_content: dict[str, Any] = Field(..., title="Lesson Content")
-    practice_targets: list[BriefTarget] = Field(..., title="Practice Targets")
-    practice_words: list[str] = Field(..., title="Practice Words")
-    review: Review = Field(..., title="Review")
-    shape: str = Field(..., title="Shape")
-    story_facts: list[str] | None = Field(None, title="Story Facts")
-    title: str = Field(..., title="Title")
-
-
 class Status23(StrEnum):
     source_language = "source_language"
     translated = "translated"
@@ -12346,24 +12329,6 @@ class RevokeSubscriptionResponse(CancelSubscriptionResponse):
     pass
 
 
-class RoadmapAdminLessonResponseKielolearnEngine(BaseModel):
-    category: str = Field(..., title="Category")
-    cefr_level: str | None = Field(None, title="Cefr Level")
-    chapter_id: UUID_aliased | None = Field(None, title="Chapter Id")
-    created_at: AwareDatetime = Field(..., title="Created At")
-    description: str | None = Field(None, title="Description")
-    difficulty_level: str = Field(..., title="Difficulty Level")
-    estimated_duration_minutes: int = Field(..., title="Estimated Duration Minutes")
-    is_published: bool = Field(..., title="Is Published")
-    lesson_content: dict[str, Any] = Field(..., title="Lesson Content")
-    lesson_id: UUID_aliased = Field(..., title="Lesson Id")
-    order_index: int = Field(..., title="Order Index")
-    thumbnail_media_id: UUID_aliased | None = Field(None, title="Thumbnail Media Id")
-    thumbnail_url: str | None = Field(None, title="Thumbnail Url")
-    title: str = Field(..., title="Title")
-    updated_at: AwareDatetime = Field(..., title="Updated At")
-
-
 class RoadmapBriefTarget(BaseModel):
     concept: str | None = None
     text: str
@@ -12621,25 +12586,6 @@ class RoadmapLessonUpsertRequest(BaseModel):
     thumbnail_media_id: str | None = None
     thumbnail_url: str | None = None
     title: str
-
-
-class RoadmapLessonUpsertRequestKielolearnEngine(BaseModel):
-    category: str | None = Field("Getting Started", title="Category")
-    cefr_level: str | None = Field(None, title="Cefr Level")
-    chapter_id: UUID_aliased | None = Field(None, title="Chapter Id")
-    description: str | None = Field(None, title="Description")
-    difficulty_level: DifficultyLevel | None = Field(
-        "beginner", title="Difficulty Level"
-    )
-    estimated_duration_minutes: conint(ge=1, le=120) | None = Field(
-        10, title="Estimated Duration Minutes"
-    )
-    is_published: bool | None = Field(False, title="Is Published")
-    lesson_content: dict[str, Any] = Field(..., title="Lesson Content")
-    order_index: int | None = Field(0, title="Order Index")
-    thumbnail_media_id: UUID_aliased | None = Field(None, title="Thumbnail Media Id")
-    thumbnail_url: str | None = Field(None, title="Thumbnail Url")
-    title: str = Field(..., title="Title")
 
 
 class RoadmapLessonsV3(BaseModel):
@@ -14896,10 +14842,6 @@ class SingletonLegalHoldResult(BaseModel):
     data: LegalHoldResult
 
 
-class SingletonLessonDraftResponse(BaseModel):
-    data: LessonDraftResponse
-
-
 class SingletonLevelCheckResponse(BaseModel):
     data: LevelCheckResponse
 
@@ -15402,10 +15344,6 @@ class SingletonRevokeAchievementResponse(BaseModel):
 
 class SingletonRevokeSubscriptionResponse(BaseModel):
     data: RevokeSubscriptionResponse
-
-
-class SingletonRoadmapAdminLessonResponseKielolearnEngine(BaseModel):
-    data: RoadmapAdminLessonResponseKielolearnEngine
 
 
 class SingletonRoadmapLessonsV3(BaseModel):
@@ -21838,22 +21776,6 @@ class LessonBranchingTurnV3(BaseModel):
     turn_id: str
 
 
-class LessonLearnerPreview(BaseModel):
-    category: str = Field(..., title="Category")
-    cefr_level: str | None = Field(None, title="Cefr Level")
-    chapter_title: str | None = Field(None, title="Chapter Title")
-    description: str | None = Field(None, title="Description")
-    estimated_duration_minutes: int = Field(..., title="Estimated Duration Minutes")
-    is_published: bool = Field(..., title="Is Published")
-    learning_language_code: str = Field(..., title="Learning Language Code")
-    lesson_content: dict[str, Any] = Field(..., title="Lesson Content")
-    lesson_id: UUID_aliased = Field(..., title="Lesson Id")
-    support_language_code: str = Field(..., title="Support Language Code")
-    targets: list[RoadmapLessonTargetItem] | None = Field(None, title="Targets")
-    title: str = Field(..., title="Title")
-    translation: LessonLearnerPreviewTranslation
-
-
 class LessonOverviewResponse(BaseModel):
     days: int = Field(..., title="Days")
     lessons: list[LessonOverviewRow] = Field(..., title="Lessons")
@@ -22644,39 +22566,6 @@ class RoadmapCompleteLessonV3(BaseModel):
     progress: RoadmapLessonProgressV3
 
 
-class RoadmapLessonDetailResponse(BaseModel):
-    category: str = Field(..., title="Category")
-    cefr_level: str | None = Field(None, title="Cefr Level")
-    chapter_title: str | None = Field(None, title="Chapter Title")
-    description: str | None = Field(None, title="Description")
-    difficulty_level: str = Field(..., title="Difficulty Level")
-    estimated_duration_minutes: int = Field(..., title="Estimated Duration Minutes")
-    is_last_in_chapter: bool | None = Field(False, title="Is Last In Chapter")
-    lesson_content: dict[str, Any] = Field(..., title="Lesson Content")
-    lesson_id: UUID_aliased = Field(..., title="Lesson Id")
-    next_lesson_in_chapter_id: UUID_aliased | None = Field(
-        None, title="Next Lesson In Chapter Id"
-    )
-    next_lesson_in_chapter_title: str | None = Field(
-        None, title="Next Lesson In Chapter Title"
-    )
-    order_index: int = Field(..., title="Order Index")
-    picks: list[RoadmapLessonPick] | None = Field(None, title="Picks")
-    practice_recommendation: NextStepRecommendation | None = None
-    practice_status: PracticeStatus | None = Field(
-        "unavailable", title="Practice Status"
-    )
-    practice_target_source: PracticeTargetSource | None = Field(
-        "unavailable", title="Practice Target Source"
-    )
-    progress: RoadmapLessonProgressSnapshot
-    state: State1 = Field(..., title="State")
-    targets: list[RoadmapLessonTargetItem] | None = Field(None, title="Targets")
-    thumbnail_media_id: UUID_aliased | None = Field(None, title="Thumbnail Media Id")
-    thumbnail_url: str | None = Field(None, title="Thumbnail Url")
-    title: str = Field(..., title="Title")
-
-
 class RoadmapLessonHistoryResponse(BaseModel):
     items: list[RoadmapLessonRevision]
 
@@ -23374,10 +23263,6 @@ class SingletonLearningSession(BaseModel):
     data: LearningSession
 
 
-class SingletonLessonLearnerPreview(BaseModel):
-    data: LessonLearnerPreview
-
-
 class SingletonLessonOverviewResponse(BaseModel):
     data: LessonOverviewResponse
 
@@ -23556,10 +23441,6 @@ class SingletonRoadmapCompleteLessonResponse(BaseModel):
 
 class SingletonRoadmapCompleteLessonV3(BaseModel):
     data: RoadmapCompleteLessonV3
-
-
-class SingletonRoadmapLessonDetailResponse(BaseModel):
-    data: RoadmapLessonDetailResponse
 
 
 class SingletonRoadmapLessonOverviewResponse(BaseModel):
@@ -26328,6 +26209,39 @@ class RoadmapLessonContentV3(BaseModel):
     ]
 
 
+class RoadmapLessonDetailResponse(BaseModel):
+    category: str = Field(..., title="Category")
+    cefr_level: str | None = Field(None, title="Cefr Level")
+    chapter_title: str | None = Field(None, title="Chapter Title")
+    description: str | None = Field(None, title="Description")
+    difficulty_level: str = Field(..., title="Difficulty Level")
+    estimated_duration_minutes: int = Field(..., title="Estimated Duration Minutes")
+    is_last_in_chapter: bool | None = Field(False, title="Is Last In Chapter")
+    lesson_content: RoadmapLessonContentV3
+    lesson_id: UUID_aliased = Field(..., title="Lesson Id")
+    next_lesson_in_chapter_id: UUID_aliased | None = Field(
+        None, title="Next Lesson In Chapter Id"
+    )
+    next_lesson_in_chapter_title: str | None = Field(
+        None, title="Next Lesson In Chapter Title"
+    )
+    order_index: int = Field(..., title="Order Index")
+    picks: list[RoadmapLessonPick] | None = Field(None, title="Picks")
+    practice_recommendation: NextStepRecommendation | None = None
+    practice_status: PracticeStatus | None = Field(
+        "unavailable", title="Practice Status"
+    )
+    practice_target_source: PracticeTargetSource | None = Field(
+        "unavailable", title="Practice Target Source"
+    )
+    progress: RoadmapLessonProgressSnapshot
+    state: State1 = Field(..., title="State")
+    targets: list[RoadmapLessonTargetItem] | None = Field(None, title="Targets")
+    thumbnail_media_id: UUID_aliased | None = Field(None, title="Thumbnail Media Id")
+    thumbnail_url: str | None = Field(None, title="Thumbnail Url")
+    title: str = Field(..., title="Title")
+
+
 class RoadmapLessonDetailV3(BaseModel):
     category: str
     cefr_level: str | None = None
@@ -26405,6 +26319,25 @@ class RoadmapLessonStepsContentV3(BaseModel):
             Field(discriminator="type"),
         ]
     ]
+
+
+class RoadmapLessonUpsertRequestKielolearnEngine(BaseModel):
+    category: str | None = Field("Getting Started", title="Category")
+    cefr_level: str | None = Field(None, title="Cefr Level")
+    chapter_id: UUID_aliased | None = Field(None, title="Chapter Id")
+    description: str | None = Field(None, title="Description")
+    difficulty_level: DifficultyLevel | None = Field(
+        "beginner", title="Difficulty Level"
+    )
+    estimated_duration_minutes: conint(ge=1, le=120) | None = Field(
+        10, title="Estimated Duration Minutes"
+    )
+    is_published: bool | None = Field(False, title="Is Published")
+    lesson_content: RoadmapLessonStepsContentV3
+    order_index: int | None = Field(0, title="Order Index")
+    thumbnail_media_id: UUID_aliased | None = Field(None, title="Thumbnail Media Id")
+    thumbnail_url: str | None = Field(None, title="Thumbnail Url")
+    title: str = Field(..., title="Title")
 
 
 class RoadmapRevisionDetailResponse(BaseModel):
@@ -26681,6 +26614,10 @@ class SingletonRecapV3(BaseModel):
 
 class SingletonReviewMissesResponse(BaseModel):
     data: ReviewMissesResponse
+
+
+class SingletonRoadmapLessonDetailResponse(BaseModel):
+    data: RoadmapLessonDetailResponse
 
 
 class SingletonRoadmapLessonDetailV3(BaseModel):
@@ -27279,6 +27216,39 @@ class LearningSessionV3(BaseModel):
     xp_target: int | None = None
 
 
+class LessonDraftResponse(BaseModel):
+    category: str = Field(..., title="Category")
+    cefr_level: str = Field(..., title="Cefr Level")
+    description: str | None = Field(None, title="Description")
+    difficulty_level: str = Field(..., title="Difficulty Level")
+    estimated_duration_minutes: int = Field(..., title="Estimated Duration Minutes")
+    grammar_concepts: list[str] = Field(..., title="Grammar Concepts")
+    learning_language_code: str = Field(..., title="Learning Language Code")
+    lesson_content: RoadmapLessonStepsContentV3
+    practice_targets: list[BriefTarget] = Field(..., title="Practice Targets")
+    practice_words: list[str] = Field(..., title="Practice Words")
+    review: Review = Field(..., title="Review")
+    shape: str = Field(..., title="Shape")
+    story_facts: list[str] | None = Field(None, title="Story Facts")
+    title: str = Field(..., title="Title")
+
+
+class LessonLearnerPreview(BaseModel):
+    category: str = Field(..., title="Category")
+    cefr_level: str | None = Field(None, title="Cefr Level")
+    chapter_title: str | None = Field(None, title="Chapter Title")
+    description: str | None = Field(None, title="Description")
+    estimated_duration_minutes: int = Field(..., title="Estimated Duration Minutes")
+    is_published: bool = Field(..., title="Is Published")
+    learning_language_code: str = Field(..., title="Learning Language Code")
+    lesson_content: RoadmapLessonContentV3
+    lesson_id: UUID_aliased = Field(..., title="Lesson Id")
+    support_language_code: str = Field(..., title="Support Language Code")
+    targets: list[RoadmapLessonTargetItem] | None = Field(None, title="Targets")
+    title: str = Field(..., title="Title")
+    translation: LessonLearnerPreviewTranslation
+
+
 class ReviewMissesResponseV3(BaseModel):
     max_rounds: int
     remaining_missed_item_ids: list[str]
@@ -27304,6 +27274,24 @@ class RoadmapAdminLessonResponse(BaseModel):
     thumbnail_url: str | None = None
     title: str
     updated_at: AwareDatetime
+
+
+class RoadmapAdminLessonResponseKielolearnEngine(BaseModel):
+    category: str = Field(..., title="Category")
+    cefr_level: str | None = Field(None, title="Cefr Level")
+    chapter_id: UUID_aliased | None = Field(None, title="Chapter Id")
+    created_at: AwareDatetime = Field(..., title="Created At")
+    description: str | None = Field(None, title="Description")
+    difficulty_level: str = Field(..., title="Difficulty Level")
+    estimated_duration_minutes: int = Field(..., title="Estimated Duration Minutes")
+    is_published: bool = Field(..., title="Is Published")
+    lesson_content: RoadmapLessonContentV3
+    lesson_id: UUID_aliased = Field(..., title="Lesson Id")
+    order_index: int = Field(..., title="Order Index")
+    thumbnail_media_id: UUID_aliased | None = Field(None, title="Thumbnail Media Id")
+    thumbnail_url: str | None = Field(None, title="Thumbnail Url")
+    title: str = Field(..., title="Title")
+    updated_at: AwareDatetime = Field(..., title="Updated At")
 
 
 class RoadmapLessonDraftResponse(BaseModel):
@@ -27375,12 +27363,24 @@ class SingletonLearningSessionV3(BaseModel):
     data: LearningSessionV3
 
 
+class SingletonLessonDraftResponse(BaseModel):
+    data: LessonDraftResponse
+
+
+class SingletonLessonLearnerPreview(BaseModel):
+    data: LessonLearnerPreview
+
+
 class SingletonReviewMissesResponseV3(BaseModel):
     data: ReviewMissesResponseV3
 
 
 class SingletonRoadmapAdminLessonResponse(BaseModel):
     data: RoadmapAdminLessonResponse
+
+
+class SingletonRoadmapAdminLessonResponseKielolearnEngine(BaseModel):
+    data: RoadmapAdminLessonResponseKielolearnEngine
 
 
 class SingletonRoadmapLessonDraftResponse(BaseModel):
