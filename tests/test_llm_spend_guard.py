@@ -390,3 +390,13 @@ def test_reserve_threshold_clamps_share():
     assert sg._learner_reserve_threshold_micro("a", 10.0, e) == -1
     e["LLM_GLOBAL_LEARNER_RESERVE_SHARE"] = "junk"
     assert sg._learner_reserve_threshold_micro("b", 10.0, e) == -1
+
+
+@pytest.mark.parametrize("sep", [",", ", ", "|", ";", " "])
+def test_learner_families_accept_deploy_safe_separators(sep):
+    e = {
+        "LLM_GLOBAL_LEARNER_RESERVE_SHARE": "0.5",
+        "LLM_LEARNER_FAMILIES": sep.join(["a", "b"]),
+    }
+    assert sg._learner_reserve_threshold_micro("b", 10.0, e) == -1
+    assert sg._learner_reserve_threshold_micro("c", 10.0, e) == 5_000_000

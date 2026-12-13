@@ -15,7 +15,8 @@ Env (read at call time):
                             background family is refused (reason
                             daily_budget_reserve) once global spend reaches
                             cap * (1 - share); learner families use the full cap.
-  LLM_LEARNER_FAMILIES      comma list of learner-facing families (the ones a
+  LLM_LEARNER_FAMILIES      list (separated by , ; | or space; "|" survives
+                            `gcloud run --set-env-vars`) of learner-facing families (the ones a
                             person waits on). An allow-list: every other family,
                             and an unattributed call, is background. The reserve
                             is inactive while the list is empty.
@@ -255,6 +256,11 @@ def _family_budget(family: str) -> float:
         return 0.0
 
 
+# `gcloud run --set-env-vars` splits on commas, so a list passed through a deploy
+# line uses "|" (or ";") between names.
+_LIST_SPLIT_RE = re.compile(r"[,;|\s]+")
+
+
 def _learner_reserve_threshold_micro(
     family: str, budget: float, e: Mapping[str, str]
 ) -> int:
@@ -265,9 +271,7 @@ def _learner_reserve_threshold_micro(
     share = min(1.0, max(0.0, _float(e, "LLM_GLOBAL_LEARNER_RESERVE_SHARE", 0.0)))
     if share <= 0:
         return -1
-    learner = {
-        f.strip() for f in (e.get("LLM_LEARNER_FAMILIES") or "").split(",") if f.strip()
-    }
+    learner = set(_LIST_SPLIT_RE.split(e.get("LLM_LEARNER_FAMILIES") or "")) - {""}
     if not learner or family in learner:
         return -1
     return int(budget * (1.0 - share) * _MICRO)
