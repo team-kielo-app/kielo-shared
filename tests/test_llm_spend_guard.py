@@ -43,12 +43,16 @@ def _clean(monkeypatch):
         "LLM_GUARD_EST_USD_PER_CALL",
         "LLM_GLOBAL_LEARNER_RESERVE_SHARE",
         "LLM_LEARNER_FAMILIES",
+        "LLM_GUARD_SHADOW_RULES",
     ):
         monkeypatch.delenv(k, raising=False)
     sg.set_clock(lambda: 1_000_000.0)
+    sg._would_refuse_state.clear()
+    sg._warned_unshadowable.clear()
     yield
     sg.set_redis_factory(None)
     sg.set_clock(None)
+    sg._mono = __import__("time").monotonic
 
 
 def test_nonprod_refuses_without_allow(monkeypatch):
@@ -469,3 +473,170 @@ def test_waiting_true_is_inert_when_share_is_zero(monkeypatch):
             sg.admit_paid_call("t", family="word_image")
     finally:
         sg.llm_learner_waiting_var.reset(token)
+
+
+def _lines(caplog, tag):
+    return [r.getMessage() for r in caplog.records if tag in r.getMessage()]
+
+
+def _fill_to_reserve_line(family="word_image"):
+    for _ in range(8):
+        sg.admit_paid_call("t", family=family)
+
+
+def test_refusal_log_carries_learner_waiting(monkeypatch, caplog):
+    _reserve_env(monkeypatch)
+    _fill_to_reserve_line()
+    for value, label in ((False, "false"), (None, "unset")):
+        token = _waiting(value)
+        try:
+            with caplog.at_level("ERROR", logger=sg.logger.name):
+                with pytest.raises(sg.LLMBudgetExceeded):
+                    sg.admit_paid_call("t", family="word_image")
+        finally:
+            sg.llm_learner_waiting_var.reset(token)
+        assert f"learner_waiting={label}" in _lines(caplog, "LLM_GUARD_REFUSED")[-1]
+    for _ in range(2):
+        sg.admit_paid_call("t", family="translation_batch")
+    token = _waiting(True)
+    try:
+        with caplog.at_level("ERROR", logger=sg.logger.name):
+            with pytest.raises(sg.LLMBudgetExceeded) as ei:
+                sg.admit_paid_call("t", family="word_image")
+    finally:
+        sg.llm_learner_waiting_var.reset(token)
+    assert ei.value.reason == "daily_budget"
+    assert "learner_waiting=true" in _lines(caplog, "LLM_GUARD_REFUSED")[-1]
+
+
+def test_reserve_in_shadow_passes_and_logs_would_refuse(monkeypatch, caplog):
+    _reserve_env(monkeypatch)
+    monkeypatch.setenv("LLM_GUARD_SHADOW_RULES", "daily_budget_reserve")
+    _fill_to_reserve_line()
+    token = _waiting(False)
+    try:
+        with caplog.at_level("ERROR", logger=sg.logger.name):
+            sg.admit_paid_call("t", family="word_image")
+    finally:
+        sg.llm_learner_waiting_var.reset(token)
+    assert _lines(caplog, "LLM_GUARD_REFUSED") == []
+    (line,) = _lines(caplog, "LLM_GUARD_WOULD_REFUSE")
+    for part in (
+        "reason=daily_budget_reserve",
+        "task=t",
+        "family=word_image",
+        "learner_waiting=false",
+        "spent=0.01",
+        "line=0.01",
+        "count=1",
+    ):
+        assert part in line, line
+
+
+def test_reserve_enforces_when_not_in_shadow(monkeypatch, caplog):
+    _reserve_env(monkeypatch)
+    monkeypatch.setenv("LLM_GUARD_SHADOW_RULES", "family_daily_budget")
+    _fill_to_reserve_line()
+    with caplog.at_level("ERROR", logger=sg.logger.name):
+        with pytest.raises(sg.LLMBudgetExceeded) as ei:
+            sg.admit_paid_call("t", family="word_image")
+    assert ei.value.reason == "daily_budget_reserve"
+    assert _lines(caplog, "LLM_GUARD_WOULD_REFUSE") == []
+
+
+def test_learner_waiting_label_is_unset_in_would_refuse(monkeypatch, caplog):
+    _reserve_env(monkeypatch)
+    monkeypatch.setenv("LLM_GUARD_SHADOW_RULES", "daily_budget_reserve")
+    _fill_to_reserve_line()
+    with caplog.at_level("ERROR", logger=sg.logger.name):
+        sg.admit_paid_call("t", family="word_image")
+    assert "learner_waiting=unset" in _lines(caplog, "LLM_GUARD_WOULD_REFUSE")[0]
+
+
+def test_would_refuse_is_throttled_per_reason_and_task_with_a_count(
+    monkeypatch, caplog
+):
+    _reserve_env(monkeypatch, share="0.5")
+    monkeypatch.setenv("LLM_GUARD_SHADOW_RULES", "daily_budget_reserve")
+    now = [1000.0]
+    monkeypatch.setattr(sg, "_mono", lambda: now[0])
+    for _ in range(5):
+        sg.admit_paid_call("seed", family="word_image")
+    with caplog.at_level("ERROR", logger=sg.logger.name):
+        sg.admit_paid_call("a", family="word_image")
+        sg.admit_paid_call("a", family="word_image")
+        sg.admit_paid_call("a", family="word_image")
+        assert len(_lines(caplog, "LLM_GUARD_WOULD_REFUSE")) == 1
+        sg.admit_paid_call("b", family="word_image")
+        assert len(_lines(caplog, "LLM_GUARD_WOULD_REFUSE")) == 2
+        now[0] += 61
+        sg.admit_paid_call("a", family="word_image")
+    lines = _lines(caplog, "LLM_GUARD_WOULD_REFUSE")
+    assert len(lines) == 3
+    assert "count=1" in lines[0] and "task=a" in lines[0]
+    assert "count=3" in lines[2] and "task=a" in lines[2]
+
+
+def test_family_budget_enforces_then_shadows(monkeypatch, caplog):
+    monkeypatch.setenv("ENVIRONMENT", "production")
+    monkeypatch.setenv("LLM_DAILY_BUDGET_USD", "10")
+    monkeypatch.setenv("LLM_GUARD_EST_USD_PER_CALL", "0.001")
+    monkeypatch.setattr(sg, "_family_budget", lambda f: 0.002 if f else 0.0)
+    sg.set_redis_factory(FakeRedis)
+    sg.admit_paid_call("t", family="chat")
+    sg.admit_paid_call("t", family="chat")
+    with pytest.raises(sg.LLMBudgetExceeded) as ei:
+        sg.admit_paid_call("t", family="chat")
+    assert ei.value.reason == "family_daily_budget"
+    assert sg.session_headroom("chat") == sg.HEADROOM_FAMILY_OVER
+
+    monkeypatch.setenv("LLM_GUARD_SHADOW_RULES", "family_daily_budget")
+    caplog.clear()
+    with caplog.at_level("ERROR", logger=sg.logger.name):
+        sg.admit_paid_call("t", family="chat")
+        assert sg.session_headroom("chat") == sg.HEADROOM_OK
+    (line,) = _lines(caplog, "LLM_GUARD_WOULD_REFUSE reason=family_daily_budget task=t")
+    assert "family=chat" in line and "line=0.00" in line
+    assert _lines(caplog, "LLM_GUARD_REFUSED") == []
+
+
+def test_hourly_cap_can_shadow(monkeypatch, caplog):
+    monkeypatch.setenv("ENVIRONMENT", "production")
+    monkeypatch.setenv("LLM_HOURLY_CALL_CAP", "1")
+    monkeypatch.setenv("LLM_GUARD_SHADOW_RULES", "hourly_cap")
+    sg.set_redis_factory(FakeRedis)
+    with caplog.at_level("ERROR", logger=sg.logger.name):
+        sg.admit_paid_call("t")
+        sg.admit_paid_call("t")
+    assert len(_lines(caplog, "LLM_GUARD_WOULD_REFUSE reason=hourly_cap")) == 1
+
+
+def test_hard_cap_ignores_shadow(monkeypatch, caplog):
+    assert sg.RULE_DAILY_BUDGET not in sg.SHADOWABLE_RULES
+    _reserve_env(monkeypatch)
+    monkeypatch.setenv(
+        "LLM_GUARD_SHADOW_RULES", "daily_budget, daily_budget_reserve"
+    )
+    for _ in range(10):
+        sg.admit_paid_call("t", family="word_image")
+    for waiting in (True, False, None):
+        token = _waiting(waiting)
+        try:
+            with caplog.at_level("ERROR", logger=sg.logger.name):
+                with pytest.raises(sg.LLMBudgetExceeded) as ei:
+                    sg.admit_paid_call("t", family="translation_batch")
+        finally:
+            sg.llm_learner_waiting_var.reset(token)
+        assert ei.value.reason == "daily_budget"
+    assert sg.session_headroom("translation_batch") == sg.HEADROOM_GLOBAL_OVER
+    assert sg._shadow_rules() == frozenset({"daily_budget_reserve"})
+
+
+def test_unshadowable_rules_are_ignored_and_warned_once(monkeypatch, caplog):
+    monkeypatch.setenv(
+        "LLM_GUARD_SHADOW_RULES", "daily_budget|paid_calls_disabled;bogus"
+    )
+    with caplog.at_level("WARNING", logger=sg.logger.name):
+        assert sg._shadow_rules() == frozenset()
+        assert sg._shadow_rules() == frozenset()
+    assert len(_lines(caplog, "LLM_GUARD_SHADOW_IGNORED rule=daily_budget")) == 1
