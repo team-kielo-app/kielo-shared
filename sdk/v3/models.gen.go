@@ -36,6 +36,23 @@ const (
 	AdminDigestTestResultStatusSuppressed AdminDigestTestResultStatus = "suppressed"
 )
 
+// Defines values for AgentRoadmapLessonContentPatchV3Kind.
+const (
+	AgentRoadmapLessonContentPatchV3KindLesson  AgentRoadmapLessonContentPatchV3Kind = "lesson"
+	AgentRoadmapLessonContentPatchV3KindReading AgentRoadmapLessonContentPatchV3Kind = "reading"
+	AgentRoadmapLessonContentPatchV3KindScene   AgentRoadmapLessonContentPatchV3Kind = "scene"
+	AgentRoadmapLessonContentPatchV3KindText    AgentRoadmapLessonContentPatchV3Kind = "text"
+	AgentRoadmapLessonContentPatchV3KindVideo   AgentRoadmapLessonContentPatchV3Kind = "video"
+)
+
+// Defines values for AgentRoadmapLessonContentPatchV3Shape.
+const (
+	AgentRoadmapLessonContentPatchV3ShapeDiscovery AgentRoadmapLessonContentPatchV3Shape = "discovery"
+	AgentRoadmapLessonContentPatchV3ShapeDrill     AgentRoadmapLessonContentPatchV3Shape = "drill"
+	AgentRoadmapLessonContentPatchV3ShapeMixed     AgentRoadmapLessonContentPatchV3Shape = "mixed"
+	AgentRoadmapLessonContentPatchV3ShapeScenario  AgentRoadmapLessonContentPatchV3Shape = "scenario"
+)
+
 // Defines values for BaseWordCmsMeaningSource.
 const (
 	BaseWordCmsMeaningSourceCurated   BaseWordCmsMeaningSource = "curated"
@@ -1467,6 +1484,30 @@ const (
 	RoadmapCompleteLessonV3PracticeTargetSourceUnavailable RoadmapCompleteLessonV3PracticeTargetSource = "unavailable"
 )
 
+// Defines values for RoadmapLessonContentPatchV3Kind.
+const (
+	RoadmapLessonContentPatchV3KindLesson  RoadmapLessonContentPatchV3Kind = "lesson"
+	RoadmapLessonContentPatchV3KindReading RoadmapLessonContentPatchV3Kind = "reading"
+	RoadmapLessonContentPatchV3KindScene   RoadmapLessonContentPatchV3Kind = "scene"
+	RoadmapLessonContentPatchV3KindText    RoadmapLessonContentPatchV3Kind = "text"
+	RoadmapLessonContentPatchV3KindVideo   RoadmapLessonContentPatchV3Kind = "video"
+)
+
+// Defines values for RoadmapLessonContentPatchV3PracticeTargetSource.
+const (
+	RoadmapLessonContentPatchV3PracticeTargetSourceExplicit    RoadmapLessonContentPatchV3PracticeTargetSource = "explicit"
+	RoadmapLessonContentPatchV3PracticeTargetSourceFallback    RoadmapLessonContentPatchV3PracticeTargetSource = "fallback"
+	RoadmapLessonContentPatchV3PracticeTargetSourceUnavailable RoadmapLessonContentPatchV3PracticeTargetSource = "unavailable"
+)
+
+// Defines values for RoadmapLessonContentPatchV3Shape.
+const (
+	RoadmapLessonContentPatchV3ShapeDiscovery RoadmapLessonContentPatchV3Shape = "discovery"
+	RoadmapLessonContentPatchV3ShapeDrill     RoadmapLessonContentPatchV3Shape = "drill"
+	RoadmapLessonContentPatchV3ShapeMixed     RoadmapLessonContentPatchV3Shape = "mixed"
+	RoadmapLessonContentPatchV3ShapeScenario  RoadmapLessonContentPatchV3Shape = "scenario"
+)
+
 // Defines values for RoadmapLessonContentV3Kind.
 const (
 	RoadmapLessonContentV3KindLesson  RoadmapLessonContentV3Kind = "lesson"
@@ -1943,10 +1984,10 @@ const (
 
 // Defines values for SessionSectionV3SectionType.
 const (
-	SessionSectionV3SectionTypeIntroduce SessionSectionV3SectionType = "introduce"
-	SessionSectionV3SectionTypeMaster    SessionSectionV3SectionType = "master"
-	SessionSectionV3SectionTypeReinforce SessionSectionV3SectionType = "reinforce"
-	SessionSectionV3SectionTypeReview    SessionSectionV3SectionType = "review"
+	Introduce SessionSectionV3SectionType = "introduce"
+	Master    SessionSectionV3SectionType = "master"
+	Reinforce SessionSectionV3SectionType = "reinforce"
+	Review    SessionSectionV3SectionType = "review"
 )
 
 // Defines values for SessionSectionV3Status.
@@ -2658,9 +2699,9 @@ const (
 
 // Defines values for TrackRoadmapLevelV3Status.
 const (
-	TrackRoadmapLevelV3StatusActive    TrackRoadmapLevelV3Status = "active"
-	TrackRoadmapLevelV3StatusCompleted TrackRoadmapLevelV3Status = "completed"
-	TrackRoadmapLevelV3StatusLocked    TrackRoadmapLevelV3Status = "locked"
+	Active    TrackRoadmapLevelV3Status = "active"
+	Completed TrackRoadmapLevelV3Status = "completed"
+	Locked    TrackRoadmapLevelV3Status = "locked"
 )
 
 // Defines values for TransactionKind.
@@ -3956,35 +3997,35 @@ type AgentRoadmapChapter struct {
 
 // AgentRoadmapEdit defines model for AgentRoadmapEdit.
 type AgentRoadmapEdit struct {
-	Audience                 *string      `json:"audience,omitempty"`
-	Category                 *string      `json:"category,omitempty"`
-	CefrLevel                *string      `json:"cefr_level,omitempty"`
-	ChapterId                *uuid.UUID   `json:"chapter_id,omitempty"`
-	ChapterRef               *string      `json:"chapter_ref,omitempty"`
-	ColorHex                 *string      `json:"color_hex,omitempty"`
-	Description              *string      `json:"description,omitempty"`
-	DifficultyLevel          *string      `json:"difficulty_level,omitempty"`
-	EstimatedDurationMinutes *int         `json:"estimated_duration_minutes,omitempty"`
-	IconEmoji                *string      `json:"icon_emoji,omitempty"`
-	Id                       *uuid.UUID   `json:"id,omitempty"`
-	ItemKind                 *string      `json:"item_kind,omitempty"`
-	ItemRef                  *string      `json:"item_ref,omitempty"`
-	LearningObjectives       *[]string    `json:"learning_objectives,omitempty"`
-	LessonContent            *interface{} `json:"lesson_content,omitempty"`
-	LevelId                  *uuid.UUID   `json:"level_id,omitempty"`
-	LevelRef                 *string      `json:"level_ref,omitempty"`
-	OrderIndex               *int         `json:"order_index,omitempty"`
-	Position                 *int         `json:"position,omitempty"`
-	Ref                      *string      `json:"ref,omitempty"`
-	Slug                     *string      `json:"slug,omitempty"`
-	Target                   *string      `json:"target,omitempty"`
-	ThumbnailMediaId         *uuid.UUID   `json:"thumbnail_media_id,omitempty"`
-	ThumbnailUrl             *string      `json:"thumbnail_url,omitempty"`
-	Title                    *string      `json:"title,omitempty"`
-	TrackId                  *uuid.UUID   `json:"track_id,omitempty"`
-	TrackRef                 *string      `json:"track_ref,omitempty"`
-	TrackType                *string      `json:"track_type,omitempty"`
-	VideoId                  *uuid.UUID   `json:"video_id,omitempty"`
+	Audience                 *string                           `json:"audience,omitempty"`
+	Category                 *string                           `json:"category,omitempty"`
+	CefrLevel                *string                           `json:"cefr_level,omitempty"`
+	ChapterId                *uuid.UUID                        `json:"chapter_id,omitempty"`
+	ChapterRef               *string                           `json:"chapter_ref,omitempty"`
+	ColorHex                 *string                           `json:"color_hex,omitempty"`
+	Description              *string                           `json:"description,omitempty"`
+	DifficultyLevel          *string                           `json:"difficulty_level,omitempty"`
+	EstimatedDurationMinutes *int                              `json:"estimated_duration_minutes,omitempty"`
+	IconEmoji                *string                           `json:"icon_emoji,omitempty"`
+	Id                       *uuid.UUID                        `json:"id,omitempty"`
+	ItemKind                 *string                           `json:"item_kind,omitempty"`
+	ItemRef                  *string                           `json:"item_ref,omitempty"`
+	LearningObjectives       *[]string                         `json:"learning_objectives,omitempty"`
+	LessonContent            *AgentRoadmapLessonContentPatchV3 `json:"lesson_content,omitempty"`
+	LevelId                  *uuid.UUID                        `json:"level_id,omitempty"`
+	LevelRef                 *string                           `json:"level_ref,omitempty"`
+	OrderIndex               *int                              `json:"order_index,omitempty"`
+	Position                 *int                              `json:"position,omitempty"`
+	Ref                      *string                           `json:"ref,omitempty"`
+	Slug                     *string                           `json:"slug,omitempty"`
+	Target                   *string                           `json:"target,omitempty"`
+	ThumbnailMediaId         *uuid.UUID                        `json:"thumbnail_media_id,omitempty"`
+	ThumbnailUrl             *string                           `json:"thumbnail_url,omitempty"`
+	Title                    *string                           `json:"title,omitempty"`
+	TrackId                  *uuid.UUID                        `json:"track_id,omitempty"`
+	TrackRef                 *string                           `json:"track_ref,omitempty"`
+	TrackType                *string                           `json:"track_type,omitempty"`
+	VideoId                  *uuid.UUID                        `json:"video_id,omitempty"`
 }
 
 // AgentRoadmapLesson defines model for AgentRoadmapLesson.
@@ -4003,6 +4044,22 @@ type AgentRoadmapLesson struct {
 	StepCount                int        `json:"step_count"`
 	Title                    string     `json:"title"`
 }
+
+// AgentRoadmapLessonContentPatchV3 defines model for AgentRoadmapLessonContentPatchV3.
+type AgentRoadmapLessonContentPatchV3 struct {
+	GrammarConcepts      *[]string                              `json:"grammar_concepts,omitempty"`
+	Kind                 *AgentRoadmapLessonContentPatchV3Kind  `json:"kind,omitempty"`
+	LearningLanguageCode *string                                `json:"learning_language_code,omitempty"`
+	PracticeWords        *[]string                              `json:"practice_words,omitempty"`
+	Shape                *AgentRoadmapLessonContentPatchV3Shape `json:"shape,omitempty"`
+	Steps                []LessonStepV3                         `json:"steps"`
+}
+
+// AgentRoadmapLessonContentPatchV3Kind defines model for AgentRoadmapLessonContentPatchV3.Kind.
+type AgentRoadmapLessonContentPatchV3Kind string
+
+// AgentRoadmapLessonContentPatchV3Shape defines model for AgentRoadmapLessonContentPatchV3.Shape.
+type AgentRoadmapLessonContentPatchV3Shape string
 
 // AgentRoadmapLessonDetail defines model for AgentRoadmapLessonDetail.
 type AgentRoadmapLessonDetail struct {
@@ -21448,6 +21505,27 @@ type RoadmapCompleteLessonV3PracticeStatus string
 // RoadmapCompleteLessonV3PracticeTargetSource defines model for RoadmapCompleteLessonV3.PracticeTargetSource.
 type RoadmapCompleteLessonV3PracticeTargetSource string
 
+// RoadmapLessonContentPatchV3 defines model for RoadmapLessonContentPatchV3.
+type RoadmapLessonContentPatchV3 struct {
+	GrammarConcepts      *[]string                                        `json:"grammar_concepts,omitempty"`
+	Kind                 *RoadmapLessonContentPatchV3Kind                 `json:"kind,omitempty"`
+	LearningLanguageCode *string                                          `json:"learning_language_code,omitempty"`
+	PracticeTargetSource *RoadmapLessonContentPatchV3PracticeTargetSource `json:"practice_target_source,omitempty"`
+	PracticeTargets      *[]RoadmapPracticeTargetV3                       `json:"practice_targets,omitempty"`
+	PracticeWords        *[]string                                        `json:"practice_words,omitempty"`
+	Shape                *RoadmapLessonContentPatchV3Shape                `json:"shape,omitempty"`
+	Steps                []LessonStepV3                                   `json:"steps"`
+}
+
+// RoadmapLessonContentPatchV3Kind defines model for RoadmapLessonContentPatchV3.Kind.
+type RoadmapLessonContentPatchV3Kind string
+
+// RoadmapLessonContentPatchV3PracticeTargetSource defines model for RoadmapLessonContentPatchV3.PracticeTargetSource.
+type RoadmapLessonContentPatchV3PracticeTargetSource string
+
+// RoadmapLessonContentPatchV3Shape defines model for RoadmapLessonContentPatchV3.Shape.
+type RoadmapLessonContentPatchV3Shape string
+
 // RoadmapLessonContentV3 defines model for RoadmapLessonContentV3.
 type RoadmapLessonContentV3 struct {
 	GrammarConcepts      *[]string                                  `json:"grammar_concepts,omitempty"`
@@ -21890,20 +21968,20 @@ type RoadmapLessonTargetV3Kind string
 
 // RoadmapLessonUpsertRequest defines model for RoadmapLessonUpsertRequest.
 type RoadmapLessonUpsertRequest struct {
-	Category                 string                 `json:"category"`
-	CefrLevel                *string                `json:"cefr_level,omitempty"`
-	ChapterId                *uuid.UUID             `json:"chapter_id,omitempty"`
-	Description              *string                `json:"description,omitempty"`
-	DifficultyLevel          string                 `json:"difficulty_level"`
-	EstimatedDurationMinutes int                    `json:"estimated_duration_minutes"`
-	InsertAfterLessonId      *uuid.UUID             `json:"insert_after_lesson_id,omitempty"`
-	InsertPosition           *int                   `json:"insert_position,omitempty"`
-	IsPublished              bool                   `json:"is_published"`
-	LessonContent            map[string]interface{} `json:"lesson_content"`
-	OrderIndex               int                    `json:"order_index"`
-	ThumbnailMediaId         *string                `json:"thumbnail_media_id,omitempty"`
-	ThumbnailUrl             *string                `json:"thumbnail_url,omitempty"`
-	Title                    string                 `json:"title"`
+	Category                 string                      `json:"category"`
+	CefrLevel                *string                     `json:"cefr_level,omitempty"`
+	ChapterId                *uuid.UUID                  `json:"chapter_id,omitempty"`
+	Description              *string                     `json:"description,omitempty"`
+	DifficultyLevel          string                      `json:"difficulty_level"`
+	EstimatedDurationMinutes int                         `json:"estimated_duration_minutes"`
+	InsertAfterLessonId      *uuid.UUID                  `json:"insert_after_lesson_id,omitempty"`
+	InsertPosition           *int                        `json:"insert_position,omitempty"`
+	IsPublished              bool                        `json:"is_published"`
+	LessonContent            RoadmapLessonContentPatchV3 `json:"lesson_content"`
+	OrderIndex               int                         `json:"order_index"`
+	ThumbnailMediaId         *string                     `json:"thumbnail_media_id,omitempty"`
+	ThumbnailUrl             *string                     `json:"thumbnail_url,omitempty"`
+	Title                    string                      `json:"title"`
 }
 
 // RoadmapLessonUpsertRequestKielolearnEngine defines model for RoadmapLessonUpsertRequestKielolearnEngine.

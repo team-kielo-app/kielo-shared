@@ -34,6 +34,8 @@ func registerLessonStepUnion() bool {
 	)
 	openapi.RegisterSchemaType(RoadmapLessonContentV3{})
 	openapi.RegisterSchemaType(RoadmapLessonStepsContentV3{})
+	openapi.RegisterSchemaType(RoadmapLessonContentPatchV3{})
+	openapi.RegisterSchemaType(AgentRoadmapLessonContentPatchV3{})
 	return true
 }
 

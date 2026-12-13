@@ -132,3 +132,37 @@ func TestStepTypesMatchTheRegisteredUnion(t *testing.T) {
 		t.Fatalf("wantRequired has %d types, StepTypes %d", len(wantRequired), len(roadmapcontent.StepTypes))
 	}
 }
+
+func TestPatchContentWritesFullStepsAndNeedsOnlySteps(t *testing.T) {
+	r := openapi.NewRegistry("svc", "Svc", "test")
+	type body struct {
+		Editor json.RawMessage `json:"editor" kielo:"as=RoadmapLessonContentPatchV3"`
+		Agent  json.RawMessage `json:"agent" kielo:"as=AgentRoadmapLessonContentPatchV3"`
+	}
+	r.Record("POST", "/api/v3/x", openapi.Route{Summary: "x", Tag: "x", RequestBody: body{}, Response: body{}})
+	raw, err := r.MarshalJSON()
+	if err != nil {
+		t.Fatal(err)
+	}
+	var doc struct {
+		Components struct {
+			Schemas map[string]map[string]any `json:"schemas"`
+		} `json:"components"`
+	}
+	if err := json.Unmarshal(raw, &doc); err != nil {
+		t.Fatal(err)
+	}
+	for _, name := range []string{"RoadmapLessonContentPatchV3", "AgentRoadmapLessonContentPatchV3"} {
+		s := doc.Components.Schemas[name]
+		if got := required(s); !reflect.DeepEqual(got, []string{"steps"}) {
+			t.Errorf("%s required = %v", name, got)
+		}
+		steps := s["properties"].(map[string]any)["steps"].(map[string]any)
+		if steps["items"].(map[string]any)["$ref"] != "#/components/schemas/LessonStepV3" {
+			t.Errorf("%s steps = %v", name, steps)
+		}
+	}
+	if _, has := doc.Components.Schemas["AgentRoadmapLessonContentPatchV3"]["properties"].(map[string]any)["practice_targets"]; has {
+		t.Error("an agent edit cannot carry practice_targets")
+	}
+}
