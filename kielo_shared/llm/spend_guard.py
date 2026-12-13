@@ -15,7 +15,13 @@ Env (read at call time):
                             background family is refused (reason
                             daily_budget_reserve) once global spend reaches
                             cap * (1 - share); learner families use the full cap.
-  LLM_LEARNER_FAMILIES      list (separated by , ; | or space; "|" survives
+  llm_learner_waiting_var   ContextVar[bool | None], set by the caller that
+                            knows whether a person waits on the call. When set
+                            it decides reserve eligibility (True never refused
+                            by the reserve, False refused above the line, even
+                            while LLM_LEARNER_FAMILIES is empty). When None the
+                            family list below decides.
+  LLM_LEARNER_FAMILIES      fallback when llm_learner_waiting_var is unset: list (separated by , ; | or space; "|" survives
                             `gcloud run --set-env-vars`) of learner-facing families (the ones a
                             person waits on). An allow-list: every other family,
                             and an unattributed call, is background. The reserve
@@ -40,13 +46,21 @@ from collections.abc import Callable, Mapping
 from concurrent.futures import ThreadPoolExecutor
 from contextvars import ContextVar
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, Optional
 
 logger = logging.getLogger(__name__)
 
 # The control-plane task family of the call in flight (kielo_shared.llmroute);
 # set by the caller around a model call so the guard can book it per family.
 llm_family_var: ContextVar[str] = ContextVar("llm_family", default="")
+
+# Whether a person is waiting on the call in flight. The caller that knows sets
+# it: True is never refused by the learner reserve (the hard cap still applies),
+# False is background and refused above the reserve line. None (unset) falls
+# back to LLM_LEARNER_FAMILIES, for callers that cannot tell.
+llm_learner_waiting_var: ContextVar[Optional[bool]] = ContextVar(
+    "llm_learner_waiting", default=None
+)
 
 _PROD_NAMES = {"production", "prod"}
 _KEY_PREFIX = "kielo:llmguard"
@@ -271,6 +285,11 @@ def _learner_reserve_threshold_micro(
     share = min(1.0, max(0.0, _float(e, "LLM_GLOBAL_LEARNER_RESERVE_SHARE", 0.0)))
     if share <= 0:
         return -1
+    waiting = llm_learner_waiting_var.get()
+    if waiting is not None:
+        if waiting:
+            return -1
+        return int(budget * (1.0 - share) * _MICRO)
     learner = set(_LIST_SPLIT_RE.split(e.get("LLM_LEARNER_FAMILIES") or "")) - {""}
     if not learner or family in learner:
         return -1
@@ -809,6 +828,7 @@ __all__ = [
     "has_headroom",
     "is_production",
     "llm_family_var",
+    "llm_learner_waiting_var",
     "paid_calls_enabled",
     "record_actual_usd",
     "record_usd",

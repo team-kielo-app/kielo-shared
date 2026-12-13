@@ -400,3 +400,72 @@ def test_learner_families_accept_deploy_safe_separators(sep):
     }
     assert sg._learner_reserve_threshold_micro("b", 10.0, e) == -1
     assert sg._learner_reserve_threshold_micro("c", 10.0, e) == 5_000_000
+
+
+def _waiting(value):
+    token = sg.llm_learner_waiting_var.set(value)
+    return token
+
+
+def test_waiting_true_passes_reserve_whatever_the_family(monkeypatch):
+    _reserve_env(monkeypatch)
+    for _ in range(8):
+        sg.admit_paid_call("t", family="translation_batch")
+    token = _waiting(True)
+    try:
+        for _ in range(2):
+            sg.admit_paid_call("t", family="word_image")
+        assert sg.session_headroom("word_image") == sg.HEADROOM_GLOBAL_OVER
+        with pytest.raises(sg.LLMBudgetExceeded) as ei:
+            sg.admit_paid_call("t", family="word_image")
+        assert ei.value.reason == "daily_budget"
+    finally:
+        sg.llm_learner_waiting_var.reset(token)
+
+
+def test_waiting_false_is_refused_even_for_a_learner_family(monkeypatch):
+    _reserve_env(monkeypatch)
+    for _ in range(8):
+        sg.admit_paid_call("t", family="translation_batch")
+    token = _waiting(False)
+    try:
+        with pytest.raises(sg.LLMBudgetExceeded) as ei:
+            sg.admit_paid_call("t", family="translation_batch")
+        assert ei.value.reason == "daily_budget_reserve"
+        assert sg.session_headroom("translation_batch") == sg.HEADROOM_RESERVE
+    finally:
+        sg.llm_learner_waiting_var.reset(token)
+
+
+def test_waiting_false_applies_with_empty_family_list(monkeypatch):
+    _reserve_env(monkeypatch, families="")
+    token = _waiting(False)
+    try:
+        for _ in range(8):
+            sg.admit_paid_call("t", family="word_image")
+        with pytest.raises(sg.LLMBudgetExceeded) as ei:
+            sg.admit_paid_call("t", family="word_image")
+        assert ei.value.reason == "daily_budget_reserve"
+    finally:
+        sg.llm_learner_waiting_var.reset(token)
+
+
+def test_waiting_unset_falls_back_to_family_list(monkeypatch):
+    _reserve_env(monkeypatch)
+    assert sg.llm_learner_waiting_var.get() is None
+    for _ in range(8):
+        sg.admit_paid_call("t", family="word_image")
+    with pytest.raises(sg.LLMBudgetExceeded) as ei:
+        sg.admit_paid_call("t", family="word_image")
+    assert ei.value.reason == "daily_budget_reserve"
+    sg.admit_paid_call("t", family="translation_batch")
+
+
+def test_waiting_true_is_inert_when_share_is_zero(monkeypatch):
+    _reserve_env(monkeypatch, share="0")
+    token = _waiting(False)
+    try:
+        for _ in range(10):
+            sg.admit_paid_call("t", family="word_image")
+    finally:
+        sg.llm_learner_waiting_var.reset(token)
