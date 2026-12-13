@@ -6,10 +6,21 @@ critical scope correction over the localization-cache decorator: general
 LLM calls are not always deterministic.
 
 Cache key recipe:
-    llm:{provider_id}:{task}:{prompt_version}:{key}
+    llm:{provider_id}:{task}:{prompt_version}:{key}:{model}:{prompt_fp}
 
 Where `key` is `request.cache_key` if set, else
-`sha256(system_prompt|user_prompt|stable_json(variables)|response_schema_str)[:32]`.
+`sha256(system_prompt|user_prompt|stable_json(variables)|response_schema_str)[:32]`,
+`model` is the model the call resolves to (see `model_of`; empty when the
+decorator has no resolver) and `prompt_fp` is a hash of the prompt_version and
+the system prompt, so a changed prompt or a route moved to another model never
+serves the old model's or the old prompt's answer, even under an explicit key.
+
+Entries written before the model and prompt hash joined the key sit under
+`llm:{provider_id}:{task}:{prompt_version}:{key}`. While `legacy_read` is on,
+a miss on the new key is retried on the legacy key, but only when the call
+resolves to `legacy_model` (the model those entries were written by); a hit is
+served and copied to the new key, so the cache refills from its own reads
+instead of from the provider. Turn `legacy_read` off once the TTL has passed.
 """
 
 from __future__ import annotations
@@ -17,7 +28,7 @@ from __future__ import annotations
 import hashlib
 import json
 import logging
-from typing import Any, Protocol
+from typing import Any, Callable, Protocol
 
 from kielo_shared.llm.provider import LLMProvider
 from kielo_shared.llm.types import LLMRequest, LLMResult
@@ -30,6 +41,20 @@ class RedisAsyncClient(Protocol):
     async def get(self, key: str) -> Any: ...
 
     async def set(self, key: str, value: str, ex: int | None = None) -> Any: ...
+
+
+ModelOf = Callable[[LLMRequest], str]
+ServedVariant = Callable[[], str]
+VARIANT_CANDIDATE = "candidate"
+
+
+def _prompt_fingerprint(request: LLMRequest) -> str:
+    raw = f"{request.prompt_version}\x00{request.system_prompt}"
+    return hashlib.sha256(raw.encode("utf-8")).hexdigest()[:12]
+
+
+def _model_slug(model: str) -> str:
+    return "".join(c if c.isalnum() or c in "._-" else "_" for c in model)[:64]
 
 
 def _stable_json(value: Any) -> str:
@@ -99,11 +124,24 @@ class LLMCacheDecorator:
         *,
         ttl_sec: int = 7 * 24 * 3600,
         key_prefix: str | None = None,
+        model_of: ModelOf | None = None,
+        served_variant: ServedVariant | None = None,
+        legacy_read: bool = True,
+        legacy_model: str = "",
     ) -> None:
+        """`model_of(request)` names the model the call resolves to;
+        `served_variant()` is read after the provider call and says which route
+        variant ran it: a "candidate" (canary) answer is never written, so it
+        cannot be served to the family's own route. `legacy_read` and
+        `legacy_model` drive the fallback read described in the module doc."""
         self._inner = inner
         self._redis = redis
         self._ttl = ttl_sec
         self._prefix = key_prefix
+        self._model_of = model_of
+        self._served_variant = served_variant
+        self._legacy_read = legacy_read
+        self._legacy_model = legacy_model
 
     @property
     def provider_id(self) -> str:
@@ -118,40 +156,29 @@ class LLMCacheDecorator:
 
         key = self._maybe_prefix(self._build_key(request))
         cached = await self._safe_get(key)
+        legacy_key = self._legacy_key_for(request)
+        if cached is None and legacy_key is not None:
+            cached = await self._safe_get(legacy_key)
+            if cached is not None and self._usable(cached, request):
+                await self._safe_set(key, cached)
         if cached is not None:
-            try:
-                payload = json.loads(cached)
-            except (TypeError, ValueError):
-                payload = None
-            if isinstance(payload, dict) and isinstance(payload.get("text"), str):
-                # Schemaful callers (Phase D+1) ship Pydantic classes via
-                # `request.response_schema`. On cache hit the stored `parsed`
-                # is JSON-friendly (dict / list / scalar). Rehydrate to a
-                # Pydantic instance so schemaful callers keep typed access
-                # without re-checking `isinstance(parsed, dict)`. Failure
-                # falls through to the dict so the cache layer never makes
-                # a hit worse than a miss.
-                parsed_payload = payload.get("parsed")
-                rehydrated = _maybe_rehydrate_parsed(
-                    request.response_schema, parsed_payload
-                )
-                return LLMResult(
-                    text=payload["text"],
-                    parsed=rehydrated,
-                    provider=self._inner.provider_id,
-                    cached=True,
-                    latency_ms=0,
-                    correlation_id="",
-                    metadata={"cache": "hit", "task": request.task},
-                )
+            hit = self._hit(cached, request)
+            if hit is not None:
+                return hit
+            await self.invalidate(request)
 
         result = await self._inner.generate(request)
+        if self._served_variant is not None and self._served_variant() == (
+            VARIANT_CANDIDATE
+        ):
+            return result
         degenerate_ok = bool(
             (getattr(request, "metadata", None) or {}).get("cache_degenerate_ok")
         )
         if (
             _cacheable_text(result.text, degenerate_ok=degenerate_ok)
             and result.provider != "passthrough"
+            and self._valid(request, result)
         ):
             await self._safe_set(
                 key,
@@ -161,11 +188,92 @@ class LLMCacheDecorator:
             )
         return result
 
+    async def invalidate(self, request: LLMRequest) -> None:
+        """Drop the entry a call with `request` would be served from, under the
+        new key and the legacy one. For a caller whose validation rejected a
+        served answer."""
+        if self._redis is None:
+            return
+        keys = [
+            self._maybe_prefix(self._build_key(request)),
+            self._legacy_key_for(request),
+        ]
+        for key in keys:
+            if key is None:
+                continue
+            try:
+                await self._redis.delete(key)  # type: ignore[attr-defined]
+            except Exception as exc:
+                logger.debug("LLMCacheDecorator DEL failed key=%s: %s", key, exc)
+
+    def _valid(self, request: LLMRequest, result: LLMResult) -> bool:
+        validator = getattr(request, "cache_validator", None)
+        if validator is None:
+            return True
+        try:
+            return bool(validator(result))
+        except Exception as exc:
+            logger.debug("LLMCacheDecorator validator failed: %s", exc)
+            return False
+
+    def _hit(self, cached: str, request: LLMRequest) -> LLMResult | None:
+        try:
+            payload = json.loads(cached)
+        except (TypeError, ValueError):
+            return None
+        if not (isinstance(payload, dict) and isinstance(payload.get("text"), str)):
+            return None
+        # Schemaful callers (Phase D+1) ship Pydantic classes via
+        # `request.response_schema`. On cache hit the stored `parsed`
+        # is JSON-friendly (dict / list / scalar). Rehydrate to a
+        # Pydantic instance so schemaful callers keep typed access
+        # without re-checking `isinstance(parsed, dict)`. Failure
+        # falls through to the dict so the cache layer never makes
+        # a hit worse than a miss.
+        rehydrated = _maybe_rehydrate_parsed(
+            request.response_schema, payload.get("parsed")
+        )
+        result = LLMResult(
+            text=payload["text"],
+            parsed=rehydrated,
+            provider=self._inner.provider_id,
+            cached=True,
+            latency_ms=0,
+            correlation_id="",
+            metadata={"cache": "hit", "task": request.task},
+        )
+        return result if self._valid(request, result) else None
+
+    def _usable(self, cached: str, request: LLMRequest) -> bool:
+        return self._hit(cached, request) is not None
+
     # ──────────────────────────── helpers ────────────────────────────────
 
-    def _build_key(self, request: LLMRequest) -> str:
+    def _model(self, request: LLMRequest) -> str:
+        if self._model_of is None:
+            return ""
+        try:
+            return str(self._model_of(request) or "")
+        except Exception as exc:
+            logger.debug("LLMCacheDecorator model_of failed: %s", exc)
+            return ""
+
+    def _legacy_base(self, request: LLMRequest) -> str:
         derived = _derive_cache_key(request)
         return f"llm:{self._inner.provider_id}:{request.task}:{request.prompt_version}:{derived}"
+
+    def _build_key(self, request: LLMRequest) -> str:
+        return (
+            f"{self._legacy_base(request)}:"
+            f"{_model_slug(self._model(request))}:{_prompt_fingerprint(request)}"
+        )
+
+    def _legacy_key_for(self, request: LLMRequest) -> str | None:
+        if not self._legacy_read:
+            return None
+        if self._model(request) != self._legacy_model:
+            return None
+        return self._maybe_prefix(self._legacy_base(request))
 
     def _maybe_prefix(self, key: str) -> str:
         return f"{self._prefix}:{key}" if self._prefix else key
