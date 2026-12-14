@@ -715,10 +715,6 @@ class AgentClaimsRequest(BaseModel):
     minutes: int
 
 
-class AgentDecisionRequest(AgentBriefDoneRequest):
-    pass
-
-
 class AgentExercise(BaseModel):
     content: Any
     deck_id: str | None = None
@@ -776,8 +772,6 @@ class AgentFocusWeightsRequest(BaseModel):
 
 class AgentKey(BaseModel):
     agent_name: str
-    auto_apply_max_items: int
-    auto_apply_max_learners: int
     created_at: AwareDatetime
     created_by: str
     daily_max_items: int
@@ -797,8 +791,6 @@ class AgentKey(BaseModel):
 
 class AgentKeyCreateRequest(BaseModel):
     agent_name: str
-    auto_apply_max_items: int | None = None
-    auto_apply_max_learners: int | None = None
     daily_max_items: int | None = None
     expires_in_days: int
     focus_weights: dict[str, int] | None = None
@@ -836,8 +828,6 @@ class AgentMarkRow(BaseModel):
 
 class AgentMeResponse(BaseModel):
     agent_name: str
-    auto_apply_max_items: int
-    auto_apply_max_learners: int
     daily_max_items: int
     expires_at: AwareDatetime
     focus_weights: dict[str, int]
