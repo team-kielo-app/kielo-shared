@@ -3739,11 +3739,6 @@ type AgentClaimsResponse struct {
 	Refused []AgentRefusedItem `json:"refused"`
 }
 
-// AgentDecisionRequest defines model for AgentDecisionRequest.
-type AgentDecisionRequest struct {
-	Note string `json:"note"`
-}
-
 // AgentExercise defines model for AgentExercise.
 type AgentExercise struct {
 	Content            interface{} `json:"content"`
@@ -3807,39 +3802,35 @@ type AgentFocusWeightsRequest struct {
 
 // AgentKey defines model for AgentKey.
 type AgentKey struct {
-	AgentName            string         `json:"agent_name"`
-	AutoApplyMaxItems    int            `json:"auto_apply_max_items"`
-	AutoApplyMaxLearners int            `json:"auto_apply_max_learners"`
-	CreatedAt            time.Time      `json:"created_at"`
-	CreatedBy            string         `json:"created_by"`
-	DailyMaxItems        int            `json:"daily_max_items"`
-	ExpiresAt            time.Time      `json:"expires_at"`
-	FocusWeights         map[string]int `json:"focus_weights"`
-	Id                   uuid.UUID      `json:"id"`
-	KeyPrefix            string         `json:"key_prefix"`
-	Languages            []string       `json:"languages"`
-	LastUsedAt           *time.Time     `json:"last_used_at,omitempty"`
-	OnBehalfOf           string         `json:"on_behalf_of"`
-	RateLimitPerMinute   int            `json:"rate_limit_per_minute"`
-	Resources            []string       `json:"resources"`
-	RevokedAt            *time.Time     `json:"revoked_at,omitempty"`
-	RevokedBy            *string        `json:"revoked_by,omitempty"`
-	Verbs                []string       `json:"verbs"`
+	AgentName          string         `json:"agent_name"`
+	CreatedAt          time.Time      `json:"created_at"`
+	CreatedBy          string         `json:"created_by"`
+	DailyMaxItems      int            `json:"daily_max_items"`
+	ExpiresAt          time.Time      `json:"expires_at"`
+	FocusWeights       map[string]int `json:"focus_weights"`
+	Id                 uuid.UUID      `json:"id"`
+	KeyPrefix          string         `json:"key_prefix"`
+	Languages          []string       `json:"languages"`
+	LastUsedAt         *time.Time     `json:"last_used_at,omitempty"`
+	OnBehalfOf         string         `json:"on_behalf_of"`
+	RateLimitPerMinute int            `json:"rate_limit_per_minute"`
+	Resources          []string       `json:"resources"`
+	RevokedAt          *time.Time     `json:"revoked_at,omitempty"`
+	RevokedBy          *string        `json:"revoked_by,omitempty"`
+	Verbs              []string       `json:"verbs"`
 }
 
 // AgentKeyCreateRequest defines model for AgentKeyCreateRequest.
 type AgentKeyCreateRequest struct {
-	AgentName            string          `json:"agent_name"`
-	AutoApplyMaxItems    *int            `json:"auto_apply_max_items,omitempty"`
-	AutoApplyMaxLearners *int            `json:"auto_apply_max_learners,omitempty"`
-	DailyMaxItems        *int            `json:"daily_max_items,omitempty"`
-	ExpiresInDays        int             `json:"expires_in_days"`
-	FocusWeights         *map[string]int `json:"focus_weights,omitempty"`
-	Languages            []string        `json:"languages"`
-	OnBehalfOf           string          `json:"on_behalf_of"`
-	RateLimitPerMinute   *int            `json:"rate_limit_per_minute,omitempty"`
-	Resources            []string        `json:"resources"`
-	Verbs                []string        `json:"verbs"`
+	AgentName          string          `json:"agent_name"`
+	DailyMaxItems      *int            `json:"daily_max_items,omitempty"`
+	ExpiresInDays      int             `json:"expires_in_days"`
+	FocusWeights       *map[string]int `json:"focus_weights,omitempty"`
+	Languages          []string        `json:"languages"`
+	OnBehalfOf         string          `json:"on_behalf_of"`
+	RateLimitPerMinute *int            `json:"rate_limit_per_minute,omitempty"`
+	Resources          []string        `json:"resources"`
+	Verbs              []string        `json:"verbs"`
 }
 
 // AgentKeyCreateResponse defines model for AgentKeyCreateResponse.
@@ -3872,17 +3863,15 @@ type AgentMarkRow struct {
 
 // AgentMeResponse defines model for AgentMeResponse.
 type AgentMeResponse struct {
-	AgentName            string         `json:"agent_name"`
-	AutoApplyMaxItems    int            `json:"auto_apply_max_items"`
-	AutoApplyMaxLearners int            `json:"auto_apply_max_learners"`
-	DailyMaxItems        int            `json:"daily_max_items"`
-	ExpiresAt            time.Time      `json:"expires_at"`
-	FocusWeights         map[string]int `json:"focus_weights"`
-	Languages            []string       `json:"languages"`
-	OnBehalfOf           string         `json:"on_behalf_of"`
-	RateLimitPerMinute   int            `json:"rate_limit_per_minute"`
-	Resources            []string       `json:"resources"`
-	Verbs                []string       `json:"verbs"`
+	AgentName          string         `json:"agent_name"`
+	DailyMaxItems      int            `json:"daily_max_items"`
+	ExpiresAt          time.Time      `json:"expires_at"`
+	FocusWeights       map[string]int `json:"focus_weights"`
+	Languages          []string       `json:"languages"`
+	OnBehalfOf         string         `json:"on_behalf_of"`
+	RateLimitPerMinute int            `json:"rate_limit_per_minute"`
+	Resources          []string       `json:"resources"`
+	Verbs              []string       `json:"verbs"`
 }
 
 // AgentMergeItem defines model for AgentMergeItem.
@@ -36921,9 +36910,6 @@ type GetInternalAdminAgentBriefsParams struct {
 
 // GetInternalAdminAgentChangeSetsParams defines parameters for GetInternalAdminAgentChangeSets.
 type GetInternalAdminAgentChangeSetsParams struct {
-	// Status pending, applied, rejected or reverted
-	Status *string `form:"status,omitempty" json:"status,omitempty"`
-
 	// LearningLanguageCode Two-letter ISO 639-1 code for the language being learned (per ADR-006 §3.83).
 	LearningLanguageCode *string `form:"learning_language_code,omitempty" json:"learning_language_code,omitempty"`
 
@@ -37092,9 +37078,6 @@ type PostInternalAgentBriefsBriefIdDoneParams struct {
 
 // GetInternalAgentChangeSetsParams defines parameters for GetInternalAgentChangeSets.
 type GetInternalAgentChangeSetsParams struct {
-	// Status pending, applied, rejected or reverted
-	Status *string `form:"status,omitempty" json:"status,omitempty"`
-
 	// LearningLanguageCode Two-letter ISO 639-1 code for the language being learned (per ADR-006 §3.83).
 	LearningLanguageCode *string `form:"learning_language_code,omitempty" json:"learning_language_code,omitempty"`
 
@@ -39790,12 +39773,6 @@ type PostInternalAdminAgentBriefsJSONRequestBody = AgentBriefCreateRequest
 
 // PostInternalAdminAgentBriefsBriefIdCancelJSONRequestBody defines body for PostInternalAdminAgentBriefsBriefIdCancel for application/json ContentType.
 type PostInternalAdminAgentBriefsBriefIdCancelJSONRequestBody = AgentBriefDoneRequest
-
-// PostInternalAdminAgentChangeSetsChangeSetIdApproveJSONRequestBody defines body for PostInternalAdminAgentChangeSetsChangeSetIdApprove for application/json ContentType.
-type PostInternalAdminAgentChangeSetsChangeSetIdApproveJSONRequestBody = AgentDecisionRequest
-
-// PostInternalAdminAgentChangeSetsChangeSetIdRejectJSONRequestBody defines body for PostInternalAdminAgentChangeSetsChangeSetIdReject for application/json ContentType.
-type PostInternalAdminAgentChangeSetsChangeSetIdRejectJSONRequestBody = AgentDecisionRequest
 
 // PostInternalAdminAgentKeysJSONRequestBody defines body for PostInternalAdminAgentKeys for application/json ContentType.
 type PostInternalAdminAgentKeysJSONRequestBody = AgentKeyCreateRequest

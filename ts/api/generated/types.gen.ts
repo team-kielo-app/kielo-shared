@@ -819,10 +819,6 @@ export type AgentClaimsResponse = {
     refused: Array<AgentRefusedItem>;
 };
 
-export type AgentDecisionRequest = {
-    note: string;
-};
-
 export type AgentExercise = {
     content: unknown;
     deck_id?: string;
@@ -882,8 +878,6 @@ export type AgentFocusWeightsRequest = {
 
 export type AgentKey = {
     agent_name: string;
-    auto_apply_max_items: number;
-    auto_apply_max_learners: number;
     created_at: string;
     created_by: string;
     daily_max_items: number;
@@ -905,8 +899,6 @@ export type AgentKey = {
 
 export type AgentKeyCreateRequest = {
     agent_name: string;
-    auto_apply_max_items?: number;
-    auto_apply_max_learners?: number;
     daily_max_items?: number;
     expires_in_days: number;
     focus_weights?: {
@@ -946,8 +938,6 @@ export type AgentMarkRow = {
 
 export type AgentMeResponse = {
     agent_name: string;
-    auto_apply_max_items: number;
-    auto_apply_max_learners: number;
     daily_max_items: number;
     expires_at: string;
     focus_weights: {
