@@ -12607,6 +12607,26 @@ class RoadmapLessonTargetV3(BaseModel):
     term: str
 
 
+class RoadmapLessonTargetsEntry(BaseModel):
+    cefr_level: str | None = Field(None, title="Cefr Level")
+    lesson_id: UUID_aliased = Field(..., title="Lesson Id")
+    targets: list[RoadmapLessonTargetItem] | None = Field(None, title="Targets")
+
+
+class RoadmapLessonTargetsEntryV3(BaseModel):
+    cefr_level: str | None
+    lesson_id: str
+    targets: list[RoadmapLessonTargetV3]
+
+
+class RoadmapLessonTargetsResponse(BaseModel):
+    lessons: list[RoadmapLessonTargetsEntryV3]
+
+
+class RoadmapLessonTargetsResponseKielolearnEngine(BaseModel):
+    lessons: list[RoadmapLessonTargetsEntry] = Field(..., title="Lessons")
+
+
 class RoadmapLessonUpsertRequest(BaseModel):
     category: str
     cefr_level: str | None = None
@@ -15384,6 +15404,14 @@ class SingletonRevokeAchievementResponse(BaseModel):
 
 class SingletonRevokeSubscriptionResponse(BaseModel):
     data: RevokeSubscriptionResponse
+
+
+class SingletonRoadmapLessonTargetsResponse(BaseModel):
+    data: RoadmapLessonTargetsResponse
+
+
+class SingletonRoadmapLessonTargetsResponseKielolearnEngine(BaseModel):
+    data: RoadmapLessonTargetsResponseKielolearnEngine
 
 
 class SingletonRoadmapLessonsV3(BaseModel):
