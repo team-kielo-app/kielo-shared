@@ -3120,6 +3120,32 @@ class ContentExamplePairV3(ConceptHubExample):
     pass
 
 
+class ContentMapCell(BaseModel):
+    in_progress: int
+    level: str
+    live: int
+    type: str
+
+
+class ContentMapItem(BaseModel):
+    changed_at: AwareDatetime | None = None
+    id: str
+    level: str
+    state: str
+    title: str
+
+
+class ContentMapItems(BaseModel):
+    items: list[ContentMapItem]
+    next_page_key: str | None = None
+    total: int
+
+
+class ContentMapLanguage(BaseModel):
+    cells: list[ContentMapCell]
+    language: str
+
+
 class ContentQueueItem(BaseModel):
     claim_expires_at: AwareDatetime | None = None
     claimed_by: str | None = None
@@ -20408,6 +20434,14 @@ class ContentDiscoveryResponse(BaseModel):
     user_id: UUID_aliased = Field(..., title="User Id")
 
 
+class ContentMap(BaseModel):
+    computed_at: AwareDatetime
+    languages: list[ContentMapLanguage]
+    levels: list[str]
+    partial: list[str]
+    types: list[str]
+
+
 class ContentQueue(BaseModel):
     age_seconds: int
     computed_at: AwareDatetime
@@ -23098,6 +23132,10 @@ class SingletonConceptHubStatusV3(BaseModel):
 
 class SingletonContentDiscoveryResponse(BaseModel):
     data: ContentDiscoveryResponse
+
+
+class SingletonContentMap(BaseModel):
+    data: ContentMap
 
 
 class SingletonConversationBriefResponse(BaseModel):
