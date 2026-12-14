@@ -4050,6 +4050,41 @@ export type ContentExamplePairV3 = {
     translation?: string;
 };
 
+export type ContentMap = {
+    computed_at: string;
+    languages: Array<ContentMapLanguage>;
+    levels: Array<string>;
+    partial: Array<string>;
+    types: Array<string>;
+};
+
+export type ContentMapCell = {
+    in_progress: number;
+    level: string;
+    live: number;
+    type: string;
+};
+
+export type ContentMapItem = {
+    changed_at?: string;
+    id: string;
+    level: string;
+    state: string;
+    title: string;
+};
+
+export type ContentMapItems = {
+    items: Array<ContentMapItem>;
+    limit: number;
+    offset: number;
+    total: number;
+};
+
+export type ContentMapLanguage = {
+    cells: Array<ContentMapCell>;
+    language: string;
+};
+
 export type ContentQueue = {
     age_seconds: number;
     computed_at: string;
@@ -16074,6 +16109,10 @@ export type SingletonContentEntrySummary = {
 
 export type SingletonContentEntrySummaryList = {
     data: Array<ContentEntrySummary>;
+};
+
+export type SingletonContentMap = {
+    data: ContentMap;
 };
 
 export type SingletonContentVersionStatusResponse = {
@@ -64706,3 +64745,90 @@ export type GetAdminApiV3SocialMetricsResponses = {
 };
 
 export type GetAdminApiV3SocialMetricsResponse = GetAdminApiV3SocialMetricsResponses[keyof GetAdminApiV3SocialMetricsResponses];
+
+export type GetApiV3AdminContentMapData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v3/admin/content-map';
+};
+
+export type GetApiV3AdminContentMapErrors = {
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    400: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    401: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    500: CanonicalError;
+};
+
+export type GetApiV3AdminContentMapError = GetApiV3AdminContentMapErrors[keyof GetApiV3AdminContentMapErrors];
+
+export type GetApiV3AdminContentMapResponses = {
+    /**
+     * Success
+     */
+    200: SingletonContentMap;
+};
+
+export type GetApiV3AdminContentMapResponse = GetApiV3AdminContentMapResponses[keyof GetApiV3AdminContentMapResponses];
+
+export type GetApiV3AdminContentMapItemsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Content type, one of the content map's types
+         */
+        type?: string;
+        /**
+         * A1 to C2, or unknown for items without a level
+         */
+        level?: string;
+        /**
+         * live or in_progress; both when absent
+         */
+        state?: string;
+        /**
+         * Page size, 1 to 200 (default 50)
+         */
+        limit?: number;
+        /**
+         * Rows to skip (default 0)
+         */
+        offset?: number;
+    };
+    url: '/api/v3/admin/content-map/items';
+};
+
+export type GetApiV3AdminContentMapItemsErrors = {
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    400: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    401: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    500: CanonicalError;
+};
+
+export type GetApiV3AdminContentMapItemsError = GetApiV3AdminContentMapItemsErrors[keyof GetApiV3AdminContentMapItemsErrors];
+
+export type GetApiV3AdminContentMapItemsResponses = {
+    /**
+     * Success
+     */
+    200: ContentMapItems;
+};
+
+export type GetApiV3AdminContentMapItemsResponse = GetApiV3AdminContentMapItemsResponses[keyof GetApiV3AdminContentMapItemsResponses];

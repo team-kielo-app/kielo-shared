@@ -7706,6 +7706,46 @@ type ContentExamplePairV3 struct {
 	Translation *string `json:"translation,omitempty"`
 }
 
+// ContentMap defines model for ContentMap.
+type ContentMap struct {
+	ComputedAt time.Time            `json:"computed_at"`
+	Languages  []ContentMapLanguage `json:"languages"`
+	Levels     []string             `json:"levels"`
+	Partial    []string             `json:"partial"`
+	Types      []string             `json:"types"`
+}
+
+// ContentMapCell defines model for ContentMapCell.
+type ContentMapCell struct {
+	InProgress int    `json:"in_progress"`
+	Level      string `json:"level"`
+	Live       int    `json:"live"`
+	Type       string `json:"type"`
+}
+
+// ContentMapItem defines model for ContentMapItem.
+type ContentMapItem struct {
+	ChangedAt *time.Time `json:"changed_at,omitempty"`
+	Id        string     `json:"id"`
+	Level     string     `json:"level"`
+	State     string     `json:"state"`
+	Title     string     `json:"title"`
+}
+
+// ContentMapItems defines model for ContentMapItems.
+type ContentMapItems struct {
+	Items  []ContentMapItem `json:"items"`
+	Limit  int              `json:"limit"`
+	Offset int              `json:"offset"`
+	Total  int              `json:"total"`
+}
+
+// ContentMapLanguage defines model for ContentMapLanguage.
+type ContentMapLanguage struct {
+	Cells    []ContentMapCell `json:"cells"`
+	Language string           `json:"language"`
+}
+
 // ContentQueue defines model for ContentQueue.
 type ContentQueue struct {
 	AgeSeconds     int                `json:"age_seconds"`
@@ -24473,6 +24513,11 @@ type SingletonContentEntrySummaryList struct {
 	Data []ContentEntrySummary `json:"data"`
 }
 
+// SingletonContentMap defines model for SingletonContentMap.
+type SingletonContentMap struct {
+	Data ContentMap `json:"data"`
+}
+
 // SingletonContentVersionStatusResponse defines model for SingletonContentVersionStatusResponse.
 type SingletonContentVersionStatusResponse struct {
 	Data ContentVersionStatusResponse `json:"data"`
@@ -34441,6 +34486,24 @@ type DeleteApiV3AdminAiModelsFamilyCandidateParams struct {
 type GetApiV3AdminAiModelsFamilyHistoryParams struct {
 	// Limit 1-200, default 50
 	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
+}
+
+// GetApiV3AdminContentMapItemsParams defines parameters for GetApiV3AdminContentMapItems.
+type GetApiV3AdminContentMapItemsParams struct {
+	// Type Content type, one of the content map's types
+	Type *string `form:"type,omitempty" json:"type,omitempty"`
+
+	// Level A1 to C2, or unknown for items without a level
+	Level *string `form:"level,omitempty" json:"level,omitempty"`
+
+	// State live or in_progress; both when absent
+	State *string `form:"state,omitempty" json:"state,omitempty"`
+
+	// Limit Page size, 1 to 200 (default 50)
+	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
+
+	// Offset Rows to skip (default 0)
+	Offset *int `form:"offset,omitempty" json:"offset,omitempty"`
 }
 
 // GetApiV3AdminContentQueueParams defines parameters for GetApiV3AdminContentQueue.
