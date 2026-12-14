@@ -167,7 +167,7 @@ class OpenAIChatProvider:
             tout = max(total_out - think, 0)
             usd = estimate_usd(route.model, tin, tout, think)
             if not failed:
-                record_actual_usd(usd, family=self._family)
+                record_actual_usd(usd, family=self._family, provider=self.provider_id)
             llmroute.record_call(
                 self._family,
                 route.model,

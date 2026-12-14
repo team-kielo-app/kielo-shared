@@ -39,6 +39,7 @@ def _clean(monkeypatch):
         "K_SERVICE",
         "LLM_ALLOW_PAID_CALLS",
         "LLM_DAILY_BUDGET_USD",
+        "LLM_DAILY_BUDGET_USD_ANTHROPIC",
         "LLM_HOURLY_CALL_CAP",
         "LLM_GUARD_EST_USD_PER_CALL",
         "LLM_GLOBAL_LEARNER_RESERVE_SHARE",

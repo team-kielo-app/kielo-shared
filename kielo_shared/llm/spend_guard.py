@@ -9,7 +9,14 @@ Env (read at call time):
                             Unset on Cloud Run (K_SERVICE set) counts as prod.
   LLM_ALLOW_PAID_CALLS      non-prod only: must be "true" to call a paid model.
   LLM_DAILY_BUDGET_USD      rolling 24h cap. Default 2.00 non-prod, 0 (off) prod.
-  LLM_HOURLY_CALL_CAP       calls per clock hour. Default 200 non-prod, 0 (off) prod.
+                            Counts the google pool (Gemini, and any provider that is
+                            not Anthropic).
+  LLM_DAILY_BUDGET_USD_ANTHROPIC  the same cap for the anthropic pool (Claude).
+                            Default 2.00 non-prod, 0 (off) prod. Anthropic spend
+                            never counts against LLM_DAILY_BUDGET_USD and vice
+                            versa; the learner reserve share and learner families
+                            apply to each pool against its own budget.
+  LLM_HOURLY_CALL_CAP       calls per clock hour, all providers together. Default 200 non-prod, 0 (off) prod.
   LLM_GLOBAL_LEARNER_RESERVE_SHARE  0..1 (default 0 = off). Share of the global
                             rolling cap kept for learner-facing families: a
                             background family is refused (reason
@@ -87,6 +94,13 @@ SHADOWABLE_RULES = frozenset(
 
 _WOULD_REFUSE_INTERVAL_SECONDS = 60.0
 
+# Budget pools. The google pool is the original global budget and keeps its
+# Redis keys and env var, so a deploy does not reset its counters; any provider
+# that is not Anthropic (unknown, empty, "jev") lands there. The anthropic pool
+# has its own keys and LLM_DAILY_BUDGET_USD_ANTHROPIC.
+POOL_GOOGLE = "google"
+POOL_ANTHROPIC = "anthropic"
+
 _PROD_NAMES = {"production", "prod"}
 _KEY_PREFIX = "kielo:llmguard"
 _MICRO = 1_000_000
@@ -100,10 +114,13 @@ _DEFAULT_EST_USD_PER_CALL = 0.002
 class PaidLLMCallRefused(RuntimeError):
     """A paid model call was refused by the guard. Deterministic: never retry."""
 
-    def __init__(self, message: str, *, reason: str, task: str = "") -> None:
+    def __init__(
+        self, message: str, *, reason: str, task: str = "", pool: str = ""
+    ) -> None:
         super().__init__(message)
         self.reason = reason
         self.task = task
+        self.pool = pool
 
 
 class PaidLLMCallsDisabled(PaidLLMCallRefused):
@@ -126,6 +143,25 @@ def is_production(env: dict[str, str] | None = None) -> bool:
     if name:
         return name in _PROD_NAMES
     return bool(e.get("K_SERVICE"))
+
+
+def pool_for_provider(provider: str = "") -> str:
+    """The budget pool a provider id (or model name) books into: anthropic for
+    "anthropic-messages:claude-..." / "claude-..." style ids, google otherwise."""
+    p = (provider or "").lower()
+    if "anthropic" in p or "claude" in p:
+        return POOL_ANTHROPIC
+    return POOL_GOOGLE
+
+
+def _budget_env(pool: str) -> str:
+    if pool == POOL_ANTHROPIC:
+        return "LLM_DAILY_BUDGET_USD_ANTHROPIC"
+    return "LLM_DAILY_BUDGET_USD"
+
+
+def _pool_budget(pool: str, e: Mapping[str, str], prod: bool) -> float:
+    return _float(e, _budget_env(pool), 0.0 if prod else _DEFAULT_NONPROD_BUDGET_USD)
 
 
 def _float(e: Mapping[str, str], key: str, default: float) -> float:
@@ -262,9 +298,10 @@ def _learner_waiting_label(reason: str = "") -> str:
 
 def _refuse(exc: PaidLLMCallRefused) -> PaidLLMCallRefused:
     logger.error(
-        "LLM_GUARD_REFUSED reason=%s task=%s learner_waiting=%s detail=%s",
+        "LLM_GUARD_REFUSED reason=%s task=%s pool=%s learner_waiting=%s detail=%s",
         exc.reason,
         exc.task or "-",
+        exc.pool or "-",
         _learner_waiting_label(exc.reason),
         exc,
     )
@@ -292,7 +329,14 @@ def _shadow_rules(e: Mapping[str, str] | None = None) -> frozenset[str]:
     return frozenset(named & SHADOWABLE_RULES)
 
 
-def _would_refuse(reason: str, task: str, family: str, spent: str, line: str) -> None:
+def _would_refuse(
+    reason: str,
+    task: str,
+    family: str,
+    spent: str,
+    line: str,
+    pool: str = POOL_GOOGLE,
+) -> None:
     """Shadow-mode stand-in for `_refuse`: log, never raise. At most one line a
     minute per (reason, task); `count` is the would-refusals since the last line."""
     key = (reason, task or "-")
@@ -308,10 +352,11 @@ def _would_refuse(reason: str, task: str, family: str, spent: str, line: str) ->
         state[0] = now
         state[1] = 0
     logger.error(
-        "LLM_GUARD_WOULD_REFUSE reason=%s task=%s family=%s learner_waiting=%s "
-        "spent=%s line=%s count=%d",
+        "LLM_GUARD_WOULD_REFUSE reason=%s task=%s pool=%s family=%s "
+        "learner_waiting=%s spent=%s line=%s count=%d",
         reason,
         key[1],
+        pool,
         family or "-",
         _learner_waiting_label(reason),
         spent,
@@ -328,8 +373,10 @@ def _bucket(now: float) -> int:
     return int(now // _BUCKET_SECONDS)
 
 
-def _usd_key(bucket: int) -> str:
-    return f"{_KEY_PREFIX}:usd:{bucket}"
+def _usd_key(bucket: int, pool: str = POOL_GOOGLE) -> str:
+    if pool == POOL_GOOGLE:
+        return f"{_KEY_PREFIX}:usd:{bucket}"
+    return f"{_KEY_PREFIX}:{pool}:usd:{bucket}"
 
 
 def _calls_key(bucket: int) -> str:
@@ -388,19 +435,22 @@ def _learner_reserve_threshold_micro(
 
 
 def _reserve_refusal(
-    spent_micro: int, budget: float, family: str, task: str
+    spent_micro: int, budget: float, family: str, task: str, pool: str = POOL_GOOGLE
 ) -> PaidLLMCallRefused:
     return _refuse(
         LLMBudgetExceeded(
-            f"rolling 24h LLM budget reserved for learner-facing work: background family "
+            f"rolling 24h {pool} LLM budget reserved for learner-facing work: background family "
             f"{family or '-'} refused at ${spent_micro / _MICRO:.2f} of ${budget:.2f}",
             reason=RULE_DAILY_BUDGET_RESERVE,
             task=task,
+            pool=pool,
         )
     )
 
 
-def _admit_family(family: str, task: str, est_micro: int, prod: bool) -> None:
+def _admit_family(
+    family: str, task: str, est_micro: int, prod: bool, pool: str = POOL_GOOGLE
+) -> None:
     """Rolling-24h per-family cap from the control plane; books the estimate."""
     budget = _family_budget(family)
     if budget <= 0:
@@ -418,6 +468,7 @@ def _admit_family(family: str, task: str, est_micro: int, prod: bool) -> None:
                     family,
                     _usd(spent_micro),
                     _usd(budget * _MICRO),
+                    pool,
                 )
             else:
                 raise _refuse(
@@ -425,6 +476,7 @@ def _admit_family(family: str, task: str, est_micro: int, prod: bool) -> None:
                         f"family {family} daily budget reached (${spent_micro / _MICRO:.2f} of ${budget:.2f})",
                         reason=RULE_FAMILY_DAILY_BUDGET,
                         task=task,
+                        pool=pool,
                     )
                 )
         key = _family_usd_key(family, current)
@@ -515,6 +567,7 @@ def _admit_scripted(
     prod: bool,
     reserve_micro: int = -1,
     reserve_shadow_micro: int = -1,
+    pool: str = POOL_GOOGLE,
 ) -> bool:
     """The admission checks as ONE Redis round trip (same commands, same order,
     same early exits as `_admit_sequential`; the script makes them atomic too).
@@ -538,7 +591,7 @@ def _admit_scripted(
                 _family_usd_key(family, current - i) for i in range(_WINDOW_BUCKETS)
             ]
         keys.append(_calls_key(current))
-        keys += [_usd_key(current - i) for i in range(_WINDOW_BUCKETS)]
+        keys += [_usd_key(current - i, pool) for i in range(_WINDOW_BUCKETS)]
         global_on = budget > 0 or hourly_cap > 0
         args = [
             _WINDOW_BUCKETS if fam_on else 0,
@@ -595,6 +648,7 @@ def _admit_scripted(
                 f"family {family} daily budget reached (${spent / _MICRO:.2f} of ${family_budget:.2f})",
                 reason=RULE_FAMILY_DAILY_BUDGET,
                 task=task,
+                pool=pool,
             )
         )
     if code == 2:
@@ -603,18 +657,20 @@ def _admit_scripted(
                 f"hourly LLM call cap reached ({hourly_cap}/h)",
                 reason=RULE_HOURLY_CAP,
                 task=task,
+                pool=pool,
             )
         )
     if code == 3:
         raise _refuse(
             LLMBudgetExceeded(
-                f"rolling 24h LLM budget reached (${spent / _MICRO:.2f} of ${budget:.2f})",
+                f"rolling 24h {pool} LLM budget reached (${spent / _MICRO:.2f} of ${budget:.2f})",
                 reason=RULE_DAILY_BUDGET,
                 task=task,
+                pool=pool,
             )
         )
     if code == 4:
-        raise _reserve_refusal(spent, budget, family, task)
+        raise _reserve_refusal(spent, budget, family, task, pool)
     if would_family >= 0:
         _would_refuse(
             RULE_FAMILY_DAILY_BUDGET,
@@ -622,9 +678,12 @@ def _admit_scripted(
             family,
             _usd(would_family),
             _usd(family_budget * _MICRO),
+            pool,
         )
     if would_hourly >= 0:
-        _would_refuse(RULE_HOURLY_CAP, task, family, str(would_hourly), str(hourly_cap))
+        _would_refuse(
+            RULE_HOURLY_CAP, task, family, str(would_hourly), str(hourly_cap), pool
+        )
     if would_reserve >= 0:
         _would_refuse(
             RULE_DAILY_BUDGET_RESERVE,
@@ -632,6 +691,7 @@ def _admit_scripted(
             family,
             _usd(would_reserve),
             _usd(reserve_shadow_micro),
+            pool,
         )
     return True
 
@@ -645,7 +705,7 @@ def admit_paid_call(
     `book=False` only applies the paid-calls switch (no counters), for outer
     layers whose inner layer books each real call.
     """
-    del provider  # callers name it; the guard books by task and family
+    pool = pool_for_provider(provider)
     e = os.environ
     prod = is_production()
     if not prod and (e.get("LLM_ALLOW_PAID_CALLS") or "").strip().lower() != "true":
@@ -654,6 +714,7 @@ def admit_paid_call(
                 "paid LLM calls are disabled outside production; set LLM_ALLOW_PAID_CALLS=true to allow",
                 reason="paid_calls_disabled",
                 task=task,
+                pool=pool,
             )
         )
 
@@ -665,9 +726,7 @@ def admit_paid_call(
         max(0.0, _float(e, "LLM_GUARD_EST_USD_PER_CALL", _DEFAULT_EST_USD_PER_CALL))
         * _MICRO
     )
-    budget = _float(
-        e, "LLM_DAILY_BUDGET_USD", 0.0 if prod else _DEFAULT_NONPROD_BUDGET_USD
-    )
+    budget = _pool_budget(pool, e, prod)
     hourly_cap = _int(
         e, "LLM_HOURLY_CALL_CAP", 0 if prod else _DEFAULT_NONPROD_HOURLY_CAP
     )
@@ -689,6 +748,7 @@ def admit_paid_call(
         prod,
         reserve_micro,
         reserve_shadow_micro,
+        pool,
     ):
         return
     _admit_sequential(
@@ -700,6 +760,7 @@ def admit_paid_call(
         prod,
         reserve_micro,
         reserve_shadow_micro,
+        pool,
     )
 
 
@@ -712,11 +773,12 @@ def _admit_sequential(
     prod: bool,
     reserve_micro: int = -1,
     reserve_shadow_micro: int = -1,
+    pool: str = POOL_GOOGLE,
 ) -> None:
     """One Redis round trip per command. Used when the store cannot run the
     admission script (a stub client, a cluster that rejects cross-slot keys)."""
     if family:
-        _admit_family(family, task, est_micro, prod)
+        _admit_family(family, task, est_micro, prod, pool)
     if budget <= 0 and hourly_cap <= 0:
         return
     now = _clock()
@@ -730,7 +792,7 @@ def _admit_sequential(
         if hourly_cap > 0 and calls > hourly_cap:
             if RULE_HOURLY_CAP in _shadow_rules():
                 _would_refuse(
-                    RULE_HOURLY_CAP, task, family, str(calls), str(hourly_cap)
+                    RULE_HOURLY_CAP, task, family, str(calls), str(hourly_cap), pool
                 )
             else:
                 raise _refuse(
@@ -738,21 +800,23 @@ def _admit_sequential(
                         f"hourly LLM call cap reached ({hourly_cap}/h)",
                         reason=RULE_HOURLY_CAP,
                         task=task,
+                        pool=pool,
                     )
                 )
         if budget > 0:
-            keys = [_usd_key(current - i) for i in range(_WINDOW_BUCKETS)]
+            keys = [_usd_key(current - i, pool) for i in range(_WINDOW_BUCKETS)]
             spent_micro = sum(int(v or 0) for v in r.mget(keys))
             if spent_micro >= int(budget * _MICRO):
                 raise _refuse(
                     LLMBudgetExceeded(
-                        f"rolling 24h LLM budget reached (${spent_micro / _MICRO:.2f} of ${budget:.2f})",
+                        f"rolling 24h {pool} LLM budget reached (${spent_micro / _MICRO:.2f} of ${budget:.2f})",
                         reason=RULE_DAILY_BUDGET,
                         task=task,
+                        pool=pool,
                     )
                 )
             if reserve_micro >= 0 and spent_micro >= reserve_micro:
-                raise _reserve_refusal(spent_micro, budget, family, task)
+                raise _reserve_refusal(spent_micro, budget, family, task, pool)
             if reserve_shadow_micro >= 0 and spent_micro >= reserve_shadow_micro:
                 _would_refuse(
                     RULE_DAILY_BUDGET_RESERVE,
@@ -760,8 +824,9 @@ def _admit_sequential(
                     family,
                     _usd(spent_micro),
                     _usd(reserve_shadow_micro),
+                    pool,
                 )
-            usd_key = _usd_key(current)
+            usd_key = _usd_key(current, pool)
             r.incrby(usd_key, est_micro)
             r.expire(usd_key, _BUCKET_SECONDS * (_WINDOW_BUCKETS + 1))
     except PaidLLMCallRefused:
@@ -797,14 +862,17 @@ def _book(bookings: list[tuple[str, int]]) -> None:
     pipe.execute()
 
 
-def record_actual_usd(actual_usd: float, *, family: str = "") -> None:
-    """Replace the admission estimate with the real cost of the finished call."""
+def record_actual_usd(
+    actual_usd: float, *, family: str = "", provider: str = ""
+) -> None:
+    """Replace the admission estimate with the real cost of the finished call,
+    in the pool of the provider that served it (pass the same provider as the
+    admission)."""
     family = family or llm_family_var.get()
+    pool = pool_for_provider(provider)
     e = os.environ
     prod = is_production()
-    budget = _float(
-        e, "LLM_DAILY_BUDGET_USD", 0.0 if prod else _DEFAULT_NONPROD_BUDGET_USD
-    )
+    budget = _pool_budget(pool, e, prod)
     family_on = bool(family) and _family_budget(family) > 0
     if budget <= 0 and not family_on:
         return
@@ -820,7 +888,7 @@ def record_actual_usd(actual_usd: float, *, family: str = "") -> None:
     if family_on:
         bookings.append((_family_usd_key(family, current), delta))
     if budget > 0:
-        bookings.append((_usd_key(current), delta))
+        bookings.append((_usd_key(current, pool), delta))
     try:
         _book(bookings)
     except Exception as exc:
@@ -835,19 +903,20 @@ HEADROOM_DISABLED = "paid_calls_disabled"
 HEADROOM_UNAVAILABLE = "guard_unavailable"
 
 
-def _headroom_blocking(family: str, prod: bool) -> str:
+def _headroom_blocking(family: str, prod: bool, provider: str = "") -> str:
     e = os.environ
     shadow = _shadow_rules(e)
-    budget = _float(
-        e, "LLM_DAILY_BUDGET_USD", 0.0 if prod else _DEFAULT_NONPROD_BUDGET_USD
-    )
+    pool = pool_for_provider(provider)
+    budget = _pool_budget(pool, e, prod)
     family_budget = _family_budget(family) if family else 0.0
     if budget <= 0 and family_budget <= 0:
         return HEADROOM_OK
     current = _bucket(_clock())
     r = _client()
     global_keys = (
-        [_usd_key(current - i) for i in range(_WINDOW_BUCKETS)] if budget > 0 else []
+        [_usd_key(current - i, pool) for i in range(_WINDOW_BUCKETS)]
+        if budget > 0
+        else []
     )
     family_keys = (
         [_family_usd_key(family, current - i) for i in range(_WINDOW_BUCKETS)]
@@ -876,6 +945,7 @@ def _headroom_blocking(family: str, prod: bool) -> str:
                 family,
                 _usd(global_spent),
                 _usd(reserve_micro),
+                pool,
             )
     if family_keys:
         if family_vals is None:
@@ -890,6 +960,7 @@ def _headroom_blocking(family: str, prod: bool) -> str:
                 family,
                 _usd(family_spent),
                 _usd(family_budget * _MICRO),
+                pool,
             )
     return HEADROOM_OK
 
@@ -905,7 +976,7 @@ def _headroom_failed(exc: BaseException, prod: bool) -> str:
     return HEADROOM_UNAVAILABLE
 
 
-def session_headroom(family: str = "") -> str:
+def session_headroom(family: str = "", provider: str = "") -> str:
     """Read-only: why a new paid session may or may not start (HEADROOM_*).
 
     For callers that cannot be refused mid-flight (a live voice call): check once
@@ -913,6 +984,8 @@ def session_headroom(family: str = "") -> str:
     rolling-24h budget wins over the family cap (a family over its cap may still
     run on a cheaper route; the global ceiling refuses). Books nothing.
     Production fails open when the counters are unreachable.
+
+    ``provider`` picks the budget pool (default: google).
 
     Prefer ``asession_headroom`` from async code. Called on a running loop this
     reads the store on a worker thread and waits at most _LOOP_WAIT_SECONDS.
@@ -923,15 +996,15 @@ def session_headroom(family: str = "") -> str:
     prod = is_production()
     try:
         if _loop_running():
-            return _executor.submit(_headroom_blocking, family, prod).result(
+            return _executor.submit(_headroom_blocking, family, prod, provider).result(
                 timeout=_LOOP_WAIT_SECONDS
             )
-        return _headroom_blocking(family, prod)
+        return _headroom_blocking(family, prod, provider)
     except Exception as exc:
         return _headroom_failed(exc, prod)
 
 
-async def asession_headroom(family: str = "") -> str:
+async def asession_headroom(family: str = "", provider: str = "") -> str:
     """``session_headroom`` without blocking the event loop at all."""
     if not paid_calls_enabled():
         return HEADROOM_DISABLED
@@ -940,53 +1013,59 @@ async def asession_headroom(family: str = "") -> str:
     loop = asyncio.get_running_loop()
     try:
         return await asyncio.wait_for(
-            loop.run_in_executor(_executor, _headroom_blocking, family, prod),
+            loop.run_in_executor(_executor, _headroom_blocking, family, prod, provider),
             timeout=_LOOP_WAIT_SECONDS + 0.15,
         )
     except Exception as exc:
         return _headroom_failed(exc, prod)
 
 
-def has_headroom(family: str = "") -> bool:
-    return session_headroom(family) == HEADROOM_OK
+def has_headroom(family: str = "", provider: str = "") -> bool:
+    return session_headroom(family, provider) == HEADROOM_OK
 
 
-def _record_usd_blocking(micro: int, family: str, include_global: bool = True) -> None:
-    e = os.environ
-    budget = _float(
-        e,
-        "LLM_DAILY_BUDGET_USD",
-        0.0 if is_production() else _DEFAULT_NONPROD_BUDGET_USD,
-    )
+def _record_usd_blocking(
+    micro: int, family: str, include_global: bool = True, provider: str = ""
+) -> None:
+    pool = pool_for_provider(provider)
+    budget = _pool_budget(pool, os.environ, is_production())
     current = _bucket(_clock())
     try:
         bookings: list[tuple[str, int]] = []
         if family and _family_budget(family) > 0:
             bookings.append((_family_usd_key(family, current), micro))
         if budget > 0 and include_global:
-            bookings.append((_usd_key(current), micro))
+            bookings.append((_usd_key(current, pool), micro))
         _book(bookings)
     except Exception as exc:
         logger.warning("LLM_GUARD spend booking failed: %s", exc)
 
 
-def record_usd(usd: float, *, family: str = "", include_global: bool = True) -> None:
+def record_usd(
+    usd: float,
+    *,
+    family: str = "",
+    include_global: bool = True,
+    provider: str = "",
+) -> None:
     """Book the full cost of a call that was never admitted (a session admitted
     once by ``session_headroom``). Never raises, never waits on an asyncio loop.
     ``include_global=False`` books the family only (the global counter already
-    holds the call's admission estimate)."""
+    holds the call's admission estimate). ``provider`` picks the budget pool."""
     micro = int(max(0.0, usd) * _MICRO)
     if micro == 0:
         return
     family = family or llm_family_var.get()
     if _loop_running():
         try:
-            _executor.submit(_record_usd_blocking, micro, family, include_global)
+            _executor.submit(
+                _record_usd_blocking, micro, family, include_global, provider
+            )
         except RuntimeError as exc:
             # The executor refuses work once the interpreter is shutting down.
             logger.warning("LLM_GUARD spend booking dropped (shutting down): %s", exc)
         return
-    _record_usd_blocking(micro, family, include_global)
+    _record_usd_blocking(micro, family, include_global, provider)
 
 
 __all__ = [
@@ -994,6 +1073,8 @@ __all__ = [
     "LLMGuardUnavailable",
     "PaidLLMCallRefused",
     "PaidLLMCallsDisabled",
+    "POOL_ANTHROPIC",
+    "POOL_GOOGLE",
     "RULE_DAILY_BUDGET",
     "RULE_DAILY_BUDGET_RESERVE",
     "RULE_FAMILY_DAILY_BUDGET",
@@ -1012,6 +1093,7 @@ __all__ = [
     "llm_family_var",
     "llm_learner_waiting_var",
     "paid_calls_enabled",
+    "pool_for_provider",
     "record_actual_usd",
     "record_usd",
     "set_clock",

@@ -107,7 +107,8 @@ def test_happy_path_real_shapes_and_spend(spend):
     assert spend["admit"][0][1]["family"] == "jev_exercise_publish"
     usd, kw = spend["actual"][0]
     assert abs(usd - 500000 * 0.042 / 1e6) < 1e-9 and kw == {
-        "family": "jev_exercise_publish"
+        "family": "jev_exercise_publish",
+        "provider": "jev",
     }
 
 
