@@ -36910,6 +36910,9 @@ type GetInternalAdminAgentBriefsParams struct {
 
 // GetInternalAdminAgentChangeSetsParams defines parameters for GetInternalAdminAgentChangeSets.
 type GetInternalAdminAgentChangeSetsParams struct {
+	// Status applied or reverted (older data may also hold pending or rejected)
+	Status *string `form:"status,omitempty" json:"status,omitempty"`
+
 	// LearningLanguageCode Two-letter ISO 639-1 code for the language being learned (per ADR-006 §3.83).
 	LearningLanguageCode *string `form:"learning_language_code,omitempty" json:"learning_language_code,omitempty"`
 
@@ -37078,6 +37081,9 @@ type PostInternalAgentBriefsBriefIdDoneParams struct {
 
 // GetInternalAgentChangeSetsParams defines parameters for GetInternalAgentChangeSets.
 type GetInternalAgentChangeSetsParams struct {
+	// Status applied or reverted (older data may also hold pending or rejected)
+	Status *string `form:"status,omitempty" json:"status,omitempty"`
+
 	// LearningLanguageCode Two-letter ISO 639-1 code for the language being learned (per ADR-006 §3.83).
 	LearningLanguageCode *string `form:"learning_language_code,omitempty" json:"learning_language_code,omitempty"`
 
