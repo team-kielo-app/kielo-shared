@@ -20922,10 +20922,12 @@ export type TokenResponse = {
 };
 
 export type TopicListGenerationJobResponse = {
+    delivered_count?: number | null;
     error?: string;
     error_message?: string;
     job_id: string;
     preview?: TopicListPreview;
+    requested_count?: number | null;
     seed_word_id: string;
     stage?: string;
     status: string;
@@ -20933,10 +20935,12 @@ export type TopicListGenerationJobResponse = {
 };
 
 export type TopicListGenerationJobV3 = {
+    delivered_count?: number | null;
     error?: string;
     error_message?: string;
     job_id: string;
     preview?: TopicListPreviewV3;
+    requested_count?: number | null;
     seed_word_id: string;
     stage?: string;
     status: 'queued' | 'running' | 'preview_ready' | 'publishing' | 'published' | 'failed';
@@ -20984,6 +20988,7 @@ export type TopicListPreviewV3 = {
 export type TopicListResponse = {
     category?: string;
     cefr_level?: string;
+    delivered_count?: number | null;
     description?: string;
     display_name?: string;
     icon?: string;
@@ -20993,6 +20998,7 @@ export type TopicListResponse = {
      * User who owns this topic list; null/absent for system-curated lists.
      */
     owner_user_id?: string;
+    requested_count?: number | null;
     status: string;
     /**
      * ai_generated | admin_curated | user_created
@@ -21026,10 +21032,12 @@ export type TopicListStatusV3 = {
 export type TopicListTeaser = {
     category?: string;
     cefr_level?: string | null;
+    delivered_count?: number | null;
     display_name?: string | null;
     icon?: string | null;
     id: string;
     name: string;
+    requested_count?: number | null;
     sample_words: Array<string>;
     word_count: number;
 };
@@ -21037,11 +21045,13 @@ export type TopicListTeaser = {
 export type TopicListTeaserV3 = {
     category?: string;
     cefr_level?: string | null;
+    delivered_count?: number | null;
     display_name?: string | null;
     icon?: string | null;
     id: string;
     name: string;
     owner_user_id?: string | null;
+    requested_count?: number | null;
     sample_words: Array<string>;
     source_type?: string | null;
     word_count: number;
@@ -21050,11 +21060,14 @@ export type TopicListTeaserV3 = {
 export type TopicListV3 = {
     category?: string;
     cefr_level?: string;
+    delivered_count?: number | null;
     description?: string;
     display_name?: string;
     icon?: string;
     id: string;
     name: string;
+    owner_user_id?: string | null;
+    requested_count?: number | null;
 };
 
 export type TopicListWithWordsResponse = {

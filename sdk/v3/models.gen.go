@@ -31672,14 +31672,16 @@ type TopicListGenerateRequest struct {
 
 // TopicListGenerationJobResponse defines model for TopicListGenerationJobResponse.
 type TopicListGenerationJobResponse struct {
-	Error        *string           `json:"error,omitempty"`
-	ErrorMessage *string           `json:"error_message,omitempty"`
-	JobId        string            `json:"job_id"`
-	Preview      *TopicListPreview `json:"preview,omitempty"`
-	SeedWordId   string            `json:"seed_word_id"`
-	Stage        *string           `json:"stage,omitempty"`
-	Status       string            `json:"status"`
-	TopicListId  *string           `json:"topic_list_id,omitempty"`
+	DeliveredCount *int              `json:"delivered_count"`
+	Error          *string           `json:"error,omitempty"`
+	ErrorMessage   *string           `json:"error_message,omitempty"`
+	JobId          string            `json:"job_id"`
+	Preview        *TopicListPreview `json:"preview,omitempty"`
+	RequestedCount *int              `json:"requested_count"`
+	SeedWordId     string            `json:"seed_word_id"`
+	Stage          *string           `json:"stage,omitempty"`
+	Status         string            `json:"status"`
+	TopicListId    *string           `json:"topic_list_id,omitempty"`
 }
 
 // TopicListGenerationJobResponseKielolearnEngine defines model for TopicListGenerationJobResponseKielolearnEngine.
@@ -31699,14 +31701,16 @@ type TopicListGenerationJobResponseKielolearnEngineStatus string
 
 // TopicListGenerationJobV3 defines model for TopicListGenerationJobV3.
 type TopicListGenerationJobV3 struct {
-	Error        *string                        `json:"error,omitempty"`
-	ErrorMessage *string                        `json:"error_message,omitempty"`
-	JobId        string                         `json:"job_id"`
-	Preview      *TopicListPreviewV3            `json:"preview,omitempty"`
-	SeedWordId   string                         `json:"seed_word_id"`
-	Stage        *string                        `json:"stage,omitempty"`
-	Status       TopicListGenerationJobV3Status `json:"status"`
-	TopicListId  *string                        `json:"topic_list_id,omitempty"`
+	DeliveredCount *int                           `json:"delivered_count"`
+	Error          *string                        `json:"error,omitempty"`
+	ErrorMessage   *string                        `json:"error_message,omitempty"`
+	JobId          string                         `json:"job_id"`
+	Preview        *TopicListPreviewV3            `json:"preview,omitempty"`
+	RequestedCount *int                           `json:"requested_count"`
+	SeedWordId     string                         `json:"seed_word_id"`
+	Stage          *string                        `json:"stage,omitempty"`
+	Status         TopicListGenerationJobV3Status `json:"status"`
+	TopicListId    *string                        `json:"topic_list_id,omitempty"`
 }
 
 // TopicListGenerationJobV3Status defines model for TopicListGenerationJobV3.Status.
@@ -31782,17 +31786,19 @@ type TopicListPreviewV3 struct {
 
 // TopicListResponse defines model for TopicListResponse.
 type TopicListResponse struct {
-	Category    *string   `json:"category,omitempty"`
-	CefrLevel   *string   `json:"cefr_level,omitempty"`
-	CreatedAt   time.Time `json:"created_at"`
-	Description *string   `json:"description,omitempty"`
-	DisplayName *string   `json:"display_name,omitempty"`
-	Icon        *string   `json:"icon,omitempty"`
-	Id          uuid.UUID `json:"id"`
-	Name        string    `json:"name"`
+	Category       *string   `json:"category,omitempty"`
+	CefrLevel      *string   `json:"cefr_level,omitempty"`
+	CreatedAt      time.Time `json:"created_at"`
+	DeliveredCount *int      `json:"delivered_count"`
+	Description    *string   `json:"description,omitempty"`
+	DisplayName    *string   `json:"display_name,omitempty"`
+	Icon           *string   `json:"icon,omitempty"`
+	Id             uuid.UUID `json:"id"`
+	Name           string    `json:"name"`
 
 	// OwnerUserId User who owns this topic list; null/absent for system-curated lists.
-	OwnerUserId *uuid.UUID `json:"owner_user_id,omitempty"`
+	OwnerUserId    *uuid.UUID `json:"owner_user_id,omitempty"`
+	RequestedCount *int       `json:"requested_count"`
 
 	// SourceType ai_generated | admin_curated | user_created
 	SourceType *string `json:"source_type,omitempty"`
@@ -31871,14 +31877,16 @@ type TopicListStatusV3Status string
 
 // TopicListTeaser defines model for TopicListTeaser.
 type TopicListTeaser struct {
-	Category    *string   `json:"category,omitempty"`
-	CefrLevel   *string   `json:"cefr_level"`
-	DisplayName *string   `json:"display_name"`
-	Icon        *string   `json:"icon"`
-	Id          uuid.UUID `json:"id"`
-	Name        string    `json:"name"`
-	SampleWords []string  `json:"sample_words"`
-	WordCount   int       `json:"word_count"`
+	Category       *string   `json:"category,omitempty"`
+	CefrLevel      *string   `json:"cefr_level"`
+	DeliveredCount *int      `json:"delivered_count"`
+	DisplayName    *string   `json:"display_name"`
+	Icon           *string   `json:"icon"`
+	Id             uuid.UUID `json:"id"`
+	Name           string    `json:"name"`
+	RequestedCount *int      `json:"requested_count"`
+	SampleWords    []string  `json:"sample_words"`
+	WordCount      int       `json:"word_count"`
 }
 
 // TopicListTeaserKielolearnEngine defines model for TopicListTeaserKielolearnEngine.
@@ -31899,27 +31907,32 @@ type TopicListTeaserKielolearnEngine struct {
 
 // TopicListTeaserV3 defines model for TopicListTeaserV3.
 type TopicListTeaserV3 struct {
-	Category    *string  `json:"category,omitempty"`
-	CefrLevel   *string  `json:"cefr_level"`
-	DisplayName *string  `json:"display_name"`
-	Icon        *string  `json:"icon"`
-	Id          string   `json:"id"`
-	Name        string   `json:"name"`
-	OwnerUserId *string  `json:"owner_user_id"`
-	SampleWords []string `json:"sample_words"`
-	SourceType  *string  `json:"source_type"`
-	WordCount   int      `json:"word_count"`
+	Category       *string  `json:"category,omitempty"`
+	CefrLevel      *string  `json:"cefr_level"`
+	DeliveredCount *int     `json:"delivered_count"`
+	DisplayName    *string  `json:"display_name"`
+	Icon           *string  `json:"icon"`
+	Id             string   `json:"id"`
+	Name           string   `json:"name"`
+	OwnerUserId    *string  `json:"owner_user_id"`
+	RequestedCount *int     `json:"requested_count"`
+	SampleWords    []string `json:"sample_words"`
+	SourceType     *string  `json:"source_type"`
+	WordCount      int      `json:"word_count"`
 }
 
 // TopicListV3 defines model for TopicListV3.
 type TopicListV3 struct {
-	Category    *string `json:"category,omitempty"`
-	CefrLevel   *string `json:"cefr_level,omitempty"`
-	Description *string `json:"description,omitempty"`
-	DisplayName *string `json:"display_name,omitempty"`
-	Icon        *string `json:"icon,omitempty"`
-	Id          string  `json:"id"`
-	Name        string  `json:"name"`
+	Category       *string `json:"category,omitempty"`
+	CefrLevel      *string `json:"cefr_level,omitempty"`
+	DeliveredCount *int    `json:"delivered_count"`
+	Description    *string `json:"description,omitempty"`
+	DisplayName    *string `json:"display_name,omitempty"`
+	Icon           *string `json:"icon,omitempty"`
+	Id             string  `json:"id"`
+	Name           string  `json:"name"`
+	OwnerUserId    *string `json:"owner_user_id"`
+	RequestedCount *int    `json:"requested_count"`
 }
 
 // TopicListWithWordsResponse defines model for TopicListWithWordsResponse.

@@ -18114,6 +18114,7 @@ class TopicListPreviewV3(BaseModel):
 class TopicListResponse(BaseModel):
     category: str | None = None
     cefr_level: str | None = None
+    delivered_count: int | None = None
     description: str | None = None
     display_name: str | None = None
     icon: str | None = None
@@ -18123,6 +18124,7 @@ class TopicListResponse(BaseModel):
         None,
         description="User who owns this topic list; null/absent for system-curated lists.",
     )
+    requested_count: int | None = None
     status: str
     source_type: str | None = Field(
         None, description="ai_generated | admin_curated | user_created"
@@ -18154,10 +18156,12 @@ class Status60(StrEnum):
 class TopicListTeaser(BaseModel):
     category: str | None = None
     cefr_level: str | None = None
+    delivered_count: int | None = None
     display_name: str | None = None
     icon: str | None = None
     id: UUID_aliased
     name: str
+    requested_count: int | None = None
     sample_words: list[str]
     word_count: int
 
@@ -18182,11 +18186,13 @@ class TopicListTeaserKielolearnEngine(BaseModel):
 class TopicListTeaserV3(BaseModel):
     category: str | None = None
     cefr_level: str | None = None
+    delivered_count: int | None = None
     display_name: str | None = None
     icon: str | None = None
     id: str
     name: str
     owner_user_id: str | None = None
+    requested_count: int | None = None
     sample_words: list[str]
     source_type: str | None = None
     word_count: int
@@ -18195,11 +18201,14 @@ class TopicListTeaserV3(BaseModel):
 class TopicListV3(BaseModel):
     category: str | None = None
     cefr_level: str | None = None
+    delivered_count: int | None = None
     description: str | None = None
     display_name: str | None = None
     icon: str | None = None
     id: str
     name: str
+    owner_user_id: str | None = None
+    requested_count: int | None = None
 
 
 class TopicListWithWordsResponse(BaseModel):
@@ -24783,10 +24792,12 @@ class TokenRefitResponse(BaseModel):
 
 
 class TopicListGenerationJobResponse(BaseModel):
+    delivered_count: int | None = None
     error: str | None = None
     error_message: str | None = None
     job_id: str
     preview: TopicListPreview | None = None
+    requested_count: int | None = None
     seed_word_id: str
     stage: str | None = None
     status: str
@@ -24805,10 +24816,12 @@ class TopicListGenerationJobResponseKielolearnEngine(BaseModel):
 
 
 class TopicListGenerationJobV3(BaseModel):
+    delivered_count: int | None = None
     error: str | None = None
     error_message: str | None = None
     job_id: str
     preview: TopicListPreviewV3 | None = None
+    requested_count: int | None = None
     seed_word_id: str
     stage: str | None = None
     status: Status7
