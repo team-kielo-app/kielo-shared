@@ -21943,6 +21943,31 @@ type RoadmapLessonTargetV3 struct {
 // RoadmapLessonTargetV3Kind defines model for RoadmapLessonTargetV3.Kind.
 type RoadmapLessonTargetV3Kind string
 
+// RoadmapLessonTargetsEntry defines model for RoadmapLessonTargetsEntry.
+type RoadmapLessonTargetsEntry struct {
+	CefrLevel *string                    `json:"cefr_level"`
+	LessonId  uuid.UUID                  `json:"lesson_id"`
+	Targets   *[]RoadmapLessonTargetItem `json:"targets,omitempty"`
+}
+
+// RoadmapLessonTargetsEntryV3 defines model for RoadmapLessonTargetsEntryV3.
+type RoadmapLessonTargetsEntryV3 struct {
+	CefrLevel *string                 `json:"cefr_level"`
+	LessonId  string                  `json:"lesson_id"`
+	Targets   []RoadmapLessonTargetV3 `json:"targets"`
+}
+
+// RoadmapLessonTargetsResponse defines model for RoadmapLessonTargetsResponse.
+type RoadmapLessonTargetsResponse struct {
+	Lessons []RoadmapLessonTargetsEntryV3 `json:"lessons"`
+}
+
+// RoadmapLessonTargetsResponseKielolearnEngine The words and grammar points of several lessons, glossed in the
+// learner's support language. Unknown or unpublished lessons are left out.
+type RoadmapLessonTargetsResponseKielolearnEngine struct {
+	Lessons []RoadmapLessonTargetsEntry `json:"lessons"`
+}
+
 // RoadmapLessonUpsertRequest defines model for RoadmapLessonUpsertRequest.
 type RoadmapLessonUpsertRequest struct {
 	Category                 string                 `json:"category"`
@@ -26780,6 +26805,18 @@ type SingletonRoadmapLessonOverviewResponse struct {
 // SingletonRoadmapLessonSignalsResponse defines model for SingletonRoadmapLessonSignalsResponse.
 type SingletonRoadmapLessonSignalsResponse struct {
 	Data RoadmapLessonSignalsResponse `json:"data"`
+}
+
+// SingletonRoadmapLessonTargetsResponse defines model for SingletonRoadmapLessonTargetsResponse.
+type SingletonRoadmapLessonTargetsResponse struct {
+	Data RoadmapLessonTargetsResponse `json:"data"`
+}
+
+// SingletonRoadmapLessonTargetsResponseKielolearnEngine defines model for SingletonRoadmapLessonTargetsResponseKielolearnEngine.
+type SingletonRoadmapLessonTargetsResponseKielolearnEngine struct {
+	// Data The words and grammar points of several lessons, glossed in the
+	// learner's support language. Unknown or unpublished lessons are left out.
+	Data RoadmapLessonTargetsResponseKielolearnEngine `json:"data"`
 }
 
 // SingletonRoadmapLessonsResponse defines model for SingletonRoadmapLessonsResponse.
@@ -36579,6 +36616,15 @@ type PostApiV3RoadmapFirstSentenceSpeechEvaluateParams struct {
 	Language string `form:"language" json:"language"`
 }
 
+// GetApiV3RoadmapLessonTargetsParams defines parameters for GetApiV3RoadmapLessonTargets.
+type GetApiV3RoadmapLessonTargetsParams struct {
+	// LessonIds Comma-separated roadmap lesson ids, at most 20
+	LessonIds string `form:"lesson_ids" json:"lesson_ids"`
+
+	// SupportLanguageCode Two-letter ISO 639-1 code for translated UI strings (per ADR-006 §3.83).
+	SupportLanguageCode *string `form:"support_language_code,omitempty" json:"support_language_code,omitempty"`
+}
+
 // GetApiV3RoadmapLessonsParams defines parameters for GetApiV3RoadmapLessons.
 type GetApiV3RoadmapLessonsParams struct {
 	// SupportLanguageCode Two-letter ISO 639-1 code for translated UI strings (per ADR-006 §3.83).
@@ -38484,6 +38530,12 @@ type EvaluateFirstSentenceSpeechKlearnApiV3RoadmapFirstSentenceSpeechEvaluatePos
 	ExpectedText string    `form:"expected_text" json:"expected_text"`
 	Language     string    `form:"language" json:"language"`
 	PeakDbfs     *float32  `form:"peak_dbfs,omitempty" json:"peak_dbfs,omitempty"`
+}
+
+// GetRoadmapLessonTargetsKlearnApiV3RoadmapLessonTargetsGetParams defines parameters for GetRoadmapLessonTargetsKlearnApiV3RoadmapLessonTargetsGet.
+type GetRoadmapLessonTargetsKlearnApiV3RoadmapLessonTargetsGetParams struct {
+	// LessonIds Comma-separated roadmap lesson ids, at most 20.
+	LessonIds string `form:"lesson_ids" json:"lesson_ids"`
 }
 
 // ListRoadmapLessonsKlearnApiV3RoadmapLessonsGetParams defines parameters for ListRoadmapLessonsKlearnApiV3RoadmapLessonsGet.

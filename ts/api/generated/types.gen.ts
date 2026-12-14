@@ -14247,6 +14247,16 @@ export type RoadmapLessonTargetV3 = {
     term: string;
 };
 
+export type RoadmapLessonTargetsEntryV3 = {
+    cefr_level: string | null;
+    lesson_id: string;
+    targets: Array<RoadmapLessonTargetV3>;
+};
+
+export type RoadmapLessonTargetsResponse = {
+    lessons: Array<RoadmapLessonTargetsEntryV3>;
+};
+
 export type RoadmapLessonUpsertRequest = {
     category: string;
     cefr_level?: string;
@@ -17638,6 +17648,10 @@ export type SingletonRoadmapLessonOverviewResponse = {
 
 export type SingletonRoadmapLessonSignalsResponse = {
     data: RoadmapLessonSignalsResponse;
+};
+
+export type SingletonRoadmapLessonTargetsResponse = {
+    data: RoadmapLessonTargetsResponse;
 };
 
 export type SingletonRoadmapLessonsV3 = {
@@ -56377,6 +56391,52 @@ export type GetApiV3RoadmapLessonRunsRunIdResponses = {
 };
 
 export type GetApiV3RoadmapLessonRunsRunIdResponse = GetApiV3RoadmapLessonRunsRunIdResponses[keyof GetApiV3RoadmapLessonRunsRunIdResponses];
+
+export type GetApiV3RoadmapLessonTargetsData = {
+    body?: never;
+    path?: never;
+    query: {
+        /**
+         * Comma-separated roadmap lesson ids, at most 20
+         */
+        lesson_ids: string;
+        /**
+         * Two-letter ISO 639-1 code for translated UI strings (per ADR-006 §3.83).
+         */
+        support_language_code?: string;
+    };
+    url: '/api/v3/roadmap/lesson-targets';
+};
+
+export type GetApiV3RoadmapLessonTargetsErrors = {
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    400: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    401: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    422: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    500: CanonicalError;
+};
+
+export type GetApiV3RoadmapLessonTargetsError = GetApiV3RoadmapLessonTargetsErrors[keyof GetApiV3RoadmapLessonTargetsErrors];
+
+export type GetApiV3RoadmapLessonTargetsResponses = {
+    /**
+     * Success
+     */
+    200: SingletonRoadmapLessonTargetsResponse;
+};
+
+export type GetApiV3RoadmapLessonTargetsResponse = GetApiV3RoadmapLessonTargetsResponses[keyof GetApiV3RoadmapLessonTargetsResponses];
 
 export type GetApiV3RoadmapLessonsData = {
     body?: never;
