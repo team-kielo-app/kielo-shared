@@ -195,7 +195,7 @@ class JevClient:
         resp.raise_for_status()
         answers, model, input_tokens = _parse(resp.json())
         spend_guard.record_actual_usd(
-            input_tokens * self.usd_per_mtok / 1e6, family=fam
+            input_tokens * self.usd_per_mtok / 1e6, family=fam, provider="jev"
         )
         logger.info(
             "jev: decided site=%s model=%s latency_ms=%d input_tokens=%d",

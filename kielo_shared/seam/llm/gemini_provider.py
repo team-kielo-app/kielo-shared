@@ -101,7 +101,7 @@ class GeminiSDKProvider:
             think = int(getattr(usage, "thoughts_token_count", 0) or 0)
             usd = estimate_usd(model, tin, tout, think)
             if not failed:
-                record_actual_usd(usd, family=self._family)
+                record_actual_usd(usd, family=self._family, provider=self.provider_id)
             llmroute.record_call(
                 self._family,
                 model,
