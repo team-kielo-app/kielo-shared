@@ -715,10 +715,6 @@ class AgentClaimsRequest(BaseModel):
     minutes: int
 
 
-class AgentDecisionRequest(AgentBriefDoneRequest):
-    pass
-
-
 class AgentExercise(BaseModel):
     content: Any
     deck_id: str | None = None
@@ -776,8 +772,6 @@ class AgentFocusWeightsRequest(BaseModel):
 
 class AgentKey(BaseModel):
     agent_name: str
-    auto_apply_max_items: int
-    auto_apply_max_learners: int
     created_at: AwareDatetime
     created_by: str
     daily_max_items: int
@@ -797,8 +791,6 @@ class AgentKey(BaseModel):
 
 class AgentKeyCreateRequest(BaseModel):
     agent_name: str
-    auto_apply_max_items: int | None = None
-    auto_apply_max_learners: int | None = None
     daily_max_items: int | None = None
     expires_in_days: int
     focus_weights: dict[str, int] | None = None
@@ -836,8 +828,6 @@ class AgentMarkRow(BaseModel):
 
 class AgentMeResponse(BaseModel):
     agent_name: str
-    auto_apply_max_items: int
-    auto_apply_max_learners: int
     daily_max_items: int
     expires_at: AwareDatetime
     focus_weights: dict[str, int]
@@ -853,9 +843,16 @@ class AgentMergeItem(BaseModel):
     into: UUID_aliased
 
 
+class AgentOptionText(BaseModel):
+    correct: bool | None = None
+    id: str
+    text: str
+
+
 class AgentPatchItem(BaseModel):
     id: UUID_aliased
-    set: dict[str, str]
+    options: list[AgentOptionText] | None = None
+    set: dict[str, str] | None = None
 
 
 class AgentPronunciationJudgement(BaseModel):
@@ -5085,6 +5082,15 @@ class Event(BaseModel):
     profile_id: str | None
 
 
+class EvictExercisesRequest(BaseModel):
+    exercise_ids: list[UUID_aliased] | None = Field(
+        None, max_length=2000, title="Exercise Ids"
+    )
+    variant_ids: list[UUID_aliased] | None = Field(
+        None, max_length=2000, title="Variant Ids"
+    )
+
+
 class EvictRetiredResponse(BaseModel):
     entries_evicted: int = Field(..., title="Entries Evicted")
     pairs: int = Field(..., title="Pairs")
@@ -6277,6 +6283,7 @@ class GenerateResponse(BaseModel):
 
 
 class GenerateTopicListRequest(BaseModel):
+    count: int | None = None
     must_include: list[str] | None = None
     prompt: str
     user_id: str | None = None
@@ -11758,7 +11765,9 @@ class RecommendationLaunchParams(BaseModel):
     source_session_id: UUID_aliased | None = Field(None, title="Source Session Id")
     source_session_mode: str | None = Field(None, title="Source Session Mode")
     topic_list_id: UUID_aliased | None = Field(None, title="Topic List Id")
+    video_caption: str | None = Field(None, title="Video Caption")
     video_id: UUID_aliased | None = Field(None, title="Video Id")
+    video_start_seconds: float | None = Field(None, title="Video Start Seconds")
 
 
 class RecommendationLaunchParamsV3(BaseModel):
@@ -11776,7 +11785,9 @@ class RecommendationLaunchParamsV3(BaseModel):
     source_session_id: str | None = None
     source_session_mode: str | None = None
     topic_list_id: str | None = None
+    video_caption: str | None = None
     video_id: str | None = None
+    video_start_seconds: float | None = None
 
 
 class RecordingWord(BaseModel):
@@ -11984,6 +11995,14 @@ class RefreshTokenRequest(BaseModel):
 
 class RefreshTokenResponse(LoginResponse):
     pass
+
+
+class RefundFeatureUseRequest(BaseModel):
+    item_id: str
+
+
+class RefundFeatureUseResponse(BaseModel):
+    refunded: bool
 
 
 class RegenerateLanguageBundlesResponse(BaseModel):
@@ -12576,6 +12595,26 @@ class RoadmapLessonTargetV3(BaseModel):
     item_id: str
     kind: ItemType10
     term: str
+
+
+class RoadmapLessonTargetsEntry(BaseModel):
+    cefr_level: str | None = Field(None, title="Cefr Level")
+    lesson_id: UUID_aliased = Field(..., title="Lesson Id")
+    targets: list[RoadmapLessonTargetItem] | None = Field(None, title="Targets")
+
+
+class RoadmapLessonTargetsEntryV3(BaseModel):
+    cefr_level: str | None
+    lesson_id: str
+    targets: list[RoadmapLessonTargetV3]
+
+
+class RoadmapLessonTargetsResponse(BaseModel):
+    lessons: list[RoadmapLessonTargetsEntryV3]
+
+
+class RoadmapLessonTargetsResponseKielolearnEngine(BaseModel):
+    lessons: list[RoadmapLessonTargetsEntry] = Field(..., title="Lessons")
 
 
 class RoadmapLessonUpsertRequest(BaseModel):
@@ -15269,6 +15308,10 @@ class SingletonRefreshTokenResponse(BaseModel):
     data: RefreshTokenResponse
 
 
+class SingletonRefundFeatureUseResponse(BaseModel):
+    data: RefundFeatureUseResponse
+
+
 class SingletonRegenerateLanguageBundlesResponse(BaseModel):
     data: RegenerateLanguageBundlesResponse
 
@@ -15351,6 +15394,14 @@ class SingletonRevokeAchievementResponse(BaseModel):
 
 class SingletonRevokeSubscriptionResponse(BaseModel):
     data: RevokeSubscriptionResponse
+
+
+class SingletonRoadmapLessonTargetsResponse(BaseModel):
+    data: RoadmapLessonTargetsResponse
+
+
+class SingletonRoadmapLessonTargetsResponseKielolearnEngine(BaseModel):
+    data: RoadmapLessonTargetsResponseKielolearnEngine
 
 
 class SingletonRoadmapLessonsV3(BaseModel):
@@ -18012,6 +18063,7 @@ class TopicListClusteringRequest(BaseModel):
 
 
 class TopicListGenerateRequest(BaseModel):
+    count: conint(ge=5, le=30) | None = Field(None, title="Count")
     lang: str | None = Field("", title="Lang")
     must_include: list[str] | None = Field(None, title="Must Include")
     prompt: str = Field(..., title="Prompt")
@@ -18080,6 +18132,7 @@ class TopicListPreviewV3(BaseModel):
 class TopicListResponse(BaseModel):
     category: str | None = None
     cefr_level: str | None = None
+    delivered_count: int | None = None
     description: str | None = None
     display_name: str | None = None
     icon: str | None = None
@@ -18089,6 +18142,7 @@ class TopicListResponse(BaseModel):
         None,
         description="User who owns this topic list; null/absent for system-curated lists.",
     )
+    requested_count: int | None = None
     status: str
     source_type: str | None = Field(
         None, description="ai_generated | admin_curated | user_created"
@@ -18120,10 +18174,12 @@ class Status60(StrEnum):
 class TopicListTeaser(BaseModel):
     category: str | None = None
     cefr_level: str | None = None
+    delivered_count: int | None = None
     display_name: str | None = None
     icon: str | None = None
     id: UUID_aliased
     name: str
+    requested_count: int | None = None
     sample_words: list[str]
     word_count: int
 
@@ -18148,11 +18204,13 @@ class TopicListTeaserKielolearnEngine(BaseModel):
 class TopicListTeaserV3(BaseModel):
     category: str | None = None
     cefr_level: str | None = None
+    delivered_count: int | None = None
     display_name: str | None = None
     icon: str | None = None
     id: str
     name: str
     owner_user_id: str | None = None
+    requested_count: int | None = None
     sample_words: list[str]
     source_type: str | None = None
     word_count: int
@@ -18161,11 +18219,14 @@ class TopicListTeaserV3(BaseModel):
 class TopicListV3(BaseModel):
     category: str | None = None
     cefr_level: str | None = None
+    delivered_count: int | None = None
     description: str | None = None
     display_name: str | None = None
     icon: str | None = None
     id: str
     name: str
+    owner_user_id: str | None = None
+    requested_count: int | None = None
 
 
 class TopicListWithWordsResponse(BaseModel):
@@ -24749,10 +24810,12 @@ class TokenRefitResponse(BaseModel):
 
 
 class TopicListGenerationJobResponse(BaseModel):
+    delivered_count: int | None = None
     error: str | None = None
     error_message: str | None = None
     job_id: str
     preview: TopicListPreview | None = None
+    requested_count: int | None = None
     seed_word_id: str
     stage: str | None = None
     status: str
@@ -24771,10 +24834,12 @@ class TopicListGenerationJobResponseKielolearnEngine(BaseModel):
 
 
 class TopicListGenerationJobV3(BaseModel):
+    delivered_count: int | None = None
     error: str | None = None
     error_message: str | None = None
     job_id: str
     preview: TopicListPreviewV3 | None = None
+    requested_count: int | None = None
     seed_word_id: str
     stage: str | None = None
     status: Status7

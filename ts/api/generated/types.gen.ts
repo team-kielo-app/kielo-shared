@@ -819,10 +819,6 @@ export type AgentClaimsResponse = {
     refused: Array<AgentRefusedItem>;
 };
 
-export type AgentDecisionRequest = {
-    note: string;
-};
-
 export type AgentExercise = {
     content: unknown;
     deck_id?: string;
@@ -882,8 +878,6 @@ export type AgentFocusWeightsRequest = {
 
 export type AgentKey = {
     agent_name: string;
-    auto_apply_max_items: number;
-    auto_apply_max_learners: number;
     created_at: string;
     created_by: string;
     daily_max_items: number;
@@ -905,8 +899,6 @@ export type AgentKey = {
 
 export type AgentKeyCreateRequest = {
     agent_name: string;
-    auto_apply_max_items?: number;
-    auto_apply_max_learners?: number;
     daily_max_items?: number;
     expires_in_days: number;
     focus_weights?: {
@@ -946,8 +938,6 @@ export type AgentMarkRow = {
 
 export type AgentMeResponse = {
     agent_name: string;
-    auto_apply_max_items: number;
-    auto_apply_max_learners: number;
     daily_max_items: number;
     expires_at: string;
     focus_weights: {
@@ -965,9 +955,16 @@ export type AgentMergeItem = {
     into: string;
 };
 
+export type AgentOptionText = {
+    correct?: boolean;
+    id: string;
+    text: string;
+};
+
 export type AgentPatchItem = {
     id: string;
-    set: {
+    options?: Array<AgentOptionText>;
+    set?: {
         [key: string]: string;
     };
 };
@@ -7409,6 +7406,7 @@ export type GenerateScenarioResponse = {
 };
 
 export type GenerateTopicListRequest = {
+    count?: number;
     must_include?: Array<string>;
     prompt: string;
     user_id?: string;
@@ -13417,7 +13415,9 @@ export type RecommendationLaunchParamsV3 = {
     source_session_id?: string;
     source_session_mode?: string;
     topic_list_id?: string;
+    video_caption?: string;
     video_id?: string;
+    video_start_seconds?: number;
 };
 
 export type RecordingQueue = {
@@ -14235,6 +14235,16 @@ export type RoadmapLessonTargetV3 = {
     item_id: string;
     kind: 'word' | 'grammar';
     term: string;
+};
+
+export type RoadmapLessonTargetsEntryV3 = {
+    cefr_level: string | null;
+    lesson_id: string;
+    targets: Array<RoadmapLessonTargetV3>;
+};
+
+export type RoadmapLessonTargetsResponse = {
+    lessons: Array<RoadmapLessonTargetsEntryV3>;
 };
 
 export type RoadmapLessonUpsertRequest = {
@@ -17630,6 +17640,10 @@ export type SingletonRoadmapLessonSignalsResponse = {
     data: RoadmapLessonSignalsResponse;
 };
 
+export type SingletonRoadmapLessonTargetsResponse = {
+    data: RoadmapLessonTargetsResponse;
+};
+
 export type SingletonRoadmapLessonsV3 = {
     data: RoadmapLessonsV3;
 };
@@ -20912,10 +20926,12 @@ export type TokenResponse = {
 };
 
 export type TopicListGenerationJobResponse = {
+    delivered_count?: number | null;
     error?: string;
     error_message?: string;
     job_id: string;
     preview?: TopicListPreview;
+    requested_count?: number | null;
     seed_word_id: string;
     stage?: string;
     status: string;
@@ -20923,10 +20939,12 @@ export type TopicListGenerationJobResponse = {
 };
 
 export type TopicListGenerationJobV3 = {
+    delivered_count?: number | null;
     error?: string;
     error_message?: string;
     job_id: string;
     preview?: TopicListPreviewV3;
+    requested_count?: number | null;
     seed_word_id: string;
     stage?: string;
     status: 'queued' | 'running' | 'preview_ready' | 'publishing' | 'published' | 'failed';
@@ -20974,6 +20992,7 @@ export type TopicListPreviewV3 = {
 export type TopicListResponse = {
     category?: string;
     cefr_level?: string;
+    delivered_count?: number | null;
     description?: string;
     display_name?: string;
     icon?: string;
@@ -20983,6 +21002,7 @@ export type TopicListResponse = {
      * User who owns this topic list; null/absent for system-curated lists.
      */
     owner_user_id?: string;
+    requested_count?: number | null;
     status: string;
     /**
      * ai_generated | admin_curated | user_created
@@ -21016,10 +21036,12 @@ export type TopicListStatusV3 = {
 export type TopicListTeaser = {
     category?: string;
     cefr_level?: string | null;
+    delivered_count?: number | null;
     display_name?: string | null;
     icon?: string | null;
     id: string;
     name: string;
+    requested_count?: number | null;
     sample_words: Array<string>;
     word_count: number;
 };
@@ -21027,11 +21049,13 @@ export type TopicListTeaser = {
 export type TopicListTeaserV3 = {
     category?: string;
     cefr_level?: string | null;
+    delivered_count?: number | null;
     display_name?: string | null;
     icon?: string | null;
     id: string;
     name: string;
     owner_user_id?: string | null;
+    requested_count?: number | null;
     sample_words: Array<string>;
     source_type?: string | null;
     word_count: number;
@@ -21040,11 +21064,14 @@ export type TopicListTeaserV3 = {
 export type TopicListV3 = {
     category?: string;
     cefr_level?: string;
+    delivered_count?: number | null;
     description?: string;
     display_name?: string;
     icon?: string;
     id: string;
     name: string;
+    owner_user_id?: string | null;
+    requested_count?: number | null;
 };
 
 export type TopicListWithWordsResponse = {
@@ -56354,6 +56381,52 @@ export type GetApiV3RoadmapLessonRunsRunIdResponses = {
 };
 
 export type GetApiV3RoadmapLessonRunsRunIdResponse = GetApiV3RoadmapLessonRunsRunIdResponses[keyof GetApiV3RoadmapLessonRunsRunIdResponses];
+
+export type GetApiV3RoadmapLessonTargetsData = {
+    body?: never;
+    path?: never;
+    query: {
+        /**
+         * Comma-separated roadmap lesson ids, at most 20
+         */
+        lesson_ids: string;
+        /**
+         * Two-letter ISO 639-1 code for translated UI strings (per ADR-006 §3.83).
+         */
+        support_language_code?: string;
+    };
+    url: '/api/v3/roadmap/lesson-targets';
+};
+
+export type GetApiV3RoadmapLessonTargetsErrors = {
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    400: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    401: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    422: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    500: CanonicalError;
+};
+
+export type GetApiV3RoadmapLessonTargetsError = GetApiV3RoadmapLessonTargetsErrors[keyof GetApiV3RoadmapLessonTargetsErrors];
+
+export type GetApiV3RoadmapLessonTargetsResponses = {
+    /**
+     * Success
+     */
+    200: SingletonRoadmapLessonTargetsResponse;
+};
+
+export type GetApiV3RoadmapLessonTargetsResponse = GetApiV3RoadmapLessonTargetsResponses[keyof GetApiV3RoadmapLessonTargetsResponses];
 
 export type GetApiV3RoadmapLessonsData = {
     body?: never;

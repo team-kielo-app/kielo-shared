@@ -249,7 +249,7 @@ async def test_family_records_usage_with_thinking_and_books_actual_spend(
     monkeypatch.setattr(
         anthropic_provider,
         "record_actual_usd",
-        lambda usd, *, family="": booked.append((usd, family)),
+        lambda usd, *, family="", provider="": booked.append((usd, family)),
     )
     p = _provider(family=llmroute.FAMILY_JUKA_FEEDBACK)
     await p.generate(_req())

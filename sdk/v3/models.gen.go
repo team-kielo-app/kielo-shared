@@ -3739,11 +3739,6 @@ type AgentClaimsResponse struct {
 	Refused []AgentRefusedItem `json:"refused"`
 }
 
-// AgentDecisionRequest defines model for AgentDecisionRequest.
-type AgentDecisionRequest struct {
-	Note string `json:"note"`
-}
-
 // AgentExercise defines model for AgentExercise.
 type AgentExercise struct {
 	Content            interface{} `json:"content"`
@@ -3807,39 +3802,35 @@ type AgentFocusWeightsRequest struct {
 
 // AgentKey defines model for AgentKey.
 type AgentKey struct {
-	AgentName            string         `json:"agent_name"`
-	AutoApplyMaxItems    int            `json:"auto_apply_max_items"`
-	AutoApplyMaxLearners int            `json:"auto_apply_max_learners"`
-	CreatedAt            time.Time      `json:"created_at"`
-	CreatedBy            string         `json:"created_by"`
-	DailyMaxItems        int            `json:"daily_max_items"`
-	ExpiresAt            time.Time      `json:"expires_at"`
-	FocusWeights         map[string]int `json:"focus_weights"`
-	Id                   uuid.UUID      `json:"id"`
-	KeyPrefix            string         `json:"key_prefix"`
-	Languages            []string       `json:"languages"`
-	LastUsedAt           *time.Time     `json:"last_used_at,omitempty"`
-	OnBehalfOf           string         `json:"on_behalf_of"`
-	RateLimitPerMinute   int            `json:"rate_limit_per_minute"`
-	Resources            []string       `json:"resources"`
-	RevokedAt            *time.Time     `json:"revoked_at,omitempty"`
-	RevokedBy            *string        `json:"revoked_by,omitempty"`
-	Verbs                []string       `json:"verbs"`
+	AgentName          string         `json:"agent_name"`
+	CreatedAt          time.Time      `json:"created_at"`
+	CreatedBy          string         `json:"created_by"`
+	DailyMaxItems      int            `json:"daily_max_items"`
+	ExpiresAt          time.Time      `json:"expires_at"`
+	FocusWeights       map[string]int `json:"focus_weights"`
+	Id                 uuid.UUID      `json:"id"`
+	KeyPrefix          string         `json:"key_prefix"`
+	Languages          []string       `json:"languages"`
+	LastUsedAt         *time.Time     `json:"last_used_at,omitempty"`
+	OnBehalfOf         string         `json:"on_behalf_of"`
+	RateLimitPerMinute int            `json:"rate_limit_per_minute"`
+	Resources          []string       `json:"resources"`
+	RevokedAt          *time.Time     `json:"revoked_at,omitempty"`
+	RevokedBy          *string        `json:"revoked_by,omitempty"`
+	Verbs              []string       `json:"verbs"`
 }
 
 // AgentKeyCreateRequest defines model for AgentKeyCreateRequest.
 type AgentKeyCreateRequest struct {
-	AgentName            string          `json:"agent_name"`
-	AutoApplyMaxItems    *int            `json:"auto_apply_max_items,omitempty"`
-	AutoApplyMaxLearners *int            `json:"auto_apply_max_learners,omitempty"`
-	DailyMaxItems        *int            `json:"daily_max_items,omitempty"`
-	ExpiresInDays        int             `json:"expires_in_days"`
-	FocusWeights         *map[string]int `json:"focus_weights,omitempty"`
-	Languages            []string        `json:"languages"`
-	OnBehalfOf           string          `json:"on_behalf_of"`
-	RateLimitPerMinute   *int            `json:"rate_limit_per_minute,omitempty"`
-	Resources            []string        `json:"resources"`
-	Verbs                []string        `json:"verbs"`
+	AgentName          string          `json:"agent_name"`
+	DailyMaxItems      *int            `json:"daily_max_items,omitempty"`
+	ExpiresInDays      int             `json:"expires_in_days"`
+	FocusWeights       *map[string]int `json:"focus_weights,omitempty"`
+	Languages          []string        `json:"languages"`
+	OnBehalfOf         string          `json:"on_behalf_of"`
+	RateLimitPerMinute *int            `json:"rate_limit_per_minute,omitempty"`
+	Resources          []string        `json:"resources"`
+	Verbs              []string        `json:"verbs"`
 }
 
 // AgentKeyCreateResponse defines model for AgentKeyCreateResponse.
@@ -3872,17 +3863,15 @@ type AgentMarkRow struct {
 
 // AgentMeResponse defines model for AgentMeResponse.
 type AgentMeResponse struct {
-	AgentName            string         `json:"agent_name"`
-	AutoApplyMaxItems    int            `json:"auto_apply_max_items"`
-	AutoApplyMaxLearners int            `json:"auto_apply_max_learners"`
-	DailyMaxItems        int            `json:"daily_max_items"`
-	ExpiresAt            time.Time      `json:"expires_at"`
-	FocusWeights         map[string]int `json:"focus_weights"`
-	Languages            []string       `json:"languages"`
-	OnBehalfOf           string         `json:"on_behalf_of"`
-	RateLimitPerMinute   int            `json:"rate_limit_per_minute"`
-	Resources            []string       `json:"resources"`
-	Verbs                []string       `json:"verbs"`
+	AgentName          string         `json:"agent_name"`
+	DailyMaxItems      int            `json:"daily_max_items"`
+	ExpiresAt          time.Time      `json:"expires_at"`
+	FocusWeights       map[string]int `json:"focus_weights"`
+	Languages          []string       `json:"languages"`
+	OnBehalfOf         string         `json:"on_behalf_of"`
+	RateLimitPerMinute int            `json:"rate_limit_per_minute"`
+	Resources          []string       `json:"resources"`
+	Verbs              []string       `json:"verbs"`
 }
 
 // AgentMergeItem defines model for AgentMergeItem.
@@ -3891,10 +3880,18 @@ type AgentMergeItem struct {
 	Into uuid.UUID `json:"into"`
 }
 
+// AgentOptionText defines model for AgentOptionText.
+type AgentOptionText struct {
+	Correct *bool  `json:"correct,omitempty"`
+	Id      string `json:"id"`
+	Text    string `json:"text"`
+}
+
 // AgentPatchItem defines model for AgentPatchItem.
 type AgentPatchItem struct {
-	Id  uuid.UUID         `json:"id"`
-	Set map[string]string `json:"set"`
+	Id      uuid.UUID          `json:"id"`
+	Options *[]AgentOptionText `json:"options,omitempty"`
+	Set     *map[string]string `json:"set,omitempty"`
 }
 
 // AgentPronunciationJudgement defines model for AgentPronunciationJudgement.
@@ -10691,6 +10688,12 @@ type Event struct {
 	ProfileId *string   `json:"profile_id"`
 }
 
+// EvictExercisesRequest defines model for EvictExercisesRequest.
+type EvictExercisesRequest struct {
+	ExerciseIds *[]uuid.UUID `json:"exercise_ids,omitempty"`
+	VariantIds  *[]uuid.UUID `json:"variant_ids,omitempty"`
+}
+
 // EvictRetiredResponse defines model for EvictRetiredResponse.
 type EvictRetiredResponse struct {
 	EntriesEvicted int `json:"entries_evicted"`
@@ -12518,6 +12521,7 @@ type GenerateScenarioResponse struct {
 
 // GenerateTopicListRequest defines model for GenerateTopicListRequest.
 type GenerateTopicListRequest struct {
+	Count       *int      `json:"count,omitempty"`
 	MustInclude *[]string `json:"must_include,omitempty"`
 	Prompt      string    `json:"prompt"`
 	UserId      *string   `json:"user_id,omitempty"`
@@ -20632,7 +20636,9 @@ type RecommendationLaunchParams struct {
 	SourceSessionId   *uuid.UUID                          `json:"source_session_id"`
 	SourceSessionMode *string                             `json:"source_session_mode"`
 	TopicListId       *uuid.UUID                          `json:"topic_list_id"`
+	VideoCaption      *string                             `json:"video_caption"`
 	VideoId           *uuid.UUID                          `json:"video_id"`
+	VideoStartSeconds *float32                            `json:"video_start_seconds"`
 }
 
 // RecommendationLaunchParamsItemType defines model for RecommendationLaunchParams.ItemType.
@@ -20654,7 +20660,9 @@ type RecommendationLaunchParamsV3 struct {
 	SourceSessionId   *string                               `json:"source_session_id,omitempty"`
 	SourceSessionMode *string                               `json:"source_session_mode,omitempty"`
 	TopicListId       *string                               `json:"topic_list_id,omitempty"`
+	VideoCaption      *string                               `json:"video_caption,omitempty"`
 	VideoId           *string                               `json:"video_id,omitempty"`
+	VideoStartSeconds *float32                              `json:"video_start_seconds,omitempty"`
 }
 
 // RecommendationLaunchParamsV3ItemType defines model for RecommendationLaunchParamsV3.ItemType.
@@ -20916,6 +20924,16 @@ type RefreshTokenResponse struct {
 	RefreshToken *string `json:"refresh_token,omitempty"`
 	TokenType    string  `json:"token_type"`
 	UserId       string  `json:"user_id"`
+}
+
+// RefundFeatureUseRequest defines model for RefundFeatureUseRequest.
+type RefundFeatureUseRequest struct {
+	ItemId string `json:"item_id"`
+}
+
+// RefundFeatureUseResponse defines model for RefundFeatureUseResponse.
+type RefundFeatureUseResponse struct {
+	Refunded bool `json:"refunded"`
 }
 
 // RegenerateLanguageBundlesResponse defines model for RegenerateLanguageBundlesResponse.
@@ -21913,6 +21931,31 @@ type RoadmapLessonTargetV3 struct {
 
 // RoadmapLessonTargetV3Kind defines model for RoadmapLessonTargetV3.Kind.
 type RoadmapLessonTargetV3Kind string
+
+// RoadmapLessonTargetsEntry defines model for RoadmapLessonTargetsEntry.
+type RoadmapLessonTargetsEntry struct {
+	CefrLevel *string                    `json:"cefr_level"`
+	LessonId  uuid.UUID                  `json:"lesson_id"`
+	Targets   *[]RoadmapLessonTargetItem `json:"targets,omitempty"`
+}
+
+// RoadmapLessonTargetsEntryV3 defines model for RoadmapLessonTargetsEntryV3.
+type RoadmapLessonTargetsEntryV3 struct {
+	CefrLevel *string                 `json:"cefr_level"`
+	LessonId  string                  `json:"lesson_id"`
+	Targets   []RoadmapLessonTargetV3 `json:"targets"`
+}
+
+// RoadmapLessonTargetsResponse defines model for RoadmapLessonTargetsResponse.
+type RoadmapLessonTargetsResponse struct {
+	Lessons []RoadmapLessonTargetsEntryV3 `json:"lessons"`
+}
+
+// RoadmapLessonTargetsResponseKielolearnEngine The words and grammar points of several lessons, glossed in the
+// learner's support language. Unknown or unpublished lessons are left out.
+type RoadmapLessonTargetsResponseKielolearnEngine struct {
+	Lessons []RoadmapLessonTargetsEntry `json:"lessons"`
+}
 
 // RoadmapLessonUpsertRequest defines model for RoadmapLessonUpsertRequest.
 type RoadmapLessonUpsertRequest struct {
@@ -26573,6 +26616,11 @@ type SingletonRefreshTokenResponse struct {
 	Data RefreshTokenResponse `json:"data"`
 }
 
+// SingletonRefundFeatureUseResponse defines model for SingletonRefundFeatureUseResponse.
+type SingletonRefundFeatureUseResponse struct {
+	Data RefundFeatureUseResponse `json:"data"`
+}
+
 // SingletonRegenerateLanguageBundlesResponse defines model for SingletonRegenerateLanguageBundlesResponse.
 type SingletonRegenerateLanguageBundlesResponse struct {
 	Data RegenerateLanguageBundlesResponse `json:"data"`
@@ -26746,6 +26794,18 @@ type SingletonRoadmapLessonOverviewResponse struct {
 // SingletonRoadmapLessonSignalsResponse defines model for SingletonRoadmapLessonSignalsResponse.
 type SingletonRoadmapLessonSignalsResponse struct {
 	Data RoadmapLessonSignalsResponse `json:"data"`
+}
+
+// SingletonRoadmapLessonTargetsResponse defines model for SingletonRoadmapLessonTargetsResponse.
+type SingletonRoadmapLessonTargetsResponse struct {
+	Data RoadmapLessonTargetsResponse `json:"data"`
+}
+
+// SingletonRoadmapLessonTargetsResponseKielolearnEngine defines model for SingletonRoadmapLessonTargetsResponseKielolearnEngine.
+type SingletonRoadmapLessonTargetsResponseKielolearnEngine struct {
+	// Data The words and grammar points of several lessons, glossed in the
+	// learner's support language. Unknown or unpublished lessons are left out.
+	Data RoadmapLessonTargetsResponseKielolearnEngine `json:"data"`
 }
 
 // SingletonRoadmapLessonsResponse defines model for SingletonRoadmapLessonsResponse.
@@ -31629,6 +31689,7 @@ type TopicListClusteringRequest struct {
 
 // TopicListGenerateRequest defines model for TopicListGenerateRequest.
 type TopicListGenerateRequest struct {
+	Count       *int      `json:"count"`
 	Lang        *string   `json:"lang,omitempty"`
 	MustInclude *[]string `json:"must_include,omitempty"`
 	Prompt      string    `json:"prompt"`
@@ -31637,14 +31698,16 @@ type TopicListGenerateRequest struct {
 
 // TopicListGenerationJobResponse defines model for TopicListGenerationJobResponse.
 type TopicListGenerationJobResponse struct {
-	Error        *string           `json:"error,omitempty"`
-	ErrorMessage *string           `json:"error_message,omitempty"`
-	JobId        string            `json:"job_id"`
-	Preview      *TopicListPreview `json:"preview,omitempty"`
-	SeedWordId   string            `json:"seed_word_id"`
-	Stage        *string           `json:"stage,omitempty"`
-	Status       string            `json:"status"`
-	TopicListId  *string           `json:"topic_list_id,omitempty"`
+	DeliveredCount *int              `json:"delivered_count"`
+	Error          *string           `json:"error,omitempty"`
+	ErrorMessage   *string           `json:"error_message,omitempty"`
+	JobId          string            `json:"job_id"`
+	Preview        *TopicListPreview `json:"preview,omitempty"`
+	RequestedCount *int              `json:"requested_count"`
+	SeedWordId     string            `json:"seed_word_id"`
+	Stage          *string           `json:"stage,omitempty"`
+	Status         string            `json:"status"`
+	TopicListId    *string           `json:"topic_list_id,omitempty"`
 }
 
 // TopicListGenerationJobResponseKielolearnEngine defines model for TopicListGenerationJobResponseKielolearnEngine.
@@ -31664,14 +31727,16 @@ type TopicListGenerationJobResponseKielolearnEngineStatus string
 
 // TopicListGenerationJobV3 defines model for TopicListGenerationJobV3.
 type TopicListGenerationJobV3 struct {
-	Error        *string                        `json:"error,omitempty"`
-	ErrorMessage *string                        `json:"error_message,omitempty"`
-	JobId        string                         `json:"job_id"`
-	Preview      *TopicListPreviewV3            `json:"preview,omitempty"`
-	SeedWordId   string                         `json:"seed_word_id"`
-	Stage        *string                        `json:"stage,omitempty"`
-	Status       TopicListGenerationJobV3Status `json:"status"`
-	TopicListId  *string                        `json:"topic_list_id,omitempty"`
+	DeliveredCount *int                           `json:"delivered_count"`
+	Error          *string                        `json:"error,omitempty"`
+	ErrorMessage   *string                        `json:"error_message,omitempty"`
+	JobId          string                         `json:"job_id"`
+	Preview        *TopicListPreviewV3            `json:"preview,omitempty"`
+	RequestedCount *int                           `json:"requested_count"`
+	SeedWordId     string                         `json:"seed_word_id"`
+	Stage          *string                        `json:"stage,omitempty"`
+	Status         TopicListGenerationJobV3Status `json:"status"`
+	TopicListId    *string                        `json:"topic_list_id,omitempty"`
 }
 
 // TopicListGenerationJobV3Status defines model for TopicListGenerationJobV3.Status.
@@ -31747,17 +31812,19 @@ type TopicListPreviewV3 struct {
 
 // TopicListResponse defines model for TopicListResponse.
 type TopicListResponse struct {
-	Category    *string   `json:"category,omitempty"`
-	CefrLevel   *string   `json:"cefr_level,omitempty"`
-	CreatedAt   time.Time `json:"created_at"`
-	Description *string   `json:"description,omitempty"`
-	DisplayName *string   `json:"display_name,omitempty"`
-	Icon        *string   `json:"icon,omitempty"`
-	Id          uuid.UUID `json:"id"`
-	Name        string    `json:"name"`
+	Category       *string   `json:"category,omitempty"`
+	CefrLevel      *string   `json:"cefr_level,omitempty"`
+	CreatedAt      time.Time `json:"created_at"`
+	DeliveredCount *int      `json:"delivered_count"`
+	Description    *string   `json:"description,omitempty"`
+	DisplayName    *string   `json:"display_name,omitempty"`
+	Icon           *string   `json:"icon,omitempty"`
+	Id             uuid.UUID `json:"id"`
+	Name           string    `json:"name"`
 
 	// OwnerUserId User who owns this topic list; null/absent for system-curated lists.
-	OwnerUserId *uuid.UUID `json:"owner_user_id,omitempty"`
+	OwnerUserId    *uuid.UUID `json:"owner_user_id,omitempty"`
+	RequestedCount *int       `json:"requested_count"`
 
 	// SourceType ai_generated | admin_curated | user_created
 	SourceType *string `json:"source_type,omitempty"`
@@ -31836,14 +31903,16 @@ type TopicListStatusV3Status string
 
 // TopicListTeaser defines model for TopicListTeaser.
 type TopicListTeaser struct {
-	Category    *string   `json:"category,omitempty"`
-	CefrLevel   *string   `json:"cefr_level"`
-	DisplayName *string   `json:"display_name"`
-	Icon        *string   `json:"icon"`
-	Id          uuid.UUID `json:"id"`
-	Name        string    `json:"name"`
-	SampleWords []string  `json:"sample_words"`
-	WordCount   int       `json:"word_count"`
+	Category       *string   `json:"category,omitempty"`
+	CefrLevel      *string   `json:"cefr_level"`
+	DeliveredCount *int      `json:"delivered_count"`
+	DisplayName    *string   `json:"display_name"`
+	Icon           *string   `json:"icon"`
+	Id             uuid.UUID `json:"id"`
+	Name           string    `json:"name"`
+	RequestedCount *int      `json:"requested_count"`
+	SampleWords    []string  `json:"sample_words"`
+	WordCount      int       `json:"word_count"`
 }
 
 // TopicListTeaserKielolearnEngine defines model for TopicListTeaserKielolearnEngine.
@@ -31864,27 +31933,32 @@ type TopicListTeaserKielolearnEngine struct {
 
 // TopicListTeaserV3 defines model for TopicListTeaserV3.
 type TopicListTeaserV3 struct {
-	Category    *string  `json:"category,omitempty"`
-	CefrLevel   *string  `json:"cefr_level"`
-	DisplayName *string  `json:"display_name"`
-	Icon        *string  `json:"icon"`
-	Id          string   `json:"id"`
-	Name        string   `json:"name"`
-	OwnerUserId *string  `json:"owner_user_id"`
-	SampleWords []string `json:"sample_words"`
-	SourceType  *string  `json:"source_type"`
-	WordCount   int      `json:"word_count"`
+	Category       *string  `json:"category,omitempty"`
+	CefrLevel      *string  `json:"cefr_level"`
+	DeliveredCount *int     `json:"delivered_count"`
+	DisplayName    *string  `json:"display_name"`
+	Icon           *string  `json:"icon"`
+	Id             string   `json:"id"`
+	Name           string   `json:"name"`
+	OwnerUserId    *string  `json:"owner_user_id"`
+	RequestedCount *int     `json:"requested_count"`
+	SampleWords    []string `json:"sample_words"`
+	SourceType     *string  `json:"source_type"`
+	WordCount      int      `json:"word_count"`
 }
 
 // TopicListV3 defines model for TopicListV3.
 type TopicListV3 struct {
-	Category    *string `json:"category,omitempty"`
-	CefrLevel   *string `json:"cefr_level,omitempty"`
-	Description *string `json:"description,omitempty"`
-	DisplayName *string `json:"display_name,omitempty"`
-	Icon        *string `json:"icon,omitempty"`
-	Id          string  `json:"id"`
-	Name        string  `json:"name"`
+	Category       *string `json:"category,omitempty"`
+	CefrLevel      *string `json:"cefr_level,omitempty"`
+	DeliveredCount *int    `json:"delivered_count"`
+	Description    *string `json:"description,omitempty"`
+	DisplayName    *string `json:"display_name,omitempty"`
+	Icon           *string `json:"icon,omitempty"`
+	Id             string  `json:"id"`
+	Name           string  `json:"name"`
+	OwnerUserId    *string `json:"owner_user_id"`
+	RequestedCount *int    `json:"requested_count"`
 }
 
 // TopicListWithWordsResponse defines model for TopicListWithWordsResponse.
@@ -36531,6 +36605,15 @@ type PostApiV3RoadmapFirstSentenceSpeechEvaluateParams struct {
 	Language string `form:"language" json:"language"`
 }
 
+// GetApiV3RoadmapLessonTargetsParams defines parameters for GetApiV3RoadmapLessonTargets.
+type GetApiV3RoadmapLessonTargetsParams struct {
+	// LessonIds Comma-separated roadmap lesson ids, at most 20
+	LessonIds string `form:"lesson_ids" json:"lesson_ids"`
+
+	// SupportLanguageCode Two-letter ISO 639-1 code for translated UI strings (per ADR-006 §3.83).
+	SupportLanguageCode *string `form:"support_language_code,omitempty" json:"support_language_code,omitempty"`
+}
+
 // GetApiV3RoadmapLessonsParams defines parameters for GetApiV3RoadmapLessons.
 type GetApiV3RoadmapLessonsParams struct {
 	// SupportLanguageCode Two-letter ISO 639-1 code for translated UI strings (per ADR-006 §3.83).
@@ -36827,7 +36910,7 @@ type GetInternalAdminAgentBriefsParams struct {
 
 // GetInternalAdminAgentChangeSetsParams defines parameters for GetInternalAdminAgentChangeSets.
 type GetInternalAdminAgentChangeSetsParams struct {
-	// Status pending, applied, rejected or reverted
+	// Status applied or reverted (older data may also hold pending or rejected)
 	Status *string `form:"status,omitempty" json:"status,omitempty"`
 
 	// LearningLanguageCode Two-letter ISO 639-1 code for the language being learned (per ADR-006 §3.83).
@@ -36998,7 +37081,7 @@ type PostInternalAgentBriefsBriefIdDoneParams struct {
 
 // GetInternalAgentChangeSetsParams defines parameters for GetInternalAgentChangeSets.
 type GetInternalAgentChangeSetsParams struct {
-	// Status pending, applied, rejected or reverted
+	// Status applied or reverted (older data may also hold pending or rejected)
 	Status *string `form:"status,omitempty" json:"status,omitempty"`
 
 	// LearningLanguageCode Two-letter ISO 639-1 code for the language being learned (per ADR-006 §3.83).
@@ -38438,6 +38521,12 @@ type EvaluateFirstSentenceSpeechKlearnApiV3RoadmapFirstSentenceSpeechEvaluatePos
 	PeakDbfs     *float32  `form:"peak_dbfs,omitempty" json:"peak_dbfs,omitempty"`
 }
 
+// GetRoadmapLessonTargetsKlearnApiV3RoadmapLessonTargetsGetParams defines parameters for GetRoadmapLessonTargetsKlearnApiV3RoadmapLessonTargetsGet.
+type GetRoadmapLessonTargetsKlearnApiV3RoadmapLessonTargetsGetParams struct {
+	// LessonIds Comma-separated roadmap lesson ids, at most 20.
+	LessonIds string `form:"lesson_ids" json:"lesson_ids"`
+}
+
 // ListRoadmapLessonsKlearnApiV3RoadmapLessonsGetParams defines parameters for ListRoadmapLessonsKlearnApiV3RoadmapLessonsGet.
 type ListRoadmapLessonsKlearnApiV3RoadmapLessonsGetParams struct {
 	// UserId The ID of the user
@@ -39691,12 +39780,6 @@ type PostInternalAdminAgentBriefsJSONRequestBody = AgentBriefCreateRequest
 // PostInternalAdminAgentBriefsBriefIdCancelJSONRequestBody defines body for PostInternalAdminAgentBriefsBriefIdCancel for application/json ContentType.
 type PostInternalAdminAgentBriefsBriefIdCancelJSONRequestBody = AgentBriefDoneRequest
 
-// PostInternalAdminAgentChangeSetsChangeSetIdApproveJSONRequestBody defines body for PostInternalAdminAgentChangeSetsChangeSetIdApprove for application/json ContentType.
-type PostInternalAdminAgentChangeSetsChangeSetIdApproveJSONRequestBody = AgentDecisionRequest
-
-// PostInternalAdminAgentChangeSetsChangeSetIdRejectJSONRequestBody defines body for PostInternalAdminAgentChangeSetsChangeSetIdReject for application/json ContentType.
-type PostInternalAdminAgentChangeSetsChangeSetIdRejectJSONRequestBody = AgentDecisionRequest
-
 // PostInternalAdminAgentKeysJSONRequestBody defines body for PostInternalAdminAgentKeys for application/json ContentType.
 type PostInternalAdminAgentKeysJSONRequestBody = AgentKeyCreateRequest
 
@@ -39982,6 +40065,9 @@ type PostInternalApiV3UsersUserIdFeaturesFeatureCheckAndIncrementJSONRequestBody
 // PostInternalApiV3UsersUserIdFeaturesFeatureCheckUniqueJSONRequestBody defines body for PostInternalApiV3UsersUserIdFeaturesFeatureCheckUnique for application/json ContentType.
 type PostInternalApiV3UsersUserIdFeaturesFeatureCheckUniqueJSONRequestBody = CheckFeatureUniqueRequest
 
+// PostInternalApiV3UsersUserIdFeaturesFeatureRefundJSONRequestBody defines body for PostInternalApiV3UsersUserIdFeaturesFeatureRefund for application/json ContentType.
+type PostInternalApiV3UsersUserIdFeaturesFeatureRefundJSONRequestBody = RefundFeatureUseRequest
+
 // PostInternalApiV3UsersUserIdFeaturesFeatureReserveJSONRequestBody defines body for PostInternalApiV3UsersUserIdFeaturesFeatureReserve for application/json ContentType.
 type PostInternalApiV3UsersUserIdFeaturesFeatureReserveJSONRequestBody = ReserveFeatureBudgetRequest
 
@@ -40077,6 +40163,9 @@ type CreateConversationDrillsInternalKlearnConversationDrillsPostJSONRequestBody
 
 // CreateCustomExerciseDeckInternalKlearnExerciseDecksPostJSONRequestBody defines body for CreateCustomExerciseDeckInternalKlearnExerciseDecksPost for application/json ContentType.
 type CreateCustomExerciseDeckInternalKlearnExerciseDecksPostJSONRequestBody = CreateCustomDeckRequest
+
+// EvictExerciseCacheInternalKlearnExercisesCacheEvictPostJSONRequestBody defines body for EvictExerciseCacheInternalKlearnExercisesCacheEvictPost for application/json ContentType.
+type EvictExerciseCacheInternalKlearnExercisesCacheEvictPostJSONRequestBody = EvictExercisesRequest
 
 // PostInternalKlearnLexiconCandidatesJSONRequestBody defines body for PostInternalKlearnLexiconCandidates for application/json ContentType.
 type PostInternalKlearnLexiconCandidatesJSONRequestBody = LexiconCandidatesBody

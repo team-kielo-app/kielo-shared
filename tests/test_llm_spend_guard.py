@@ -39,6 +39,7 @@ def _clean(monkeypatch):
         "K_SERVICE",
         "LLM_ALLOW_PAID_CALLS",
         "LLM_DAILY_BUDGET_USD",
+        "LLM_DAILY_BUDGET_USD_ANTHROPIC",
         "LLM_HOURLY_CALL_CAP",
         "LLM_GUARD_EST_USD_PER_CALL",
         "LLM_GLOBAL_LEARNER_RESERVE_SHARE",
@@ -487,7 +488,7 @@ def _fill_to_reserve_line(family="word_image"):
 def test_refusal_log_carries_learner_waiting(monkeypatch, caplog):
     _reserve_env(monkeypatch)
     _fill_to_reserve_line()
-    for value, label in ((False, "false"), (None, "unset")):
+    for value, label in ((False, "false"), (None, "false")):
         token = _waiting(value)
         try:
             with caplog.at_level("ERROR", logger=sg.logger.name):
@@ -544,13 +545,31 @@ def test_reserve_enforces_when_not_in_shadow(monkeypatch, caplog):
     assert _lines(caplog, "LLM_GUARD_WOULD_REFUSE") == []
 
 
-def test_learner_waiting_label_is_unset_in_would_refuse(monkeypatch, caplog):
+def test_an_unset_caller_refused_by_the_reserve_is_labelled_background(
+    monkeypatch, caplog
+):
+    # The reserve only refuses a call it resolved as background through
+    # LLM_LEARNER_FAMILIES, so the line says false, not unset: "unset" tripped
+    # the paid-calls-refused alert for designed refusals (task=jev, 2026-12-14).
     _reserve_env(monkeypatch)
     monkeypatch.setenv("LLM_GUARD_SHADOW_RULES", "daily_budget_reserve")
     _fill_to_reserve_line()
     with caplog.at_level("ERROR", logger=sg.logger.name):
         sg.admit_paid_call("t", family="word_image")
-    assert "learner_waiting=unset" in _lines(caplog, "LLM_GUARD_WOULD_REFUSE")[0]
+    assert "learner_waiting=false" in _lines(caplog, "LLM_GUARD_WOULD_REFUSE")[0]
+
+
+def test_an_enforced_reserve_refusal_of_an_unset_caller_says_false(
+    monkeypatch, caplog
+):
+    _reserve_env(monkeypatch)
+    _fill_to_reserve_line()
+    with caplog.at_level("ERROR", logger=sg.logger.name):
+        with pytest.raises(sg.LLMBudgetExceeded):
+            sg.admit_paid_call("t", family="word_image")
+    line = _lines(caplog, "LLM_GUARD_REFUSED")[0]
+    assert "reason=daily_budget_reserve" in line
+    assert "learner_waiting=false" in line
 
 
 def test_would_refuse_is_throttled_per_reason_and_task_with_a_count(

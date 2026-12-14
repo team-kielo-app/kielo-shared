@@ -84,6 +84,12 @@ type AlertPolicy struct {
 	AlertOnDelete bool     // page if any delete is attempted (legal-hold-grade)
 }
 
+// videoPosterVariant is the one still a video asset has: the reel poster
+// shown full-screen while HLS loads, and the card art in grids. 720 px keeps
+// the full-screen poster under 2x upscale on 1080p phones; at webp quality 80
+// that is ~50 KB, a fraction of one HLS segment.
+var videoPosterVariant = VariantSpec{Name: "preview", MaxWidth: 720, Quality: 80, Format: "webp"}
+
 // MediaProfile is one media use-case's complete policy.
 type MediaProfile struct {
 	Key             string
@@ -188,7 +194,7 @@ var profiles = map[string]MediaProfile{
 		// unreachable on the serving path. Unbackfilled rows retain their
 		// existing progressive variants.
 		Variants: []VariantSpec{
-			{Name: "preview", MaxWidth: 300, Format: "webp"},
+			videoPosterVariant,
 			{Name: "hls", Format: "hls"},
 		},
 		Access:    AccessPublic,
@@ -229,7 +235,7 @@ var profiles = map[string]MediaProfile{
 		PathPrefix:       "kielotv", IncludeEntityID: true,
 		MaxUploadBytes: 4 * gib,
 		Variants: []VariantSpec{
-			{Name: "preview", MaxWidth: 300, Format: "webp"},
+			videoPosterVariant,
 			{Name: "hls", Format: "hls"},
 		},
 		Access:    AccessPublic,
@@ -249,7 +255,7 @@ var profiles = map[string]MediaProfile{
 		AllowedMimes:   []string{"video/mp4", "video/quicktime", "video/webm"},
 		MaxUploadBytes: 2 * gib,
 		Variants: []VariantSpec{
-			{Name: "preview", MaxWidth: 300, Format: "webp"},
+			videoPosterVariant,
 			{Name: "hls", Format: "hls"},
 		},
 		Access: AccessPublic,
