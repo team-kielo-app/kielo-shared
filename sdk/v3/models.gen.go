@@ -7734,10 +7734,9 @@ type ContentMapItem struct {
 
 // ContentMapItems defines model for ContentMapItems.
 type ContentMapItems struct {
-	Items  []ContentMapItem `json:"items"`
-	Limit  int              `json:"limit"`
-	Offset int              `json:"offset"`
-	Total  int              `json:"total"`
+	Items       []ContentMapItem `json:"items"`
+	NextPageKey *string          `json:"next_page_key,omitempty"`
+	Total       int              `json:"total"`
 }
 
 // ContentMapLanguage defines model for ContentMapLanguage.
@@ -34499,11 +34498,11 @@ type GetApiV3AdminContentMapItemsParams struct {
 	// State live or in_progress; both when absent
 	State *string `form:"state,omitempty" json:"state,omitempty"`
 
-	// Limit Page size, 1 to 200 (default 50)
-	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
+	// PageSize Items per page, 1 to 200 (default 50)
+	PageSize *int `form:"page_size,omitempty" json:"page_size,omitempty"`
 
-	// Offset Rows to skip (default 0)
-	Offset *int `form:"offset,omitempty" json:"offset,omitempty"`
+	// Cursor next_page_key from the previous page; absent for the first page
+	Cursor *string `form:"cursor,omitempty" json:"cursor,omitempty"`
 }
 
 // GetApiV3AdminContentQueueParams defines parameters for GetApiV3AdminContentQueue.

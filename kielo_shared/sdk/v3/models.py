@@ -3137,8 +3137,7 @@ class ContentMapItem(BaseModel):
 
 class ContentMapItems(BaseModel):
     items: list[ContentMapItem]
-    limit: int
-    offset: int
+    next_page_key: str | None = None
     total: int
 
 

@@ -4075,8 +4075,7 @@ export type ContentMapItem = {
 
 export type ContentMapItems = {
     items: Array<ContentMapItem>;
-    limit: number;
-    offset: number;
+    next_page_key?: string;
     total: number;
 };
 
@@ -64796,13 +64795,13 @@ export type GetApiV3AdminContentMapItemsData = {
          */
         state?: string;
         /**
-         * Page size, 1 to 200 (default 50)
+         * Items per page, 1 to 200 (default 50)
          */
-        limit?: number;
+        page_size?: number;
         /**
-         * Rows to skip (default 0)
+         * next_page_key from the previous page; absent for the first page
          */
-        offset?: number;
+        cursor?: string;
     };
     url: '/api/v3/admin/content-map/items';
 };
