@@ -64787,7 +64787,7 @@ export type GetApiV3AdminContentMapItemsData = {
          */
         type?: string;
         /**
-         * A1 to C2, or unknown for items without a level
+         * A1 to C2, or unknown for items without a level; every level when absent
          */
         level?: string;
         /**

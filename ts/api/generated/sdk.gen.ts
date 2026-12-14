@@ -9271,6 +9271,6 @@ export const getApiV3AdminContentMap = <ThrowOnError extends boolean = false>(op
 /**
  * Content map cell items
  *
- * The items of one content type at one CEFR level in the workspace language, newest change first.
+ * The items of one content type in the workspace language, at one CEFR level or all of them, newest change first.
  */
 export const getApiV3AdminContentMapItems = <ThrowOnError extends boolean = false>(options?: Options<GetApiV3AdminContentMapItemsData, ThrowOnError>) => (options?.client ?? client).get<GetApiV3AdminContentMapItemsResponses, GetApiV3AdminContentMapItemsErrors, ThrowOnError>({ url: '/api/v3/admin/content-map/items', ...options });

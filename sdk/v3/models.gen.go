@@ -34492,7 +34492,7 @@ type GetApiV3AdminContentMapItemsParams struct {
 	// Type Content type, one of the content map's types
 	Type *string `form:"type,omitempty" json:"type,omitempty"`
 
-	// Level A1 to C2, or unknown for items without a level
+	// Level A1 to C2, or unknown for items without a level; every level when absent
 	Level *string `form:"level,omitempty" json:"level,omitempty"`
 
 	// State live or in_progress; both when absent
