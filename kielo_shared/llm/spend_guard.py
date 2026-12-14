@@ -248,10 +248,15 @@ def _client() -> Any:
     return _redis_client
 
 
-def _learner_waiting_label() -> str:
+def _learner_waiting_label(reason: str = "") -> str:
+    """true, false or unset: what the caller set. A learner-reserve refusal is
+    "false" even when the caller set nothing: the reserve only refuses a call it
+    resolved as background (by LLM_LEARNER_FAMILIES), and "unset" there tripped
+    the paid-calls-refused alert for designed background refusals (task=jev,
+    2026-12-14)."""
     waiting = llm_learner_waiting_var.get()
     if waiting is None:
-        return "unset"
+        return "false" if reason == RULE_DAILY_BUDGET_RESERVE else "unset"
     return "true" if waiting else "false"
 
 
@@ -260,7 +265,7 @@ def _refuse(exc: PaidLLMCallRefused) -> PaidLLMCallRefused:
         "LLM_GUARD_REFUSED reason=%s task=%s learner_waiting=%s detail=%s",
         exc.reason,
         exc.task or "-",
-        _learner_waiting_label(),
+        _learner_waiting_label(exc.reason),
         exc,
     )
     return exc
@@ -308,7 +313,7 @@ def _would_refuse(reason: str, task: str, family: str, spent: str, line: str) ->
         reason,
         key[1],
         family or "-",
-        _learner_waiting_label(),
+        _learner_waiting_label(reason),
         spent,
         line,
         count,
@@ -640,6 +645,7 @@ def admit_paid_call(
     `book=False` only applies the paid-calls switch (no counters), for outer
     layers whose inner layer books each real call.
     """
+    del provider  # callers name it; the guard books by task and family
     e = os.environ
     prod = is_production()
     if not prod and (e.get("LLM_ALLOW_PAID_CALLS") or "").strip().lower() != "true":
