@@ -1007,6 +1007,23 @@ class AgentRoadmapVideo(BaseModel):
     title: str
 
 
+class AgentScenarioEdit(BaseModel):
+    category: str | None = None
+    cefr_level: str | None = None
+    description: str | None = None
+    difficulty: str | None = None
+    estimated_duration_minutes: int | None = None
+    id: UUID_aliased | None = None
+    sample_transcript: list[str] | None = None
+    scenario_content: Any | None = None
+    slug: str | None = None
+    status: str | None = None
+    tags: list[str] | None = None
+    text_mode: str | None = None
+    title: str | None = None
+    voice_agent_id: UUID_aliased | None = None
+
+
 class AgentSkippedItem(BaseModel):
     id: str
     op: str
@@ -19817,6 +19834,7 @@ class AgentChangeOp(BaseModel):
     reader: list[AgentReaderEdit] | None = None
     retired_reason: str | None = None
     roadmap: list[AgentRoadmapEdit] | None = None
+    scenarios: list[AgentScenarioEdit] | None = None
 
 
 class AgentChangeSetRequest(BaseModel):

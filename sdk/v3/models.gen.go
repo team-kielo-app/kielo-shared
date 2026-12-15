@@ -3666,6 +3666,7 @@ type AgentChangeOp struct {
 	Reader        *[]AgentReaderEdit             `json:"reader,omitempty"`
 	RetiredReason *string                        `json:"retired_reason,omitempty"`
 	Roadmap       *[]AgentRoadmapEdit            `json:"roadmap,omitempty"`
+	Scenarios     *[]AgentScenarioEdit           `json:"scenarios,omitempty"`
 }
 
 // AgentChangeSet defines model for AgentChangeSet.
@@ -4110,6 +4111,24 @@ type AgentRoadmapVideo struct {
 	Live   bool      `json:"live"`
 	Status string    `json:"status"`
 	Title  string    `json:"title"`
+}
+
+// AgentScenarioEdit defines model for AgentScenarioEdit.
+type AgentScenarioEdit struct {
+	Category                 *string      `json:"category,omitempty"`
+	CefrLevel                *string      `json:"cefr_level,omitempty"`
+	Description              *string      `json:"description,omitempty"`
+	Difficulty               *string      `json:"difficulty,omitempty"`
+	EstimatedDurationMinutes *int         `json:"estimated_duration_minutes,omitempty"`
+	Id                       *uuid.UUID   `json:"id,omitempty"`
+	SampleTranscript         *[]string    `json:"sample_transcript,omitempty"`
+	ScenarioContent          *interface{} `json:"scenario_content,omitempty"`
+	Slug                     *string      `json:"slug,omitempty"`
+	Status                   *string      `json:"status,omitempty"`
+	Tags                     *[]string    `json:"tags,omitempty"`
+	TextMode                 *string      `json:"text_mode,omitempty"`
+	Title                    *string      `json:"title,omitempty"`
+	VoiceAgentId             *uuid.UUID   `json:"voice_agent_id,omitempty"`
 }
 
 // AgentSkippedItem defines model for AgentSkippedItem.

@@ -753,6 +753,7 @@ export type AgentChangeOp = {
     reader?: Array<AgentReaderEdit>;
     retired_reason?: string;
     roadmap?: Array<AgentRoadmapEdit>;
+    scenarios?: Array<AgentScenarioEdit>;
 };
 
 export type AgentChangeSet = {
@@ -1166,6 +1167,23 @@ export type AgentRoadmapVideo = {
     live: boolean;
     status: string;
     title: string;
+};
+
+export type AgentScenarioEdit = {
+    category?: string;
+    cefr_level?: string;
+    description?: string;
+    difficulty?: string;
+    estimated_duration_minutes?: number;
+    id?: string;
+    sample_transcript?: Array<string>;
+    scenario_content?: unknown;
+    slug?: string;
+    status?: string;
+    tags?: Array<string>;
+    text_mode?: string;
+    title?: string;
+    voice_agent_id?: string;
 };
 
 export type AgentSkippedItem = {
