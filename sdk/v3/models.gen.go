@@ -7706,6 +7706,60 @@ type ContentExamplePairV3 struct {
 	Translation *string `json:"translation,omitempty"`
 }
 
+// ContentHealth defines model for ContentHealth.
+type ContentHealth struct {
+	ComputedAt time.Time           `json:"computed_at"`
+	Language   string              `json:"language"`
+	Partial    []string            `json:"partial"`
+	Types      []ContentHealthType `json:"types"`
+}
+
+// ContentHealthItem defines model for ContentHealthItem.
+type ContentHealthItem struct {
+	Abandoned  *float32 `json:"abandoned,omitempty"`
+	Completion *float32 `json:"completion,omitempty"`
+	Flagged    bool     `json:"flagged"`
+	Id         string   `json:"id"`
+	Level      string   `json:"level"`
+	Quality    *float32 `json:"quality,omitempty"`
+	Reach      *int     `json:"reach,omitempty"`
+	Reason     *string  `json:"reason,omitempty"`
+	Starts     int      `json:"starts"`
+	Title      string   `json:"title"`
+	Watch      bool     `json:"watch"`
+}
+
+// ContentHealthItems defines model for ContentHealthItems.
+type ContentHealthItems struct {
+	Items       []ContentHealthItem `json:"items"`
+	NextPageKey *string             `json:"next_page_key,omitempty"`
+	Total       int                 `json:"total"`
+	Type        ContentHealthType   `json:"type"`
+}
+
+// ContentHealthType defines model for ContentHealthType.
+type ContentHealthType struct {
+	Active           int      `json:"active"`
+	CompletionLabel  *string  `json:"completion_label,omitempty"`
+	Flagged          int      `json:"flagged"`
+	HasSignal        bool     `json:"has_signal"`
+	Idle             int      `json:"idle"`
+	LeftEarly        *float32 `json:"left_early,omitempty"`
+	Live             int      `json:"live"`
+	Measured         int      `json:"measured"`
+	MedianCompletion *float32 `json:"median_completion,omitempty"`
+	MedianQuality    *float32 `json:"median_quality,omitempty"`
+	MinStarts        int      `json:"min_starts"`
+	Note             *string  `json:"note,omitempty"`
+	Primary          *string  `json:"primary,omitempty"`
+	QualityLabel     *string  `json:"quality_label,omitempty"`
+	QualityUnit      *string  `json:"quality_unit,omitempty"`
+	StartsLabel      *string  `json:"starts_label,omitempty"`
+	Type             string   `json:"type"`
+	Watching         int      `json:"watching"`
+	Window           string   `json:"window"`
+}
+
 // ContentMap defines model for ContentMap.
 type ContentMap struct {
 	ComputedAt time.Time            `json:"computed_at"`
@@ -24512,6 +24566,11 @@ type SingletonContentEntrySummaryList struct {
 	Data []ContentEntrySummary `json:"data"`
 }
 
+// SingletonContentHealth defines model for SingletonContentHealth.
+type SingletonContentHealth struct {
+	Data ContentHealth `json:"data"`
+}
+
 // SingletonContentMap defines model for SingletonContentMap.
 type SingletonContentMap struct {
 	Data ContentMap `json:"data"`
@@ -34485,6 +34544,21 @@ type DeleteApiV3AdminAiModelsFamilyCandidateParams struct {
 type GetApiV3AdminAiModelsFamilyHistoryParams struct {
 	// Limit 1-200, default 50
 	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
+}
+
+// GetApiV3AdminContentHealthItemsParams defines parameters for GetApiV3AdminContentHealthItems.
+type GetApiV3AdminContentHealthItemsParams struct {
+	// Type Content type, one of the content map's types
+	Type *string `form:"type,omitempty" json:"type,omitempty"`
+
+	// Filter active (default: used in the window), flagged, watch (low data, as bad) or idle (live, unused)
+	Filter *string `form:"filter,omitempty" json:"filter,omitempty"`
+
+	// PageSize Items per page, 1 to 200 (default 50)
+	PageSize *int `form:"page_size,omitempty" json:"page_size,omitempty"`
+
+	// Cursor next_page_key from the previous page; absent for the first page
+	Cursor *string `form:"cursor,omitempty" json:"cursor,omitempty"`
 }
 
 // GetApiV3AdminContentMapItemsParams defines parameters for GetApiV3AdminContentMapItems.
