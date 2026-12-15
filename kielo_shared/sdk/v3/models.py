@@ -715,6 +715,26 @@ class AgentClaimsRequest(BaseModel):
     minutes: int
 
 
+class AgentConceptHubResponse(BaseModel):
+    concept_id: UUID_aliased
+    daily_max: int
+    job_id: UUID_aliased
+    job_status: str | None = None
+    learning_language_code: str
+    status: str
+    triggers_today: int
+
+
+class AgentConceptRelations(BaseModel):
+    contrasts_with: list[str] | None = None
+    often_used_with: list[str] | None = None
+
+
+class AgentExample(BaseModel):
+    text: str
+    translation: str
+
+
 class AgentExercise(BaseModel):
     content: Any
     deck_id: str | None = None
@@ -921,38 +941,6 @@ class AgentRoadmapChapter(BaseModel):
     title: str
 
 
-class AgentRoadmapEdit(BaseModel):
-    audience: str | None = None
-    category: str | None = None
-    cefr_level: str | None = None
-    chapter_id: UUID_aliased | None = None
-    chapter_ref: str | None = None
-    color_hex: str | None = None
-    description: str | None = None
-    difficulty_level: str | None = None
-    estimated_duration_minutes: int | None = None
-    icon_emoji: str | None = None
-    id: UUID_aliased | None = None
-    item_kind: str | None = None
-    item_ref: str | None = None
-    learning_objectives: list[str] | None = None
-    lesson_content: Any | None = None
-    level_id: UUID_aliased | None = None
-    level_ref: str | None = None
-    order_index: int | None = None
-    position: int | None = None
-    ref: str | None = None
-    slug: str | None = None
-    target: str | None = None
-    thumbnail_media_id: UUID_aliased | None = None
-    thumbnail_url: str | None = None
-    title: str | None = None
-    track_id: UUID_aliased | None = None
-    track_ref: str | None = None
-    track_type: str | None = None
-    video_id: UUID_aliased | None = None
-
-
 class AgentRoadmapLesson(BaseModel):
     category: str
     cefr_level: str | None
@@ -989,6 +977,12 @@ class AgentRoadmapOutlineLesson(BaseModel):
     title: str
 
 
+class AgentRoadmapTarget(BaseModel):
+    id: UUID_aliased | None = None
+    kind: str
+    term: str | None = None
+
+
 class AgentRoadmapTrack(BaseModel):
     description: str | None
     id: UUID_aliased
@@ -1005,6 +999,23 @@ class AgentRoadmapVideo(BaseModel):
     live: bool
     status: str
     title: str
+
+
+class AgentScenarioEdit(BaseModel):
+    category: str | None = None
+    cefr_level: str | None = None
+    description: str | None = None
+    difficulty: str | None = None
+    estimated_duration_minutes: int | None = None
+    id: UUID_aliased | None = None
+    sample_transcript: list[str] | None = None
+    scenario_content: Any | None = None
+    slug: str | None = None
+    status: str | None = None
+    tags: list[str] | None = None
+    text_mode: str | None = None
+    title: str | None = None
+    voice_agent_id: UUID_aliased | None = None
 
 
 class AgentSkippedItem(BaseModel):
@@ -1062,6 +1073,16 @@ class AgentVideoUploadResponse(BaseModel):
     title: str | None = None
     upload_url: str
     video_id: UUID_aliased
+
+
+class AgentWordEdit(BaseModel):
+    cefr_level: str | None = None
+    example_sentences: list[AgentExample] | None = None
+    id: UUID_aliased | None = None
+    meaning: str | None = None
+    notes: str | None = None
+    part_of_speech: str | None = None
+    term: str | None = None
 
 
 class AiConversationPersona(BaseModel):
@@ -5555,9 +5576,8 @@ class ExamTask(BaseModel):
     why: str | None = Field(None, title="Why")
 
 
-class Example(BaseModel):
-    text: str
-    translation: str
+class Example(AgentExample):
+    pass
 
 
 class ExampleSentencePair(BaseWordExample):
@@ -6220,7 +6240,7 @@ class FocusAssignResponse(BaseModel):
     assigned_to: str
 
 
-class FocusExample(Example):
+class FocusExample(AgentExample):
     pass
 
 
@@ -9063,7 +9083,7 @@ class LessonReport(BaseModel):
     step_index: int | None = Field(None, title="Step Index")
 
 
-class LessonSceneLineV3(Example):
+class LessonSceneLineV3(AgentExample):
     pass
 
 
@@ -13359,7 +13379,7 @@ class ExerciseType2(StrEnum):
     fill_in_the_blank = "fill_in_the_blank"
 
 
-class SessionFlashcardExampleV3(Example):
+class SessionFlashcardExampleV3(AgentExample):
     pass
 
 
@@ -13941,6 +13961,10 @@ class SingletonAdminSessionTokens(BaseModel):
 
 class SingletonAdminSignInGitHubConfig(BaseModel):
     data: AdminSignInGitHubConfig
+
+
+class SingletonAgentConceptHubResponse(BaseModel):
+    data: AgentConceptHubResponse
 
 
 class SingletonAgentKey(BaseModel):
@@ -19538,7 +19562,7 @@ class WritingFix(BaseModel):
     to: str
 
 
-class WritingModelAnswer(Example):
+class WritingModelAnswer(AgentExample):
     pass
 
 
@@ -19808,27 +19832,6 @@ class AgentBriefCreateRequest(BaseModel):
     learning_language_code: str
 
 
-class AgentChangeOp(BaseModel):
-    captions: list[AgentCaptionPatch] | None = None
-    ids: list[UUID_aliased] | None = None
-    items: list[AgentPatchItem] | None = None
-    merges: list[AgentMergeItem] | None = None
-    op: str
-    pronunciation: list[AgentPronunciationJudgement] | None = None
-    reader: list[AgentReaderEdit] | None = None
-    retired_reason: str | None = None
-    roadmap: list[AgentRoadmapEdit] | None = None
-
-
-class AgentChangeSetRequest(BaseModel):
-    brief_id: UUID_aliased | None = None
-    confidence: str
-    dry_run: bool | None = None
-    ops: list[AgentChangeOp]
-    reason: str
-    reverts_change_set_id: UUID_aliased | None = None
-
-
 class AgentChangeSetResult(BaseModel):
     change_set: AgentChangeSet
     dry_run: bool | None = None
@@ -19841,6 +19844,55 @@ class AgentChangeSetResult(BaseModel):
 class AgentClaimsResponse(BaseModel):
     claims: list[AgentClaim]
     refused: list[AgentRefusedItem]
+
+
+class AgentConceptEdit(BaseModel):
+    category: str | None = None
+    cefr_level: str | None = None
+    common_mistakes: str | None = None
+    example_sentences: list[AgentExample] | None = None
+    example_structures: list[str] | None = None
+    explanation: str | None = None
+    id: UUID_aliased | None = None
+    meaning: str | None = None
+    notes: str | None = None
+    related_concepts: AgentConceptRelations | None = None
+    term: str | None = None
+
+
+class AgentRoadmapEdit(BaseModel):
+    audience: str | None = None
+    category: str | None = None
+    cefr_level: str | None = None
+    chapter_id: UUID_aliased | None = None
+    chapter_ref: str | None = None
+    color_hex: str | None = None
+    description: str | None = None
+    difficulty_level: str | None = None
+    estimated_duration_minutes: int | None = None
+    icon_emoji: str | None = None
+    id: UUID_aliased | None = None
+    item_kind: str | None = None
+    item_ref: str | None = None
+    learning_objectives: list[str] | None = None
+    lesson_content: Any | None = None
+    lesson_id: UUID_aliased | None = None
+    lesson_ref: str | None = None
+    level_id: UUID_aliased | None = None
+    level_ref: str | None = None
+    order_index: int | None = None
+    position: int | None = None
+    ref: str | None = None
+    slug: str | None = None
+    target: str | None = None
+    targets: list[AgentRoadmapTarget] | None = None
+    thumbnail_media_id: UUID_aliased | None = None
+    thumbnail_url: str | None = None
+    title: str | None = None
+    track_id: UUID_aliased | None = None
+    track_ref: str | None = None
+    track_type: str | None = None
+    video_id: UUID_aliased | None = None
 
 
 class AgentRoadmapOutlineChapter(BaseModel):
@@ -25320,6 +25372,30 @@ class SrcKielolearnengineCoreSchemasEventsDiscoveryItemsResponse(BaseModel):
 
 class ActiveCampaignListUserService(BaseModel):
     campaigns: list[ActiveCampaignUserService]
+
+
+class AgentChangeOp(BaseModel):
+    captions: list[AgentCaptionPatch] | None = None
+    concepts: list[AgentConceptEdit] | None = None
+    ids: list[UUID_aliased] | None = None
+    items: list[AgentPatchItem] | None = None
+    merges: list[AgentMergeItem] | None = None
+    op: str
+    pronunciation: list[AgentPronunciationJudgement] | None = None
+    reader: list[AgentReaderEdit] | None = None
+    retired_reason: str | None = None
+    roadmap: list[AgentRoadmapEdit] | None = None
+    scenarios: list[AgentScenarioEdit] | None = None
+    words: list[AgentWordEdit] | None = None
+
+
+class AgentChangeSetRequest(BaseModel):
+    brief_id: UUID_aliased | None = None
+    confidence: str
+    dry_run: bool | None = None
+    ops: list[AgentChangeOp]
+    reason: str
+    reverts_change_set_id: UUID_aliased | None = None
 
 
 class AgentRoadmapOutline(BaseModel):
