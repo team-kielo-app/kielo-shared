@@ -3739,6 +3739,17 @@ type AgentClaimsResponse struct {
 	Refused []AgentRefusedItem `json:"refused"`
 }
 
+// AgentConceptHubResponse defines model for AgentConceptHubResponse.
+type AgentConceptHubResponse struct {
+	ConceptId            uuid.UUID `json:"concept_id"`
+	DailyMax             int       `json:"daily_max"`
+	JobId                uuid.UUID `json:"job_id"`
+	JobStatus            *string   `json:"job_status,omitempty"`
+	LearningLanguageCode string    `json:"learning_language_code"`
+	Status               string    `json:"status"`
+	TriggersToday        int       `json:"triggers_today"`
+}
+
 // AgentExercise defines model for AgentExercise.
 type AgentExercise struct {
 	Content            interface{} `json:"content"`
@@ -3971,35 +3982,38 @@ type AgentRoadmapChapter struct {
 
 // AgentRoadmapEdit defines model for AgentRoadmapEdit.
 type AgentRoadmapEdit struct {
-	Audience                 *string      `json:"audience,omitempty"`
-	Category                 *string      `json:"category,omitempty"`
-	CefrLevel                *string      `json:"cefr_level,omitempty"`
-	ChapterId                *uuid.UUID   `json:"chapter_id,omitempty"`
-	ChapterRef               *string      `json:"chapter_ref,omitempty"`
-	ColorHex                 *string      `json:"color_hex,omitempty"`
-	Description              *string      `json:"description,omitempty"`
-	DifficultyLevel          *string      `json:"difficulty_level,omitempty"`
-	EstimatedDurationMinutes *int         `json:"estimated_duration_minutes,omitempty"`
-	IconEmoji                *string      `json:"icon_emoji,omitempty"`
-	Id                       *uuid.UUID   `json:"id,omitempty"`
-	ItemKind                 *string      `json:"item_kind,omitempty"`
-	ItemRef                  *string      `json:"item_ref,omitempty"`
-	LearningObjectives       *[]string    `json:"learning_objectives,omitempty"`
-	LessonContent            *interface{} `json:"lesson_content,omitempty"`
-	LevelId                  *uuid.UUID   `json:"level_id,omitempty"`
-	LevelRef                 *string      `json:"level_ref,omitempty"`
-	OrderIndex               *int         `json:"order_index,omitempty"`
-	Position                 *int         `json:"position,omitempty"`
-	Ref                      *string      `json:"ref,omitempty"`
-	Slug                     *string      `json:"slug,omitempty"`
-	Target                   *string      `json:"target,omitempty"`
-	ThumbnailMediaId         *uuid.UUID   `json:"thumbnail_media_id,omitempty"`
-	ThumbnailUrl             *string      `json:"thumbnail_url,omitempty"`
-	Title                    *string      `json:"title,omitempty"`
-	TrackId                  *uuid.UUID   `json:"track_id,omitempty"`
-	TrackRef                 *string      `json:"track_ref,omitempty"`
-	TrackType                *string      `json:"track_type,omitempty"`
-	VideoId                  *uuid.UUID   `json:"video_id,omitempty"`
+	Audience                 *string               `json:"audience,omitempty"`
+	Category                 *string               `json:"category,omitempty"`
+	CefrLevel                *string               `json:"cefr_level,omitempty"`
+	ChapterId                *uuid.UUID            `json:"chapter_id,omitempty"`
+	ChapterRef               *string               `json:"chapter_ref,omitempty"`
+	ColorHex                 *string               `json:"color_hex,omitempty"`
+	Description              *string               `json:"description,omitempty"`
+	DifficultyLevel          *string               `json:"difficulty_level,omitempty"`
+	EstimatedDurationMinutes *int                  `json:"estimated_duration_minutes,omitempty"`
+	IconEmoji                *string               `json:"icon_emoji,omitempty"`
+	Id                       *uuid.UUID            `json:"id,omitempty"`
+	ItemKind                 *string               `json:"item_kind,omitempty"`
+	ItemRef                  *string               `json:"item_ref,omitempty"`
+	LearningObjectives       *[]string             `json:"learning_objectives,omitempty"`
+	LessonContent            *interface{}          `json:"lesson_content,omitempty"`
+	LessonId                 *uuid.UUID            `json:"lesson_id,omitempty"`
+	LessonRef                *string               `json:"lesson_ref,omitempty"`
+	LevelId                  *uuid.UUID            `json:"level_id,omitempty"`
+	LevelRef                 *string               `json:"level_ref,omitempty"`
+	OrderIndex               *int                  `json:"order_index,omitempty"`
+	Position                 *int                  `json:"position,omitempty"`
+	Ref                      *string               `json:"ref,omitempty"`
+	Slug                     *string               `json:"slug,omitempty"`
+	Target                   *string               `json:"target,omitempty"`
+	Targets                  *[]AgentRoadmapTarget `json:"targets,omitempty"`
+	ThumbnailMediaId         *uuid.UUID            `json:"thumbnail_media_id,omitempty"`
+	ThumbnailUrl             *string               `json:"thumbnail_url,omitempty"`
+	Title                    *string               `json:"title,omitempty"`
+	TrackId                  *uuid.UUID            `json:"track_id,omitempty"`
+	TrackRef                 *string               `json:"track_ref,omitempty"`
+	TrackType                *string               `json:"track_type,omitempty"`
+	VideoId                  *uuid.UUID            `json:"video_id,omitempty"`
 }
 
 // AgentRoadmapLesson defines model for AgentRoadmapLesson.
@@ -4090,6 +4104,13 @@ type AgentRoadmapOutlineLevel struct {
 	Position  int                          `json:"position"`
 	Status    string                       `json:"status"`
 	Title     string                       `json:"title"`
+}
+
+// AgentRoadmapTarget defines model for AgentRoadmapTarget.
+type AgentRoadmapTarget struct {
+	Id   *uuid.UUID `json:"id,omitempty"`
+	Kind string     `json:"kind"`
+	Term *string    `json:"term,omitempty"`
 }
 
 // AgentRoadmapTrack defines model for AgentRoadmapTrack.
@@ -23941,6 +23962,11 @@ type SingletonAgentClaimsResponse struct {
 	Data AgentClaimsResponse `json:"data"`
 }
 
+// SingletonAgentConceptHubResponse defines model for SingletonAgentConceptHubResponse.
+type SingletonAgentConceptHubResponse struct {
+	Data AgentConceptHubResponse `json:"data"`
+}
+
 // SingletonAgentKey defines model for SingletonAgentKey.
 type SingletonAgentKey struct {
 	Data AgentKey `json:"data"`
@@ -37309,6 +37335,12 @@ type GetInternalAgentFocusParams struct {
 
 	// Limit 1-50, default 20
 	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
+}
+
+// PostInternalAgentGrammarConceptsIdHubParams defines parameters for PostInternalAgentGrammarConceptsIdHub.
+type PostInternalAgentGrammarConceptsIdHubParams struct {
+	// IdempotencyKey Unique per change; a retry with the same key replays the first answer
+	IdempotencyKey string `json:"Idempotency-Key"`
 }
 
 // PatchInternalAgentLivekitProfilesProfileIdParams defines parameters for PatchInternalAgentLivekitProfilesProfileId.

@@ -819,6 +819,16 @@ export type AgentClaimsResponse = {
     refused: Array<AgentRefusedItem>;
 };
 
+export type AgentConceptHubResponse = {
+    concept_id: string;
+    daily_max: number;
+    job_id: string;
+    job_status?: string;
+    learning_language_code: string;
+    status: string;
+    triggers_today: number;
+};
+
 export type AgentExercise = {
     content: unknown;
     deck_id?: string;
@@ -1051,6 +1061,8 @@ export type AgentRoadmapEdit = {
     item_ref?: string;
     learning_objectives?: Array<string>;
     lesson_content?: unknown;
+    lesson_id?: string;
+    lesson_ref?: string;
     level_id?: string;
     level_ref?: string;
     order_index?: number;
@@ -1058,6 +1070,7 @@ export type AgentRoadmapEdit = {
     ref?: string;
     slug?: string;
     target?: string;
+    targets?: Array<AgentRoadmapTarget>;
     thumbnail_media_id?: string;
     thumbnail_url?: string;
     title?: string;
@@ -1148,6 +1161,12 @@ export type AgentRoadmapOutlineLevel = {
     position: number;
     status: string;
     title: string;
+};
+
+export type AgentRoadmapTarget = {
+    id?: string;
+    kind: string;
+    term?: string;
 };
 
 export type AgentRoadmapTrack = {
@@ -15690,6 +15709,10 @@ export type SingletonAgentBriefList = {
 
 export type SingletonAgentClaimsResponse = {
     data: AgentClaimsResponse;
+};
+
+export type SingletonAgentConceptHubResponse = {
+    data: AgentConceptHubResponse;
 };
 
 export type SingletonAgentKey = {
