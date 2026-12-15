@@ -745,6 +745,7 @@ export type AgentChangeItem = {
 
 export type AgentChangeOp = {
     captions?: Array<AgentCaptionPatch>;
+    concepts?: Array<AgentConceptEdit>;
     ids?: Array<string>;
     items?: Array<AgentPatchItem>;
     merges?: Array<AgentMergeItem>;
@@ -753,6 +754,7 @@ export type AgentChangeOp = {
     reader?: Array<AgentReaderEdit>;
     retired_reason?: string;
     roadmap?: Array<AgentRoadmapEdit>;
+    words?: Array<AgentWordEdit>;
 };
 
 export type AgentChangeSet = {
@@ -817,6 +819,30 @@ export type AgentClaimsRequest = {
 export type AgentClaimsResponse = {
     claims: Array<AgentClaim>;
     refused: Array<AgentRefusedItem>;
+};
+
+export type AgentConceptEdit = {
+    category?: string;
+    cefr_level?: string;
+    common_mistakes?: string;
+    example_sentences?: Array<AgentExample>;
+    example_structures?: Array<string>;
+    explanation?: string;
+    id?: string;
+    meaning?: string;
+    notes?: string;
+    related_concepts?: AgentConceptRelations;
+    term?: string;
+};
+
+export type AgentConceptRelations = {
+    contrasts_with?: Array<string>;
+    often_used_with?: Array<string>;
+};
+
+export type AgentExample = {
+    text: string;
+    translation: string;
 };
 
 export type AgentExercise = {
@@ -1259,6 +1285,16 @@ export type AgentVideoUploadResponse = {
     title?: string;
     upload_url: string;
     video_id: string;
+};
+
+export type AgentWordEdit = {
+    cefr_level?: string;
+    example_sentences?: Array<AgentExample>;
+    id?: string;
+    meaning?: string;
+    notes?: string;
+    part_of_speech?: string;
+    term?: string;
 };
 
 export type AgentsAtWork = {

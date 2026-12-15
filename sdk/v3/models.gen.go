@@ -3658,6 +3658,7 @@ type AgentChangeItem struct {
 // AgentChangeOp defines model for AgentChangeOp.
 type AgentChangeOp struct {
 	Captions      *[]AgentCaptionPatch           `json:"captions,omitempty"`
+	Concepts      *[]AgentConceptEdit            `json:"concepts,omitempty"`
 	Ids           *[]uuid.UUID                   `json:"ids,omitempty"`
 	Items         *[]AgentPatchItem              `json:"items,omitempty"`
 	Merges        *[]AgentMergeItem              `json:"merges,omitempty"`
@@ -3666,6 +3667,7 @@ type AgentChangeOp struct {
 	Reader        *[]AgentReaderEdit             `json:"reader,omitempty"`
 	RetiredReason *string                        `json:"retired_reason,omitempty"`
 	Roadmap       *[]AgentRoadmapEdit            `json:"roadmap,omitempty"`
+	Words         *[]AgentWordEdit               `json:"words,omitempty"`
 }
 
 // AgentChangeSet defines model for AgentChangeSet.
@@ -3737,6 +3739,33 @@ type AgentClaimsRequest struct {
 type AgentClaimsResponse struct {
 	Claims  []AgentClaim       `json:"claims"`
 	Refused []AgentRefusedItem `json:"refused"`
+}
+
+// AgentConceptEdit defines model for AgentConceptEdit.
+type AgentConceptEdit struct {
+	Category          *string                `json:"category,omitempty"`
+	CefrLevel         *string                `json:"cefr_level,omitempty"`
+	CommonMistakes    *string                `json:"common_mistakes,omitempty"`
+	ExampleSentences  *[]AgentExample        `json:"example_sentences,omitempty"`
+	ExampleStructures *[]string              `json:"example_structures,omitempty"`
+	Explanation       *string                `json:"explanation,omitempty"`
+	Id                *uuid.UUID             `json:"id,omitempty"`
+	Meaning           *string                `json:"meaning,omitempty"`
+	Notes             *string                `json:"notes,omitempty"`
+	RelatedConcepts   *AgentConceptRelations `json:"related_concepts,omitempty"`
+	Term              *string                `json:"term,omitempty"`
+}
+
+// AgentConceptRelations defines model for AgentConceptRelations.
+type AgentConceptRelations struct {
+	ContrastsWith *[]string `json:"contrasts_with,omitempty"`
+	OftenUsedWith *[]string `json:"often_used_with,omitempty"`
+}
+
+// AgentExample defines model for AgentExample.
+type AgentExample struct {
+	Text        string `json:"text"`
+	Translation string `json:"translation"`
 }
 
 // AgentExercise defines model for AgentExercise.
@@ -4213,6 +4242,17 @@ type AgentVideoUploadResponse struct {
 	Title        *string   `json:"title,omitempty"`
 	UploadUrl    string    `json:"upload_url"`
 	VideoId      uuid.UUID `json:"video_id"`
+}
+
+// AgentWordEdit defines model for AgentWordEdit.
+type AgentWordEdit struct {
+	CefrLevel        *string         `json:"cefr_level,omitempty"`
+	ExampleSentences *[]AgentExample `json:"example_sentences,omitempty"`
+	Id               *uuid.UUID      `json:"id,omitempty"`
+	Meaning          *string         `json:"meaning,omitempty"`
+	Notes            *string         `json:"notes,omitempty"`
+	PartOfSpeech     *string         `json:"part_of_speech,omitempty"`
+	Term             *string         `json:"term,omitempty"`
 }
 
 // AgentsAtWork defines model for AgentsAtWork.
