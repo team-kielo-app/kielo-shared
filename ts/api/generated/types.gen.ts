@@ -4050,6 +4050,56 @@ export type ContentExamplePairV3 = {
     translation?: string;
 };
 
+export type ContentHealth = {
+    computed_at: string;
+    language: string;
+    partial: Array<string>;
+    types: Array<ContentHealthType>;
+};
+
+export type ContentHealthItem = {
+    abandoned?: number;
+    completion?: number;
+    flagged: boolean;
+    id: string;
+    level: string;
+    quality?: number;
+    reach?: number;
+    reason?: string;
+    starts: number;
+    title: string;
+    watch: boolean;
+};
+
+export type ContentHealthItems = {
+    items: Array<ContentHealthItem>;
+    next_page_key?: string;
+    total: number;
+    type: ContentHealthType;
+};
+
+export type ContentHealthType = {
+    active: number;
+    completion_label?: string;
+    flagged: number;
+    has_signal: boolean;
+    idle: number;
+    left_early?: number;
+    live: number;
+    measured: number;
+    median_completion?: number;
+    median_quality?: number;
+    min_starts: number;
+    note?: string;
+    primary?: string;
+    quality_label?: string;
+    quality_unit?: string;
+    starts_label?: string;
+    type: string;
+    watching: number;
+    window: string;
+};
+
 export type ContentMap = {
     computed_at: string;
     languages: Array<ContentMapLanguage>;
@@ -16108,6 +16158,10 @@ export type SingletonContentEntrySummary = {
 
 export type SingletonContentEntrySummaryList = {
     data: Array<ContentEntrySummary>;
+};
+
+export type SingletonContentHealth = {
+    data: ContentHealth;
 };
 
 export type SingletonContentMap = {
@@ -64831,3 +64885,86 @@ export type GetApiV3AdminContentMapItemsResponses = {
 };
 
 export type GetApiV3AdminContentMapItemsResponse = GetApiV3AdminContentMapItemsResponses[keyof GetApiV3AdminContentMapItemsResponses];
+
+export type GetApiV3AdminContentHealthData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v3/admin/content-health';
+};
+
+export type GetApiV3AdminContentHealthErrors = {
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    400: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    401: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    500: CanonicalError;
+};
+
+export type GetApiV3AdminContentHealthError = GetApiV3AdminContentHealthErrors[keyof GetApiV3AdminContentHealthErrors];
+
+export type GetApiV3AdminContentHealthResponses = {
+    /**
+     * Success
+     */
+    200: SingletonContentHealth;
+};
+
+export type GetApiV3AdminContentHealthResponse = GetApiV3AdminContentHealthResponses[keyof GetApiV3AdminContentHealthResponses];
+
+export type GetApiV3AdminContentHealthItemsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Content type, one of the content map's types
+         */
+        type?: string;
+        /**
+         * active (default: used in the window), flagged, watch (low data, as bad) or idle (live, unused)
+         */
+        filter?: string;
+        /**
+         * Items per page, 1 to 200 (default 50)
+         */
+        page_size?: number;
+        /**
+         * next_page_key from the previous page; absent for the first page
+         */
+        cursor?: string;
+    };
+    url: '/api/v3/admin/content-health/items';
+};
+
+export type GetApiV3AdminContentHealthItemsErrors = {
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    400: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    401: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    500: CanonicalError;
+};
+
+export type GetApiV3AdminContentHealthItemsError = GetApiV3AdminContentHealthItemsErrors[keyof GetApiV3AdminContentHealthItemsErrors];
+
+export type GetApiV3AdminContentHealthItemsResponses = {
+    /**
+     * Success
+     */
+    200: ContentHealthItems;
+};
+
+export type GetApiV3AdminContentHealthItemsResponse = GetApiV3AdminContentHealthItemsResponses[keyof GetApiV3AdminContentHealthItemsResponses];
