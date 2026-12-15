@@ -3120,6 +3120,42 @@ class ContentExamplePairV3(ConceptHubExample):
     pass
 
 
+class ContentHealthItem(BaseModel):
+    abandoned: float | None = None
+    completion: float | None = None
+    flagged: bool
+    id: str
+    level: str
+    quality: float | None = None
+    reach: int | None = None
+    reason: str | None = None
+    starts: int
+    title: str
+    watch: bool
+
+
+class ContentHealthType(BaseModel):
+    active: int
+    completion_label: str | None = None
+    flagged: int
+    has_signal: bool
+    idle: int
+    left_early: float | None = None
+    live: int
+    measured: int
+    median_completion: float | None = None
+    median_quality: float | None = None
+    min_starts: int
+    note: str | None = None
+    primary: str | None = None
+    quality_label: str | None = None
+    quality_unit: str | None = None
+    starts_label: str | None = None
+    type: str
+    watching: int
+    window: str
+
+
 class ContentMapCell(BaseModel):
     in_progress: int
     level: str
@@ -20434,6 +20470,20 @@ class ContentDiscoveryResponse(BaseModel):
     user_id: UUID_aliased = Field(..., title="User Id")
 
 
+class ContentHealth(BaseModel):
+    computed_at: AwareDatetime
+    language: str
+    partial: list[str]
+    types: list[ContentHealthType]
+
+
+class ContentHealthItems(BaseModel):
+    items: list[ContentHealthItem]
+    next_page_key: str | None = None
+    total: int
+    type: ContentHealthType
+
+
 class ContentMap(BaseModel):
     computed_at: AwareDatetime
     languages: list[ContentMapLanguage]
@@ -23132,6 +23182,10 @@ class SingletonConceptHubStatusV3(BaseModel):
 
 class SingletonContentDiscoveryResponse(BaseModel):
     data: ContentDiscoveryResponse
+
+
+class SingletonContentHealth(BaseModel):
+    data: ContentHealth
 
 
 class SingletonContentMap(BaseModel):
