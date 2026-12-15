@@ -50551,6 +50551,10 @@ export type GetApiV3MeChangesStreamErrors = {
     /**
      * Canonical error envelope per ADR-004 §5
      */
+    429: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
     500: CanonicalError;
 };
 
