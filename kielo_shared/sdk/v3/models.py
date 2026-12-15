@@ -12337,6 +12337,7 @@ class RevenueCatUserResponse(BaseModel):
 
 class ReviewBaseWordRequest(BaseModel):
     action: str | None = None
+    cefr_level: str | None = None
     example_sentences: list[BaseWordExample] | None = None
     fact_en: str | None = None
     fact_source_url: str | None = None

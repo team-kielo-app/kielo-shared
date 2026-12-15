@@ -21361,6 +21361,7 @@ type RevenueCatUserResponse struct {
 // ReviewBaseWordRequest defines model for ReviewBaseWordRequest.
 type ReviewBaseWordRequest struct {
 	Action           *string            `json:"action,omitempty"`
+	CefrLevel        *string            `json:"cefr_level,omitempty"`
 	ExampleSentences *[]BaseWordExample `json:"example_sentences,omitempty"`
 	FactEn           *string            `json:"fact_en,omitempty"`
 	FactSourceUrl    *string            `json:"fact_source_url,omitempty"`

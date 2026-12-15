@@ -13964,6 +13964,7 @@ export type RevenueCatUserResponse = {
 
 export type ReviewBaseWordRequest = {
     action?: string;
+    cefr_level?: string;
     example_sentences?: Array<BaseWordExample>;
     fact_en?: string;
     fact_source_url?: string;
