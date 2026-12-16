@@ -12976,6 +12976,21 @@ class SavedItemsDashboardResponseV3(BaseModel):
     totals: dict[str, int] | None = None
 
 
+class SourceType7(StrEnum):
+    reader = "reader"
+    article = "article"
+    video = "video"
+
+
+class SavedSentenceSource(BaseModel):
+    source_id: UUID_aliased = Field(..., title="Source Id")
+    source_title: str | None = Field(None, title="Source Title")
+    source_type: SourceType7 = Field(..., title="Source Type")
+    video_start_seconds: confloat(ge=0.0) | None = Field(
+        None, title="Video Start Seconds"
+    )
+
+
 class Scenario(BaseModel):
     ambient_audio_url: str | None = None
     category: str | None = None
@@ -13611,6 +13626,13 @@ class SessionResumeStateV3(BaseModel):
     current_stage_title: str | None = None
     status: Status36
     total_exercises: int
+
+
+class SessionSavedSentenceSourceV3(BaseModel):
+    source_id: str
+    source_title: str | None = None
+    source_type: SourceType7
+    video_start_seconds: float | None = None
 
 
 class ExerciseType8(StrEnum):
@@ -22907,6 +22929,7 @@ class SentenceConstructionExercise(BaseModel):
     prompt: str = Field(..., title="Prompt")
     prompt_version: str | None = Field(None, title="Prompt Version")
     quality_score: float | None = Field(None, title="Quality Score")
+    saved_source: SavedSentenceSource | None = None
     scrambled_words: list[WordScrambleItem] = Field(..., title="Scrambled Words")
     section_index: int | None = Field(None, title="Section Index")
     section_key: str | None = Field(None, title="Section Key")
@@ -23072,6 +23095,7 @@ class SessionSentenceConstructionExerciseV3(BaseModel):
     prompt: str
     prompt_version: str | None = None
     quality_score: float | None = None
+    saved_source: SessionSavedSentenceSourceV3 | None = None
     scrambled_words: list[SessionWordScrambleItemV3]
     section_index: int | None = None
     section_key: str | None = None

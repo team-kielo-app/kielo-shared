@@ -942,11 +942,11 @@ const (
 
 // Defines values for LearningStatusUpdateRequestSource.
 const (
-	Reader            LearningStatusUpdateRequestSource = "reader"
-	ReaderPickDue     LearningStatusUpdateRequestSource = "reader_pick_due"
-	ReaderPickMistake LearningStatusUpdateRequestSource = "reader_pick_mistake"
-	ReaderPickNew     LearningStatusUpdateRequestSource = "reader_pick_new"
-	ReaderPickPath    LearningStatusUpdateRequestSource = "reader_pick_path"
+	LearningStatusUpdateRequestSourceReader            LearningStatusUpdateRequestSource = "reader"
+	LearningStatusUpdateRequestSourceReaderPickDue     LearningStatusUpdateRequestSource = "reader_pick_due"
+	LearningStatusUpdateRequestSourceReaderPickMistake LearningStatusUpdateRequestSource = "reader_pick_mistake"
+	LearningStatusUpdateRequestSourceReaderPickNew     LearningStatusUpdateRequestSource = "reader_pick_new"
+	LearningStatusUpdateRequestSourceReaderPickPath    LearningStatusUpdateRequestSource = "reader_pick_path"
 )
 
 // Defines values for LessonCategoryV3Lang.
@@ -1663,6 +1663,13 @@ const (
 	SavedCollectionPracticeRequestIntentReview SavedCollectionPracticeRequestIntent = "review"
 )
 
+// Defines values for SavedSentenceSourceSourceType.
+const (
+	SavedSentenceSourceSourceTypeArticle SavedSentenceSourceSourceType = "article"
+	SavedSentenceSourceSourceTypeReader  SavedSentenceSourceSourceType = "reader"
+	SavedSentenceSourceSourceTypeVideo   SavedSentenceSourceSourceType = "video"
+)
+
 // Defines values for ScenarioChoiceExerciseItemTypeFk.
 const (
 	ScenarioChoiceExerciseItemTypeFkBaseWord       ScenarioChoiceExerciseItemTypeFk = "BaseWord"
@@ -1931,6 +1938,13 @@ const (
 	SessionResumeStateV3StatusCompleted  SessionResumeStateV3Status = "completed"
 	SessionResumeStateV3StatusInProgress SessionResumeStateV3Status = "in_progress"
 	SessionResumeStateV3StatusNotStarted SessionResumeStateV3Status = "not_started"
+)
+
+// Defines values for SessionSavedSentenceSourceV3SourceType.
+const (
+	SessionSavedSentenceSourceV3SourceTypeArticle SessionSavedSentenceSourceV3SourceType = "article"
+	SessionSavedSentenceSourceV3SourceTypeReader  SessionSavedSentenceSourceV3SourceType = "reader"
+	SessionSavedSentenceSourceV3SourceTypeVideo   SessionSavedSentenceSourceV3SourceType = "video"
 )
 
 // Defines values for SessionScenarioChoiceExerciseV3ExerciseType.
@@ -22515,6 +22529,17 @@ type SavedItemsDashboardResponseV3 struct {
 	Totals      *map[string]int        `json:"totals,omitempty"`
 }
 
+// SavedSentenceSource defines model for SavedSentenceSource.
+type SavedSentenceSource struct {
+	SourceId          uuid.UUID                     `json:"source_id"`
+	SourceTitle       *string                       `json:"source_title"`
+	SourceType        SavedSentenceSourceSourceType `json:"source_type"`
+	VideoStartSeconds *float32                      `json:"video_start_seconds"`
+}
+
+// SavedSentenceSourceSourceType defines model for SavedSentenceSource.SourceType.
+type SavedSentenceSourceSourceType string
+
 // Scenario defines model for Scenario.
 type Scenario struct {
 	AmbientAudioUrl          *string                 `json:"ambient_audio_url,omitempty"`
@@ -22889,6 +22914,7 @@ type SentenceConstructionExercise struct {
 	Prompt               string                                  `json:"prompt"`
 	PromptVersion        *string                                 `json:"prompt_version"`
 	QualityScore         *float32                                `json:"quality_score"`
+	SavedSource          *SavedSentenceSource                    `json:"saved_source"`
 	ScrambledWords       []WordScrambleItem                      `json:"scrambled_words"`
 	SectionIndex         *int                                    `json:"section_index"`
 	SectionKey           *string                                 `json:"section_key"`
@@ -23502,6 +23528,17 @@ type SessionResumeStateV3 struct {
 // SessionResumeStateV3Status defines model for SessionResumeStateV3.Status.
 type SessionResumeStateV3Status string
 
+// SessionSavedSentenceSourceV3 defines model for SessionSavedSentenceSourceV3.
+type SessionSavedSentenceSourceV3 struct {
+	SourceId          string                                 `json:"source_id"`
+	SourceTitle       *string                                `json:"source_title"`
+	SourceType        SessionSavedSentenceSourceV3SourceType `json:"source_type"`
+	VideoStartSeconds *float32                               `json:"video_start_seconds"`
+}
+
+// SessionSavedSentenceSourceV3SourceType defines model for SessionSavedSentenceSourceV3.SourceType.
+type SessionSavedSentenceSourceV3SourceType string
+
 // SessionScenarioChoiceExerciseV3 defines model for SessionScenarioChoiceExerciseV3.
 type SessionScenarioChoiceExerciseV3 struct {
 	CacheEntryId         *string                                     `json:"cache_entry_id,omitempty"`
@@ -23594,6 +23631,7 @@ type SessionSentenceConstructionExerciseV3 struct {
 	Prompt               string                                            `json:"prompt"`
 	PromptVersion        *string                                           `json:"prompt_version,omitempty"`
 	QualityScore         *float32                                          `json:"quality_score,omitempty"`
+	SavedSource          *SessionSavedSentenceSourceV3                     `json:"saved_source"`
 	ScrambledWords       []SessionWordScrambleItemV3                       `json:"scrambled_words"`
 	SectionIndex         *int                                              `json:"section_index,omitempty"`
 	SectionKey           *string                                           `json:"section_key,omitempty"`

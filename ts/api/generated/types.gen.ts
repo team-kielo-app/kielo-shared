@@ -15364,6 +15364,13 @@ export type SessionResumeStateV3 = {
     total_exercises: number;
 };
 
+export type SessionSavedSentenceSourceV3 = {
+    source_id: string;
+    source_title?: string | null;
+    source_type: 'reader' | 'article' | 'video';
+    video_start_seconds?: number | null;
+};
+
 export type SessionScenarioChoiceExerciseV3 = {
     cache_entry_id?: string;
     content_ref?: SessionContentRefV3;
@@ -15441,6 +15448,7 @@ export type SessionSentenceConstructionExerciseV3 = {
     prompt: string;
     prompt_version?: string;
     quality_score?: number;
+    saved_source?: SessionSavedSentenceSourceV3 | null;
     scrambled_words: Array<SessionWordScrambleItemV3>;
     section_index?: number;
     section_key?: string;
