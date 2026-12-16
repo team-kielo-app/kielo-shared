@@ -942,11 +942,11 @@ const (
 
 // Defines values for LearningStatusUpdateRequestSource.
 const (
-	Reader            LearningStatusUpdateRequestSource = "reader"
-	ReaderPickDue     LearningStatusUpdateRequestSource = "reader_pick_due"
-	ReaderPickMistake LearningStatusUpdateRequestSource = "reader_pick_mistake"
-	ReaderPickNew     LearningStatusUpdateRequestSource = "reader_pick_new"
-	ReaderPickPath    LearningStatusUpdateRequestSource = "reader_pick_path"
+	LearningStatusUpdateRequestSourceReader            LearningStatusUpdateRequestSource = "reader"
+	LearningStatusUpdateRequestSourceReaderPickDue     LearningStatusUpdateRequestSource = "reader_pick_due"
+	LearningStatusUpdateRequestSourceReaderPickMistake LearningStatusUpdateRequestSource = "reader_pick_mistake"
+	LearningStatusUpdateRequestSourceReaderPickNew     LearningStatusUpdateRequestSource = "reader_pick_new"
+	LearningStatusUpdateRequestSourceReaderPickPath    LearningStatusUpdateRequestSource = "reader_pick_path"
 )
 
 // Defines values for LessonCategoryV3Lang.
@@ -1663,6 +1663,13 @@ const (
 	SavedCollectionPracticeRequestIntentReview SavedCollectionPracticeRequestIntent = "review"
 )
 
+// Defines values for SavedSentenceSourceSourceType.
+const (
+	SavedSentenceSourceSourceTypeArticle SavedSentenceSourceSourceType = "article"
+	SavedSentenceSourceSourceTypeReader  SavedSentenceSourceSourceType = "reader"
+	SavedSentenceSourceSourceTypeVideo   SavedSentenceSourceSourceType = "video"
+)
+
 // Defines values for ScenarioChoiceExerciseItemTypeFk.
 const (
 	ScenarioChoiceExerciseItemTypeFkBaseWord       ScenarioChoiceExerciseItemTypeFk = "BaseWord"
@@ -1931,6 +1938,13 @@ const (
 	SessionResumeStateV3StatusCompleted  SessionResumeStateV3Status = "completed"
 	SessionResumeStateV3StatusInProgress SessionResumeStateV3Status = "in_progress"
 	SessionResumeStateV3StatusNotStarted SessionResumeStateV3Status = "not_started"
+)
+
+// Defines values for SessionSavedSentenceSourceV3SourceType.
+const (
+	SessionSavedSentenceSourceV3SourceTypeArticle SessionSavedSentenceSourceV3SourceType = "article"
+	SessionSavedSentenceSourceV3SourceTypeReader  SessionSavedSentenceSourceV3SourceType = "reader"
+	SessionSavedSentenceSourceV3SourceTypeVideo   SessionSavedSentenceSourceV3SourceType = "video"
 )
 
 // Defines values for SessionScenarioChoiceExerciseV3ExerciseType.
@@ -3658,6 +3672,7 @@ type AgentChangeItem struct {
 // AgentChangeOp defines model for AgentChangeOp.
 type AgentChangeOp struct {
 	Captions      *[]AgentCaptionPatch           `json:"captions,omitempty"`
+	Concepts      *[]AgentConceptEdit            `json:"concepts,omitempty"`
 	Ids           *[]uuid.UUID                   `json:"ids,omitempty"`
 	Items         *[]AgentPatchItem              `json:"items,omitempty"`
 	Merges        *[]AgentMergeItem              `json:"merges,omitempty"`
@@ -3666,6 +3681,8 @@ type AgentChangeOp struct {
 	Reader        *[]AgentReaderEdit             `json:"reader,omitempty"`
 	RetiredReason *string                        `json:"retired_reason,omitempty"`
 	Roadmap       *[]AgentRoadmapEdit            `json:"roadmap,omitempty"`
+	Scenarios     *[]AgentScenarioEdit           `json:"scenarios,omitempty"`
+	Words         *[]AgentWordEdit               `json:"words,omitempty"`
 }
 
 // AgentChangeSet defines model for AgentChangeSet.
@@ -3737,6 +3754,44 @@ type AgentClaimsRequest struct {
 type AgentClaimsResponse struct {
 	Claims  []AgentClaim       `json:"claims"`
 	Refused []AgentRefusedItem `json:"refused"`
+}
+
+// AgentConceptEdit defines model for AgentConceptEdit.
+type AgentConceptEdit struct {
+	Category          *string                `json:"category,omitempty"`
+	CefrLevel         *string                `json:"cefr_level,omitempty"`
+	CommonMistakes    *string                `json:"common_mistakes,omitempty"`
+	ExampleSentences  *[]AgentExample        `json:"example_sentences,omitempty"`
+	ExampleStructures *[]string              `json:"example_structures,omitempty"`
+	Explanation       *string                `json:"explanation,omitempty"`
+	Id                *uuid.UUID             `json:"id,omitempty"`
+	Meaning           *string                `json:"meaning,omitempty"`
+	Notes             *string                `json:"notes,omitempty"`
+	RelatedConcepts   *AgentConceptRelations `json:"related_concepts,omitempty"`
+	Term              *string                `json:"term,omitempty"`
+}
+
+// AgentConceptHubResponse defines model for AgentConceptHubResponse.
+type AgentConceptHubResponse struct {
+	ConceptId            uuid.UUID `json:"concept_id"`
+	DailyMax             int       `json:"daily_max"`
+	JobId                uuid.UUID `json:"job_id"`
+	JobStatus            *string   `json:"job_status,omitempty"`
+	LearningLanguageCode string    `json:"learning_language_code"`
+	Status               string    `json:"status"`
+	TriggersToday        int       `json:"triggers_today"`
+}
+
+// AgentConceptRelations defines model for AgentConceptRelations.
+type AgentConceptRelations struct {
+	ContrastsWith *[]string `json:"contrasts_with,omitempty"`
+	OftenUsedWith *[]string `json:"often_used_with,omitempty"`
+}
+
+// AgentExample defines model for AgentExample.
+type AgentExample struct {
+	Text        string `json:"text"`
+	Translation string `json:"translation"`
 }
 
 // AgentExercise defines model for AgentExercise.
@@ -3971,35 +4026,38 @@ type AgentRoadmapChapter struct {
 
 // AgentRoadmapEdit defines model for AgentRoadmapEdit.
 type AgentRoadmapEdit struct {
-	Audience                 *string      `json:"audience,omitempty"`
-	Category                 *string      `json:"category,omitempty"`
-	CefrLevel                *string      `json:"cefr_level,omitempty"`
-	ChapterId                *uuid.UUID   `json:"chapter_id,omitempty"`
-	ChapterRef               *string      `json:"chapter_ref,omitempty"`
-	ColorHex                 *string      `json:"color_hex,omitempty"`
-	Description              *string      `json:"description,omitempty"`
-	DifficultyLevel          *string      `json:"difficulty_level,omitempty"`
-	EstimatedDurationMinutes *int         `json:"estimated_duration_minutes,omitempty"`
-	IconEmoji                *string      `json:"icon_emoji,omitempty"`
-	Id                       *uuid.UUID   `json:"id,omitempty"`
-	ItemKind                 *string      `json:"item_kind,omitempty"`
-	ItemRef                  *string      `json:"item_ref,omitempty"`
-	LearningObjectives       *[]string    `json:"learning_objectives,omitempty"`
-	LessonContent            *interface{} `json:"lesson_content,omitempty"`
-	LevelId                  *uuid.UUID   `json:"level_id,omitempty"`
-	LevelRef                 *string      `json:"level_ref,omitempty"`
-	OrderIndex               *int         `json:"order_index,omitempty"`
-	Position                 *int         `json:"position,omitempty"`
-	Ref                      *string      `json:"ref,omitempty"`
-	Slug                     *string      `json:"slug,omitempty"`
-	Target                   *string      `json:"target,omitempty"`
-	ThumbnailMediaId         *uuid.UUID   `json:"thumbnail_media_id,omitempty"`
-	ThumbnailUrl             *string      `json:"thumbnail_url,omitempty"`
-	Title                    *string      `json:"title,omitempty"`
-	TrackId                  *uuid.UUID   `json:"track_id,omitempty"`
-	TrackRef                 *string      `json:"track_ref,omitempty"`
-	TrackType                *string      `json:"track_type,omitempty"`
-	VideoId                  *uuid.UUID   `json:"video_id,omitempty"`
+	Audience                 *string               `json:"audience,omitempty"`
+	Category                 *string               `json:"category,omitempty"`
+	CefrLevel                *string               `json:"cefr_level,omitempty"`
+	ChapterId                *uuid.UUID            `json:"chapter_id,omitempty"`
+	ChapterRef               *string               `json:"chapter_ref,omitempty"`
+	ColorHex                 *string               `json:"color_hex,omitempty"`
+	Description              *string               `json:"description,omitempty"`
+	DifficultyLevel          *string               `json:"difficulty_level,omitempty"`
+	EstimatedDurationMinutes *int                  `json:"estimated_duration_minutes,omitempty"`
+	IconEmoji                *string               `json:"icon_emoji,omitempty"`
+	Id                       *uuid.UUID            `json:"id,omitempty"`
+	ItemKind                 *string               `json:"item_kind,omitempty"`
+	ItemRef                  *string               `json:"item_ref,omitempty"`
+	LearningObjectives       *[]string             `json:"learning_objectives,omitempty"`
+	LessonContent            *interface{}          `json:"lesson_content,omitempty"`
+	LessonId                 *uuid.UUID            `json:"lesson_id,omitempty"`
+	LessonRef                *string               `json:"lesson_ref,omitempty"`
+	LevelId                  *uuid.UUID            `json:"level_id,omitempty"`
+	LevelRef                 *string               `json:"level_ref,omitempty"`
+	OrderIndex               *int                  `json:"order_index,omitempty"`
+	Position                 *int                  `json:"position,omitempty"`
+	Ref                      *string               `json:"ref,omitempty"`
+	Slug                     *string               `json:"slug,omitempty"`
+	Target                   *string               `json:"target,omitempty"`
+	Targets                  *[]AgentRoadmapTarget `json:"targets,omitempty"`
+	ThumbnailMediaId         *uuid.UUID            `json:"thumbnail_media_id,omitempty"`
+	ThumbnailUrl             *string               `json:"thumbnail_url,omitempty"`
+	Title                    *string               `json:"title,omitempty"`
+	TrackId                  *uuid.UUID            `json:"track_id,omitempty"`
+	TrackRef                 *string               `json:"track_ref,omitempty"`
+	TrackType                *string               `json:"track_type,omitempty"`
+	VideoId                  *uuid.UUID            `json:"video_id,omitempty"`
 }
 
 // AgentRoadmapLesson defines model for AgentRoadmapLesson.
@@ -4092,6 +4150,13 @@ type AgentRoadmapOutlineLevel struct {
 	Title     string                       `json:"title"`
 }
 
+// AgentRoadmapTarget defines model for AgentRoadmapTarget.
+type AgentRoadmapTarget struct {
+	Id   *uuid.UUID `json:"id,omitempty"`
+	Kind string     `json:"kind"`
+	Term *string    `json:"term,omitempty"`
+}
+
 // AgentRoadmapTrack defines model for AgentRoadmapTrack.
 type AgentRoadmapTrack struct {
 	Description *string   `json:"description"`
@@ -4110,6 +4175,24 @@ type AgentRoadmapVideo struct {
 	Live   bool      `json:"live"`
 	Status string    `json:"status"`
 	Title  string    `json:"title"`
+}
+
+// AgentScenarioEdit defines model for AgentScenarioEdit.
+type AgentScenarioEdit struct {
+	Category                 *string      `json:"category,omitempty"`
+	CefrLevel                *string      `json:"cefr_level,omitempty"`
+	Description              *string      `json:"description,omitempty"`
+	Difficulty               *string      `json:"difficulty,omitempty"`
+	EstimatedDurationMinutes *int         `json:"estimated_duration_minutes,omitempty"`
+	Id                       *uuid.UUID   `json:"id,omitempty"`
+	SampleTranscript         *[]string    `json:"sample_transcript,omitempty"`
+	ScenarioContent          *interface{} `json:"scenario_content,omitempty"`
+	Slug                     *string      `json:"slug,omitempty"`
+	Status                   *string      `json:"status,omitempty"`
+	Tags                     *[]string    `json:"tags,omitempty"`
+	TextMode                 *string      `json:"text_mode,omitempty"`
+	Title                    *string      `json:"title,omitempty"`
+	VoiceAgentId             *uuid.UUID   `json:"voice_agent_id,omitempty"`
 }
 
 // AgentSkippedItem defines model for AgentSkippedItem.
@@ -4213,6 +4296,17 @@ type AgentVideoUploadResponse struct {
 	Title        *string   `json:"title,omitempty"`
 	UploadUrl    string    `json:"upload_url"`
 	VideoId      uuid.UUID `json:"video_id"`
+}
+
+// AgentWordEdit defines model for AgentWordEdit.
+type AgentWordEdit struct {
+	CefrLevel        *string         `json:"cefr_level,omitempty"`
+	ExampleSentences *[]AgentExample `json:"example_sentences,omitempty"`
+	Id               *uuid.UUID      `json:"id,omitempty"`
+	Meaning          *string         `json:"meaning,omitempty"`
+	Notes            *string         `json:"notes,omitempty"`
+	PartOfSpeech     *string         `json:"part_of_speech,omitempty"`
+	Term             *string         `json:"term,omitempty"`
 }
 
 // AgentsAtWork defines model for AgentsAtWork.
@@ -21361,6 +21455,7 @@ type RevenueCatUserResponse struct {
 // ReviewBaseWordRequest defines model for ReviewBaseWordRequest.
 type ReviewBaseWordRequest struct {
 	Action           *string            `json:"action,omitempty"`
+	CefrLevel        *string            `json:"cefr_level,omitempty"`
 	ExampleSentences *[]BaseWordExample `json:"example_sentences,omitempty"`
 	FactEn           *string            `json:"fact_en,omitempty"`
 	FactSourceUrl    *string            `json:"fact_source_url,omitempty"`
@@ -22434,6 +22529,17 @@ type SavedItemsDashboardResponseV3 struct {
 	Totals      *map[string]int        `json:"totals,omitempty"`
 }
 
+// SavedSentenceSource defines model for SavedSentenceSource.
+type SavedSentenceSource struct {
+	SourceId          uuid.UUID                     `json:"source_id"`
+	SourceTitle       *string                       `json:"source_title"`
+	SourceType        SavedSentenceSourceSourceType `json:"source_type"`
+	VideoStartSeconds *float32                      `json:"video_start_seconds"`
+}
+
+// SavedSentenceSourceSourceType defines model for SavedSentenceSource.SourceType.
+type SavedSentenceSourceSourceType string
+
 // Scenario defines model for Scenario.
 type Scenario struct {
 	AmbientAudioUrl          *string                 `json:"ambient_audio_url,omitempty"`
@@ -22808,6 +22914,7 @@ type SentenceConstructionExercise struct {
 	Prompt               string                                  `json:"prompt"`
 	PromptVersion        *string                                 `json:"prompt_version"`
 	QualityScore         *float32                                `json:"quality_score"`
+	SavedSource          *SavedSentenceSource                    `json:"saved_source"`
 	ScrambledWords       []WordScrambleItem                      `json:"scrambled_words"`
 	SectionIndex         *int                                    `json:"section_index"`
 	SectionKey           *string                                 `json:"section_key"`
@@ -23421,6 +23528,17 @@ type SessionResumeStateV3 struct {
 // SessionResumeStateV3Status defines model for SessionResumeStateV3.Status.
 type SessionResumeStateV3Status string
 
+// SessionSavedSentenceSourceV3 defines model for SessionSavedSentenceSourceV3.
+type SessionSavedSentenceSourceV3 struct {
+	SourceId          string                                 `json:"source_id"`
+	SourceTitle       *string                                `json:"source_title"`
+	SourceType        SessionSavedSentenceSourceV3SourceType `json:"source_type"`
+	VideoStartSeconds *float32                               `json:"video_start_seconds"`
+}
+
+// SessionSavedSentenceSourceV3SourceType defines model for SessionSavedSentenceSourceV3.SourceType.
+type SessionSavedSentenceSourceV3SourceType string
+
 // SessionScenarioChoiceExerciseV3 defines model for SessionScenarioChoiceExerciseV3.
 type SessionScenarioChoiceExerciseV3 struct {
 	CacheEntryId         *string                                     `json:"cache_entry_id,omitempty"`
@@ -23513,6 +23631,7 @@ type SessionSentenceConstructionExerciseV3 struct {
 	Prompt               string                                            `json:"prompt"`
 	PromptVersion        *string                                           `json:"prompt_version,omitempty"`
 	QualityScore         *float32                                          `json:"quality_score,omitempty"`
+	SavedSource          *SessionSavedSentenceSourceV3                     `json:"saved_source"`
 	ScrambledWords       []SessionWordScrambleItemV3                       `json:"scrambled_words"`
 	SectionIndex         *int                                              `json:"section_index,omitempty"`
 	SectionKey           *string                                           `json:"section_key,omitempty"`
@@ -23939,6 +24058,11 @@ type SingletonAgentBriefList struct {
 // SingletonAgentClaimsResponse defines model for SingletonAgentClaimsResponse.
 type SingletonAgentClaimsResponse struct {
 	Data AgentClaimsResponse `json:"data"`
+}
+
+// SingletonAgentConceptHubResponse defines model for SingletonAgentConceptHubResponse.
+type SingletonAgentConceptHubResponse struct {
+	Data AgentConceptHubResponse `json:"data"`
 }
 
 // SingletonAgentKey defines model for SingletonAgentKey.
@@ -37309,6 +37433,12 @@ type GetInternalAgentFocusParams struct {
 
 	// Limit 1-50, default 20
 	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
+}
+
+// PostInternalAgentGrammarConceptsIdHubParams defines parameters for PostInternalAgentGrammarConceptsIdHub.
+type PostInternalAgentGrammarConceptsIdHubParams struct {
+	// IdempotencyKey Unique per change; a retry with the same key replays the first answer
+	IdempotencyKey string `json:"Idempotency-Key"`
 }
 
 // PatchInternalAgentLivekitProfilesProfileIdParams defines parameters for PatchInternalAgentLivekitProfilesProfileId.

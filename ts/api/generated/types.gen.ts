@@ -745,6 +745,7 @@ export type AgentChangeItem = {
 
 export type AgentChangeOp = {
     captions?: Array<AgentCaptionPatch>;
+    concepts?: Array<AgentConceptEdit>;
     ids?: Array<string>;
     items?: Array<AgentPatchItem>;
     merges?: Array<AgentMergeItem>;
@@ -753,6 +754,8 @@ export type AgentChangeOp = {
     reader?: Array<AgentReaderEdit>;
     retired_reason?: string;
     roadmap?: Array<AgentRoadmapEdit>;
+    scenarios?: Array<AgentScenarioEdit>;
+    words?: Array<AgentWordEdit>;
 };
 
 export type AgentChangeSet = {
@@ -817,6 +820,40 @@ export type AgentClaimsRequest = {
 export type AgentClaimsResponse = {
     claims: Array<AgentClaim>;
     refused: Array<AgentRefusedItem>;
+};
+
+export type AgentConceptEdit = {
+    category?: string;
+    cefr_level?: string;
+    common_mistakes?: string;
+    example_sentences?: Array<AgentExample>;
+    example_structures?: Array<string>;
+    explanation?: string;
+    id?: string;
+    meaning?: string;
+    notes?: string;
+    related_concepts?: AgentConceptRelations;
+    term?: string;
+};
+
+export type AgentConceptHubResponse = {
+    concept_id: string;
+    daily_max: number;
+    job_id: string;
+    job_status?: string;
+    learning_language_code: string;
+    status: string;
+    triggers_today: number;
+};
+
+export type AgentConceptRelations = {
+    contrasts_with?: Array<string>;
+    often_used_with?: Array<string>;
+};
+
+export type AgentExample = {
+    text: string;
+    translation: string;
 };
 
 export type AgentExercise = {
@@ -1051,6 +1088,8 @@ export type AgentRoadmapEdit = {
     item_ref?: string;
     learning_objectives?: Array<string>;
     lesson_content?: unknown;
+    lesson_id?: string;
+    lesson_ref?: string;
     level_id?: string;
     level_ref?: string;
     order_index?: number;
@@ -1058,6 +1097,7 @@ export type AgentRoadmapEdit = {
     ref?: string;
     slug?: string;
     target?: string;
+    targets?: Array<AgentRoadmapTarget>;
     thumbnail_media_id?: string;
     thumbnail_url?: string;
     title?: string;
@@ -1150,6 +1190,12 @@ export type AgentRoadmapOutlineLevel = {
     title: string;
 };
 
+export type AgentRoadmapTarget = {
+    id?: string;
+    kind: string;
+    term?: string;
+};
+
 export type AgentRoadmapTrack = {
     description: string | null;
     id: string;
@@ -1166,6 +1212,23 @@ export type AgentRoadmapVideo = {
     live: boolean;
     status: string;
     title: string;
+};
+
+export type AgentScenarioEdit = {
+    category?: string;
+    cefr_level?: string;
+    description?: string;
+    difficulty?: string;
+    estimated_duration_minutes?: number;
+    id?: string;
+    sample_transcript?: Array<string>;
+    scenario_content?: unknown;
+    slug?: string;
+    status?: string;
+    tags?: Array<string>;
+    text_mode?: string;
+    title?: string;
+    voice_agent_id?: string;
 };
 
 export type AgentSkippedItem = {
@@ -1259,6 +1322,16 @@ export type AgentVideoUploadResponse = {
     title?: string;
     upload_url: string;
     video_id: string;
+};
+
+export type AgentWordEdit = {
+    cefr_level?: string;
+    example_sentences?: Array<AgentExample>;
+    id?: string;
+    meaning?: string;
+    notes?: string;
+    part_of_speech?: string;
+    term?: string;
 };
 
 export type AgentsAtWork = {
@@ -13964,6 +14037,7 @@ export type RevenueCatUserResponse = {
 
 export type ReviewBaseWordRequest = {
     action?: string;
+    cefr_level?: string;
     example_sentences?: Array<BaseWordExample>;
     fact_en?: string;
     fact_source_url?: string;
@@ -15290,6 +15364,13 @@ export type SessionResumeStateV3 = {
     total_exercises: number;
 };
 
+export type SessionSavedSentenceSourceV3 = {
+    source_id: string;
+    source_title?: string | null;
+    source_type: 'reader' | 'article' | 'video';
+    video_start_seconds?: number | null;
+};
+
 export type SessionScenarioChoiceExerciseV3 = {
     cache_entry_id?: string;
     content_ref?: SessionContentRefV3;
@@ -15367,6 +15448,7 @@ export type SessionSentenceConstructionExerciseV3 = {
     prompt: string;
     prompt_version?: string;
     quality_score?: number;
+    saved_source?: SessionSavedSentenceSourceV3 | null;
     scrambled_words: Array<SessionWordScrambleItemV3>;
     section_index?: number;
     section_key?: string;
@@ -15690,6 +15772,10 @@ export type SingletonAgentBriefList = {
 
 export type SingletonAgentClaimsResponse = {
     data: AgentClaimsResponse;
+};
+
+export type SingletonAgentConceptHubResponse = {
+    data: AgentConceptHubResponse;
 };
 
 export type SingletonAgentKey = {
@@ -50548,6 +50634,10 @@ export type GetApiV3MeChangesStreamErrors = {
      * Canonical error envelope per ADR-004 §5
      */
     401: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    429: CanonicalError;
     /**
      * Canonical error envelope per ADR-004 §5
      */
