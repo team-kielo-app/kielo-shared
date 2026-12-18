@@ -162,11 +162,13 @@ class _StubSession:
     ) -> None:
         self._rows = rows
         self.raise_on_execute = raise_on_execute
+        self.captured_sql: str | None = None
         self.captured_params: dict[str, Any] | None = None
 
     async def execute(self, statement, params=None):
         if self.raise_on_execute:
             raise RuntimeError("db down")
+        self.captured_sql = str(statement)
         self.captured_params = params
         return _StubResult(self._rows)
 
@@ -216,11 +218,12 @@ async def test_prefetch_builds_dict_keyed_by_resource_id():
         "Reinforce": (_sv("Reinforce"), "Củng cố"),
         "Master": (_sv("Master"), "Thành thạo"),
     }
-    # Confirm the query was scoped to the right (resource_type, locale).
-    assert session.captured_params == {
-        "resource_type": "ui.string",
-        "language_code": "vi",
-    }
+    # Confirm default UI_STRING prefetch uses the literal predicate so
+    # PostgreSQL generic plans activate idx_dynamic_translations_ui_string_cover.
+    assert session.captured_sql is not None
+    assert "resource_type = 'ui.string'" in session.captured_sql
+    assert ":resource_type" not in session.captured_sql
+    assert session.captured_params == {"language_code": "vi"}
 
 
 @pytest.mark.asyncio
@@ -243,6 +246,9 @@ async def test_prefetch_accepts_custom_resource_type():
         factory, "vi", resource_type="notifications.body"
     )
     assert got == {"notifications.new_article": (_sv("X"), "Bài viết mới")}
+    assert session.captured_sql is not None
+    assert ":resource_type" in session.captured_sql
+    assert "resource_type = 'ui.string'" not in session.captured_sql
     assert session.captured_params == {
         "resource_type": "notifications.body",
         "language_code": "vi",

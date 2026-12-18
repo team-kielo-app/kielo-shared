@@ -119,6 +119,14 @@ class _AsyncSessionFactory(Protocol):
     def __call__(self): ...
 
 
+_PREFETCH_UI_STRING_QUERY = """
+    SELECT resource_id, source_version, translated_text
+      FROM localization.dynamic_translations
+     WHERE resource_type = 'ui.string'
+       AND language_code = :language_code
+       AND status IN ('machine', 'override', 'approved')
+"""
+
 _PREFETCH_QUERY = """
     SELECT resource_id, source_version, translated_text
       FROM localization.dynamic_translations
@@ -142,10 +150,16 @@ async def _run_prefetch(
     factory: Any, text: Any, resource_type: str, locale: str
 ) -> list:
     async with factory() as session:
-        result = await session.execute(
-            text(_PREFETCH_QUERY),
-            {"resource_type": resource_type, "language_code": locale},
-        )
+        if resource_type == _OVERRIDES_RESOURCE_TYPE:
+            result = await session.execute(
+                text(_PREFETCH_UI_STRING_QUERY),
+                {"language_code": locale},
+            )
+        else:
+            result = await session.execute(
+                text(_PREFETCH_QUERY),
+                {"resource_type": resource_type, "language_code": locale},
+            )
         return list(result.fetchall())
 
 
