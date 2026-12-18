@@ -34,8 +34,10 @@ type Reader struct {
 	replica *pgxpool.Pool
 	maxLag  time.Duration
 
-	now   func() time.Time
-	probe func(ctx context.Context) (time.Duration, error)
+	now        func() time.Time
+	probe      func(ctx context.Context) (time.Duration, error)
+	queryFn    func(ctx context.Context, pool *pgxpool.Pool, sql string, args ...any) (pgx.Rows, error)
+	queryRowFn func(ctx context.Context, pool *pgxpool.Pool, sql string, args ...any) pgx.Row
 
 	mu        sync.Mutex
 	checkedAt time.Time
@@ -218,15 +220,74 @@ func (r *Reader) replicaUsable(ctx context.Context) bool {
 	return usable
 }
 
+func (r *Reader) queryOn(ctx context.Context, pool *pgxpool.Pool, sql string, args ...any) (pgx.Rows, error) {
+	if r != nil && r.queryFn != nil {
+		return r.queryFn(ctx, pool, sql, args...)
+	}
+	return pool.Query(ctx, sql, args...)
+}
+
+func (r *Reader) queryRowOn(ctx context.Context, pool *pgxpool.Pool, sql string, args ...any) pgx.Row {
+	if r != nil && r.queryRowFn != nil {
+		return r.queryRowFn(ctx, pool, sql, args...)
+	}
+	return pool.QueryRow(ctx, sql, args...)
+}
+
+func (r *Reader) fallbackPool(ctx context.Context, pool *pgxpool.Pool, err error) (*pgxpool.Pool, bool) {
+	if r == nil || err == nil || ctx.Err() != nil {
+		return nil, false
+	}
+	if r.replica != nil && pool == r.replica && r.primary != nil &&
+		(IsTransientLockError(err) || IsSafePreExecRetryErr(err)) {
+		log.Printf("WARN: replica read failed (%v), falling back to primary", err)
+		return r.primary, true
+	}
+	if r.primary != nil && pool == r.primary && IsSafePreExecRetryErr(err) {
+		return r.primary, true
+	}
+	return nil, false
+}
+
 // Query runs a read on the pool Pool hands out, so a read-only repository can
 // hold a Reader where it held a pool.
 func (r *Reader) Query(ctx context.Context, sql string, args ...any) (pgx.Rows, error) {
-	return r.Pool(ctx).Query(ctx, sql, args...)
+	pool := r.Pool(ctx)
+	rows, err := r.queryOn(ctx, pool, sql, args...)
+	if retryPool, ok := r.fallbackPool(ctx, pool, err); ok {
+		return r.queryOn(ctx, retryPool, sql, args...)
+	}
+	return rows, err
+}
+
+type fallbackRow struct {
+	reader *Reader
+	ctx    context.Context
+	pool   *pgxpool.Pool
+	sql    string
+	args   []any
+	row    pgx.Row
+}
+
+func (fr *fallbackRow) Scan(dest ...any) error {
+	err := fr.row.Scan(dest...)
+	if retryPool, ok := fr.reader.fallbackPool(fr.ctx, fr.pool, err); ok {
+		return fr.reader.queryRowOn(fr.ctx, retryPool, fr.sql, fr.args...).Scan(dest...)
+	}
+	return err
 }
 
 // QueryRow is Query for a single row.
 func (r *Reader) QueryRow(ctx context.Context, sql string, args ...any) pgx.Row {
-	return r.Pool(ctx).QueryRow(ctx, sql, args...)
+	pool := r.Pool(ctx)
+	return &fallbackRow{
+		reader: r,
+		ctx:    ctx,
+		pool:   pool,
+		sql:    sql,
+		args:   args,
+		row:    r.queryRowOn(ctx, pool, sql, args...),
+	}
 }
 
 // Close closes the replica pool. The primary belongs to its owner.
