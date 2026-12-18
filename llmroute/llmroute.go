@@ -40,6 +40,7 @@ const (
 	// convo agent picks it when the live route's provider errors or is unusable).
 	FamilyJukaLiveFailover  = "juka_live_failover"
 	FamilyJukaFeedback      = "juka_feedback"
+	FamilyJukaDebrief       = "juka_debrief"
 	FamilyJukaStepCheck     = "juka_step_check"
 	FamilyJukaHints         = "juka_hints"
 	FamilyJukaTranslation   = "juka_translation"
