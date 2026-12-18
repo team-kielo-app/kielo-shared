@@ -54,6 +54,11 @@ func getPubSubValidator() (*idtoken.Validator, error) {
 // cache and shared HTTP connection pool are reused across push deliveries.
 // The per-request ctx bounds the Validate call itself.
 func VerifyPubSubJWT(ctx context.Context, tokenString, audience string) (map[string]any, error) {
+	audience = strings.TrimSpace(audience)
+	if audience == "" {
+		return nil, fmt.Errorf("pubsub push audience is required")
+	}
+
 	validator, err := getPubSubValidator()
 	if err != nil {
 		return nil, fmt.Errorf("failed to create ID token validator: %w", err)

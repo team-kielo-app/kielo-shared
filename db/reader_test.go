@@ -3,10 +3,13 @@ package db
 import (
 	"context"
 	"errors"
+	"fmt"
+	"syscall"
 	"testing"
 	"time"
 
 	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -189,4 +192,182 @@ func TestReader_ConcurrentPoolCallsDoNotBlockBehindSlowProbe(t *testing.T) {
 	close(releaseProbe)
 	assert.Same(t, r.replica, <-leaderDone)
 	assert.Equal(t, 1, probeCalls)
+}
+
+func TestReader_QueryFallbackAndStaleRetry(t *testing.T) {
+	conflictErr := &pgconn.PgError{Code: "40001", Message: "canceling statement due to conflict with recovery"}
+	connResetErr := fmt.Errorf("write: %w", syscall.ECONNRESET)
+
+	t.Run("replica 40001 falls back to primary", func(t *testing.T) {
+		r, _ := readerWithProbe(t, func(context.Context) (time.Duration, error) { return time.Second, nil })
+		var pools []*pgxpool.Pool
+		r.queryFn = func(_ context.Context, pool *pgxpool.Pool, _ string, _ ...any) (pgx.Rows, error) {
+			pools = append(pools, pool)
+			if pool == r.replica {
+				return nil, conflictErr
+			}
+			return nil, nil
+		}
+		rows, err := r.Query(context.Background(), "SELECT 1")
+		require.NoError(t, err)
+		assert.Nil(t, rows)
+		require.Len(t, pools, 2)
+		assert.Same(t, r.replica, pools[0])
+		assert.Same(t, r.primary, pools[1])
+	})
+
+	t.Run("replica ECONNRESET falls back to primary", func(t *testing.T) {
+		r, _ := readerWithProbe(t, func(context.Context) (time.Duration, error) { return time.Second, nil })
+		var pools []*pgxpool.Pool
+		r.queryFn = func(_ context.Context, pool *pgxpool.Pool, _ string, _ ...any) (pgx.Rows, error) {
+			pools = append(pools, pool)
+			if pool == r.replica {
+				return nil, connResetErr
+			}
+			return nil, nil
+		}
+		rows, err := r.Query(context.Background(), "SELECT 1")
+		require.NoError(t, err)
+		assert.Nil(t, rows)
+		require.Len(t, pools, 2)
+		assert.Same(t, r.replica, pools[0])
+		assert.Same(t, r.primary, pools[1])
+	})
+
+	t.Run("primary ECONNRESET retries once on primary", func(t *testing.T) {
+		r := &Reader{primary: lazyPool(t)}
+		var pools []*pgxpool.Pool
+		r.queryFn = func(_ context.Context, pool *pgxpool.Pool, _ string, _ ...any) (pgx.Rows, error) {
+			pools = append(pools, pool)
+			if len(pools) == 1 {
+				return nil, connResetErr
+			}
+			return nil, nil
+		}
+		rows, err := r.Query(context.Background(), "SELECT 1")
+		require.NoError(t, err)
+		assert.Nil(t, rows)
+		require.Len(t, pools, 2)
+		assert.Same(t, r.primary, pools[0])
+		assert.Same(t, r.primary, pools[1])
+	})
+
+	t.Run("canceled context does not retry", func(t *testing.T) {
+		r, _ := readerWithProbe(t, func(context.Context) (time.Duration, error) { return time.Second, nil })
+		ctx, cancel := context.WithCancel(context.Background())
+		cancel()
+		calls := 0
+		r.queryFn = func(_ context.Context, _ *pgxpool.Pool, _ string, _ ...any) (pgx.Rows, error) {
+			calls++
+			return nil, conflictErr
+		}
+		rows, err := r.Query(ctx, "SELECT 1")
+		assert.ErrorIs(t, err, conflictErr)
+		assert.Nil(t, rows)
+		assert.Equal(t, 1, calls)
+	})
+
+	t.Run("non-retryable replica error does not fall back", func(t *testing.T) {
+		r, _ := readerWithProbe(t, func(context.Context) (time.Duration, error) { return time.Second, nil })
+		syntaxErr := &pgconn.PgError{Code: "42P01", Message: "relation does not exist"}
+		calls := 0
+		r.queryFn = func(_ context.Context, _ *pgxpool.Pool, _ string, _ ...any) (pgx.Rows, error) {
+			calls++
+			return nil, syntaxErr
+		}
+		rows, err := r.Query(context.Background(), "SELECT 1")
+		assert.ErrorIs(t, err, syntaxErr)
+		assert.Nil(t, rows)
+		assert.Equal(t, 1, calls)
+	})
+}
+
+func TestReader_QueryRowFallbackAndStaleRetry(t *testing.T) {
+	conflictErr := &pgconn.PgError{Code: "40001", Message: "canceling statement due to conflict with recovery"}
+	connResetErr := fmt.Errorf("write: %w", syscall.ECONNRESET)
+
+	t.Run("replica 40001 falls back to primary", func(t *testing.T) {
+		r, _ := readerWithProbe(t, func(context.Context) (time.Duration, error) { return time.Second, nil })
+		var pools []*pgxpool.Pool
+		r.queryRowFn = func(_ context.Context, pool *pgxpool.Pool, _ string, _ ...any) pgx.Row {
+			pools = append(pools, pool)
+			if pool == r.replica {
+				return fakeRow{err: conflictErr}
+			}
+			return fakeRow{val: "from-primary"}
+		}
+		var got string
+		err := r.QueryRow(context.Background(), "SELECT 'from-primary'").Scan(&got)
+		require.NoError(t, err)
+		assert.Equal(t, "from-primary", got)
+		require.Len(t, pools, 2)
+		assert.Same(t, r.replica, pools[0])
+		assert.Same(t, r.primary, pools[1])
+	})
+
+	t.Run("replica ECONNRESET falls back to primary", func(t *testing.T) {
+		r, _ := readerWithProbe(t, func(context.Context) (time.Duration, error) { return time.Second, nil })
+		var pools []*pgxpool.Pool
+		r.queryRowFn = func(_ context.Context, pool *pgxpool.Pool, _ string, _ ...any) pgx.Row {
+			pools = append(pools, pool)
+			if pool == r.replica {
+				return fakeRow{err: connResetErr}
+			}
+			return fakeRow{val: "ok"}
+		}
+		var got string
+		err := r.QueryRow(context.Background(), "SELECT 'ok'").Scan(&got)
+		require.NoError(t, err)
+		assert.Equal(t, "ok", got)
+		require.Len(t, pools, 2)
+		assert.Same(t, r.replica, pools[0])
+		assert.Same(t, r.primary, pools[1])
+	})
+
+	t.Run("primary ECONNRESET retries once on primary", func(t *testing.T) {
+		r := &Reader{primary: lazyPool(t)}
+		var pools []*pgxpool.Pool
+		r.queryRowFn = func(_ context.Context, pool *pgxpool.Pool, _ string, _ ...any) pgx.Row {
+			pools = append(pools, pool)
+			if len(pools) == 1 {
+				return fakeRow{err: connResetErr}
+			}
+			return fakeRow{val: "retried"}
+		}
+		var got string
+		err := r.QueryRow(context.Background(), "SELECT 'retried'").Scan(&got)
+		require.NoError(t, err)
+		assert.Equal(t, "retried", got)
+		require.Len(t, pools, 2)
+		assert.Same(t, r.primary, pools[0])
+		assert.Same(t, r.primary, pools[1])
+	})
+
+	t.Run("canceled context does not retry", func(t *testing.T) {
+		r, _ := readerWithProbe(t, func(context.Context) (time.Duration, error) { return time.Second, nil })
+		ctx, cancel := context.WithCancel(context.Background())
+		cancel()
+		calls := 0
+		r.queryRowFn = func(_ context.Context, _ *pgxpool.Pool, _ string, _ ...any) pgx.Row {
+			calls++
+			return fakeRow{err: connResetErr}
+		}
+		var got string
+		err := r.QueryRow(ctx, "SELECT 'x'").Scan(&got)
+		assert.ErrorIs(t, err, connResetErr)
+		assert.Equal(t, 1, calls)
+	})
+
+	t.Run("ErrNoRows on replica does not fall back", func(t *testing.T) {
+		r, _ := readerWithProbe(t, func(context.Context) (time.Duration, error) { return time.Second, nil })
+		calls := 0
+		r.queryRowFn = func(_ context.Context, _ *pgxpool.Pool, _ string, _ ...any) pgx.Row {
+			calls++
+			return fakeRow{err: pgx.ErrNoRows}
+		}
+		var got string
+		err := r.QueryRow(context.Background(), "SELECT 'x'").Scan(&got)
+		assert.ErrorIs(t, err, pgx.ErrNoRows)
+		assert.Equal(t, 1, calls)
+	})
 }
