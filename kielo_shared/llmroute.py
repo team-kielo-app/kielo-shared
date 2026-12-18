@@ -53,6 +53,8 @@ FAMILY_JUKA_LIVE = "juka_live"
 # route's provider errors or is unusable).
 FAMILY_JUKA_LIVE_FAILOVER = "juka_live_failover"
 FAMILY_JUKA_FEEDBACK = "juka_feedback"
+# The end-of-call evaluation; juka_feedback is the per-turn tip.
+FAMILY_JUKA_DEBRIEF = "juka_debrief"
 FAMILY_JUKA_STEP_CHECK = "juka_step_check"
 FAMILY_JUKA_HINTS = "juka_hints"
 FAMILY_JUKA_TRANSLATION = "juka_translation"
@@ -109,6 +111,7 @@ OPENAI_CAPABLE_FAMILIES = frozenset(
         "juka_live",
         "juka_live_failover",
         "juka_feedback",
+        "juka_debrief",
         "juka_step_check",
     }
 )
