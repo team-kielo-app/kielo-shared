@@ -2,6 +2,7 @@ package pubsubutil
 
 import (
 	"context"
+	"strings"
 	"sync"
 	"sync/atomic"
 	"testing"
@@ -74,6 +75,37 @@ func TestGetPubSubValidator_ReusesSingletonUnderConcurrency(t *testing.T) {
 	for i := 1; i < goroutines; i++ {
 		if validators[i] != validators[0] {
 			t.Fatalf("goroutine %d got different validator pointer", i)
+		}
+	}
+}
+
+func TestVerifyPubSubJWT_EmptyAudienceFailsClosedBeforeValidator(t *testing.T) {
+	defaultValidatorMu.Lock()
+	origValidator := defaultValidator
+	origFactory := newValidatorFunc
+	defaultValidator = nil
+	newValidatorFunc = func() (*idtoken.Validator, error) {
+		t.Fatal("Google ID token validator must not be invoked when audience is empty")
+		return nil, nil
+	}
+	defaultValidatorMu.Unlock()
+	t.Cleanup(func() {
+		defaultValidatorMu.Lock()
+		defaultValidator = origValidator
+		newValidatorFunc = origFactory
+		defaultValidatorMu.Unlock()
+	})
+
+	for _, audience := range []string{"", "   ", "\t\n"} {
+		claims, err := VerifyPubSubJWT(context.Background(), "tok", audience)
+		if err == nil {
+			t.Fatalf("audience=%q: expected error, got nil (claims=%v)", audience, claims)
+		}
+		if claims != nil {
+			t.Fatalf("audience=%q: expected nil claims, got %v", audience, claims)
+		}
+		if !strings.Contains(err.Error(), "audience is required") {
+			t.Fatalf("audience=%q: unexpected error %q", audience, err.Error())
 		}
 	}
 }
