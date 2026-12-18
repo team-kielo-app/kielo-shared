@@ -56,6 +56,12 @@ import (
 
 var _ = envelope.RegisterWrapper(SingletonEnvelopeWrapper())
 
+// HeaderPreEnveloped is an internal response header that upstream services may
+// set to "1" when a JSON response body is already serialized in canonical
+// envelope shape. SingletonEnvelopeWrapper strips this header before flushing
+// to the client and bypasses JSON inspection on 2xx JSON responses.
+const HeaderPreEnveloped = "X-Kielo-Enveloped"
+
 // UseSingletonEnvelope mounts SingletonEnvelopeWrapper on g and records the
 // group so openapi.Wrapper documents its routes' bare responses as the
 // Singleton envelope they become on the wire. Prefer it to
@@ -88,6 +94,7 @@ func SingletonEnvelopeWrapper() echo.MiddlewareFunc {
 				c.Response().Writer = rec.original
 				if r := recover(); r != nil {
 					if !rec.streamed {
+						rec.header.Del(HeaderPreEnveloped)
 						c.Response().Committed = false
 						c.Response().Size = 0
 					}
@@ -96,6 +103,8 @@ func SingletonEnvelopeWrapper() echo.MiddlewareFunc {
 			}()
 
 			handlerErr := next(c)
+			preEnveloped := strings.TrimSpace(rec.header.Get(HeaderPreEnveloped)) == "1"
+			rec.header.Del(HeaderPreEnveloped)
 			if handlerErr != nil {
 				// Bubble up to Echo's HTTPErrorHandler — error path
 				// goes through the canonical error envelope rewriter.
@@ -123,6 +132,10 @@ func SingletonEnvelopeWrapper() echo.MiddlewareFunc {
 			}
 			// First flush already happened (streaming) — body is gone.
 			if rec.streamed {
+				rec.flush()
+				return nil
+			}
+			if preEnveloped {
 				rec.flush()
 				return nil
 			}
@@ -178,7 +191,16 @@ func maybeWrapAsSingleton(body []byte) ([]byte, bool) {
 		return out, true
 	}
 
-	// Object case: detect canonical envelope shapes.
+	// Fast path: peek only the opening `{` and first top-level key so large
+	// already-enveloped payloads avoid a full-buffer json.Unmarshal. Whether
+	// the remainder is valid or malformed JSON, an object whose first key is
+	// canonical ("data", "items", "error") always passes through unchanged.
+	if hasCanonicalFirstKey(trimmed) {
+		return nil, false
+	}
+
+	// Object case fallback: full parse for multi-key canonical detection and
+	// malformed-JSON handling.
 	var top map[string]json.RawMessage
 	if err := json.Unmarshal(trimmed, &top); err != nil {
 		// Malformed JSON — pass through (let the client see whatever
@@ -200,6 +222,35 @@ func maybeWrapAsSingleton(body []byte) ([]byte, bool) {
 		return nil, false
 	}
 	return out, true
+}
+
+func hasCanonicalFirstKey(trimmed []byte) bool {
+	if len(trimmed) < 2 || trimmed[0] != '{' || trimmed[len(trimmed)-1] != '}' {
+		return false
+	}
+	dec := json.NewDecoder(bytes.NewReader(trimmed))
+	tok, err := dec.Token()
+	if err != nil {
+		return false
+	}
+	delim, ok := tok.(json.Delim)
+	if !ok || delim != '{' {
+		return false
+	}
+	tok, err = dec.Token()
+	if err != nil {
+		return false
+	}
+	key, ok := tok.(string)
+	if !ok || !envelope.IsCanonicalKey(key) {
+		return false
+	}
+	offset := dec.InputOffset()
+	if offset < 0 || int(offset) >= len(trimmed) {
+		return false
+	}
+	rest := bytes.TrimLeft(trimmed[offset:], " \t\r\n")
+	return len(rest) > 0 && rest[0] == ':'
 }
 
 // singletonCaptureWriter — captures writes until flush() so we can inspect
@@ -247,6 +298,7 @@ func (cw *singletonCaptureWriter) flush() {
 		return
 	}
 	cw.flushed = true
+	cw.header.Del(HeaderPreEnveloped)
 	if cw.wroteHeader {
 		cw.original.WriteHeader(cw.status)
 	}
