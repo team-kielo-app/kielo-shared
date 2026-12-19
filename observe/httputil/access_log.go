@@ -56,8 +56,6 @@ func AccessLogWithConfig(cfg middleware.LoggerConfig) echo.MiddlewareFunc {
 		if updated != cfg.Format {
 			cfg.Format = updated
 			hasTraceTag = true
-		} else if skipHealthyProbes {
-			cfg.Format += "${custom}"
 		}
 	}
 	cfg.CustomTagFunc = func(c echo.Context, buf *bytes.Buffer) (int, error) {

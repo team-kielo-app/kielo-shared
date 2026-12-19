@@ -138,3 +138,25 @@ func TestAccessLog_SkipsHealthyProbesAndLogsDegradedAndAPIRoutes(t *testing.T) {
 		}
 	})
 }
+
+func TestAccessLog_CustomFormatWithoutIDPatternStaysValidJSON(t *testing.T) {
+	var out bytes.Buffer
+	cfg := middleware.DefaultLoggerConfig
+	cfg.Output = &out
+	cfg.Format = `{"status":${status},"uri":"${uri}"}`
+	e := echo.New()
+	e.Use(RequestTracing(), AccessLogWithConfig(cfg))
+	e.GET("/x", func(c echo.Context) error { return c.NoContent(http.StatusNoContent) })
+
+	req := httptest.NewRequest(http.MethodGet, "/x", nil)
+	req.Header.Set(observe.HeaderTraceparent, observe.New().Traceparent())
+	e.ServeHTTP(httptest.NewRecorder(), req)
+
+	var line map[string]any
+	if err := json.Unmarshal(bytes.TrimSpace(out.Bytes()), &line); err != nil {
+		t.Fatalf("not one JSON line: %q (%v)", out.String(), err)
+	}
+	if line["uri"] != "/x" {
+		t.Fatalf("got %v", line)
+	}
+}
