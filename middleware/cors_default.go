@@ -107,11 +107,15 @@ var DefaultCORSAllowHeaders = []string{
 //   - Sunset, Deprecation: RFC 8594 / draft IETF deprecation
 //     signaling so the admin UI can warn when it's calling a
 //     deprecated endpoint.
+//   - Retry-After: RFC 9110 backoff signaling on 429/503/202 responses
+//     so browser clients (web app SSE/API/refresh, admin-ui retry) can
+//     read the server-directed delay instead of silently getting null.
 var DefaultCORSExposeHeaders = []string{
 	"X-Request-Id",
 	observe.HeaderTraceparent,
 	"Sunset",
 	"Deprecation",
+	"Retry-After",
 }
 
 // CORSOptions narrows the canonical default in the few legitimate
@@ -163,13 +167,8 @@ func DefaultCORSConfig(origins []string, opts CORSOptions) echomiddleware.CORSCo
 		methods = append(methods, DefaultCORSAllowMethods...)
 	}
 
-	headers := make([]string, 0, len(DefaultCORSAllowHeaders)+len(opts.ExtraAllowHeaders))
-	headers = append(headers, DefaultCORSAllowHeaders...)
-	headers = append(headers, opts.ExtraAllowHeaders...)
-
-	expose := make([]string, 0, len(DefaultCORSExposeHeaders)+len(opts.ExtraExposeHeaders))
-	expose = append(expose, DefaultCORSExposeHeaders...)
-	expose = append(expose, opts.ExtraExposeHeaders...)
+	headers := dedupeCORSHeaders(DefaultCORSAllowHeaders, opts.ExtraAllowHeaders)
+	expose := dedupeCORSHeaders(DefaultCORSExposeHeaders, opts.ExtraExposeHeaders)
 
 	allowCreds := true
 	if opts.AllowCredentials != nil {
@@ -205,4 +204,23 @@ func DefaultCORSConfig(origins []string, opts CORSOptions) echomiddleware.CORSCo
 		cfg.AllowOriginFunc = func(string) (bool, error) { return false, nil }
 	}
 	return cfg
+}
+
+func dedupeCORSHeaders(base, extra []string) []string {
+	out := make([]string, 0, len(base)+len(extra))
+	seen := make(map[string]struct{}, len(base)+len(extra))
+	for _, list := range [][]string{base, extra} {
+		for _, h := range list {
+			key := strings.ToLower(strings.TrimSpace(h))
+			if key == "" {
+				continue
+			}
+			if _, ok := seen[key]; ok {
+				continue
+			}
+			seen[key] = struct{}{}
+			out = append(out, strings.TrimSpace(h))
+		}
+	}
+	return out
 }
