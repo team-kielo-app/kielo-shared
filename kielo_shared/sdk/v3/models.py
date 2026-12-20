@@ -4692,6 +4692,10 @@ class Definition(BaseModel):
     support_language_code: str | None = None
 
 
+class DeletePushTokenRequest(BaseModel):
+    token: str | None = None
+
+
 class DeleteTierLimitResponse(BaseModel):
     feature: str
     message: str
@@ -12100,6 +12104,8 @@ class RegisterPushTokenRequest(BaseModel):
     platform: str
     support_language_code: str | None = None
     token: str
+    web_auth: str | None = None
+    web_p256dh: str | None = None
 
 
 class RegisterRequest(BaseModel):

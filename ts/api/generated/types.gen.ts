@@ -5649,6 +5649,10 @@ export type Definition = {
     support_language_code?: string;
 };
 
+export type DeletePushTokenRequest = {
+    token?: string;
+};
+
 export type DeleteTierLimitResponse = {
     feature: string;
     message: string;
@@ -13807,6 +13811,8 @@ export type RegisterPushTokenRequest = {
     platform: string;
     support_language_code?: string;
     token: string;
+    web_auth?: string;
+    web_p256dh?: string;
 };
 
 export type RegisterRequest = {
@@ -52357,6 +52363,39 @@ export type GetApiV3MeProgressResponses = {
 };
 
 export type GetApiV3MeProgressResponse = GetApiV3MeProgressResponses[keyof GetApiV3MeProgressResponses];
+
+export type DeleteApiV3MePushTokenData = {
+    body: DeletePushTokenRequest;
+    path?: never;
+    query?: never;
+    url: '/api/v3/me/push-token';
+};
+
+export type DeleteApiV3MePushTokenErrors = {
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    400: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    401: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    500: CanonicalError;
+};
+
+export type DeleteApiV3MePushTokenError = DeleteApiV3MePushTokenErrors[keyof DeleteApiV3MePushTokenErrors];
+
+export type DeleteApiV3MePushTokenResponses = {
+    /**
+     * No Content
+     */
+    204: void;
+};
+
+export type DeleteApiV3MePushTokenResponse = DeleteApiV3MePushTokenResponses[keyof DeleteApiV3MePushTokenResponses];
 
 export type PostApiV3MePushTokenData = {
     body: RegisterPushTokenRequest;
