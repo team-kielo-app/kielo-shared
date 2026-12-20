@@ -54,6 +54,34 @@ func TestDefaultCORSConfig_ExtraHeadersAppended(t *testing.T) {
 	}
 }
 
+func TestDefaultCORSConfig_ExposesRetryAfterAndDeduplicatesExtras(t *testing.T) {
+	cfg := DefaultCORSConfig([]string{"https://example.com"}, CORSOptions{
+		ExtraAllowHeaders:  []string{"authorization", "X-Custom"},
+		ExtraExposeHeaders: []string{"Retry-After", "retry-after", "X-Job-Id"},
+	})
+	if !slices.Contains(cfg.ExposeHeaders, "Retry-After") {
+		t.Error("Retry-After missing from ExposeHeaders")
+	}
+	retryCount := 0
+	for _, h := range cfg.ExposeHeaders {
+		if h == "Retry-After" || h == "retry-after" {
+			retryCount++
+		}
+	}
+	if retryCount != 1 {
+		t.Errorf("Retry-After appeared %d times in ExposeHeaders (%v), want 1", retryCount, cfg.ExposeHeaders)
+	}
+	authCount := 0
+	for _, h := range cfg.AllowHeaders {
+		if h == "Authorization" || h == "authorization" {
+			authCount++
+		}
+	}
+	if authCount != 1 {
+		t.Errorf("Authorization appeared %d times in AllowHeaders (%v), want 1", authCount, cfg.AllowHeaders)
+	}
+}
+
 func TestDefaultCORSConfig_MethodOverride(t *testing.T) {
 	cfg := DefaultCORSConfig([]string{"https://example.com"}, CORSOptions{
 		Methods: []string{echo.GET, echo.POST, echo.OPTIONS},
