@@ -10108,6 +10108,11 @@ type Definition struct {
 	SupportLanguageCode *string   `json:"support_language_code,omitempty"`
 }
 
+// DeletePushTokenRequest defines model for DeletePushTokenRequest.
+type DeletePushTokenRequest struct {
+	Token *string `json:"token,omitempty"`
+}
+
 // DeleteTierLimitResponse defines model for DeleteTierLimitResponse.
 type DeleteTierLimitResponse struct {
 	Feature string `json:"feature"`
@@ -21138,6 +21143,8 @@ type RegisterPushTokenRequest struct {
 	Platform            string  `json:"platform"`
 	SupportLanguageCode *string `json:"support_language_code,omitempty"`
 	Token               string  `json:"token"`
+	WebAuth             *string `json:"web_auth,omitempty"`
+	WebP256dh           *string `json:"web_p256dh,omitempty"`
 }
 
 // RegisterRequest defines model for RegisterRequest.
@@ -39799,6 +39806,9 @@ type PostApiV3MePracticeSessionsWordClusterJSONRequestBody = CreateWordClusterSe
 
 // PatchApiV3MeProfileJSONRequestBody defines body for PatchApiV3MeProfile for application/json ContentType.
 type PatchApiV3MeProfileJSONRequestBody = UpdateProfileRequest
+
+// DeleteApiV3MePushTokenJSONRequestBody defines body for DeleteApiV3MePushToken for application/json ContentType.
+type DeleteApiV3MePushTokenJSONRequestBody = DeletePushTokenRequest
 
 // PostApiV3MePushTokenJSONRequestBody defines body for PostApiV3MePushToken for application/json ContentType.
 type PostApiV3MePushTokenJSONRequestBody = RegisterPushTokenRequest
