@@ -109,4 +109,59 @@ func TestStaleRetryHelpers_RetryOnceAndHonorContext(t *testing.T) {
 		assert.ErrorIs(t, err, io.EOF)
 		assert.Equal(t, 1, p.calls)
 	})
+
+	t.Run("NonStaleErrorDoesNotRetry", func(t *testing.T) {
+		nonStale := &pgconn.PgError{Code: "42P01", Message: "undefined table"}
+		p := &fakeStalePool{errs: []error{nonStale, nil}}
+		var got string
+		err := QueryRowWithStaleRetry(context.Background(), p, "SELECT 'ok'").Scan(&got)
+		assert.ErrorIs(t, err, nonStale)
+		assert.Equal(t, 1, p.calls)
+	})
+}
+
+func TestStaleRetryHelpers_RetriesUpToThreeAttemptsOn57P01(t *testing.T) {
+	staleErr := &pgconn.PgError{Code: "57P01", Message: "terminating connection due to administrator command"}
+
+	t.Run("QueryRowWithStaleRetry_SucceedsOnAttempt3", func(t *testing.T) {
+		p := &fakeStalePool{errs: []error{staleErr, staleErr, nil}}
+		var got string
+		err := QueryRowWithStaleRetry(context.Background(), p, "SELECT 'ok'").Scan(&got)
+		require.NoError(t, err)
+		assert.Equal(t, "ok", got)
+		assert.Equal(t, 3, p.calls)
+	})
+
+	t.Run("QueryRowWithStaleRetry_FailsAfterAttempt3", func(t *testing.T) {
+		p := &fakeStalePool{errs: []error{staleErr, staleErr, staleErr, nil}}
+		var got string
+		err := QueryRowWithStaleRetry(context.Background(), p, "SELECT 'ok'").Scan(&got)
+		assert.ErrorIs(t, err, staleErr)
+		assert.Equal(t, 3, p.calls)
+	})
+
+	t.Run("QueryWithStaleRetry_SucceedsOnAttempt3AndFailsAfterAttempt3", func(t *testing.T) {
+		pOK := &fakeStalePool{errs: []error{staleErr, staleErr, nil}}
+		_, err := QueryWithStaleRetry(context.Background(), pOK, "SELECT 1")
+		require.NoError(t, err)
+		assert.Equal(t, 3, pOK.calls)
+
+		pFail := &fakeStalePool{errs: []error{staleErr, staleErr, staleErr, nil}}
+		_, err = QueryWithStaleRetry(context.Background(), pFail, "SELECT 1")
+		assert.ErrorIs(t, err, staleErr)
+		assert.Equal(t, 3, pFail.calls)
+	})
+
+	t.Run("ExecIdempotentWithStaleRetry_SucceedsOnAttempt3AndFailsAfterAttempt3", func(t *testing.T) {
+		pOK := &fakeStalePool{errs: []error{staleErr, staleErr, nil}}
+		tag, err := ExecIdempotentWithStaleRetry(context.Background(), pOK, "INSERT ...")
+		require.NoError(t, err)
+		assert.Equal(t, int64(1), tag.RowsAffected())
+		assert.Equal(t, 3, pOK.calls)
+
+		pFail := &fakeStalePool{errs: []error{staleErr, staleErr, staleErr, nil}}
+		_, err = ExecIdempotentWithStaleRetry(context.Background(), pFail, "INSERT ...")
+		assert.ErrorIs(t, err, staleErr)
+		assert.Equal(t, 3, pFail.calls)
+	})
 }
