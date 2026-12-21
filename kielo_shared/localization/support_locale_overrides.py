@@ -76,8 +76,10 @@ logger = logging.getLogger(__name__)
 # rather than mixing namespaces into the same dict.
 _OVERRIDES_RESOURCE_TYPE = UI_STRING
 
-PREFETCH_CACHE_TTL_SECONDS = 60.0
+PREFETCH_CACHE_TTL_SECONDS = 300.0
+PREFETCH_CACHE_STALE_TTL_SECONDS = 1800.0
 _PREFETCH_CACHE_MAX_SIZE = 64
+_PREFETCH_STATEMENT_TIMEOUT_SQL = "SET LOCAL statement_timeout = '5000'"
 
 # Keyed by the session factory too: rows read through one database are never
 # served for another (a test's fake pool leaked its rows into later tests of
@@ -88,11 +90,15 @@ _prefetch_cache: collections.OrderedDict[
 _prefetch_inflight: dict[
     tuple[int, str, str], asyncio.Future[dict[str, tuple[str, str]]]
 ] = {}
+_prefetch_bg_tasks: set[asyncio.Task[Any]] = set()
 
 
 def clear_prefetch_cache() -> None:
     _prefetch_cache.clear()
     _prefetch_inflight.clear()
+    for task in list(_prefetch_bg_tasks):
+        task.cancel()
+    _prefetch_bg_tasks.clear()
 
 
 # The contextvar stores `(locale, {english_source: (source_version, override_text)})`.
@@ -146,20 +152,40 @@ _PREFETCH_QUERY = """
 # rows directly.
 
 
+async def _exec_prefetch_query(
+    session: Any, text: Any, resource_type: str, locale: str
+) -> Any:
+    if resource_type == _OVERRIDES_RESOURCE_TYPE:
+        return await session.execute(
+            text(_PREFETCH_UI_STRING_QUERY),
+            {"language_code": locale},
+        )
+    return await session.execute(
+        text(_PREFETCH_QUERY),
+        {"resource_type": resource_type, "language_code": locale},
+    )
+
+
 async def _run_prefetch(
     factory: Any, text: Any, resource_type: str, locale: str
 ) -> list:
     async with factory() as session:
-        if resource_type == _OVERRIDES_RESOURCE_TYPE:
-            result = await session.execute(
-                text(_PREFETCH_UI_STRING_QUERY),
-                {"language_code": locale},
-            )
-        else:
-            result = await session.execute(
-                text(_PREFETCH_QUERY),
-                {"resource_type": resource_type, "language_code": locale},
-            )
+        begin = getattr(session, "begin", None)
+        if callable(begin):
+            in_tx = getattr(session, "in_transaction", None)
+            if callable(in_tx) and in_tx():
+                await session.execute(text(_PREFETCH_STATEMENT_TIMEOUT_SQL))
+                result = await _exec_prefetch_query(
+                    session, text, resource_type, locale
+                )
+                return list(result.fetchall())
+            async with begin():
+                await session.execute(text(_PREFETCH_STATEMENT_TIMEOUT_SQL))
+                result = await _exec_prefetch_query(
+                    session, text, resource_type, locale
+                )
+                return list(result.fetchall())
+        result = await _exec_prefetch_query(session, text, resource_type, locale)
         return list(result.fetchall())
 
 
@@ -184,6 +210,52 @@ async def _fetch_rows(
             replica.mark_up()
             return rows
     return await _run_prefetch(session_factory, text, resource_type, locale)
+
+
+async def _execute_prefetch_refresh(
+    cache_key: tuple[int, str, str],
+    future: asyncio.Future[dict[str, tuple[str, str]]],
+    session_factory: _AsyncSessionFactory,
+    text: Any,
+    resource_type: str,
+    locale: str,
+    replica: Optional[db_replica.Replica],
+    fallback: dict[str, tuple[str, str]],
+) -> dict[str, tuple[str, str]]:
+    result_map: dict[str, tuple[str, str]] = fallback
+    try:
+        rows = await _fetch_rows(
+            session_factory,
+            text,
+            resource_type,
+            locale,
+            replica or db_replica.process_replica(),
+        )
+    except Exception:
+        # silent-degrade-allow: an empty override map means 'no admin overrides', which is the documented default — the static seed still applies.
+        logger.exception(
+            "Override prefetch failed for locale=%s; falling through to seeds",
+            locale,
+        )
+        return result_map
+    else:
+        overrides = {
+            row.resource_id: (row.source_version, row.translated_text) for row in rows
+        }
+        # Only a successful read is cached: a failure falls through to seeds now
+        # and is retried on the next request.
+        if _prefetch_inflight.get(cache_key) is future:
+            _prefetch_cache[cache_key] = (time.monotonic(), overrides)
+            _prefetch_cache.move_to_end(cache_key)
+            while len(_prefetch_cache) > _PREFETCH_CACHE_MAX_SIZE:
+                _prefetch_cache.popitem(last=False)
+        result_map = overrides
+        return overrides
+    finally:
+        if _prefetch_inflight.get(cache_key) is future:
+            _prefetch_inflight.pop(cache_key, None)
+        if not future.done():
+            future.set_result(result_map)
 
 
 async def prefetch_overrides_for_locale(
@@ -217,7 +289,8 @@ async def prefetch_overrides_for_locale(
 
     cache_key = (id(session_factory), resource_type, locale)
     cached = _prefetch_cache.get(cache_key)
-    if cached is not None and time.monotonic() - cached[0] < PREFETCH_CACHE_TTL_SECONDS:
+    age = time.monotonic() - cached[0] if cached is not None else None
+    if cached is not None and age is not None and age < PREFETCH_CACHE_TTL_SECONDS:
         _prefetch_cache.move_to_end(cache_key)
         return cached[1]
 
@@ -237,45 +310,45 @@ async def prefetch_overrides_for_locale(
         from sqlalchemy import text  # type: ignore[import-not-found]
     except ImportError:
         logger.warning("sqlalchemy not installed; override prefetch is a no-op.")
-        return {}
+        return cached[1] if cached is not None else {}
 
     loop = asyncio.get_running_loop()
     future: asyncio.Future[dict[str, tuple[str, str]]] = loop.create_future()
     _prefetch_inflight[cache_key] = future
-    result_map: dict[str, tuple[str, str]] = cached[1] if cached is not None else {}
+    fallback: dict[str, tuple[str, str]] = cached[1] if cached is not None else {}
 
-    try:
-        rows = await _fetch_rows(
-            session_factory,
-            text,
-            resource_type,
-            locale,
-            replica or db_replica.process_replica(),
-        )
-    except Exception:
-        # silent-degrade-allow: an empty override map means 'no admin overrides', which is the documented default — the static seed still applies.
-        logger.exception(
-            "Override prefetch failed for locale=%s; falling through to seeds",
-            locale,
-        )
-        return result_map
-    else:
-        overrides = {
-            row.resource_id: (row.source_version, row.translated_text) for row in rows
-        }
-        # Only a successful read is cached: a failure falls through to seeds now
-        # and is retried on the next request.
-        _prefetch_cache[cache_key] = (time.monotonic(), overrides)
+    if (
+        cached is not None
+        and age is not None
+        and age < PREFETCH_CACHE_STALE_TTL_SECONDS
+    ):
         _prefetch_cache.move_to_end(cache_key)
-        while len(_prefetch_cache) > _PREFETCH_CACHE_MAX_SIZE:
-            _prefetch_cache.popitem(last=False)
-        result_map = overrides
-        return overrides
-    finally:
-        if _prefetch_inflight.get(cache_key) is future:
-            _prefetch_inflight.pop(cache_key, None)
-        if not future.done():
-            future.set_result(result_map)
+        task = asyncio.create_task(
+            _execute_prefetch_refresh(
+                cache_key,
+                future,
+                session_factory,
+                text,
+                resource_type,
+                locale,
+                replica,
+                fallback,
+            )
+        )
+        _prefetch_bg_tasks.add(task)
+        task.add_done_callback(_prefetch_bg_tasks.discard)
+        return cached[1]
+
+    return await _execute_prefetch_refresh(
+        cache_key,
+        future,
+        session_factory,
+        text,
+        resource_type,
+        locale,
+        replica,
+        fallback,
+    )
 
 
 def set_overrides_for_request(
