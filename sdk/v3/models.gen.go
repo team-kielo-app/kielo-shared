@@ -7563,9 +7563,11 @@ type ConceptHubPreviewRelatedConcept struct {
 
 // ConceptHubPreviewSentenceExample defines model for ConceptHubPreviewSentenceExample.
 type ConceptHubPreviewSentenceExample struct {
-	ArticleTitle *string `json:"article_title"`
-	Text         *string `json:"text"`
-	Translation  *string `json:"translation"`
+	ArticleTitle     *string `json:"article_title"`
+	ContentVersionId *string `json:"content_version_id"`
+	SurfaceForm      *string `json:"surface_form"`
+	Text             *string `json:"text"`
+	Translation      *string `json:"translation"`
 }
 
 // ConceptHubPreviewSetting defines model for ConceptHubPreviewSetting.
@@ -7620,16 +7622,20 @@ type ConceptHubResponseKielolearnEngineEnrichmentStatus string
 
 // ConceptHubSentenceExample defines model for ConceptHubSentenceExample.
 type ConceptHubSentenceExample struct {
-	ArticleTitle *string `json:"article_title,omitempty"`
-	Text         *string `json:"text,omitempty"`
-	Translation  *string `json:"translation,omitempty"`
+	ArticleTitle     *string `json:"article_title,omitempty"`
+	ContentVersionId *string `json:"content_version_id,omitempty"`
+	SurfaceForm      *string `json:"surface_form,omitempty"`
+	Text             *string `json:"text,omitempty"`
+	Translation      *string `json:"translation,omitempty"`
 }
 
 // ConceptHubSentenceExampleKielolearnEngine defines model for ConceptHubSentenceExampleKielolearnEngine.
 type ConceptHubSentenceExampleKielolearnEngine struct {
-	ArticleTitle *string `json:"article_title"`
-	Text         *string `json:"text"`
-	Translation  *string `json:"translation"`
+	ArticleTitle     *string `json:"article_title"`
+	ContentVersionId *string `json:"content_version_id"`
+	SurfaceForm      *string `json:"surface_form"`
+	Text             *string `json:"text"`
+	Translation      *string `json:"translation"`
 }
 
 // ConceptHubStatusResponse defines model for ConceptHubStatusResponse.
@@ -34959,6 +34965,9 @@ type GetApiV3ArticlesArticleIdParams struct {
 
 	// ExplanationsAsync Pass 1 together with include=prepared when the client reads the response's prepared field and refetches: stored explanations are served and missing ones are queued instead of generated inline. Without it, explanations are produced inline.
 	ExplanationsAsync *string `form:"explanations_async,omitempty" json:"explanations_async,omitempty"`
+
+	// Intent Use lookup to inspect a sentence in an original article without recording a read.
+	Intent *string `form:"intent,omitempty" json:"intent,omitempty"`
 }
 
 // PostApiV3ArticlesArticleIdParagraphTranslationsParams defines parameters for PostApiV3ArticlesArticleIdParagraphTranslations.
@@ -36717,6 +36726,9 @@ type GetApiV3NewsArticlesSnippetsParams struct {
 type GetApiV3NewsArticlesArticleIdParams struct {
 	// SupportLanguageCode Two-letter ISO 639-1 code for translated UI strings (per ADR-006 §3.83).
 	SupportLanguageCode *string `form:"support_language_code,omitempty" json:"support_language_code,omitempty"`
+
+	// Intent Use lookup to inspect a sentence in an original article without recording a read.
+	Intent *string `form:"intent,omitempty" json:"intent,omitempty"`
 }
 
 // GetApiV3NewsArticlesArticleIdOpportunitiesParams defines parameters for GetApiV3NewsArticlesArticleIdOpportunities.

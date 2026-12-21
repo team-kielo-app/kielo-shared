@@ -3977,6 +3977,8 @@ export type ConceptHubPreviewRelatedConcept = {
 
 export type ConceptHubPreviewSentenceExample = {
     article_title?: string | null;
+    content_version_id?: string | null;
+    surface_form?: string | null;
     text?: string | null;
     translation?: string | null;
 };
@@ -4011,6 +4013,8 @@ export type ConceptHubResponse = {
 
 export type ConceptHubSentenceExample = {
     article_title?: string;
+    content_version_id?: string;
+    surface_form?: string;
     text?: string;
     translation?: string;
 };
@@ -33270,6 +33274,10 @@ export type GetApiV3ArticlesArticleIdData = {
          * Pass 1 together with include=prepared when the client reads the response's prepared field and refetches: stored explanations are served and missing ones are queued instead of generated inline. Without it, explanations are produced inline.
          */
         explanations_async?: string;
+        /**
+         * Use lookup to inspect a sentence in an original article without recording a read.
+         */
+        intent?: string;
     };
     url: '/api/v3/articles/{article_id}';
 };
@@ -54454,6 +54462,10 @@ export type GetApiV3NewsArticlesArticleIdData = {
          * Two-letter ISO 639-1 code for translated UI strings (per ADR-006 §3.83).
          */
         support_language_code?: string;
+        /**
+         * Use lookup to inspect a sentence in an original article without recording a read.
+         */
+        intent?: string;
     };
     url: '/api/v3/news/articles/{article_id}';
 };

@@ -3005,6 +3005,8 @@ class ConceptHubPreviewRelatedConcept(BaseModel):
 
 class ConceptHubPreviewSentenceExample(BaseModel):
     article_title: str | None = None
+    content_version_id: str | None = None
+    surface_form: str | None = None
     text: str | None = None
     translation: str | None = None
 
@@ -3027,6 +3029,8 @@ class ConceptHubSentenceExample(ConceptHubPreviewSentenceExample):
 
 class ConceptHubSentenceExampleKielolearnEngine(BaseModel):
     article_title: str | None = Field(None, title="Article Title")
+    content_version_id: str | None = Field(None, title="Content Version Id")
+    surface_form: str | None = Field(None, title="Surface Form")
     text: str | None = Field(None, title="Text")
     translation: str | None = Field(None, title="Translation")
 
