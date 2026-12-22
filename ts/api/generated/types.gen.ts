@@ -10560,6 +10560,13 @@ export type LessonDialogueTurnV3 = {
     turn_id: string;
 };
 
+export type LessonListeningTurnV3 = {
+    gender?: 'female' | 'male';
+    phrase: string;
+    speaker: string;
+    turn_id: string;
+};
+
 export type LessonMatchPairV3 = {
     left: string;
     right: string;
@@ -10739,6 +10746,7 @@ export type ListeningComprehensionStepV3 = {
     title: string;
     tts_language: string;
     tts_text: string;
+    turns?: Array<LessonListeningTurnV3>;
     type: 'listening_comprehension';
 };
 

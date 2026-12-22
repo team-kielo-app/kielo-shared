@@ -69,6 +69,15 @@ type LessonDialogueTurnV3 struct {
 	Translation string `json:"translation"`
 }
 
+// LessonListeningTurnV3 is one line of a listening dialogue. The phrases in order are the words of the step's
+// tts_text; speaker and gender say whose voice each line is.
+type LessonListeningTurnV3 struct {
+	TurnID  string `json:"turn_id"`
+	Speaker string `json:"speaker"`
+	Gender  string `json:"gender,omitempty" enum:"female,male"`
+	Phrase  string `json:"phrase"`
+}
+
 // LessonBranchingTurnV3 is one line of a branching scene with the replies the
 // learner can pick.
 type LessonBranchingTurnV3 struct {
@@ -200,16 +209,17 @@ type MatchPairsStepV3 struct {
 
 type ListeningComprehensionStepV3 struct {
 	LessonStepBaseV3
-	Type                  string           `json:"type" enum:"listening_comprehension"`
-	Question              string           `json:"question"`
-	Options               []LessonOptionV3 `json:"options"`
-	TTSText               string           `json:"tts_text"`
-	TTSLanguage           string           `json:"tts_language"`
-	LearningLanguageCode  string           `json:"learning_language_code"`
-	ShowText              *bool            `json:"show_text,omitempty"`
-	RevealTextAfterAnswer *bool            `json:"reveal_text_after_answer,omitempty"`
-	CorrectFeedback       string           `json:"correct_feedback,omitempty"`
-	IncorrectFeedback     string           `json:"incorrect_feedback,omitempty"`
+	Type                  string                  `json:"type" enum:"listening_comprehension"`
+	Question              string                  `json:"question"`
+	Options               []LessonOptionV3        `json:"options"`
+	TTSText               string                  `json:"tts_text"`
+	TTSLanguage           string                  `json:"tts_language"`
+	LearningLanguageCode  string                  `json:"learning_language_code"`
+	ShowText              *bool                   `json:"show_text,omitempty"`
+	RevealTextAfterAnswer *bool                   `json:"reveal_text_after_answer,omitempty"`
+	Turns                 []LessonListeningTurnV3 `json:"turns,omitempty"`
+	CorrectFeedback       string                  `json:"correct_feedback,omitempty"`
+	IncorrectFeedback     string                  `json:"incorrect_feedback,omitempty"`
 }
 
 type ScenarioPromptStepV3 struct {
