@@ -29067,7 +29067,10 @@ type SocialPhoneJob struct {
 	SoundCaption *string                `json:"sound_caption,omitempty"`
 	SoundId      *uuid.UUID             `json:"sound_id,omitempty"`
 	SoundName    *string                `json:"sound_name,omitempty"`
-	Title        string                 `json:"title"`
+
+	// SoundSearch SoundSearch: the royalty-free track to look for in Instagram's library (instagram jobs); empty: the lane's default.
+	SoundSearch *string `json:"sound_search,omitempty"`
+	Title       string  `json:"title"`
 }
 
 // SocialPhoneJobKind defines model for SocialPhoneJob.Kind.
@@ -29379,11 +29382,14 @@ type SocialSound struct {
 	CreatedAt time.Time            `json:"created_at"`
 	CreatedBy string               `json:"created_by"`
 	Id        uuid.UUID            `json:"id"`
-	Mood      string               `json:"mood"`
-	Name      string               `json:"name"`
-	Seconds   float32              `json:"seconds"`
-	Source    SocialSoundSource    `json:"source"`
-	Tag       string               `json:"tag"`
+
+	// InstagramTrack InstagramTrack: the royalty-free track of Instagram's library that stands for the sound on Instagram pictures; empty: a default one.
+	InstagramTrack string            `json:"instagram_track"`
+	Mood           string            `json:"mood"`
+	Name           string            `json:"name"`
+	Seconds        float32           `json:"seconds"`
+	Source         SocialSoundSource `json:"source"`
+	Tag            string            `json:"tag"`
 }
 
 // SocialSoundSource defines model for SocialSound.Source.
@@ -29408,11 +29414,12 @@ type SocialSoundClaimRequest struct {
 
 // SocialSoundCreateRequest defines model for SocialSoundCreateRequest.
 type SocialSoundCreateRequest struct {
-	AudioUrl string                          `json:"audio_url"`
-	Mood     string                          `json:"mood"`
-	Name     string                          `json:"name"`
-	Seconds  float32                         `json:"seconds"`
-	Source   *SocialSoundCreateRequestSource `json:"source,omitempty"`
+	AudioUrl       string                          `json:"audio_url"`
+	InstagramTrack *string                         `json:"instagram_track,omitempty"`
+	Mood           string                          `json:"mood"`
+	Name           string                          `json:"name"`
+	Seconds        float32                         `json:"seconds"`
+	Source         *SocialSoundCreateRequestSource `json:"source,omitempty"`
 }
 
 // SocialSoundCreateRequestSource defines model for SocialSoundCreateRequest.Source.
@@ -29446,11 +29453,12 @@ type SocialSoundPlanKind string
 
 // SocialSoundUpdateRequest defines model for SocialSoundUpdateRequest.
 type SocialSoundUpdateRequest struct {
-	Archived *bool     `json:"archived,omitempty"`
-	Mood     *string   `json:"mood,omitempty"`
-	Name     *string   `json:"name,omitempty"`
-	Requeue  *[]string `json:"requeue,omitempty"`
-	Retry    *bool     `json:"retry,omitempty"`
+	Archived       *bool     `json:"archived,omitempty"`
+	InstagramTrack *string   `json:"instagram_track,omitempty"`
+	Mood           *string   `json:"mood,omitempty"`
+	Name           *string   `json:"name,omitempty"`
+	Requeue        *[]string `json:"requeue,omitempty"`
+	Retry          *bool     `json:"retry,omitempty"`
 }
 
 // SocialStatsClaimRequest defines model for SocialStatsClaimRequest.
