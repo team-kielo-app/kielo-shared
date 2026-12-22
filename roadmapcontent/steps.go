@@ -69,7 +69,7 @@ type LessonDialogueTurnV3 struct {
 	Translation string `json:"translation"`
 }
 
-// LessonListeningTurnV3 is one line of a listening dialogue. The phrases in order are the words of the step's
+// LessonListeningTurnV3 is one speaker's line in a listening step. The phrases in order are the words of the step's
 // tts_text; speaker and gender say whose voice each line is.
 type LessonListeningTurnV3 struct {
 	TurnID  string `json:"turn_id"`
