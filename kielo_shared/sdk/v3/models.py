@@ -16118,6 +16118,10 @@ class SocialPhoneJob(BaseModel):
     sound_caption: str | None = None
     sound_id: UUID_aliased | None = None
     sound_name: str | None = None
+    sound_search: str | None = Field(
+        None,
+        description="SoundSearch: the royalty-free track to look for in Instagram's library (instagram jobs); empty: the lane's default.",
+    )
     title: str
 
 
@@ -16322,6 +16326,7 @@ class SocialSoundClaimRequest(BaseModel):
 
 class SocialSoundCreateRequest(BaseModel):
     audio_url: str
+    instagram_track: str | None = None
     mood: str
     name: str
     seconds: float
@@ -16354,6 +16359,7 @@ class SocialSoundPlan(BaseModel):
 
 class SocialSoundUpdateRequest(BaseModel):
     archived: bool | None = None
+    instagram_track: str | None = None
     mood: str | None = None
     name: str | None = None
     requeue: list[str] | None = None
@@ -24603,6 +24609,10 @@ class SocialSound(BaseModel):
     created_at: AwareDatetime
     created_by: str
     id: UUID_aliased
+    instagram_track: str = Field(
+        ...,
+        description="InstagramTrack: the royalty-free track of Instagram's library that stands for the sound on Instagram pictures; empty: a default one.",
+    )
     mood: str
     name: str
     seconds: float

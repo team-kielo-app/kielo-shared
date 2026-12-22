@@ -19187,6 +19187,10 @@ export type SocialPhoneJob = {
     sound_caption?: string;
     sound_id?: string;
     sound_name?: string;
+    /**
+     * SoundSearch: the royalty-free track to look for in Instagram's library (instagram jobs); empty: the lane's default.
+     */
+    sound_search?: string;
     title: string;
 };
 
@@ -19445,6 +19449,10 @@ export type SocialSound = {
     created_at: string;
     created_by: string;
     id: string;
+    /**
+     * InstagramTrack: the royalty-free track of Instagram's library that stands for the sound on Instagram pictures; empty: a default one.
+     */
+    instagram_track: string;
     mood: string;
     name: string;
     seconds: number;
@@ -19466,6 +19474,7 @@ export type SocialSoundClaimRequest = {
 
 export type SocialSoundCreateRequest = {
     audio_url: string;
+    instagram_track?: string;
     mood: string;
     name: string;
     seconds: number;
@@ -19494,6 +19503,7 @@ export type SocialSoundPlan = {
 
 export type SocialSoundUpdateRequest = {
     archived?: boolean;
+    instagram_track?: string;
     mood?: string;
     name?: string;
     requeue?: Array<string>;
