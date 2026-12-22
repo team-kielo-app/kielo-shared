@@ -993,6 +993,12 @@ const (
 	Translated       LessonLearnerPreviewTranslationStatus = "translated"
 )
 
+// Defines values for LessonListeningTurnV3Gender.
+const (
+	Female LessonListeningTurnV3Gender = "female"
+	Male   LessonListeningTurnV3Gender = "male"
+)
+
 // Defines values for LessonOptionV3Lang.
 const (
 	LessonOptionV3LangSupport LessonOptionV3Lang = "support"
@@ -16600,6 +16606,17 @@ type LessonLearnerPreviewTranslation struct {
 // LessonLearnerPreviewTranslationStatus defines model for LessonLearnerPreviewTranslation.Status.
 type LessonLearnerPreviewTranslationStatus string
 
+// LessonListeningTurnV3 defines model for LessonListeningTurnV3.
+type LessonListeningTurnV3 struct {
+	Gender  *LessonListeningTurnV3Gender `json:"gender,omitempty"`
+	Phrase  string                       `json:"phrase"`
+	Speaker string                       `json:"speaker"`
+	TurnId  string                       `json:"turn_id"`
+}
+
+// LessonListeningTurnV3Gender defines model for LessonListeningTurnV3.Gender.
+type LessonListeningTurnV3Gender string
+
 // LessonMatchPairV3 defines model for LessonMatchPairV3.
 type LessonMatchPairV3 struct {
 	Left  string `json:"left"`
@@ -16910,6 +16927,7 @@ type ListeningComprehensionStepV3 struct {
 	Title                 string                           `json:"title"`
 	TtsLanguage           string                           `json:"tts_language"`
 	TtsText               string                           `json:"tts_text"`
+	Turns                 *[]LessonListeningTurnV3         `json:"turns,omitempty"`
 	Type                  ListeningComprehensionStepV3Type `json:"type"`
 }
 
