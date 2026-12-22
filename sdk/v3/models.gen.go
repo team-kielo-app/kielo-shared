@@ -993,6 +993,12 @@ const (
 	Translated       LessonLearnerPreviewTranslationStatus = "translated"
 )
 
+// Defines values for LessonListeningTurnV3Gender.
+const (
+	Female LessonListeningTurnV3Gender = "female"
+	Male   LessonListeningTurnV3Gender = "male"
+)
+
 // Defines values for LessonOptionV3Lang.
 const (
 	LessonOptionV3LangSupport LessonOptionV3Lang = "support"
@@ -10108,6 +10114,11 @@ type Definition struct {
 	SupportLanguageCode *string   `json:"support_language_code,omitempty"`
 }
 
+// DeletePushTokenRequest defines model for DeletePushTokenRequest.
+type DeletePushTokenRequest struct {
+	Token *string `json:"token,omitempty"`
+}
+
 // DeleteTierLimitResponse defines model for DeleteTierLimitResponse.
 type DeleteTierLimitResponse struct {
 	Feature string `json:"feature"`
@@ -16589,6 +16600,17 @@ type LessonLearnerPreviewTranslation struct {
 // LessonLearnerPreviewTranslationStatus defines model for LessonLearnerPreviewTranslation.Status.
 type LessonLearnerPreviewTranslationStatus string
 
+// LessonListeningTurnV3 defines model for LessonListeningTurnV3.
+type LessonListeningTurnV3 struct {
+	Gender  *LessonListeningTurnV3Gender `json:"gender,omitempty"`
+	Phrase  string                       `json:"phrase"`
+	Speaker string                       `json:"speaker"`
+	TurnId  string                       `json:"turn_id"`
+}
+
+// LessonListeningTurnV3Gender defines model for LessonListeningTurnV3.Gender.
+type LessonListeningTurnV3Gender string
+
 // LessonMatchPairV3 defines model for LessonMatchPairV3.
 type LessonMatchPairV3 struct {
 	Left  string `json:"left"`
@@ -16899,6 +16921,7 @@ type ListeningComprehensionStepV3 struct {
 	Title                 string                           `json:"title"`
 	TtsLanguage           string                           `json:"tts_language"`
 	TtsText               string                           `json:"tts_text"`
+	Turns                 *[]LessonListeningTurnV3         `json:"turns,omitempty"`
 	Type                  ListeningComprehensionStepV3Type `json:"type"`
 }
 
@@ -21138,6 +21161,8 @@ type RegisterPushTokenRequest struct {
 	Platform            string  `json:"platform"`
 	SupportLanguageCode *string `json:"support_language_code,omitempty"`
 	Token               string  `json:"token"`
+	WebAuth             *string `json:"web_auth,omitempty"`
+	WebP256dh           *string `json:"web_p256dh,omitempty"`
 }
 
 // RegisterRequest defines model for RegisterRequest.
@@ -39799,6 +39824,9 @@ type PostApiV3MePracticeSessionsWordClusterJSONRequestBody = CreateWordClusterSe
 
 // PatchApiV3MeProfileJSONRequestBody defines body for PatchApiV3MeProfile for application/json ContentType.
 type PatchApiV3MeProfileJSONRequestBody = UpdateProfileRequest
+
+// DeleteApiV3MePushTokenJSONRequestBody defines body for DeleteApiV3MePushToken for application/json ContentType.
+type DeleteApiV3MePushTokenJSONRequestBody = DeletePushTokenRequest
 
 // PostApiV3MePushTokenJSONRequestBody defines body for PostApiV3MePushToken for application/json ContentType.
 type PostApiV3MePushTokenJSONRequestBody = RegisterPushTokenRequest

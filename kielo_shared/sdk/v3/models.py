@@ -4692,6 +4692,10 @@ class Definition(BaseModel):
     support_language_code: str | None = None
 
 
+class DeletePushTokenRequest(BaseModel):
+    token: str | None = None
+
+
 class DeleteTierLimitResponse(BaseModel):
     feature: str
     message: str
@@ -9027,6 +9031,18 @@ class LessonLearnerPreviewTranslation(BaseModel):
     title_translated: bool = Field(..., title="Title Translated")
 
 
+class Gender(StrEnum):
+    female = "female"
+    male = "male"
+
+
+class LessonListeningTurnV3(BaseModel):
+    gender: Gender | None = None
+    phrase: str
+    speaker: str
+    turn_id: str
+
+
 class LessonMatchPairV3(BaseModel):
     left: str
     right: str
@@ -9275,6 +9291,7 @@ class ListeningComprehensionStepV3(BaseModel):
     title: str
     tts_language: str
     tts_text: str
+    turns: list[LessonListeningTurnV3] | None = None
     type: Literal["listening_comprehension"]
 
 
@@ -12100,6 +12117,8 @@ class RegisterPushTokenRequest(BaseModel):
     platform: str
     support_language_code: str | None = None
     token: str
+    web_auth: str | None = None
+    web_p256dh: str | None = None
 
 
 class RegisterRequest(BaseModel):
