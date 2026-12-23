@@ -414,8 +414,15 @@ _BATCH_ROLE_RULES = {
     ),
     "html": (
         "- html: preserve every HTML tag and attribute exactly; translate "
-        "only the visible text. Output must remain valid HTML. "
+        "only the visible text. Output must remain valid HTML. Preserve "
+        "embedded learning-language material exactly as written. "
+        + _ADDRESS_RULE.replace("{lang}", "{target_lang}")
+        + " "
+        + _TERM_RULE.replace("{lang}", "{target_lang}")
+        + " "
         + _SUPPORT_LANGUAGE_RULE.replace("{lang}", "{target_lang}")
+        + " "
+        + _TARGET_RULE.replace("{lang}", "{target_lang}")
         + "\n"
     ),
 }
@@ -433,8 +440,9 @@ def batch_system_prompt(
     roles: Iterable[str], source_lang: str, target_lang: str
 ) -> str:
     """The batch system prompt with the rules of the roles the batch holds.
-    The plain rules (titles, address, grammar terms) are ~480 tokens; a
-    gloss-only batch, most of the warm traffic, never needs them."""
+    Each role states every rule it needs: html once leaned on plain's address
+    and term rules, so HTML-only batches lost them from 2026-11-06 and 90% of
+    Russian lessons mixed «вы» with «ты» (found 2026-12-23)."""
     present = {r if r in _BATCH_ROLE_RULES else "plain" for r in roles} or {"plain"}
     rules = "".join(text for role, text in _BATCH_ROLE_RULES.items() if role in present)
     return (_BATCH_HEAD + rules + _BATCH_TAIL).format(
