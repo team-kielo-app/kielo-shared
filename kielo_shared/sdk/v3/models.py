@@ -467,6 +467,7 @@ class AdminBroadcastRequest(BaseModel):
     body: str
     deep_link: str | None = None
     event: bool | None = None
+    language_code: str | None = None
     severity: str | None = None
     target_ids: list[str] | None = None
     target_type: str

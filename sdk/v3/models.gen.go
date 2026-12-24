@@ -3406,13 +3406,14 @@ type AddTopicListItemRequest struct {
 
 // AdminBroadcastRequest defines model for AdminBroadcastRequest.
 type AdminBroadcastRequest struct {
-	Body       string    `json:"body"`
-	DeepLink   *string   `json:"deep_link,omitempty"`
-	Event      *bool     `json:"event,omitempty"`
-	Severity   *string   `json:"severity,omitempty"`
-	TargetIds  *[]string `json:"target_ids,omitempty"`
-	TargetType string    `json:"target_type"`
-	Title      string    `json:"title"`
+	Body         string    `json:"body"`
+	DeepLink     *string   `json:"deep_link,omitempty"`
+	Event        *bool     `json:"event,omitempty"`
+	LanguageCode *string   `json:"language_code,omitempty"`
+	Severity     *string   `json:"severity,omitempty"`
+	TargetIds    *[]string `json:"target_ids,omitempty"`
+	TargetType   string    `json:"target_type"`
+	Title        string    `json:"title"`
 }
 
 // AdminContentItem defines model for AdminContentItem.
@@ -6081,13 +6082,14 @@ type CommonMistake struct {
 
 // CommsAdminBroadcastRequest defines model for CommsAdminBroadcastRequest.
 type CommsAdminBroadcastRequest struct {
-	Body       string    `json:"body"`
-	DeepLink   *string   `json:"deep_link,omitempty"`
-	Event      *bool     `json:"event,omitempty"`
-	Severity   *string   `json:"severity,omitempty"`
-	TargetIds  *[]string `json:"target_ids,omitempty"`
-	TargetType string    `json:"target_type"`
-	Title      string    `json:"title"`
+	Body         string    `json:"body"`
+	DeepLink     *string   `json:"deep_link,omitempty"`
+	Event        *bool     `json:"event,omitempty"`
+	LanguageCode *string   `json:"language_code,omitempty"`
+	Severity     *string   `json:"severity,omitempty"`
+	TargetIds    *[]string `json:"target_ids,omitempty"`
+	TargetType   string    `json:"target_type"`
+	Title        string    `json:"title"`
 }
 
 // CommsBatchEmailRequest defines model for CommsBatchEmailRequest.

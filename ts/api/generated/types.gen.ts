@@ -504,6 +504,7 @@ export type AdminBroadcastRequest = {
     body: string;
     deep_link?: string;
     event?: boolean;
+    language_code?: string;
     severity?: string;
     target_ids?: Array<string>;
     target_type: string;
@@ -2637,6 +2638,7 @@ export type CommsAdminBroadcastRequest = {
     body: string;
     deep_link?: string;
     event?: boolean;
+    language_code?: string;
     severity?: string;
     target_ids?: Array<string>;
     target_type: string;
