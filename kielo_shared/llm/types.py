@@ -13,7 +13,8 @@
   * `prompt_version`: bumped by the caller when a prompt changes
     materially. Becomes part of the cache key so a prompt change
     auto-invalidates without manual cache flush.
-  * `cache_policy`: opt-in. Only "read_write" results in cache use; the
+  * `cache_policy`: opt-in. "read_write" serves and stores; "refresh" asks
+    the model and overwrites the stored answer (a retry after a bad one); the
     default "none" never reads or writes the cache. This prevents
     personalized / session / evaluation calls from being silently
     cross-contaminated.
@@ -27,10 +28,7 @@ from dataclasses import dataclass, field
 from typing import Any, Literal
 
 
-# Phase D ships only "none" + "read_write". Future expansion candidates:
-# "read_only" (force-fresh on miss without writing), "write_only"
-# (rebuild without serving stale).
-CachePolicy = Literal["none", "read_write"]
+CachePolicy = Literal["none", "read_write", "refresh"]
 
 
 @dataclass(frozen=True)
