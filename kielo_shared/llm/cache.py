@@ -1,7 +1,8 @@
 """LLMCacheDecorator — opt-in via cache_policy.
 
 Default cache_policy is "none". The decorator MUST NOT cache or read
-unless the caller has explicitly set policy="read_write". This is the
+unless the caller has explicitly set policy="read_write" (or "refresh",
+which skips the read and overwrites the entry). This is the
 critical scope correction over the localization-cache decorator: general
 LLM calls are not always deterministic.
 
@@ -84,7 +85,8 @@ def _cacheable_text(text: str | None, *, degenerate_ok: bool = False) -> bool:
 
 
 class LLMCacheDecorator:
-    """Read-through cache. Fully bypassed when cache_policy != 'read_write'.
+    """Read-through cache. Bypassed for cache_policy "none"; "refresh" never
+    serves a stored answer but stores the new one.
 
     The cached value stores `text` and the JSON-serialized `parsed` payload
     (when the original result had one). `provider` / `latency_ms` /
@@ -113,11 +115,13 @@ class LLMCacheDecorator:
         # OPT-IN gate: cache only when caller asked. The default is "none"
         # so personalized / session-state-bearing prompts pass through to
         # the inner provider unaltered.
-        if request.cache_policy != "read_write" or self._redis is None:
+        if request.cache_policy not in ("read_write", "refresh") or self._redis is None:
             return await self._inner.generate(request)
 
         key = self._maybe_prefix(self._build_key(request))
-        cached = await self._safe_get(key)
+        cached = (
+            await self._safe_get(key) if request.cache_policy == "read_write" else None
+        )
         if cached is not None:
             try:
                 payload = json.loads(cached)
