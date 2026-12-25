@@ -36,6 +36,7 @@ Usage:
 from __future__ import annotations
 
 import logging
+from dataclasses import replace
 from typing import Any, Awaitable, Callable
 
 from kielo_shared.llm.registry import LLMRegistry, get_default_llm_registry
@@ -65,7 +66,10 @@ async def generate_and_validate(
       request: prepared LLMRequest. `response_schema` set → result is
         rehydrated to that Pydantic class on success.
       max_attempts: total attempts (1 = no retry). Each attempt is a
-        full provider round-trip — be conservative.
+        full provider round-trip — be conservative. A retry never reads the
+        cache: a stored answer that failed once fails every time, and pinned
+        its caller for the whole TTL (prod 2026-12-24, one card re-judged
+        hourly for 23 h against the same malformed verdict).
       validator: optional custom check on the parsed instance. Falsy /
         raised → attempt discarded, next attempt fires.
       registry: dependency-inject a registry for tests; production picks
@@ -84,6 +88,8 @@ async def generate_and_validate(
     last_error: str | None = None
 
     for attempt in range(1, max_attempts + 1):
+        if attempt == 2 and request.cache_policy == "read_write":
+            request = replace(request, cache_policy="refresh")
         try:
             result = await provider.generate(request)
         except Exception as exc:
