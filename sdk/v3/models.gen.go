@@ -29055,6 +29055,7 @@ type SocialPost struct {
 	Images             []SocialImage          `json:"images"`
 	InBuffer           bool                   `json:"in_buffer"`
 	Kind               SocialPostKind         `json:"kind"`
+	KtvVideoId         *uuid.UUID             `json:"ktv_video_id,omitempty"`
 	Label              string                 `json:"label"`
 	Language           string                 `json:"language"`
 	LastError          string                 `json:"last_error"`
@@ -29102,6 +29103,7 @@ type SocialPostCreateRequest struct {
 	FirstComment *string                             `json:"first_comment,omitempty"`
 	Format       SocialPostCreateRequestFormat       `json:"format"`
 	Images       []SocialImage                       `json:"images"`
+	KtvVideoId   *uuid.UUID                          `json:"ktv_video_id,omitempty"`
 	Label        string                              `json:"label"`
 	MediaId      *uuid.UUID                          `json:"media_id,omitempty"`
 	RepostOf     *string                             `json:"repost_of,omitempty"`
@@ -29169,6 +29171,7 @@ type SocialPostUpdateRequest struct {
 	FirstComment *string                             `json:"first_comment,omitempty"`
 	Format       SocialPostUpdateRequestFormat       `json:"format"`
 	Images       []SocialImage                       `json:"images"`
+	KtvVideoId   *uuid.UUID                          `json:"ktv_video_id,omitempty"`
 	Label        string                              `json:"label"`
 	MediaId      *uuid.UUID                          `json:"media_id,omitempty"`
 	SlideSeconds float32                             `json:"slide_seconds"`
