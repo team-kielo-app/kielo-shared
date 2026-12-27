@@ -8414,6 +8414,7 @@ type ConversationScenarioBriefWordSource string
 // ConversationScenarioStep defines model for ConversationScenarioStep.
 type ConversationScenarioStep struct {
 	ExamplePhrase *string `json:"example_phrase,omitempty"`
+	PartnerLine   *string `json:"partner_line,omitempty"`
 	State         string  `json:"state"`
 	StepSummary   *string `json:"step_summary,omitempty"`
 }

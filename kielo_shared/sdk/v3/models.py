@@ -3521,6 +3521,7 @@ class ConversationScenarioBriefWord(BaseModel):
 
 class ConversationScenarioStep(BaseModel):
     example_phrase: str | None = None
+    partner_line: str | None = None
     state: str
     step_summary: str | None = None
 

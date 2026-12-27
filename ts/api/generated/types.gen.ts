@@ -4522,6 +4522,7 @@ export type ConversationScenarioBriefWord = {
 
 export type ConversationScenarioStep = {
     example_phrase?: string;
+    partner_line?: string;
     state: string;
     step_summary?: string;
 };
