@@ -14128,9 +14128,8 @@ type KTVBrowserStatusResponse struct {
 
 // KTVCapabilitiesResponse defines model for KTVCapabilitiesResponse.
 type KTVCapabilitiesResponse struct {
-	AiEnabled          bool `json:"ai_enabled"`
-	SocialSheetEnabled bool `json:"social_sheet_enabled"`
-	ToolboxEnabled     bool `json:"toolbox_enabled"`
+	AiEnabled      bool `json:"ai_enabled"`
+	ToolboxEnabled bool `json:"toolbox_enabled"`
 }
 
 // KTVCaptionGenerateRequest defines model for KTVCaptionGenerateRequest.
@@ -14320,51 +14319,6 @@ type KTVPromptTemplateResponse struct {
 // KTVPromptTemplateUpdateRequest defines model for KTVPromptTemplateUpdateRequest.
 type KTVPromptTemplateUpdateRequest struct {
 	Template string `json:"template"`
-}
-
-// KTVSocialSheetConfigOptionsResponse defines model for KTVSocialSheetConfigOptionsResponse.
-type KTVSocialSheetConfigOptionsResponse struct {
-	SelectedWorksheet *string                         `json:"selected_worksheet,omitempty"`
-	SpreadsheetId     string                          `json:"spreadsheet_id"`
-	SpreadsheetTitle  *string                         `json:"spreadsheet_title,omitempty"`
-	Worksheets        []KTVSocialSheetWorksheetOption `json:"worksheets"`
-}
-
-// KTVSocialSheetConfigRequest defines model for KTVSocialSheetConfigRequest.
-type KTVSocialSheetConfigRequest struct {
-	SpreadsheetId *string `json:"spreadsheet_id,omitempty"`
-	Worksheet     *string `json:"worksheet,omitempty"`
-}
-
-// KTVSocialSheetConfigResponse defines model for KTVSocialSheetConfigResponse.
-type KTVSocialSheetConfigResponse struct {
-	SpreadsheetId string       `json:"spreadsheet_id"`
-	Workflow      *KTVWorkflow `json:"workflow"`
-	Worksheet     string       `json:"worksheet"`
-}
-
-// KTVSocialSheetExportRequest defines model for KTVSocialSheetExportRequest.
-type KTVSocialSheetExportRequest struct {
-	VariantId *uuid.UUID `json:"variant_id,omitempty"`
-}
-
-// KTVSocialSheetExportResponse defines model for KTVSocialSheetExportResponse.
-type KTVSocialSheetExportResponse struct {
-	RowIndex      *int         `json:"row_index,omitempty"`
-	SpreadsheetId string       `json:"spreadsheet_id"`
-	UpdatedCells  *int         `json:"updated_cells,omitempty"`
-	UpdatedRange  *string      `json:"updated_range,omitempty"`
-	UpdatedRows   *int         `json:"updated_rows,omitempty"`
-	VariantId     uuid.UUID    `json:"variant_id"`
-	Workflow      *KTVWorkflow `json:"workflow"`
-	Worksheet     string       `json:"worksheet"`
-}
-
-// KTVSocialSheetWorksheetOption defines model for KTVSocialSheetWorksheetOption.
-type KTVSocialSheetWorksheetOption struct {
-	Gid     int    `json:"gid"`
-	Keyword string `json:"keyword"`
-	Title   string `json:"title"`
 }
 
 // KTVSpeechFixRequest defines model for KTVSpeechFixRequest.
@@ -14797,14 +14751,22 @@ type KieloTVEditRenders struct {
 	Social *KieloTVEditRender `json:"social,omitempty"`
 }
 
-// KieloTVEditSocialExport defines model for KieloTVEditSocialExport.
-type KieloTVEditSocialExport struct {
-	DocHash       string `json:"doc_hash"`
-	ExportedAt    string `json:"exported_at"`
-	PublishedUrl  string `json:"published_url"`
-	RowIndex      int    `json:"row_index"`
-	SpreadsheetId string `json:"spreadsheet_id"`
-	Worksheet     string `json:"worksheet"`
+// KieloTVEditSocial defines model for KieloTVEditSocial.
+type KieloTVEditSocial struct {
+	Caption      string                  `json:"caption"`
+	DocHash      string                  `json:"doc_hash"`
+	ExportedAt   string                  `json:"exported_at"`
+	Posts        []KieloTVEditSocialPost `json:"posts"`
+	PublishedUrl string                  `json:"published_url"`
+	Title        string                  `json:"title"`
+}
+
+// KieloTVEditSocialPost defines model for KieloTVEditSocialPost.
+type KieloTVEditSocialPost struct {
+	DueAt    string `json:"due_at"`
+	Id       string `json:"id"`
+	Platform string `json:"platform"`
+	Status   string `json:"status"`
 }
 
 // KieloTVEditSource defines model for KieloTVEditSource.
@@ -14837,7 +14799,7 @@ type KieloTVEditStateResponse struct {
 	Proxies         map[string]KieloTVEditProxy  `json:"proxies"`
 	Published       *KieloTVEditPublished        `json:"published"`
 	Renders         KieloTVEditRenders           `json:"renders"`
-	SocialExport    *KieloTVEditSocialExport     `json:"social_export,omitempty"`
+	SocialExport    *KieloTVEditSocial           `json:"social_export,omitempty"`
 	Sources         map[string]KieloTVEditSource `json:"sources"`
 	VideoId         string                       `json:"video_id"`
 }
@@ -25789,21 +25751,6 @@ type SingletonKTVPromptTemplateResponse struct {
 	Data KTVPromptTemplateResponse `json:"data"`
 }
 
-// SingletonKTVSocialSheetConfigOptionsResponse defines model for SingletonKTVSocialSheetConfigOptionsResponse.
-type SingletonKTVSocialSheetConfigOptionsResponse struct {
-	Data KTVSocialSheetConfigOptionsResponse `json:"data"`
-}
-
-// SingletonKTVSocialSheetConfigResponse defines model for SingletonKTVSocialSheetConfigResponse.
-type SingletonKTVSocialSheetConfigResponse struct {
-	Data KTVSocialSheetConfigResponse `json:"data"`
-}
-
-// SingletonKTVSocialSheetExportResponse defines model for SingletonKTVSocialSheetExportResponse.
-type SingletonKTVSocialSheetExportResponse struct {
-	Data KTVSocialSheetExportResponse `json:"data"`
-}
-
 // SingletonKTVSpeechFixResponse defines model for SingletonKTVSpeechFixResponse.
 type SingletonKTVSpeechFixResponse struct {
 	Data KTVSpeechFixResponse `json:"data"`
@@ -36235,12 +36182,6 @@ type GetApiV3KtvWorkflowsParams struct {
 	LearningLanguageCode *string `form:"learning_language_code,omitempty" json:"learning_language_code,omitempty"`
 }
 
-// GetApiV3KtvWorkflowsWorkflowIdSocialSheetConfigOptionsParams defines parameters for GetApiV3KtvWorkflowsWorkflowIdSocialSheetConfigOptions.
-type GetApiV3KtvWorkflowsWorkflowIdSocialSheetConfigOptionsParams struct {
-	// Spreadsheet Google Sheets spreadsheet id (the URL segment between /d/ and /edit).
-	Spreadsheet string `form:"spreadsheet" json:"spreadsheet"`
-}
-
 // GetApiV3LaneRulesAuditParams defines parameters for GetApiV3LaneRulesAudit.
 type GetApiV3LaneRulesAuditParams struct {
 	// LaneKey Only changes to this lane
@@ -39688,12 +39629,6 @@ type PatchApiV3KtvWorkflowsWorkflowIdPromptJSONRequestBody = KTVWorkflowPromptUp
 
 // PostApiV3KtvWorkflowsWorkflowIdPromptJSONRequestBody defines body for PostApiV3KtvWorkflowsWorkflowIdPrompt for application/json ContentType.
 type PostApiV3KtvWorkflowsWorkflowIdPromptJSONRequestBody = KTVWorkflowPromptGenerateRequest
-
-// PostApiV3KtvWorkflowsWorkflowIdSocialExportJSONRequestBody defines body for PostApiV3KtvWorkflowsWorkflowIdSocialExport for application/json ContentType.
-type PostApiV3KtvWorkflowsWorkflowIdSocialExportJSONRequestBody = KTVSocialSheetExportRequest
-
-// PatchApiV3KtvWorkflowsWorkflowIdSocialSheetConfigJSONRequestBody defines body for PatchApiV3KtvWorkflowsWorkflowIdSocialSheetConfig for application/json ContentType.
-type PatchApiV3KtvWorkflowsWorkflowIdSocialSheetConfigJSONRequestBody = KTVSocialSheetConfigRequest
 
 // PostApiV3KtvWorkflowsWorkflowIdSpeechFixJSONRequestBody defines body for PostApiV3KtvWorkflowsWorkflowIdSpeechFix for application/json ContentType.
 type PostApiV3KtvWorkflowsWorkflowIdSpeechFixJSONRequestBody = KTVSpeechFixRequest
