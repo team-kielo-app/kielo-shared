@@ -7277,7 +7277,6 @@ class KTVBrowserStatusResponse(BaseModel):
 
 class KTVCapabilitiesResponse(BaseModel):
     ai_enabled: bool
-    social_sheet_enabled: bool
     toolbox_enabled: bool
 
 
@@ -7412,21 +7411,6 @@ class KTVPromptTemplateResponse(BaseModel):
 
 class KTVPromptTemplateUpdateRequest(BaseModel):
     template: str
-
-
-class KTVSocialSheetConfigRequest(BaseModel):
-    spreadsheet_id: str | None = None
-    worksheet: str | None = None
-
-
-class KTVSocialSheetExportRequest(BaseModel):
-    variant_id: UUID_aliased | None = None
-
-
-class KTVSocialSheetWorksheetOption(BaseModel):
-    gid: int
-    keyword: str
-    title: str
 
 
 class KTVSpeechFixRequest(BaseModel):
@@ -7745,13 +7729,11 @@ class KieloTVEditRenders(BaseModel):
     social: KieloTVEditRender | None = None
 
 
-class KieloTVEditSocialExport(BaseModel):
-    doc_hash: str
-    exported_at: str
-    published_url: str
-    row_index: int
-    spreadsheet_id: str
-    worksheet: str
+class KieloTVEditSocialPost(BaseModel):
+    due_at: str
+    id: str
+    platform: str
+    status: str
 
 
 class KieloTVEditSprite(BaseModel):
@@ -21768,30 +21750,6 @@ class KTVGenerationJobsQueueListResponse(BaseModel):
     meta: KTVListMeta
 
 
-class KTVSocialSheetConfigOptionsResponse(BaseModel):
-    selected_worksheet: str | None = None
-    spreadsheet_id: str
-    spreadsheet_title: str | None = None
-    worksheets: list[KTVSocialSheetWorksheetOption]
-
-
-class KTVSocialSheetConfigResponse(BaseModel):
-    spreadsheet_id: str
-    workflow: KTVWorkflow | None
-    worksheet: str
-
-
-class KTVSocialSheetExportResponse(BaseModel):
-    row_index: int | None = None
-    spreadsheet_id: str
-    updated_cells: int | None = None
-    updated_range: str | None = None
-    updated_rows: int | None = None
-    variant_id: UUID_aliased
-    workflow: KTVWorkflow | None
-    worksheet: str
-
-
 class KTVSpeechFixResponse(BaseModel):
     changed: bool
     notes: str | None = None
@@ -21829,6 +21787,15 @@ class KieloTVCaptions(BaseModel):
     video_id: UUID_aliased
 
 
+class KieloTVEditSocial(BaseModel):
+    caption: str
+    doc_hash: str
+    exported_at: str
+    posts: list[KieloTVEditSocialPost]
+    published_url: str
+    title: str
+
+
 class KieloTVEditSource(BaseModel):
     duration: float
     original_url: str
@@ -21848,7 +21815,7 @@ class KieloTVEditStateResponse(BaseModel):
     proxies: dict[str, KieloTVEditProxy]
     published: KieloTVEditPublished | None
     renders: KieloTVEditRenders
-    social_export: KieloTVEditSocialExport | None = None
+    social_export: KieloTVEditSocial | None = None
     sources: dict[str, KieloTVEditSource]
     video_id: str
 
@@ -23466,18 +23433,6 @@ class SingletonKTVCaptionGenerateResponse(BaseModel):
 
 class SingletonKTVGenerationJobClaimResponse(BaseModel):
     data: KTVGenerationJobClaimResponse
-
-
-class SingletonKTVSocialSheetConfigOptionsResponse(BaseModel):
-    data: KTVSocialSheetConfigOptionsResponse
-
-
-class SingletonKTVSocialSheetConfigResponse(BaseModel):
-    data: KTVSocialSheetConfigResponse
-
-
-class SingletonKTVSocialSheetExportResponse(BaseModel):
-    data: KTVSocialSheetExportResponse
 
 
 class SingletonKTVSpeechFixResponse(BaseModel):
