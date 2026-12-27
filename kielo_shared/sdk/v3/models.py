@@ -16151,6 +16151,7 @@ class SocialPostCreateRequest(BaseModel):
     first_comment: str | None = None
     format: Format
     images: list[SocialImage]
+    ktv_video_id: UUID_aliased | None = None
     label: str
     media_id: UUID_aliased | None = None
     repost_of: str | None = None
@@ -16187,6 +16188,7 @@ class SocialPostUpdateRequest(BaseModel):
     first_comment: str | None = None
     format: Format
     images: list[SocialImage]
+    ktv_video_id: UUID_aliased | None = None
     label: str
     media_id: UUID_aliased | None = None
     slide_seconds: float
@@ -24485,6 +24487,7 @@ class SocialPost(BaseModel):
     images: list[SocialImage]
     in_buffer: bool
     kind: Kind13
+    ktv_video_id: UUID_aliased | None = None
     label: str
     language: str
     last_error: str

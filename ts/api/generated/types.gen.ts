@@ -19177,6 +19177,7 @@ export type SocialPost = {
     images: Array<SocialImage>;
     in_buffer: boolean;
     kind: 'word' | 'custom';
+    ktv_video_id?: string;
     label: string;
     language: string;
     last_error: string;
@@ -19211,6 +19212,7 @@ export type SocialPostCreateRequest = {
     first_comment?: string;
     format: 'video' | 'carousel' | 'story' | 'picture' | 'text';
     images: Array<SocialImage>;
+    ktv_video_id?: string;
     label: string;
     media_id?: string;
     repost_of?: string;
@@ -19269,6 +19271,7 @@ export type SocialPostUpdateRequest = {
     first_comment?: string;
     format: 'video' | 'carousel' | 'story' | 'picture' | 'text';
     images: Array<SocialImage>;
+    ktv_video_id?: string;
     label: string;
     media_id?: string;
     slide_seconds: number;
