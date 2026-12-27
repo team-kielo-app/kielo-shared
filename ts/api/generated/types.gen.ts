@@ -8625,7 +8625,6 @@ export type KtvBrowserStatusResponse = {
 
 export type KtvCapabilitiesResponse = {
     ai_enabled: boolean;
-    social_sheet_enabled: boolean;
     toolbox_enabled: boolean;
 };
 
@@ -8806,45 +8805,6 @@ export type KtvPromptTemplateResponse = {
 
 export type KtvPromptTemplateUpdateRequest = {
     template: string;
-};
-
-export type KtvSocialSheetConfigOptionsResponse = {
-    selected_worksheet?: string;
-    spreadsheet_id: string;
-    spreadsheet_title?: string;
-    worksheets: Array<KtvSocialSheetWorksheetOption>;
-};
-
-export type KtvSocialSheetConfigRequest = {
-    spreadsheet_id?: string;
-    worksheet?: string;
-};
-
-export type KtvSocialSheetConfigResponse = {
-    spreadsheet_id: string;
-    workflow: KtvWorkflow | null;
-    worksheet: string;
-};
-
-export type KtvSocialSheetExportRequest = {
-    variant_id?: string;
-};
-
-export type KtvSocialSheetExportResponse = {
-    row_index?: number;
-    spreadsheet_id: string;
-    updated_cells?: number;
-    updated_range?: string;
-    updated_rows?: number;
-    variant_id: string;
-    workflow: KtvWorkflow | null;
-    worksheet: string;
-};
-
-export type KtvSocialSheetWorksheetOption = {
-    gid: number;
-    keyword: string;
-    title: string;
 };
 
 export type KtvSpeechFixRequest = {
@@ -9244,13 +9204,20 @@ export type KieloTvEditRenders = {
     social?: KieloTvEditRender;
 };
 
-export type KieloTvEditSocialExport = {
+export type KieloTvEditSocial = {
+    caption: string;
     doc_hash: string;
     exported_at: string;
+    posts: Array<KieloTvEditSocialPost>;
     published_url: string;
-    row_index: number;
-    spreadsheet_id: string;
-    worksheet: string;
+    title: string;
+};
+
+export type KieloTvEditSocialPost = {
+    due_at: string;
+    id: string;
+    platform: string;
+    status: string;
 };
 
 export type KieloTvEditSource = {
@@ -9284,7 +9251,7 @@ export type KieloTvEditStateResponse = {
     };
     published: KieloTvEditPublished | null;
     renders: KieloTvEditRenders;
-    social_export?: KieloTvEditSocialExport;
+    social_export?: KieloTvEditSocial;
     sources: {
         [key: string]: KieloTvEditSource;
     };
@@ -16977,18 +16944,6 @@ export type SingletonKtvGenerationJobFinalizeResponse = {
 
 export type SingletonKtvPromptTemplateResponse = {
     data: KtvPromptTemplateResponse;
-};
-
-export type SingletonKtvSocialSheetConfigOptionsResponse = {
-    data: KtvSocialSheetConfigOptionsResponse;
-};
-
-export type SingletonKtvSocialSheetConfigResponse = {
-    data: KtvSocialSheetConfigResponse;
-};
-
-export type SingletonKtvSocialSheetExportResponse = {
-    data: KtvSocialSheetExportResponse;
 };
 
 export type SingletonKtvSpeechFixResponse = {
@@ -47481,133 +47436,6 @@ export type PostApiV3KtvWorkflowsWorkflowIdPromptResponses = {
 };
 
 export type PostApiV3KtvWorkflowsWorkflowIdPromptResponse = PostApiV3KtvWorkflowsWorkflowIdPromptResponses[keyof PostApiV3KtvWorkflowsWorkflowIdPromptResponses];
-
-export type PostApiV3KtvWorkflowsWorkflowIdSocialExportData = {
-    body: KtvSocialSheetExportRequest;
-    path: {
-        /**
-         * UUID of the KTV workflow
-         */
-        workflow_id: string;
-    };
-    query?: never;
-    url: '/api/v3/ktv/workflows/{workflow_id}/social/export';
-};
-
-export type PostApiV3KtvWorkflowsWorkflowIdSocialExportErrors = {
-    /**
-     * Canonical error envelope per ADR-004 §5
-     */
-    400: CanonicalError;
-    /**
-     * Canonical error envelope per ADR-004 §5
-     */
-    401: CanonicalError;
-    /**
-     * Canonical error envelope per ADR-004 §5
-     */
-    500: CanonicalError;
-};
-
-export type PostApiV3KtvWorkflowsWorkflowIdSocialExportError = PostApiV3KtvWorkflowsWorkflowIdSocialExportErrors[keyof PostApiV3KtvWorkflowsWorkflowIdSocialExportErrors];
-
-export type PostApiV3KtvWorkflowsWorkflowIdSocialExportResponses = {
-    /**
-     * Success
-     */
-    200: SingletonKtvSocialSheetExportResponse;
-};
-
-export type PostApiV3KtvWorkflowsWorkflowIdSocialExportResponse = PostApiV3KtvWorkflowsWorkflowIdSocialExportResponses[keyof PostApiV3KtvWorkflowsWorkflowIdSocialExportResponses];
-
-export type PatchApiV3KtvWorkflowsWorkflowIdSocialSheetConfigData = {
-    body: KtvSocialSheetConfigRequest;
-    path: {
-        /**
-         * UUID of the KTV workflow
-         */
-        workflow_id: string;
-    };
-    query?: never;
-    url: '/api/v3/ktv/workflows/{workflow_id}/social/sheet-config';
-};
-
-export type PatchApiV3KtvWorkflowsWorkflowIdSocialSheetConfigErrors = {
-    /**
-     * Canonical error envelope per ADR-004 §5
-     */
-    400: CanonicalError;
-    /**
-     * Canonical error envelope per ADR-004 §5
-     */
-    401: CanonicalError;
-    /**
-     * Canonical error envelope per ADR-004 §5
-     */
-    404: CanonicalError;
-    /**
-     * Canonical error envelope per ADR-004 §5
-     */
-    500: CanonicalError;
-};
-
-export type PatchApiV3KtvWorkflowsWorkflowIdSocialSheetConfigError = PatchApiV3KtvWorkflowsWorkflowIdSocialSheetConfigErrors[keyof PatchApiV3KtvWorkflowsWorkflowIdSocialSheetConfigErrors];
-
-export type PatchApiV3KtvWorkflowsWorkflowIdSocialSheetConfigResponses = {
-    /**
-     * Success
-     */
-    200: SingletonKtvSocialSheetConfigResponse;
-};
-
-export type PatchApiV3KtvWorkflowsWorkflowIdSocialSheetConfigResponse = PatchApiV3KtvWorkflowsWorkflowIdSocialSheetConfigResponses[keyof PatchApiV3KtvWorkflowsWorkflowIdSocialSheetConfigResponses];
-
-export type GetApiV3KtvWorkflowsWorkflowIdSocialSheetConfigOptionsData = {
-    body?: never;
-    path: {
-        /**
-         * UUID of the KTV workflow
-         */
-        workflow_id: string;
-    };
-    query: {
-        /**
-         * Google Sheets spreadsheet id (the URL segment between /d/ and /edit).
-         */
-        spreadsheet: string;
-    };
-    url: '/api/v3/ktv/workflows/{workflow_id}/social/sheet-config/options';
-};
-
-export type GetApiV3KtvWorkflowsWorkflowIdSocialSheetConfigOptionsErrors = {
-    /**
-     * Canonical error envelope per ADR-004 §5
-     */
-    400: CanonicalError;
-    /**
-     * Canonical error envelope per ADR-004 §5
-     */
-    401: CanonicalError;
-    /**
-     * Canonical error envelope per ADR-004 §5
-     */
-    404: CanonicalError;
-    /**
-     * Canonical error envelope per ADR-004 §5
-     */
-    500: CanonicalError;
-};
-
-export type GetApiV3KtvWorkflowsWorkflowIdSocialSheetConfigOptionsError = GetApiV3KtvWorkflowsWorkflowIdSocialSheetConfigOptionsErrors[keyof GetApiV3KtvWorkflowsWorkflowIdSocialSheetConfigOptionsErrors];
-
-export type GetApiV3KtvWorkflowsWorkflowIdSocialSheetConfigOptionsResponses = {
-    /**
-     * Success
-     */
-    200: SingletonKtvSocialSheetConfigOptionsResponse;
-};
-
-export type GetApiV3KtvWorkflowsWorkflowIdSocialSheetConfigOptionsResponse = GetApiV3KtvWorkflowsWorkflowIdSocialSheetConfigOptionsResponses[keyof GetApiV3KtvWorkflowsWorkflowIdSocialSheetConfigOptionsResponses];
 
 export type PostApiV3KtvWorkflowsWorkflowIdSpeechFixData = {
     body: KtvSpeechFixRequest;
