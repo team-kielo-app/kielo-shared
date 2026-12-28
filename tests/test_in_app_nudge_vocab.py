@@ -19,21 +19,21 @@ from kielo_shared.vocab import (
 
 
 # ----------------------------------------------------------------------
-# InAppNudgeType (6 values)
+# InAppNudgeType (8 values)
 # ----------------------------------------------------------------------
 
 
-def test_in_app_nudge_type_cardinality_pinned_at_6():
-    """The nudge_type CHECK (V117, extended by V403 for saved_words_waiting
-    and V404 for daily_challenge_waiting) pins 6 values; SoT must match
+def test_in_app_nudge_type_cardinality_pinned_at_8():
+    """The nudge_type CHECK (V117, extended by V403, V404 and V704 for
+    plus_repeat_limit and share_thoughts) pins 8 values; SoT must match
     exactly."""
-    assert len(type_mod.ALL_IN_APP_NUDGE_TYPES) == 6
+    assert len(type_mod.ALL_IN_APP_NUDGE_TYPES) == 8
 
 
 def test_in_app_nudge_type_priority_order_covers_all_types():
     """The priority-ordered tuple is the canonical iteration for the
     engine InAppNudgeService — every type must appear exactly once."""
-    assert len(type_mod.IN_APP_NUDGE_TYPE_PRIORITY_ORDER) == 6
+    assert len(type_mod.IN_APP_NUDGE_TYPE_PRIORITY_ORDER) == 8
     assert set(type_mod.IN_APP_NUDGE_TYPE_PRIORITY_ORDER) == type_mod.ALL_IN_APP_NUDGE_TYPES
 
 
@@ -41,8 +41,16 @@ def test_in_app_nudge_type_priority_order_highest_first():
     """Today's Päivä carries the due reviews and is free, so it is asked
     for before the review backlog (Muisti, metered for free learners)."""
     order = type_mod.IN_APP_NUDGE_TYPE_PRIORITY_ORDER
-    assert order[0] == type_mod.IN_APP_NUDGE_TYPE_DAILY_CHALLENGE_WAITING
-    assert order[1] == type_mod.IN_APP_NUDGE_TYPE_REVIEW_BACKLOG_IDLE
+    assert order[1] == type_mod.IN_APP_NUDGE_TYPE_DAILY_CHALLENGE_WAITING
+    assert order[2] == type_mod.IN_APP_NUDGE_TYPE_REVIEW_BACKLOG_IDLE
+
+
+def test_in_app_nudge_type_the_asks_sit_at_the_ends():
+    """Plus is shown at most once in 14 days, so it goes first when due; the
+    request for feedback waits until nothing helps the learner more."""
+    order = type_mod.IN_APP_NUDGE_TYPE_PRIORITY_ORDER
+    assert order[0] == type_mod.IN_APP_NUDGE_TYPE_PLUS_REPEAT_LIMIT
+    assert order[-1] == type_mod.IN_APP_NUDGE_TYPE_SHARE_THOUGHTS
 
 
 def test_in_app_nudge_type_lowercase_snake_case():

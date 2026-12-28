@@ -95,6 +95,16 @@ today's, in their afternoon or evening, while reading, watching or
 browsing. Päivä is free, so this is the review a free learner can always
 take; it runs ahead of review_backlog_idle."""
 
+IN_APP_NUDGE_TYPE_PLUS_REPEAT_LIMIT: Final[InAppNudgeType] = "plus_repeat_limit"
+"""Free learners who used up the same allowance on two or more of the last
+seven days, on Home. Says that, and that Plus takes the limit away. At most
+once in 14 days, shared with share_thoughts (D-khanh-wrf)."""
+
+IN_APP_NUDGE_TYPE_SHARE_THOUGHTS: Final[InAppNudgeType] = "share_thoughts"
+"""Learners active on five or more of the last 14 days who never sent
+feedback, on Home: an invitation to say what to build next. Ends for good
+once tapped or dismissed."""
+
 # ----------------------------------------------------------------------
 # Iteration containers
 # ----------------------------------------------------------------------
@@ -107,6 +117,8 @@ ALL_IN_APP_NUDGE_TYPES: Final[FrozenSet[InAppNudgeType]] = frozenset(
         IN_APP_NUDGE_TYPE_CONVO_USER_TRY_READING,
         IN_APP_NUDGE_TYPE_SAVED_WORDS_WAITING,
         IN_APP_NUDGE_TYPE_DAILY_CHALLENGE_WAITING,
+        IN_APP_NUDGE_TYPE_PLUS_REPEAT_LIMIT,
+        IN_APP_NUDGE_TYPE_SHARE_THOUGHTS,
     }
 )
 """All canonical InAppNudgeType wire values. FrozenSet for membership
@@ -114,18 +126,21 @@ checks; the cross-language parity contract test asserts equality with
 ``AllInAppNudgeTypes`` from the Go SoT."""
 
 IN_APP_NUDGE_TYPE_PRIORITY_ORDER: Final[Tuple[InAppNudgeType, ...]] = (
+    IN_APP_NUDGE_TYPE_PLUS_REPEAT_LIMIT,
     IN_APP_NUDGE_TYPE_DAILY_CHALLENGE_WAITING,
     IN_APP_NUDGE_TYPE_REVIEW_BACKLOG_IDLE,
     IN_APP_NUDGE_TYPE_SAVED_WORDS_WAITING,
     IN_APP_NUDGE_TYPE_ROADMAP_COMPLETIONIST_EXPLORE,
     IN_APP_NUDGE_TYPE_TRY_SCENARIOS_FIRST_TIME,
     IN_APP_NUDGE_TYPE_CONVO_USER_TRY_READING,
+    IN_APP_NUDGE_TYPE_SHARE_THOUGHTS,
 )
 """Canonical priority-ordered iteration for engine InAppNudgeService.
 Higher priority (left) renders first when multiple nudges are eligible
 for the same (user, context).
 
 Priority rationale (highest leverage first):
+  0. plus_repeat_limit — at most once in 14 days, so it goes first when due
   1. daily_challenge_waiting — today's Päivä, which carries the due reviews
      and is free
   2. review_backlog_idle — actionable retention pressure
@@ -133,6 +148,7 @@ Priority rationale (highest leverage first):
   4. roadmap_completionist_explore — clear 'what next' moment
   5. try_scenarios_first_time — exploratory; Loop C entry
   6. convo_user_try_reading — long-tail (lowest population coverage)
+  7. share_thoughts — an ask, only when nothing helps the learner more
 """
 
 # ----------------------------------------------------------------------
@@ -161,6 +177,8 @@ __all__ = [
     "IN_APP_NUDGE_TYPE_CONVO_USER_TRY_READING",
     "IN_APP_NUDGE_TYPE_SAVED_WORDS_WAITING",
     "IN_APP_NUDGE_TYPE_DAILY_CHALLENGE_WAITING",
+    "IN_APP_NUDGE_TYPE_PLUS_REPEAT_LIMIT",
+    "IN_APP_NUDGE_TYPE_SHARE_THOUGHTS",
     "ALL_IN_APP_NUDGE_TYPES",
     "IN_APP_NUDGE_TYPE_PRIORITY_ORDER",
     "is_valid_in_app_nudge_type",
