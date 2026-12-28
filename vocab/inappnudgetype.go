@@ -102,6 +102,17 @@ const (
 	// runs ahead of review_backlog_idle. Anchor: tab-exercises. Contexts:
 	// reading_session, video_session, discovery_browse.
 	InAppNudgeTypeDailyChallengeWaiting InAppNudgeType = "daily_challenge_waiting"
+
+	// InAppNudgeTypePlusRepeatLimit — free learners who used up the same
+	// allowance on two or more of the last seven days: what Plus would have
+	// given them. At most once in 14 days, shared with share_thoughts
+	// (D-khanh-wrf). Anchor: tab-home. Contexts: home_idle.
+	InAppNudgeTypePlusRepeatLimit InAppNudgeType = "plus_repeat_limit"
+
+	// InAppNudgeTypeShareThoughts — learners active on five or more of the
+	// last 14 days who never sent feedback. Ends for good once tapped or
+	// dismissed. Anchor: tab-home. Contexts: home_idle.
+	InAppNudgeTypeShareThoughts InAppNudgeType = "share_thoughts"
 )
 
 // AllInAppNudgeTypes is the canonical iteration order. Used by:
@@ -123,6 +134,8 @@ var AllInAppNudgeTypes = []InAppNudgeType{
 	InAppNudgeTypeConvoUserTryReading,
 	InAppNudgeTypeSavedWordsWaiting,
 	InAppNudgeTypeDailyChallengeWaiting,
+	InAppNudgeTypePlusRepeatLimit,
+	InAppNudgeTypeShareThoughts,
 }
 
 // IsValidInAppNudgeType reports whether the given value is a known
@@ -144,7 +157,9 @@ func IsValidInAppNudgeType(t InAppNudgeType) bool {
 		InAppNudgeTypeRoadmapCompletionistExplore,
 		InAppNudgeTypeConvoUserTryReading,
 		InAppNudgeTypeSavedWordsWaiting,
-		InAppNudgeTypeDailyChallengeWaiting:
+		InAppNudgeTypeDailyChallengeWaiting,
+		InAppNudgeTypePlusRepeatLimit,
+		InAppNudgeTypeShareThoughts:
 		return true
 	}
 	return false
