@@ -36367,6 +36367,9 @@ type GetApiV3MeDailyChallengeParams struct {
 type GetApiV3MeInAppNudgesParams struct {
 	// Context Canonical context (home_idle, roadmap_idle, profile_idle, reading_session, video_session, conversation_session, exercise_session, discovery_browse)
 	Context string `form:"context" json:"context"`
+
+	// Accepts Comma-separated nudge types added after app 1.10.10 that this app version can draw (plus_repeat_limit, share_thoughts). Left out, those types are never returned.
+	Accepts *string `form:"accepts,omitempty" json:"accepts,omitempty"`
 }
 
 // GetApiV3MeItemsItemTypeItemIdMicroDrillParams defines parameters for GetApiV3MeItemsItemTypeItemIdMicroDrill.
@@ -38240,7 +38243,10 @@ type FillWordImagesInternalLexiconWordImagesDailyPostJSONBody = WordImagesReques
 // GetInAppNudgeInternalMeInAppNudgesGetParams defines parameters for GetInAppNudgeInternalMeInAppNudgesGet.
 type GetInAppNudgeInternalMeInAppNudgesGetParams struct {
 	// Context Canonical context from kielo-shared/vocab/inappnudgecontext.go (8 values). Mobile maps current_route → context at call time.
-	Context string    `form:"context" json:"context"`
+	Context string `form:"context" json:"context"`
+
+	// Accepts Comma-separated nudge types added after app 1.10.10 that this app version can draw (plus_repeat_limit, share_thoughts). Left out, those types are never returned.
+	Accepts *string   `form:"accepts,omitempty" json:"accepts,omitempty"`
 	XUserID uuid.UUID `json:"X-User-ID"`
 
 	// XKieloLearningLanguage Canonical learning language code (fi, sv). Optional: the claim is absent on tokens minted before the user picked a language (90-day TTL). A nudge is optional decoration — no language means no nudge (null), never a 4xx.

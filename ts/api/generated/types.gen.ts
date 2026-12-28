@@ -51205,6 +51205,10 @@ export type GetApiV3MeInAppNudgesData = {
          * Canonical context (home_idle, roadmap_idle, profile_idle, reading_session, video_session, conversation_session, exercise_session, discovery_browse)
          */
         context: string;
+        /**
+         * Comma-separated nudge types added after app 1.10.10 that this app version can draw (plus_repeat_limit, share_thoughts). Left out, those types are never returned.
+         */
+        accepts?: string;
     };
     url: '/api/v3/me/in-app-nudges';
 };
