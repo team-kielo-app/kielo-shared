@@ -3396,7 +3396,7 @@ export const postApiV3ContentEntriesContentIdPublish = <ThrowOnError extends boo
 /**
  * Get base word content
  *
- * Returns hydrated content for a base word (term, meaning, examples, conjugations, audio). Localized to support_language. Cached for 30min. Singleton[BaseWordContent].
+ * Returns hydrated content for a base word (term, meaning, examples, conjugations, audio). Localized to support_language. Cached for 30min. Singleton[BaseWordContent]. Spends `word_fetch_daily` (the same word again that day is free): call it when the learner opens a word, never to fill a list.
  */
 export const getApiV3ContentBaseWordsBaseWordId = <ThrowOnError extends boolean = false>(options: Options<GetApiV3ContentBaseWordsBaseWordIdData, ThrowOnError>) => (options.client ?? client).get<GetApiV3ContentBaseWordsBaseWordIdResponses, GetApiV3ContentBaseWordsBaseWordIdErrors, ThrowOnError>({ url: '/api/v3/content/base-words/{base_word_id}', ...options });
 
@@ -3564,7 +3564,7 @@ export const getApiV3ConversationsScenariosScenarioIdSteps = <ThrowOnError exten
 /**
  * Start a conversation session
  *
- * Starts a new LiveKit-backed conversation session with the chosen scenario or voice agent.
+ * Starts a new LiveKit-backed conversation session with the chosen scenario or voice agent. Spends `convo_seconds_daily`.
  */
 export const postApiV3ConversationsSessionsStart = <ThrowOnError extends boolean = false>(options: Options<PostApiV3ConversationsSessionsStartData, ThrowOnError>) => (options.client ?? client).post<PostApiV3ConversationsSessionsStartResponses, PostApiV3ConversationsSessionsStartErrors, ThrowOnError>({
     url: '/api/v3/conversations/sessions/start',
@@ -4714,7 +4714,7 @@ export const getApiV3KielotvVideos = <ThrowOnError extends boolean = false>(opti
 /**
  * Get a KieloTV video
  *
- * Returns the full KieloTV video metadata (title, segments, available locales, asset URLs). Localized to support_language. Singleton[KieloTVVideo].
+ * Returns the full KieloTV video metadata (title, segments, available locales, asset URLs). Localized to support_language. Singleton[KieloTVVideo]. Free to call: a clip past the day's free views answers 429, and `video.watched` is what spends a view.
  */
 export const getApiV3KielotvVideosVideoId = <ThrowOnError extends boolean = false>(options: Options<GetApiV3KielotvVideosVideoIdData, ThrowOnError>) => (options.client ?? client).get<GetApiV3KielotvVideosVideoIdResponses, GetApiV3KielotvVideosVideoIdErrors, ThrowOnError>({ url: '/api/v3/kielotv/videos/{video_id}', ...options });
 
@@ -6316,7 +6316,7 @@ export const postApiV3MeEmailChangeConfirm = <ThrowOnError extends boolean = fal
 /**
  * Create a custom exercise deck
  *
- * Generate a custom flashcard deck from a list of base-word/grammar-concept ids. Subject to the user's daily custom-deck quota. Proxies the engine; the 200 body is a Singleton[LearningSession].
+ * Generate a custom flashcard deck from a list of base-word/grammar-concept ids. Spends `custom_flashcard_deck_daily`. Proxies the engine; the 200 body is a Singleton[LearningSession].
  */
 export const postApiV3MeExerciseDecks = <ThrowOnError extends boolean = false>(options: Options<PostApiV3MeExerciseDecksData, ThrowOnError>) => (options.client ?? client).post<PostApiV3MeExerciseDecksResponses, PostApiV3MeExerciseDecksErrors, ThrowOnError>({
     url: '/api/v3/me/exercise-decks',
@@ -6414,7 +6414,7 @@ export const patchApiV3MeItemsItemTypeItemIdLearningStatus = <ThrowOnError exten
 /**
  * Get a contextual micro-drill for an item
  *
- * Returns a drill targeted at the given BaseWord or GrammarConcept. Singleton[LearningSession]. Path params snake-brace per ADR-004 §1. A client sending X-Kielo-Shown-Meters: practice_extra spends the free tier's practice_extra_daily allowance (the same item again counts once); 429 FEATURE_LIMIT_REACHED when it is spent.
+ * Returns a drill targeted at the given BaseWord or GrammarConcept. Singleton[LearningSession]. Path params snake-brace per ADR-004 §1. A client sending X-Kielo-Shown-Meters: practice_extra spends `practice_extra_daily` (the same item again counts once); 429 FEATURE_LIMIT_REACHED when it is spent.
  */
 export const getApiV3MeItemsItemTypeItemIdMicroDrill = <ThrowOnError extends boolean = false>(options: Options<GetApiV3MeItemsItemTypeItemIdMicroDrillData, ThrowOnError>) => (options.client ?? client).get<GetApiV3MeItemsItemTypeItemIdMicroDrillResponses, GetApiV3MeItemsItemTypeItemIdMicroDrillErrors, ThrowOnError>({ url: '/api/v3/me/items/{item_type}/{item_id}/micro-drill', ...options });
 
@@ -6554,14 +6554,14 @@ export const getApiV3MePaywallConfig = <ThrowOnError extends boolean = false>(op
 /**
  * Start a practice session
  *
- * Creates a new adaptive-practice session for the authenticated user. Engine selects items from the user's review queue + active learning items, sized by recent performance. Returns Singleton[LearningSession]. `item_limit` and `exercises_per_item` cap the generated batch (quick-practice variants). A client sending X-Kielo-Shown-Meters: practice_extra spends the free tier's practice_extra_daily allowance; 429 FEATURE_LIMIT_REACHED when it is spent.
+ * Creates a new adaptive-practice session for the authenticated user. Engine selects items from the user's review queue + active learning items, sized by recent performance. Returns Singleton[LearningSession]. `item_limit` and `exercises_per_item` cap the generated batch (quick-practice variants). A client sending X-Kielo-Shown-Meters: practice_extra spends `practice_extra_daily`; 429 FEATURE_LIMIT_REACHED when it is spent.
  */
 export const postApiV3MePracticeSessions = <ThrowOnError extends boolean = false>(options?: Options<PostApiV3MePracticeSessionsData, ThrowOnError>) => (options?.client ?? client).post<PostApiV3MePracticeSessionsResponses, PostApiV3MePracticeSessionsErrors, ThrowOnError>({ url: '/api/v3/me/practice-sessions', ...options });
 
 /**
  * Start a word-cluster practice session
  *
- * Creates a practice session built around a specific word cluster. The resource is a practice session, not a /learn collection. Singleton[LearningSession].
+ * Creates a practice session built around a specific word cluster. The resource is a practice session, not a /learn collection. Singleton[LearningSession]. Spends `practice_extra_daily` for a client sending X-Kielo-Shown-Meters: practice_extra, else `custom_flashcard_deck_daily`.
  */
 export const postApiV3MePracticeSessionsWordCluster = <ThrowOnError extends boolean = false>(options: Options<PostApiV3MePracticeSessionsWordClusterData, ThrowOnError>) => (options.client ?? client).post<PostApiV3MePracticeSessionsWordClusterResponses, PostApiV3MePracticeSessionsWordClusterErrors, ThrowOnError>({
     url: '/api/v3/me/practice-sessions/word-cluster',
@@ -7079,7 +7079,7 @@ export const getApiV3NewsArticlesSnippets = <ThrowOnError extends boolean = fals
  *
  * Returns the full article (body, paragraphs, occurrences, personalized_content, contextual_learning_opportunities). Singleton[ArticleVersion].
  *
- * Sweep LLLLL (2026-06-01): response shape promoted from the 4-field Singleton[models.Article] stub to the full Singleton[models.ArticleVersion] mirror of the upstream content-service domain.ArticleVersion shape. Pre-LLLLL every typed mobile/admin SDK consumer saw only {id, title, brand?, thumbnail?} despite the wire carrying 22 fields — the hand-rolled mobile Article type was the only correct shape spec in the codebase.
+ * Records a read, and spends `simplified_article_b1_daily` or `simplified_article_b2_daily` for a simplified article and `reader_later_chapter_daily` for a later story chapter: call it when the learner opens the text. /news/articles/snippets answers whether an article exists and what it is called.
  */
 export const getApiV3NewsArticlesArticleId = <ThrowOnError extends boolean = false>(options: Options<GetApiV3NewsArticlesArticleIdData, ThrowOnError>) => (options.client ?? client).get<GetApiV3NewsArticlesArticleIdResponses, GetApiV3NewsArticlesArticleIdErrors, ThrowOnError>({ url: '/api/v3/news/articles/{article_id}', ...options });
 
@@ -7436,7 +7436,7 @@ export const getApiV3ReadersCollectionsSlug = <ThrowOnError extends boolean = fa
 /**
  * Get a graded reader text
  *
- * One tutor-approved reader text: paragraphs, glossary, questions, summary, collection position and the next text. 404 when the text is not a processed graded reader.
+ * One tutor-approved reader text: paragraphs, glossary, questions, summary, collection position and the next text. 404 when the text is not a processed graded reader. Free to call: a chapter the learner cannot open comes truncated, and GET /news/articles/{article_id} is what spends the day's chapter.
  */
 export const getApiV3ReadersTextsContentEntryId = <ThrowOnError extends boolean = false>(options: Options<GetApiV3ReadersTextsContentEntryIdData, ThrowOnError>) => (options.client ?? client).get<GetApiV3ReadersTextsContentEntryIdResponses, GetApiV3ReadersTextsContentEntryIdErrors, ThrowOnError>({ url: '/api/v3/readers/texts/{content_entry_id}', ...options });
 
@@ -8384,7 +8384,7 @@ export const postApiV3TelemetryClientError = <ThrowOnError extends boolean = fal
 /**
  * Create a topic list (async generation)
  *
- * Triggers async generation of a new topic list from the supplied seed (item ids + intent). Subject to daily-deck quota. 202 Singleton[TopicListStatus].
+ * Triggers async generation of a new topic list from the supplied seed (item ids + intent). Spends `custom_flashcard_deck_create_daily`. 202 Singleton[TopicListStatus].
  */
 export const postApiV3TopicLists = <ThrowOnError extends boolean = false>(options: Options<PostApiV3TopicListsData, ThrowOnError>) => (options.client ?? client).post<PostApiV3TopicListsResponses, PostApiV3TopicListsErrors, ThrowOnError>({
     url: '/api/v3/topic-lists',
@@ -8475,7 +8475,7 @@ export const deleteApiV3TopicListsTopicListIdItemsBaseWordId = <ThrowOnError ext
 /**
  * Start a topic-list practice session
  *
- * Generates a practice session from the topic-list's items. Singleton[LearningSession].
+ * Generates a practice session from the topic-list's items. Singleton[LearningSession]. Spends `custom_flashcard_deck_daily`.
  */
 export const postApiV3TopicListsTopicListIdPractice = <ThrowOnError extends boolean = false>(options: Options<PostApiV3TopicListsTopicListIdPracticeData, ThrowOnError>) => (options.client ?? client).post<PostApiV3TopicListsTopicListIdPracticeResponses, PostApiV3TopicListsTopicListIdPracticeErrors, ThrowOnError>({ url: '/api/v3/topic-lists/{topic_list_id}/practice', ...options });
 
@@ -8538,7 +8538,7 @@ export const getApiV3TtsJobsJobId = <ThrowOnError extends boolean = false>(optio
 /**
  * Generate paragraph TTS
  *
- * Triggers TTS generation for a paragraph (article body, conversation script, ...). Singleton[TTSJob].
+ * Triggers TTS generation for a paragraph (article body, conversation script, ...). Singleton[TTSJob]. Spends `paragraph_tts_daily` (one text is one use a day; short phrases are free).
  */
 export const postApiV3TtsParagraphs = <ThrowOnError extends boolean = false>(options: Options<PostApiV3TtsParagraphsData, ThrowOnError>) => (options.client ?? client).post<PostApiV3TtsParagraphsResponses, PostApiV3TtsParagraphsErrors, ThrowOnError>({
     url: '/api/v3/tts/paragraphs',
@@ -8566,7 +8566,7 @@ export const getApiV3TtsParagraphsJobsJobIdStream = <ThrowOnError extends boolea
 /**
  * Create a paragraph TTS playback session
  *
- * Creates a server-side session for paragraph TTS playback. `word_timings` carries Whisper-aligned per-word spans for karaoke when the audio is already cached and aligned; absent otherwise (the app falls back to a duration-anchored estimate).
+ * Creates a server-side session for paragraph TTS playback. `word_timings` carries Whisper-aligned per-word spans for karaoke when the audio is already cached and aligned; absent otherwise (the app falls back to a duration-anchored estimate). Spends `paragraph_tts_daily` (one text is one use a day; short phrases are free).
  */
 export const postApiV3TtsParagraphsSessions = <ThrowOnError extends boolean = false>(options: Options<PostApiV3TtsParagraphsSessionsData, ThrowOnError>) => (options.client ?? client).post<PostApiV3TtsParagraphsSessionsResponses, PostApiV3TtsParagraphsSessionsErrors, ThrowOnError>({
     url: '/api/v3/tts/paragraphs/sessions',
@@ -8587,7 +8587,7 @@ export const getApiV3TtsParagraphsSessionsSessionId = <ThrowOnError extends bool
 /**
  * Stream paragraph TTS
  *
- * Streams the synthesized audio directly. Raw binary stream (audio/mpeg or audio/wav depending on provider). SDK returns a Blob.
+ * Streams the synthesized audio directly. Raw binary stream (audio/mpeg or audio/wav depending on provider). SDK returns a Blob. Spends `paragraph_tts_daily` (one text is one use a day; short phrases are free).
  */
 export const postApiV3TtsParagraphsStream = <ThrowOnError extends boolean = false>(options: Options<PostApiV3TtsParagraphsStreamData, ThrowOnError>) => (options.client ?? client).post<PostApiV3TtsParagraphsStreamResponses, PostApiV3TtsParagraphsStreamErrors, ThrowOnError>({
     url: '/api/v3/tts/paragraphs/stream',
