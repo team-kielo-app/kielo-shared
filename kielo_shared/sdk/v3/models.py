@@ -467,6 +467,7 @@ class AdminBroadcastRequest(BaseModel):
     body: str
     deep_link: str | None = None
     event: bool | None = None
+    language_code: str | None = None
     severity: str | None = None
     target_ids: list[str] | None = None
     target_type: str
@@ -3005,6 +3006,8 @@ class ConceptHubPreviewRelatedConcept(BaseModel):
 
 class ConceptHubPreviewSentenceExample(BaseModel):
     article_title: str | None = None
+    content_version_id: str | None = None
+    surface_form: str | None = None
     text: str | None = None
     translation: str | None = None
 
@@ -3027,6 +3030,8 @@ class ConceptHubSentenceExample(ConceptHubPreviewSentenceExample):
 
 class ConceptHubSentenceExampleKielolearnEngine(BaseModel):
     article_title: str | None = Field(None, title="Article Title")
+    content_version_id: str | None = Field(None, title="Content Version Id")
+    surface_form: str | None = Field(None, title="Surface Form")
     text: str | None = Field(None, title="Text")
     translation: str | None = Field(None, title="Translation")
 
@@ -3516,6 +3521,7 @@ class ConversationScenarioBriefWord(BaseModel):
 
 class ConversationScenarioStep(BaseModel):
     example_phrase: str | None = None
+    partner_line: str | None = None
     state: str
     step_summary: str | None = None
 
@@ -16096,6 +16102,10 @@ class SocialPhoneJob(BaseModel):
     sound_caption: str | None = None
     sound_id: UUID_aliased | None = None
     sound_name: str | None = None
+    sound_search: str | None = Field(
+        None,
+        description="SoundSearch: the royalty-free track to look for in Instagram's library (instagram jobs); empty: the lane's default.",
+    )
     title: str
 
 
@@ -16141,6 +16151,7 @@ class SocialPostCreateRequest(BaseModel):
     first_comment: str | None = None
     format: Format
     images: list[SocialImage]
+    ktv_video_id: UUID_aliased | None = None
     label: str
     media_id: UUID_aliased | None = None
     repost_of: str | None = None
@@ -16177,6 +16188,7 @@ class SocialPostUpdateRequest(BaseModel):
     first_comment: str | None = None
     format: Format
     images: list[SocialImage]
+    ktv_video_id: UUID_aliased | None = None
     label: str
     media_id: UUID_aliased | None = None
     slide_seconds: float
@@ -16300,6 +16312,7 @@ class SocialSoundClaimRequest(BaseModel):
 
 class SocialSoundCreateRequest(BaseModel):
     audio_url: str
+    instagram_track: str | None = None
     mood: str
     name: str
     seconds: float
@@ -16332,6 +16345,7 @@ class SocialSoundPlan(BaseModel):
 
 class SocialSoundUpdateRequest(BaseModel):
     archived: bool | None = None
+    instagram_track: str | None = None
     mood: str | None = None
     name: str | None = None
     requeue: list[str] | None = None
@@ -24473,6 +24487,7 @@ class SocialPost(BaseModel):
     images: list[SocialImage]
     in_buffer: bool
     kind: Kind13
+    ktv_video_id: UUID_aliased | None = None
     label: str
     language: str
     last_error: str
@@ -24554,6 +24569,10 @@ class SocialSound(BaseModel):
     created_at: AwareDatetime
     created_by: str
     id: UUID_aliased
+    instagram_track: str = Field(
+        ...,
+        description="InstagramTrack: the royalty-free track of Instagram's library that stands for the sound on Instagram pictures; empty: a default one.",
+    )
     mood: str
     name: str
     seconds: float

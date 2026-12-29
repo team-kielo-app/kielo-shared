@@ -8,6 +8,7 @@ override path.
 
 from __future__ import annotations
 
+import asyncio
 import hashlib
 from contextlib import asynccontextmanager
 from typing import Any
@@ -162,11 +163,13 @@ class _StubSession:
     ) -> None:
         self._rows = rows
         self.raise_on_execute = raise_on_execute
+        self.captured_sql: str | None = None
         self.captured_params: dict[str, Any] | None = None
 
     async def execute(self, statement, params=None):
         if self.raise_on_execute:
             raise RuntimeError("db down")
+        self.captured_sql = str(statement)
         self.captured_params = params
         return _StubResult(self._rows)
 
@@ -216,11 +219,12 @@ async def test_prefetch_builds_dict_keyed_by_resource_id():
         "Reinforce": (_sv("Reinforce"), "Củng cố"),
         "Master": (_sv("Master"), "Thành thạo"),
     }
-    # Confirm the query was scoped to the right (resource_type, locale).
-    assert session.captured_params == {
-        "resource_type": "ui.string",
-        "language_code": "vi",
-    }
+    # Confirm default UI_STRING prefetch uses the literal predicate so
+    # PostgreSQL generic plans activate idx_dynamic_translations_ui_string_cover.
+    assert session.captured_sql is not None
+    assert "resource_type = 'ui.string'" in session.captured_sql
+    assert ":resource_type" not in session.captured_sql
+    assert session.captured_params == {"language_code": "vi"}
 
 
 @pytest.mark.asyncio
@@ -243,6 +247,9 @@ async def test_prefetch_accepts_custom_resource_type():
         factory, "vi", resource_type="notifications.body"
     )
     assert got == {"notifications.new_article": (_sv("X"), "Bài viết mới")}
+    assert session.captured_sql is not None
+    assert ":resource_type" in session.captured_sql
+    assert "resource_type = 'ui.string'" not in session.captured_sql
     assert session.captured_params == {
         "resource_type": "notifications.body",
         "language_code": "vi",
@@ -275,9 +282,88 @@ async def test_prefetch_is_cached_per_locale_within_the_ttl(monkeypatch):
     await prefetch_overrides_for_locale(factory, "ru")
     assert session.calls == 2  # another locale is its own entry
 
-    now[0] += overrides_module.PREFETCH_CACHE_TTL_SECONDS + 1
+    now[0] += overrides_module.PREFETCH_CACHE_STALE_TTL_SECONDS + 1
     await prefetch_overrides_for_locale(factory, "vi")
-    assert session.calls == 3  # expired: read again
+    assert session.calls == 3  # hard-expired: read synchronously again
+
+
+@pytest.mark.asyncio
+async def test_prefetch_swr_serves_stale_immediately_and_refreshes_in_background(
+    monkeypatch,
+):
+    now = [1000.0]
+    monkeypatch.setattr(overrides_module.time, "monotonic", lambda: now[0])
+    started = asyncio.Event()
+    release = asyncio.Event()
+    calls = 0
+
+    class _SwrSession:
+        async def execute(self, statement, params=None):
+            nonlocal calls
+            calls += 1
+            if calls == 1:
+                return _StubResult([("Learn", _sv("Learn"), "Old")])
+            started.set()
+            await release.wait()
+            return _StubResult([("Learn", _sv("Learn"), "New")])
+
+    @asynccontextmanager
+    async def factory():
+        yield _SwrSession()
+
+    first = await prefetch_overrides_for_locale(factory, "vi")
+    assert first == {"Learn": (_sv("Learn"), "Old")}
+    assert calls == 1
+
+    now[0] += overrides_module.PREFETCH_CACHE_TTL_SECONDS + 1
+    stale_a = await prefetch_overrides_for_locale(factory, "vi")
+    stale_b = await prefetch_overrides_for_locale(factory, "vi")
+    assert stale_a == {"Learn": (_sv("Learn"), "Old")}
+    assert stale_b == {"Learn": (_sv("Learn"), "Old")}
+
+    await asyncio.wait_for(started.wait(), timeout=2.0)
+    assert calls == 2
+    release.set()
+    await asyncio.gather(*list(overrides_module._prefetch_bg_tasks))
+
+    refreshed = await prefetch_overrides_for_locale(factory, "vi")
+    assert refreshed == {"Learn": (_sv("Learn"), "New")}
+    assert calls == 2
+
+
+@pytest.mark.asyncio
+async def test_prefetch_sets_local_statement_timeout_inside_transaction():
+    statements: list[tuple[bool, str]] = []
+    in_tx = [False]
+
+    class _TxSession:
+        def in_transaction(self) -> bool:
+            return in_tx[0]
+
+        @asynccontextmanager
+        async def begin(self):
+            in_tx[0] = True
+            try:
+                yield
+            finally:
+                in_tx[0] = False
+
+        async def execute(self, statement, params=None):
+            statements.append((in_tx[0], str(statement).strip()))
+            if str(statement).strip().upper().startswith("SET "):
+                return None
+            return _StubResult([("Learn", _sv("Learn"), "Học")])
+
+    @asynccontextmanager
+    async def factory():
+        yield _TxSession()
+
+    got = await prefetch_overrides_for_locale(factory, "vi")
+    assert got == {"Learn": (_sv("Learn"), "Học")}
+    assert len(statements) == 2
+    assert statements[0] == (True, "SET LOCAL statement_timeout = '5000'")
+    assert statements[1][0] is True
+    assert "resource_type = 'ui.string'" in statements[1][1]
 
 
 @pytest.mark.asyncio

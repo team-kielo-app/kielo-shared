@@ -371,3 +371,247 @@ func TestReader_QueryRowFallbackAndStaleRetry(t *testing.T) {
 		assert.Equal(t, 1, calls)
 	})
 }
+
+type fakeRows struct {
+	vals   []string
+	err    error
+	idx    int
+	closed bool
+	tag    pgconn.CommandTag
+	fields []pgconn.FieldDescription
+}
+
+func (f *fakeRows) Close() { f.closed = true }
+
+func (f *fakeRows) Err() error {
+	if f.idx >= len(f.vals) {
+		return f.err
+	}
+	return nil
+}
+
+func (f *fakeRows) CommandTag() pgconn.CommandTag                { return f.tag }
+func (f *fakeRows) FieldDescriptions() []pgconn.FieldDescription { return f.fields }
+func (f *fakeRows) Conn() *pgx.Conn                              { return nil }
+
+func (f *fakeRows) Next() bool {
+	if f.idx >= len(f.vals) {
+		return false
+	}
+	f.idx++
+	return true
+}
+
+func (f *fakeRows) Scan(dest ...any) error {
+	if len(dest) > 0 {
+		if p, ok := dest[0].(*string); ok {
+			*p = f.vals[f.idx-1]
+		}
+	}
+	return nil
+}
+
+func (f *fakeRows) Values() ([]any, error) {
+	if f.idx == 0 || f.idx > len(f.vals) {
+		return nil, errors.New("no current row")
+	}
+	return []any{f.vals[f.idx-1]}, nil
+}
+
+func (f *fakeRows) RawValues() [][]byte {
+	if f.idx == 0 || f.idx > len(f.vals) {
+		return nil
+	}
+	return [][]byte{[]byte(f.vals[f.idx-1])}
+}
+
+func TestReader_QueryDeferredRowsErrFallback(t *testing.T) {
+	conflictErr := &pgconn.PgError{Code: "40001", Message: "canceling statement due to conflict with recovery"}
+	connResetErr := fmt.Errorf("read: %w", syscall.ECONNRESET)
+	adminShutdownErr := &pgconn.PgError{Code: "57P01", Message: "terminating connection"}
+
+	t.Run("0-row replica 40001 on rows.Err falls back to primary and yields primary rows", func(t *testing.T) {
+		r, _ := readerWithProbe(t, func(context.Context) (time.Duration, error) { return time.Second, nil })
+		replicaRows := &fakeRows{err: conflictErr}
+		primaryRows := &fakeRows{
+			vals:   []string{"p1", "p2"},
+			tag:    pgconn.NewCommandTag("SELECT 2"),
+			fields: []pgconn.FieldDescription{{Name: "col"}},
+		}
+		var pools []*pgxpool.Pool
+		r.queryFn = func(_ context.Context, pool *pgxpool.Pool, _ string, _ ...any) (pgx.Rows, error) {
+			pools = append(pools, pool)
+			if pool == r.replica {
+				return replicaRows, nil
+			}
+			return primaryRows, nil
+		}
+
+		rows, err := r.Query(context.Background(), "SELECT col FROM t")
+		require.NoError(t, err)
+		require.NotNil(t, rows)
+
+		var got []string
+		for rows.Next() {
+			var v string
+			require.NoError(t, rows.Scan(&v))
+			got = append(got, v)
+		}
+		require.NoError(t, rows.Err())
+		assert.Equal(t, []string{"p1", "p2"}, got)
+		assert.Equal(t, pgconn.NewCommandTag("SELECT 2"), rows.CommandTag())
+		assert.Equal(t, []pgconn.FieldDescription{{Name: "col"}}, rows.FieldDescriptions())
+		rows.Close()
+
+		assert.True(t, replicaRows.closed, "failed replica rows must be closed before retrying on primary")
+		assert.True(t, primaryRows.closed, "primary rows must be closed when caller closes wrapper")
+		require.Len(t, pools, 2)
+		assert.Same(t, r.replica, pools[0])
+		assert.Same(t, r.primary, pools[1])
+	})
+
+	t.Run("0-row replica ECONNRESET on rows.Err falls back to primary", func(t *testing.T) {
+		r, _ := readerWithProbe(t, func(context.Context) (time.Duration, error) { return time.Second, nil })
+		replicaRows := &fakeRows{err: connResetErr}
+		primaryRows := &fakeRows{vals: []string{"ok"}}
+		var pools []*pgxpool.Pool
+		r.queryFn = func(_ context.Context, pool *pgxpool.Pool, _ string, _ ...any) (pgx.Rows, error) {
+			pools = append(pools, pool)
+			if pool == r.replica {
+				return replicaRows, nil
+			}
+			return primaryRows, nil
+		}
+
+		rows, err := r.Query(context.Background(), "SELECT col FROM t")
+		require.NoError(t, err)
+		defer rows.Close()
+
+		require.True(t, rows.Next())
+		vals, err := rows.Values()
+		require.NoError(t, err)
+		assert.Equal(t, []any{"ok"}, vals)
+		assert.Equal(t, [][]byte{[]byte("ok")}, rows.RawValues())
+		assert.False(t, rows.Next())
+		require.NoError(t, rows.Err())
+		assert.True(t, replicaRows.closed)
+		require.Len(t, pools, 2)
+	})
+
+	t.Run("mid-stream replica 40001 after 1 row does not retry on primary", func(t *testing.T) {
+		r, _ := readerWithProbe(t, func(context.Context) (time.Duration, error) { return time.Second, nil })
+		replicaRows := &fakeRows{vals: []string{"r1"}, err: conflictErr}
+		var pools []*pgxpool.Pool
+		r.queryFn = func(_ context.Context, pool *pgxpool.Pool, _ string, _ ...any) (pgx.Rows, error) {
+			pools = append(pools, pool)
+			if pool == r.replica {
+				return replicaRows, nil
+			}
+			t.Fatal("primary must not be queried after rows have already been delivered")
+			return nil, nil
+		}
+
+		rows, err := r.Query(context.Background(), "SELECT col FROM t")
+		require.NoError(t, err)
+		defer rows.Close()
+
+		var got []string
+		for rows.Next() {
+			var v string
+			require.NoError(t, rows.Scan(&v))
+			got = append(got, v)
+		}
+		assert.Equal(t, []string{"r1"}, got)
+		assert.ErrorIs(t, rows.Err(), conflictErr)
+		require.Len(t, pools, 1)
+		assert.Same(t, r.replica, pools[0])
+	})
+
+	t.Run("0-row replica non-retryable error does not fall back", func(t *testing.T) {
+		r, _ := readerWithProbe(t, func(context.Context) (time.Duration, error) { return time.Second, nil })
+		syntaxErr := &pgconn.PgError{Code: "42P01", Message: "relation does not exist"}
+		calls := 0
+		r.queryFn = func(_ context.Context, _ *pgxpool.Pool, _ string, _ ...any) (pgx.Rows, error) {
+			calls++
+			return &fakeRows{err: syntaxErr}, nil
+		}
+
+		rows, err := r.Query(context.Background(), "SELECT col FROM missing")
+		require.NoError(t, err)
+		defer rows.Close()
+
+		assert.False(t, rows.Next())
+		assert.ErrorIs(t, rows.Err(), syntaxErr)
+		assert.Equal(t, 1, calls)
+	})
+
+	t.Run("0-row replica 40001 with canceled ctx does not fall back", func(t *testing.T) {
+		r, _ := readerWithProbe(t, func(context.Context) (time.Duration, error) { return time.Second, nil })
+		ctx, cancel := context.WithCancel(context.Background())
+		calls := 0
+		r.queryFn = func(_ context.Context, _ *pgxpool.Pool, _ string, _ ...any) (pgx.Rows, error) {
+			calls++
+			return &fakeRows{err: conflictErr}, nil
+		}
+
+		rows, err := r.Query(ctx, "SELECT col FROM t")
+		require.NoError(t, err)
+		defer rows.Close()
+
+		cancel()
+		assert.False(t, rows.Next())
+		assert.ErrorIs(t, rows.Err(), conflictErr)
+		assert.Equal(t, 1, calls)
+	})
+
+	t.Run("0-row replica 40001 primary failure surfaces primary error via Err", func(t *testing.T) {
+		r, _ := readerWithProbe(t, func(context.Context) (time.Duration, error) { return time.Second, nil })
+		primaryErr := errors.New("primary unavailable")
+		replicaRows := &fakeRows{err: conflictErr}
+		r.queryFn = func(_ context.Context, pool *pgxpool.Pool, _ string, _ ...any) (pgx.Rows, error) {
+			if pool == r.replica {
+				return replicaRows, nil
+			}
+			return nil, primaryErr
+		}
+
+		rows, err := r.Query(context.Background(), "SELECT col FROM t")
+		require.NoError(t, err)
+		assert.False(t, rows.Next())
+		assert.ErrorIs(t, rows.Err(), primaryErr)
+		assert.True(t, replicaRows.closed)
+		assert.Equal(t, pgconn.CommandTag{}, rows.CommandTag())
+		assert.Nil(t, rows.FieldDescriptions())
+		assert.Nil(t, rows.RawValues())
+		assert.Nil(t, rows.Conn())
+		rows.Close()
+	})
+
+	t.Run("0-row primary 57P01 on rows.Err retries once on primary", func(t *testing.T) {
+		r := &Reader{primary: lazyPool(t)}
+		first := &fakeRows{err: adminShutdownErr}
+		second := &fakeRows{vals: []string{"retried"}}
+		calls := 0
+		r.queryFn = func(_ context.Context, pool *pgxpool.Pool, _ string, _ ...any) (pgx.Rows, error) {
+			calls++
+			assert.Same(t, r.primary, pool)
+			if calls == 1 {
+				return first, nil
+			}
+			return second, nil
+		}
+
+		rows, err := r.Query(context.Background(), "SELECT col FROM t")
+		require.NoError(t, err)
+		defer rows.Close()
+
+		require.True(t, rows.Next())
+		var v string
+		require.NoError(t, rows.Scan(&v))
+		assert.Equal(t, "retried", v)
+		assert.False(t, rows.Next())
+		require.NoError(t, rows.Err())
+		assert.True(t, first.closed)
+		assert.Equal(t, 2, calls)
+	})
+}

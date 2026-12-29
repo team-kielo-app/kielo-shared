@@ -1,6 +1,7 @@
 package middleware
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"net/http"
@@ -301,5 +302,51 @@ func TestRewriter_PanicReachesRecoverAsCanonical500(t *testing.T) {
 				t.Errorf("error.code = %q, want INTERNAL_ERROR", env.Error.Code)
 			}
 		})
+	}
+}
+
+func TestRewriter_Large2xxSpillsToPassThrough(t *testing.T) {
+	const totalBytes = 256 << 10
+	const chunkBytes = 16 << 10
+	payload := make([]byte, totalBytes)
+	for i := range payload {
+		payload[i] = byte(i % 251)
+	}
+
+	var spilled bool
+	var bufferedAfterWrite int
+
+	e := echo.New()
+	e.Use(LegacyErrorEnvelopeRewriter())
+	e.GET("/large", func(c echo.Context) error {
+		c.Response().Header().Set("Content-Type", "application/octet-stream")
+		c.Response().WriteHeader(http.StatusOK)
+		for off := 0; off < len(payload); off += chunkBytes {
+			if _, err := c.Response().Write(payload[off : off+chunkBytes]); err != nil {
+				return err
+			}
+		}
+		if cw, ok := c.Response().Writer.(*captureWriter); ok {
+			spilled = cw.passThrough
+			bufferedAfterWrite = cw.buf.Len()
+		}
+		return nil
+	})
+
+	req := httptest.NewRequest(http.MethodGet, "/large", nil)
+	rec := httptest.NewRecorder()
+	e.ServeHTTP(rec, req)
+
+	if rec.Code != http.StatusOK {
+		t.Fatalf("status = %d, want 200", rec.Code)
+	}
+	if !spilled {
+		t.Fatalf("expected captureWriter to spill to passThrough after exceeding %d bytes", max2xxBufferBytes)
+	}
+	if bufferedAfterWrite != 0 {
+		t.Fatalf("captureWriter buf.Len() = %d, want 0 after spill", bufferedAfterWrite)
+	}
+	if !bytes.Equal(rec.Body.Bytes(), payload) {
+		t.Fatalf("delivered body mismatch: got %d bytes, want %d bytes", rec.Body.Len(), len(payload))
 	}
 }

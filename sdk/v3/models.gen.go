@@ -3406,13 +3406,14 @@ type AddTopicListItemRequest struct {
 
 // AdminBroadcastRequest defines model for AdminBroadcastRequest.
 type AdminBroadcastRequest struct {
-	Body       string    `json:"body"`
-	DeepLink   *string   `json:"deep_link,omitempty"`
-	Event      *bool     `json:"event,omitempty"`
-	Severity   *string   `json:"severity,omitempty"`
-	TargetIds  *[]string `json:"target_ids,omitempty"`
-	TargetType string    `json:"target_type"`
-	Title      string    `json:"title"`
+	Body         string    `json:"body"`
+	DeepLink     *string   `json:"deep_link,omitempty"`
+	Event        *bool     `json:"event,omitempty"`
+	LanguageCode *string   `json:"language_code,omitempty"`
+	Severity     *string   `json:"severity,omitempty"`
+	TargetIds    *[]string `json:"target_ids,omitempty"`
+	TargetType   string    `json:"target_type"`
+	Title        string    `json:"title"`
 }
 
 // AdminContentItem defines model for AdminContentItem.
@@ -6081,13 +6082,14 @@ type CommonMistake struct {
 
 // CommsAdminBroadcastRequest defines model for CommsAdminBroadcastRequest.
 type CommsAdminBroadcastRequest struct {
-	Body       string    `json:"body"`
-	DeepLink   *string   `json:"deep_link,omitempty"`
-	Event      *bool     `json:"event,omitempty"`
-	Severity   *string   `json:"severity,omitempty"`
-	TargetIds  *[]string `json:"target_ids,omitempty"`
-	TargetType string    `json:"target_type"`
-	Title      string    `json:"title"`
+	Body         string    `json:"body"`
+	DeepLink     *string   `json:"deep_link,omitempty"`
+	Event        *bool     `json:"event,omitempty"`
+	LanguageCode *string   `json:"language_code,omitempty"`
+	Severity     *string   `json:"severity,omitempty"`
+	TargetIds    *[]string `json:"target_ids,omitempty"`
+	TargetType   string    `json:"target_type"`
+	Title        string    `json:"title"`
 }
 
 // CommsBatchEmailRequest defines model for CommsBatchEmailRequest.
@@ -7569,9 +7571,11 @@ type ConceptHubPreviewRelatedConcept struct {
 
 // ConceptHubPreviewSentenceExample defines model for ConceptHubPreviewSentenceExample.
 type ConceptHubPreviewSentenceExample struct {
-	ArticleTitle *string `json:"article_title"`
-	Text         *string `json:"text"`
-	Translation  *string `json:"translation"`
+	ArticleTitle     *string `json:"article_title"`
+	ContentVersionId *string `json:"content_version_id"`
+	SurfaceForm      *string `json:"surface_form"`
+	Text             *string `json:"text"`
+	Translation      *string `json:"translation"`
 }
 
 // ConceptHubPreviewSetting defines model for ConceptHubPreviewSetting.
@@ -7626,16 +7630,20 @@ type ConceptHubResponseKielolearnEngineEnrichmentStatus string
 
 // ConceptHubSentenceExample defines model for ConceptHubSentenceExample.
 type ConceptHubSentenceExample struct {
-	ArticleTitle *string `json:"article_title,omitempty"`
-	Text         *string `json:"text,omitempty"`
-	Translation  *string `json:"translation,omitempty"`
+	ArticleTitle     *string `json:"article_title,omitempty"`
+	ContentVersionId *string `json:"content_version_id,omitempty"`
+	SurfaceForm      *string `json:"surface_form,omitempty"`
+	Text             *string `json:"text,omitempty"`
+	Translation      *string `json:"translation,omitempty"`
 }
 
 // ConceptHubSentenceExampleKielolearnEngine defines model for ConceptHubSentenceExampleKielolearnEngine.
 type ConceptHubSentenceExampleKielolearnEngine struct {
-	ArticleTitle *string `json:"article_title"`
-	Text         *string `json:"text"`
-	Translation  *string `json:"translation"`
+	ArticleTitle     *string `json:"article_title"`
+	ContentVersionId *string `json:"content_version_id"`
+	SurfaceForm      *string `json:"surface_form"`
+	Text             *string `json:"text"`
+	Translation      *string `json:"translation"`
 }
 
 // ConceptHubStatusResponse defines model for ConceptHubStatusResponse.
@@ -8406,6 +8414,7 @@ type ConversationScenarioBriefWordSource string
 // ConversationScenarioStep defines model for ConversationScenarioStep.
 type ConversationScenarioStep struct {
 	ExamplePhrase *string `json:"example_phrase,omitempty"`
+	PartnerLine   *string `json:"partner_line,omitempty"`
 	State         string  `json:"state"`
 	StepSummary   *string `json:"step_summary,omitempty"`
 }
@@ -29008,7 +29017,10 @@ type SocialPhoneJob struct {
 	SoundCaption *string                `json:"sound_caption,omitempty"`
 	SoundId      *uuid.UUID             `json:"sound_id,omitempty"`
 	SoundName    *string                `json:"sound_name,omitempty"`
-	Title        string                 `json:"title"`
+
+	// SoundSearch SoundSearch: the royalty-free track to look for in Instagram's library (instagram jobs); empty: the lane's default.
+	SoundSearch *string `json:"sound_search,omitempty"`
+	Title       string  `json:"title"`
 }
 
 // SocialPhoneJobKind defines model for SocialPhoneJob.Kind.
@@ -29043,6 +29055,7 @@ type SocialPost struct {
 	Images             []SocialImage          `json:"images"`
 	InBuffer           bool                   `json:"in_buffer"`
 	Kind               SocialPostKind         `json:"kind"`
+	KtvVideoId         *uuid.UUID             `json:"ktv_video_id,omitempty"`
 	Label              string                 `json:"label"`
 	Language           string                 `json:"language"`
 	LastError          string                 `json:"last_error"`
@@ -29090,6 +29103,7 @@ type SocialPostCreateRequest struct {
 	FirstComment *string                             `json:"first_comment,omitempty"`
 	Format       SocialPostCreateRequestFormat       `json:"format"`
 	Images       []SocialImage                       `json:"images"`
+	KtvVideoId   *uuid.UUID                          `json:"ktv_video_id,omitempty"`
 	Label        string                              `json:"label"`
 	MediaId      *uuid.UUID                          `json:"media_id,omitempty"`
 	RepostOf     *string                             `json:"repost_of,omitempty"`
@@ -29157,6 +29171,7 @@ type SocialPostUpdateRequest struct {
 	FirstComment *string                             `json:"first_comment,omitempty"`
 	Format       SocialPostUpdateRequestFormat       `json:"format"`
 	Images       []SocialImage                       `json:"images"`
+	KtvVideoId   *uuid.UUID                          `json:"ktv_video_id,omitempty"`
 	Label        string                              `json:"label"`
 	MediaId      *uuid.UUID                          `json:"media_id,omitempty"`
 	SlideSeconds float32                             `json:"slide_seconds"`
@@ -29320,11 +29335,14 @@ type SocialSound struct {
 	CreatedAt time.Time            `json:"created_at"`
 	CreatedBy string               `json:"created_by"`
 	Id        uuid.UUID            `json:"id"`
-	Mood      string               `json:"mood"`
-	Name      string               `json:"name"`
-	Seconds   float32              `json:"seconds"`
-	Source    SocialSoundSource    `json:"source"`
-	Tag       string               `json:"tag"`
+
+	// InstagramTrack InstagramTrack: the royalty-free track of Instagram's library that stands for the sound on Instagram pictures; empty: a default one.
+	InstagramTrack string            `json:"instagram_track"`
+	Mood           string            `json:"mood"`
+	Name           string            `json:"name"`
+	Seconds        float32           `json:"seconds"`
+	Source         SocialSoundSource `json:"source"`
+	Tag            string            `json:"tag"`
 }
 
 // SocialSoundSource defines model for SocialSound.Source.
@@ -29349,11 +29367,12 @@ type SocialSoundClaimRequest struct {
 
 // SocialSoundCreateRequest defines model for SocialSoundCreateRequest.
 type SocialSoundCreateRequest struct {
-	AudioUrl string                          `json:"audio_url"`
-	Mood     string                          `json:"mood"`
-	Name     string                          `json:"name"`
-	Seconds  float32                         `json:"seconds"`
-	Source   *SocialSoundCreateRequestSource `json:"source,omitempty"`
+	AudioUrl       string                          `json:"audio_url"`
+	InstagramTrack *string                         `json:"instagram_track,omitempty"`
+	Mood           string                          `json:"mood"`
+	Name           string                          `json:"name"`
+	Seconds        float32                         `json:"seconds"`
+	Source         *SocialSoundCreateRequestSource `json:"source,omitempty"`
 }
 
 // SocialSoundCreateRequestSource defines model for SocialSoundCreateRequest.Source.
@@ -29387,11 +29406,12 @@ type SocialSoundPlanKind string
 
 // SocialSoundUpdateRequest defines model for SocialSoundUpdateRequest.
 type SocialSoundUpdateRequest struct {
-	Archived *bool     `json:"archived,omitempty"`
-	Mood     *string   `json:"mood,omitempty"`
-	Name     *string   `json:"name,omitempty"`
-	Requeue  *[]string `json:"requeue,omitempty"`
-	Retry    *bool     `json:"retry,omitempty"`
+	Archived       *bool     `json:"archived,omitempty"`
+	InstagramTrack *string   `json:"instagram_track,omitempty"`
+	Mood           *string   `json:"mood,omitempty"`
+	Name           *string   `json:"name,omitempty"`
+	Requeue        *[]string `json:"requeue,omitempty"`
+	Retry          *bool     `json:"retry,omitempty"`
 }
 
 // SocialStatsClaimRequest defines model for SocialStatsClaimRequest.
@@ -34924,6 +34944,9 @@ type GetApiV3ArticlesArticleIdParams struct {
 
 	// ExplanationsAsync Pass 1 together with include=prepared when the client reads the response's prepared field and refetches: stored explanations are served and missing ones are queued instead of generated inline. Without it, explanations are produced inline.
 	ExplanationsAsync *string `form:"explanations_async,omitempty" json:"explanations_async,omitempty"`
+
+	// Intent Use lookup to inspect a sentence in an original article without recording a read.
+	Intent *string `form:"intent,omitempty" json:"intent,omitempty"`
 }
 
 // PostApiV3ArticlesArticleIdParagraphTranslationsParams defines parameters for PostApiV3ArticlesArticleIdParagraphTranslations.
@@ -36679,6 +36702,9 @@ type GetApiV3NewsArticlesSnippetsParams struct {
 type GetApiV3NewsArticlesArticleIdParams struct {
 	// SupportLanguageCode Two-letter ISO 639-1 code for translated UI strings (per ADR-006 §3.83).
 	SupportLanguageCode *string `form:"support_language_code,omitempty" json:"support_language_code,omitempty"`
+
+	// Intent Use lookup to inspect a sentence in an original article without recording a read.
+	Intent *string `form:"intent,omitempty" json:"intent,omitempty"`
 }
 
 // GetApiV3NewsArticlesArticleIdOpportunitiesParams defines parameters for GetApiV3NewsArticlesArticleIdOpportunities.

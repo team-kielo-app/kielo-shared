@@ -264,8 +264,15 @@ func (cw *captureWriter) WriteHeader(status int) {
 	cw.status = status
 }
 
+const max2xxBufferBytes = 64 << 10
+
 func (cw *captureWriter) Write(p []byte) (int, error) {
 	if cw.passThrough {
+		return cw.original.Write(p)
+	}
+	if cw.status < http.StatusBadRequest && cw.buf.Len()+len(p) > max2xxBufferBytes {
+		cw.flush()
+		cw.passThrough = true
 		return cw.original.Write(p)
 	}
 	return cw.buf.Write(p)

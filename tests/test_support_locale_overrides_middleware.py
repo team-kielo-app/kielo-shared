@@ -62,12 +62,14 @@ class _StubSession:
         self._rows = rows
         self.raise_on_execute = raise_on_execute
         self.calls = 0
+        self.last_sql: str | None = None
         self.last_params: dict[str, Any] | None = None
 
     async def execute(self, statement, params=None):
         self.calls += 1
         if self.raise_on_execute:
             raise RuntimeError("db down")
+        self.last_sql = str(statement)
         self.last_params = params
         return _StubResult(self._rows)
 
@@ -76,6 +78,7 @@ def _factory_for(session: _StubSession):
     @asynccontextmanager
     async def factory():
         yield session
+
     return factory
 
 
@@ -126,10 +129,10 @@ def test_middleware_prefetches_and_exposes_via_contextvar():
     assert resp.status_code == 200
     assert resp.json() == {"override": "Học"}
     assert session.calls == 1
-    assert session.last_params == {
-        "resource_type": "ui.string",
-        "language_code": "vi",
-    }
+    assert session.last_sql is not None
+    assert "resource_type = 'ui.string'" in session.last_sql
+    assert ":resource_type" not in session.last_sql
+    assert session.last_params == {"language_code": "vi"}
 
 
 def test_middleware_skips_db_for_english_locale():
@@ -269,6 +272,7 @@ async def _drive_async(app, path: str, headers: dict[str, str] | None = None):
     and httpx returns synchronously the moment the response is
     received."""
     import httpx
+
     async with httpx.AsyncClient(
         transport=httpx.ASGITransport(app=app),
         base_url="http://testserver",

@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
@@ -234,12 +235,15 @@ func (r *Reader) queryRowOn(ctx context.Context, pool *pgxpool.Pool, sql string,
 	return pool.QueryRow(ctx, sql, args...)
 }
 
+func isReplicaFallbackErr(err error) bool {
+	return IsTransientLockError(err) || IsSafePreExecRetryErr(err)
+}
+
 func (r *Reader) fallbackPool(ctx context.Context, pool *pgxpool.Pool, err error) (*pgxpool.Pool, bool) {
 	if r == nil || err == nil || ctx.Err() != nil {
 		return nil, false
 	}
-	if r.replica != nil && pool == r.replica && r.primary != nil &&
-		(IsTransientLockError(err) || IsSafePreExecRetryErr(err)) {
+	if r.replica != nil && pool == r.replica && r.primary != nil && isReplicaFallbackErr(err) {
 		log.Printf("WARN: replica read failed (%v), falling back to primary", err)
 		return r.primary, true
 	}
@@ -249,6 +253,116 @@ func (r *Reader) fallbackPool(ctx context.Context, pool *pgxpool.Pool, err error
 	return nil, false
 }
 
+type fallbackRows struct {
+	reader      *Reader
+	ctx         context.Context
+	pool        *pgxpool.Pool
+	sql         string
+	args        []any
+	rows        pgx.Rows
+	rowsRead    int
+	retried     bool
+	fallbackErr error
+}
+
+var _ pgx.Rows = (*fallbackRows)(nil)
+
+func (fr *fallbackRows) Close() {
+	if fr.rows != nil {
+		fr.rows.Close()
+	}
+}
+
+func (fr *fallbackRows) Err() error {
+	if fr.fallbackErr != nil {
+		return fr.fallbackErr
+	}
+	if fr.rows == nil {
+		return nil
+	}
+	return fr.rows.Err()
+}
+
+func (fr *fallbackRows) CommandTag() pgconn.CommandTag {
+	if fr.rows == nil {
+		return pgconn.CommandTag{}
+	}
+	return fr.rows.CommandTag()
+}
+
+func (fr *fallbackRows) FieldDescriptions() []pgconn.FieldDescription {
+	if fr.rows == nil {
+		return nil
+	}
+	return fr.rows.FieldDescriptions()
+}
+
+func (fr *fallbackRows) Next() bool {
+	if fr.rows == nil {
+		return false
+	}
+	if fr.rows.Next() {
+		fr.rowsRead++
+		return true
+	}
+	if fr.rowsRead == 0 && !fr.retried {
+		if retryPool, ok := fr.reader.fallbackPool(fr.ctx, fr.pool, fr.rows.Err()); ok {
+			fr.retried = true
+			fr.rows.Close()
+			nextRows, err := fr.reader.queryOn(fr.ctx, retryPool, fr.sql, fr.args...)
+			if err != nil {
+				fr.rows = nil
+				fr.fallbackErr = err
+				return false
+			}
+			fr.pool = retryPool
+			fr.rows = nextRows
+			if fr.rows == nil {
+				return false
+			}
+			if fr.rows.Next() {
+				fr.rowsRead++
+				return true
+			}
+		}
+	}
+	return false
+}
+
+func (fr *fallbackRows) Scan(dest ...any) error {
+	if fr.rows == nil {
+		if fr.fallbackErr != nil {
+			return fr.fallbackErr
+		}
+		return errors.New("rows closed")
+	}
+	return fr.rows.Scan(dest...)
+}
+
+func (fr *fallbackRows) Values() ([]any, error) {
+	if fr.rows == nil {
+		if fr.fallbackErr != nil {
+			return nil, fr.fallbackErr
+		}
+		return nil, errors.New("rows closed")
+	}
+	return fr.rows.Values()
+}
+
+func (fr *fallbackRows) RawValues() [][]byte {
+	if fr.rows == nil {
+		return nil
+	}
+	return fr.rows.RawValues()
+}
+
+func (fr *fallbackRows) Conn() *pgx.Conn {
+	if fr.rows == nil {
+		return nil
+	}
+	return fr.rows.Conn()
+}
+
 // Query runs a read on the pool Pool hands out, so a read-only repository can
 // hold a Reader where it held a pool.
 func (r *Reader) Query(ctx context.Context, sql string, args ...any) (pgx.Rows, error) {
@@ -256,6 +370,16 @@ func (r *Reader) Query(ctx context.Context, sql string, args ...any) (pgx.Rows, 
 	rows, err := r.queryOn(ctx, pool, sql, args...)
 	if retryPool, ok := r.fallbackPool(ctx, pool, err); ok {
 		return r.queryOn(ctx, retryPool, sql, args...)
+	}
+	if err == nil && rows != nil && r != nil && r.primary != nil {
+		return &fallbackRows{
+			reader: r,
+			ctx:    ctx,
+			pool:   pool,
+			sql:    sql,
+			args:   args,
+			rows:   rows,
+		}, nil
 	}
 	return rows, err
 }

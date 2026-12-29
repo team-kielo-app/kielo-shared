@@ -79,7 +79,8 @@ async def test_prefetch_cache_is_bounded() -> None:
     for i in range(slo._PREFETCH_CACHE_MAX_SIZE + 40):
         await slo.prefetch_overrides_for_locale(factory, f"x{i}")
     assert len(slo._prefetch_cache) <= slo._PREFETCH_CACHE_MAX_SIZE
-    assert slo.PREFETCH_CACHE_TTL_SECONDS == 60.0
+    assert slo.PREFETCH_CACHE_TTL_SECONDS == 300.0
+    assert slo.PREFETCH_CACHE_STALE_TTL_SECONDS == 1800.0
     slo.clear_prefetch_cache()
 
 
