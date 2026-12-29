@@ -37910,6 +37910,10 @@ export type GetApiV3ContentBaseWordsBaseWordIdErrors = {
     /**
      * Canonical error envelope per ADR-004 §5
      */
+    429: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
     500: CanonicalError;
 };
 
@@ -38665,6 +38669,10 @@ export type PostApiV3ConversationsSessionsStartErrors = {
      * Canonical error envelope per ADR-004 §5
      */
     401: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    429: CanonicalError;
     /**
      * Canonical error envelope per ADR-004 §5
      */
@@ -51057,6 +51065,10 @@ export type PostApiV3MeExerciseDecksErrors = {
     /**
      * Canonical error envelope per ADR-004 §5
      */
+    429: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
     500: CanonicalError;
 };
 
@@ -51406,6 +51418,10 @@ export type GetApiV3MeItemsItemTypeItemIdMicroDrillErrors = {
      * Canonical error envelope per ADR-004 §5
      */
     401: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    429: CanonicalError;
     /**
      * Canonical error envelope per ADR-004 §5
      */
@@ -52060,6 +52076,10 @@ export type PostApiV3MePracticeSessionsErrors = {
     /**
      * Canonical error envelope per ADR-004 §5
      */
+    429: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
     500: CanonicalError;
 };
 
@@ -52098,6 +52118,10 @@ export type PostApiV3MePracticeSessionsWordClusterErrors = {
      * Canonical error envelope per ADR-004 §5
      */
     422: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    429: CanonicalError;
     /**
      * Canonical error envelope per ADR-004 §5
      */
@@ -54339,6 +54363,10 @@ export type GetApiV3NewsArticlesArticleIdErrors = {
      * Canonical error envelope per ADR-004 §5
      */
     404: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    429: CanonicalError;
     /**
      * Canonical error envelope per ADR-004 §5
      */
@@ -60428,6 +60456,10 @@ export type PostApiV3TopicListsErrors = {
     /**
      * Canonical error envelope per ADR-004 §5
      */
+    429: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
     500: CanonicalError;
 };
 
@@ -61093,6 +61125,10 @@ export type PostApiV3TtsParagraphsErrors = {
     /**
      * Canonical error envelope per ADR-004 §5
      */
+    429: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
     500: CanonicalError;
 };
 
@@ -61210,6 +61246,10 @@ export type PostApiV3TtsParagraphsSessionsErrors = {
     /**
      * Canonical error envelope per ADR-004 §5
      */
+    429: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
     500: CanonicalError;
 };
 
@@ -61282,6 +61322,10 @@ export type PostApiV3TtsParagraphsStreamErrors = {
      * Canonical error envelope per ADR-004 §5
      */
     401: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    429: CanonicalError;
     /**
      * Canonical error envelope per ADR-004 §5
      */
