@@ -16905,34 +16905,6 @@ class Store(StrEnum):
     google_play = "google_play"
 
 
-class StoreReview(BaseModel):
-    app_version: str
-    body: str
-    created_at: AwareDatetime
-    device: str
-    edited_at: AwareDatetime | None = None
-    filed_feedback_id: UUID_aliased | None = None
-    filed_kind: FiledKind
-    id: UUID_aliased
-    language: str
-    rating: int
-    removed: bool
-    replied_at: AwareDatetime | None = None
-    replied_by: UUID_aliased | None = None
-    reply_error: str
-    reply_moderation_state: str
-    reply_state: ReplyState
-    reply_text: str
-    reviewer_name: str
-    severity: Severity2
-    store: Store
-    store_review_id: str
-    store_url: str
-    territory: str
-    title: str
-    translation: str
-
-
 class Kind15(StrEnum):
     bug = "bug"
     feature = "feature"
@@ -16940,6 +16912,17 @@ class Kind15(StrEnum):
 
 class StoreReviewFileRequest(BaseModel):
     kind: Kind15
+
+
+class StoreReviewReplyDraft(BaseModel):
+    author_kind: Kind3
+    author_name: str
+    text: str
+    updated_at: AwareDatetime
+
+
+class StoreReviewReplyDraftPutRequest(OwnTextReadRequest):
+    pass
 
 
 class StoreReviewReplyPreview(BaseModel):
@@ -23861,10 +23844,6 @@ class SingletonStorePublishRunListResponse(BaseModel):
     data: StorePublishRunListResponse
 
 
-class SingletonStoreReview(BaseModel):
-    data: StoreReview
-
-
 class SingletonStoreReviewReplyPreview(BaseModel):
     data: StoreReviewReplyPreview
 
@@ -24664,6 +24643,35 @@ class StorageUsageResponse(BaseModel):
 
 class StorePageListResponse(BaseModel):
     items: list[StorePageSummary]
+
+
+class StoreReview(BaseModel):
+    app_version: str
+    body: str
+    created_at: AwareDatetime
+    device: str
+    edited_at: AwareDatetime | None = None
+    filed_feedback_id: UUID_aliased | None = None
+    filed_kind: FiledKind
+    id: UUID_aliased
+    language: str
+    rating: int
+    removed: bool
+    replied_at: AwareDatetime | None = None
+    replied_by: UUID_aliased | None = None
+    reply_draft: StoreReviewReplyDraft | None = None
+    reply_error: str
+    reply_moderation_state: str
+    reply_state: ReplyState
+    reply_text: str
+    reviewer_name: str
+    severity: Severity2
+    store: Store
+    store_review_id: str
+    store_url: str
+    territory: str
+    title: str
+    translation: str
 
 
 class StoreReviewListResponse(BaseModel):
@@ -26981,6 +26989,10 @@ class SingletonStorageUsageResponse(BaseModel):
 
 class SingletonStorePageListResponse(BaseModel):
     data: StorePageListResponse
+
+
+class SingletonStoreReview(BaseModel):
+    data: StoreReview
 
 
 class SingletonStoreReviewListResponse(BaseModel):

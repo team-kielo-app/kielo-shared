@@ -2351,6 +2351,12 @@ const (
 	StoreReviewFileRequestKindFeature StoreReviewFileRequestKind = "feature"
 )
 
+// Defines values for StoreReviewReplyDraftAuthorKind.
+const (
+	ApiKey StoreReviewReplyDraftAuthorKind = "api_key"
+	User   StoreReviewReplyDraftAuthorKind = "user"
+)
+
 // Defines values for StoreReviewReplyPreviewStore.
 const (
 	StoreReviewReplyPreviewStoreApple      StoreReviewReplyPreviewStore = "apple"
@@ -30114,31 +30120,32 @@ type StoreRetry struct {
 
 // StoreReview defines model for StoreReview.
 type StoreReview struct {
-	AppVersion           string                `json:"app_version"`
-	Body                 string                `json:"body"`
-	CreatedAt            time.Time             `json:"created_at"`
-	Device               string                `json:"device"`
-	EditedAt             *time.Time            `json:"edited_at,omitempty"`
-	FiledFeedbackId      *uuid.UUID            `json:"filed_feedback_id,omitempty"`
-	FiledKind            StoreReviewFiledKind  `json:"filed_kind"`
-	Id                   uuid.UUID             `json:"id"`
-	Language             string                `json:"language"`
-	Rating               int                   `json:"rating"`
-	Removed              bool                  `json:"removed"`
-	RepliedAt            *time.Time            `json:"replied_at,omitempty"`
-	RepliedBy            *uuid.UUID            `json:"replied_by,omitempty"`
-	ReplyError           string                `json:"reply_error"`
-	ReplyModerationState string                `json:"reply_moderation_state"`
-	ReplyState           StoreReviewReplyState `json:"reply_state"`
-	ReplyText            string                `json:"reply_text"`
-	ReviewerName         string                `json:"reviewer_name"`
-	Severity             StoreReviewSeverity   `json:"severity"`
-	Store                StoreReviewStore      `json:"store"`
-	StoreReviewId        string                `json:"store_review_id"`
-	StoreUrl             string                `json:"store_url"`
-	Territory            string                `json:"territory"`
-	Title                string                `json:"title"`
-	Translation          string                `json:"translation"`
+	AppVersion           string                 `json:"app_version"`
+	Body                 string                 `json:"body"`
+	CreatedAt            time.Time              `json:"created_at"`
+	Device               string                 `json:"device"`
+	EditedAt             *time.Time             `json:"edited_at,omitempty"`
+	FiledFeedbackId      *uuid.UUID             `json:"filed_feedback_id,omitempty"`
+	FiledKind            StoreReviewFiledKind   `json:"filed_kind"`
+	Id                   uuid.UUID              `json:"id"`
+	Language             string                 `json:"language"`
+	Rating               int                    `json:"rating"`
+	Removed              bool                   `json:"removed"`
+	RepliedAt            *time.Time             `json:"replied_at,omitempty"`
+	RepliedBy            *uuid.UUID             `json:"replied_by,omitempty"`
+	ReplyDraft           *StoreReviewReplyDraft `json:"reply_draft,omitempty"`
+	ReplyError           string                 `json:"reply_error"`
+	ReplyModerationState string                 `json:"reply_moderation_state"`
+	ReplyState           StoreReviewReplyState  `json:"reply_state"`
+	ReplyText            string                 `json:"reply_text"`
+	ReviewerName         string                 `json:"reviewer_name"`
+	Severity             StoreReviewSeverity    `json:"severity"`
+	Store                StoreReviewStore       `json:"store"`
+	StoreReviewId        string                 `json:"store_review_id"`
+	StoreUrl             string                 `json:"store_url"`
+	Territory            string                 `json:"territory"`
+	Title                string                 `json:"title"`
+	Translation          string                 `json:"translation"`
 }
 
 // StoreReviewFiledKind defines model for StoreReview.FiledKind.
@@ -30169,6 +30176,22 @@ type StoreReviewListResponse struct {
 	Sync        []StoreReviewSyncStatus `json:"sync"`
 	Total       int                     `json:"total"`
 	Versions    []string                `json:"versions"`
+}
+
+// StoreReviewReplyDraft defines model for StoreReviewReplyDraft.
+type StoreReviewReplyDraft struct {
+	AuthorKind StoreReviewReplyDraftAuthorKind `json:"author_kind"`
+	AuthorName string                          `json:"author_name"`
+	Text       string                          `json:"text"`
+	UpdatedAt  time.Time                       `json:"updated_at"`
+}
+
+// StoreReviewReplyDraftAuthorKind defines model for StoreReviewReplyDraft.AuthorKind.
+type StoreReviewReplyDraftAuthorKind string
+
+// StoreReviewReplyDraftPutRequest defines model for StoreReviewReplyDraftPutRequest.
+type StoreReviewReplyDraftPutRequest struct {
+	Text string `json:"text"`
 }
 
 // StoreReviewReplyPreview defines model for StoreReviewReplyPreview.
@@ -39137,6 +39160,9 @@ type PostAdminApiV3StoreReviewsReviewIdFileJSONRequestBody = StoreReviewFileRequ
 
 // PostAdminApiV3StoreReviewsReviewIdReplyJSONRequestBody defines body for PostAdminApiV3StoreReviewsReviewIdReply for application/json ContentType.
 type PostAdminApiV3StoreReviewsReviewIdReplyJSONRequestBody = StoreReviewReplyRequest
+
+// PutAdminApiV3StoreReviewsReviewIdReplyDraftJSONRequestBody defines body for PutAdminApiV3StoreReviewsReviewIdReplyDraft for application/json ContentType.
+type PutAdminApiV3StoreReviewsReviewIdReplyDraftJSONRequestBody = StoreReviewReplyDraftPutRequest
 
 // PostAdminApiV3StoreReviewsReviewIdReplyPreviewJSONRequestBody defines body for PostAdminApiV3StoreReviewsReviewIdReplyPreview for application/json ContentType.
 type PostAdminApiV3StoreReviewsReviewIdReplyPreviewJSONRequestBody = StoreReviewReplyRequest
