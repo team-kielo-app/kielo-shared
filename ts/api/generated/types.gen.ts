@@ -19965,6 +19965,7 @@ export type StoreReview = {
     removed: boolean;
     replied_at?: string;
     replied_by?: string;
+    reply_draft?: StoreReviewReplyDraft;
     reply_error: string;
     reply_moderation_state: string;
     reply_state: 'none' | 'queued' | 'pending_publish' | 'published' | 'rejected' | 'failed';
@@ -19990,6 +19991,17 @@ export type StoreReviewListResponse = {
     sync: Array<StoreReviewSyncStatus>;
     total: number;
     versions: Array<string>;
+};
+
+export type StoreReviewReplyDraft = {
+    author_kind: 'api_key' | 'user';
+    author_name: string;
+    text: string;
+    updated_at: string;
+};
+
+export type StoreReviewReplyDraftPutRequest = {
+    text: string;
 };
 
 export type StoreReviewReplyPreview = {
@@ -28204,6 +28216,98 @@ export type PostAdminApiV3StoreReviewsReviewIdReplyResponses = {
 };
 
 export type PostAdminApiV3StoreReviewsReviewIdReplyResponse = PostAdminApiV3StoreReviewsReviewIdReplyResponses[keyof PostAdminApiV3StoreReviewsReviewIdReplyResponses];
+
+export type DeleteAdminApiV3StoreReviewsReviewIdReplyDraftData = {
+    body?: never;
+    path: {
+        /**
+         * UUID of the store review
+         */
+        review_id: string;
+    };
+    query?: never;
+    url: '/admin/api/v3/store-reviews/{review_id}/reply-draft';
+};
+
+export type DeleteAdminApiV3StoreReviewsReviewIdReplyDraftErrors = {
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    400: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    401: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    404: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    500: CanonicalError;
+};
+
+export type DeleteAdminApiV3StoreReviewsReviewIdReplyDraftError = DeleteAdminApiV3StoreReviewsReviewIdReplyDraftErrors[keyof DeleteAdminApiV3StoreReviewsReviewIdReplyDraftErrors];
+
+export type DeleteAdminApiV3StoreReviewsReviewIdReplyDraftResponses = {
+    /**
+     * Success
+     */
+    200: SingletonStoreReview;
+};
+
+export type DeleteAdminApiV3StoreReviewsReviewIdReplyDraftResponse = DeleteAdminApiV3StoreReviewsReviewIdReplyDraftResponses[keyof DeleteAdminApiV3StoreReviewsReviewIdReplyDraftResponses];
+
+export type PutAdminApiV3StoreReviewsReviewIdReplyDraftData = {
+    body: StoreReviewReplyDraftPutRequest;
+    path: {
+        /**
+         * UUID of the store review
+         */
+        review_id: string;
+    };
+    query?: never;
+    url: '/admin/api/v3/store-reviews/{review_id}/reply-draft';
+};
+
+export type PutAdminApiV3StoreReviewsReviewIdReplyDraftErrors = {
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    400: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    401: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    404: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    409: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    422: CanonicalError;
+    /**
+     * Canonical error envelope per ADR-004 §5
+     */
+    500: CanonicalError;
+};
+
+export type PutAdminApiV3StoreReviewsReviewIdReplyDraftError = PutAdminApiV3StoreReviewsReviewIdReplyDraftErrors[keyof PutAdminApiV3StoreReviewsReviewIdReplyDraftErrors];
+
+export type PutAdminApiV3StoreReviewsReviewIdReplyDraftResponses = {
+    /**
+     * Success
+     */
+    200: SingletonStoreReview;
+};
+
+export type PutAdminApiV3StoreReviewsReviewIdReplyDraftResponse = PutAdminApiV3StoreReviewsReviewIdReplyDraftResponses[keyof PutAdminApiV3StoreReviewsReviewIdReplyDraftResponses];
 
 export type PostAdminApiV3StoreReviewsReviewIdReplyPreviewData = {
     body: StoreReviewReplyRequest;
