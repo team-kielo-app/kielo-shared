@@ -26009,6 +26009,7 @@ class DictionaryLookupResponse(BaseModel):
     cached: bool
     entry: DictionaryEntry | None = None
     found: bool
+    is_name: bool | None = None
     parts: list[CompoundPart] | None = None
     prepared: Prepared | None = None
     suggestions: list[str] | None = None
@@ -26020,6 +26021,7 @@ class DictionaryLookupResponseContentService(BaseModel):
     alternate_readings: list[AlternateReading]
     entry: DictionaryEntryContentService | None = None
     found: bool
+    is_name: bool | None = None
     parts: list[CompoundPart] | None = None
     suggestions: list[str] | None = None
     word: str

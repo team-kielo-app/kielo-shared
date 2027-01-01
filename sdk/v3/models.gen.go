@@ -10393,6 +10393,7 @@ type DictionaryLookupResponse struct {
 	Cached            bool               `json:"cached"`
 	Entry             *DictionaryEntry   `json:"entry,omitempty"`
 	Found             bool               `json:"found"`
+	IsName            *bool              `json:"is_name,omitempty"`
 	Parts             *[]CompoundPart    `json:"parts,omitempty"`
 	Prepared          *Prepared          `json:"prepared,omitempty"`
 	Suggestions       *[]string          `json:"suggestions,omitempty"`
@@ -10414,6 +10415,7 @@ type DictionaryLookupResponseContentService struct {
 	AlternateReadings []AlternateReading             `json:"alternate_readings"`
 	Entry             *DictionaryEntryContentService `json:"entry,omitempty"`
 	Found             bool                           `json:"found"`
+	IsName            *bool                          `json:"is_name,omitempty"`
 	Parts             *[]CompoundPart                `json:"parts,omitempty"`
 	Suggestions       *[]string                      `json:"suggestions,omitempty"`
 	Word              string                         `json:"word"`

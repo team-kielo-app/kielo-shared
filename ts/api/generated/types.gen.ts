@@ -5851,6 +5851,7 @@ export type DictionaryLookupResponse = {
     cached: boolean;
     entry?: DictionaryEntry;
     found: boolean;
+    is_name?: boolean;
     parts?: Array<CompoundPart>;
     prepared?: Prepared;
     suggestions?: Array<string>;
@@ -5870,6 +5871,7 @@ export type DictionaryLookupResponseContentService = {
     alternate_readings: Array<AlternateReading>;
     entry?: DictionaryEntryContentService;
     found: boolean;
+    is_name?: boolean;
     parts?: Array<CompoundPart>;
     suggestions?: Array<string>;
     word: string;
